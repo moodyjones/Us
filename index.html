@@ -16312,7 +16312,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 250;
+  var BUILD_NUM = 251;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34116,6 +34116,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 251, k: "kb", ico: "pencil", t: "Typing stays in view", s: "Sheets with a text box now lift above the keyboard, so you can see what you’re writing."},
         {b: 250, k: "dowe", ico: "heart", t: "DO WE", s: "A private place to let it out, breathe, and look back later. Only you can read yours.", on: function(){ return dwOn(); }, go: function(){ jOpen("tour"); }},
         {b: 248, k: "together", ico: "heart", t: "Together today", s: "Tap it when you’re in the same place and Today puts the things you do together first.", go: function(){ go248("today"); setTimeout(function(){ hl248(document.getElementById("wySwitch")); }, 350); }},
         {b: 248, k: "race", ico: "trophy", t: "The race never pauses", s: "Your two scores always show side by side now, whatever kind of week it’s been.", go: function(){ go248("today"); setTimeout(function(){ hl248(document.getElementById("w240Score")); }, 350); }},
@@ -34498,6 +34499,37 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       row.querySelector("input").checked = dwOn();
     }
     function j250(){ try{ dwUnlockCheck(); jDoor(); jSwitch(); jSettings(); if(!jIntro()) jNudge(); dwLink(); }catch(e){ try{ console.warn("w250", e); }catch(_){} } }
+
+    /* =====================================================================
+       BUILD 251 - THE KEYBOARD NO LONGER COVERS A SHEET
+       A sheet pinned to the bottom of the screen sat behind the iPhone
+       keyboard. While a text box is in use, measure how much of the screen
+       the keyboard takes and lift every bottom sheet by that much.
+       ===================================================================== */
+    var kbLast = -1, kbT = 0;
+    function kbEditable(el){ return !!(el && el.matches && el.matches("textarea, input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=button]):not([type=submit]):not([type=color]), [contenteditable=''], [contenteditable='true']")); }
+    function kbMeasure(){
+      var vv = window.visualViewport, root = document.documentElement, el = document.activeElement, kb = 0;
+      if(vv && kbEditable(el)){ kb = Math.round(window.innerHeight - vv.height - vv.offsetTop); if(kb < 80) kb = 0; }
+      if(kb !== kbLast){
+        kbLast = kb;
+        if(kb){ root.style.setProperty("--kb", kb + "px"); root.classList.add("kb-up"); }
+        else{ root.classList.remove("kb-up"); root.style.removeProperty("--kb"); }
+      }
+      if(kb && el){
+        /* anything that is not one of the lifted sheets: bring the box itself into view */
+        try{
+          var r = el.getBoundingClientRect(), bottom = vv.offsetTop + vv.height;
+          if(r.bottom > bottom - 12 || r.top < vv.offsetTop + 8) el.scrollIntoView({block: "center", behavior: "auto"});
+        }catch(e){}
+      }
+    }
+    function kbSoon(){ clearTimeout(kbT); kbMeasure(); kbT = setTimeout(function(){ kbMeasure(); setTimeout(kbMeasure, 260); }, 120); }
+    try{
+      if(window.visualViewport){ window.visualViewport.addEventListener("resize", kbSoon); window.visualViewport.addEventListener("scroll", kbSoon); }
+      document.addEventListener("focusin", kbSoon); document.addEventListener("focusout", kbSoon);
+      window.__w245.kb = kbSoon;
+    }catch(e){}
 
     /* ---------- COUNTS: what gets used ---------- */
     var lastTab = null;
@@ -38110,6 +38142,12 @@ html:not([data-mode="light"]) .j-sw button.on{ background:rgba(255,255,255,.14);
 .j-sun h3{ margin:0; font:800 1.375rem/1.1 var(--display); letter-spacing:-.02em; }
 .j-sun .j-chips button{ color:inherit; border-color:rgba(128,128,128,.4); } .j-sun .j-chips button.on{ background:var(--text); color:var(--bg); border-color:var(--text); }
 .j-sun-n{ margin:10px 0 0; font:500 .8125rem/1.4 var(--ui); color:var(--muted); } .j-sun-go{ border:0; background:none; padding:0; color:inherit; font:700 .8125rem var(--ui); text-decoration:underline; text-underline-offset:3px; cursor:pointer; min-height:28px; }
+
+/* ===== BUILD 251: bottom sheets lift above the keyboard ===== */
+html.kb-up .album-bg, html.kb-up .sheet-bg, html.kb-up .confirm-bg{ padding-bottom:var(--kb, 0px) !important; box-sizing:border-box; }
+html.kb-up .modal-bg{ padding-bottom:calc(var(--kb, 0px) + 12px) !important; box-sizing:border-box; }
+html.kb-up .album-bg .album-sheet, html.kb-up .sheet-bg .sheet{ max-height:calc(100vh - var(--kb, 0px) - 56px) !important; padding-bottom:14px !important; }
+html.kb-up .album-bg, html.kb-up .sheet-bg{ transition:padding-bottom .18s ease; }
 
 
 
