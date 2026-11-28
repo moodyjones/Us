@@ -16297,7 +16297,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 245;
+  var BUILD_NUM = 247;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -22463,7 +22463,7 @@ function buildLiquidLensLogo(root, config) {
        there is nothing to DO, and a card is the wrong shape for a fact. */
     if(!openToday){
       card.style.display = "";
-      card.className = "miss-line";
+      card.className = "miss-line"; card.setAttribute("data-last", String(days[days.length - 1] || ""));
       card.innerHTML =
         '<span>' + (days.length === 1 ? "1 earlier day missed" : days.length + " earlier days missed") +
         '</span><span class="ml-v">\u2212' + total + '</span>' +
@@ -30385,6 +30385,7 @@ function buildLiquidLensLogo(root, config) {
       try{ localStorage.setItem(HAND_KEY, "1"); }catch(e){}
       renderAll();
       toast(who === "both" ? "On the line. It’s both of yours now." : (who === me() ? "Yours now." : "Handed to " + personName(who) + "."));
+      try{ window.__w245.handed(t, prev); }catch(e){}
     }
     function chipFor(t){
       var chip = mk("div", "w2-chip"); chip.setAttribute("data-id", t.id); chip.setAttribute("data-who", t.assignedTo || "both");
@@ -32987,7 +32988,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           b.addEventListener("click", function(){
             var a = b.getAttribute("data-d");
             if(a === "cancel"){ dupOk = ""; paint(false); inp.focus(); }
-            if(a === "add"){ dupOk = normT(inp.value); track("duplicate_added"); if(form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", {bubbles: true, cancelable: true})); }
+            if(a === "add"){ dupOk = normT(inp.value); try{ dupAllow[dupOk] = Date.now(); }catch(e){} track("duplicate_added"); if(form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", {bubbles: true, cancelable: true})); }
             if(a === "show"){
               track("duplicate_shown");
               try{ var c = document.querySelector("#addTaskSheet .ghost, #addTaskSheet [data-close], #taskCancel"); var x = Array.prototype.filter.call(document.querySelectorAll("#addTaskSheet button"), function(q){ return /cancel/i.test(q.textContent); })[0]; if(x) x.click(); else if(c) c.click(); }catch(e){}
@@ -33639,6 +33640,231 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }
     function boot245(){ try{ hpSettings(); haloDress(); tkDress(); lq(); }catch(e){ try{ console.warn("w245", e); }catch(_){} } }
 
+    /* =====================================================================
+       BUILD 246 - UNDO A TICK, A QUIETER MISSED-DAY LINE, THE CHIME FROM THE FIRST TICK
+       ===================================================================== */
+    var SNAP_SKIP = {album: 1, dailyPhotos: 1, tripPhotos: 1, memories: 1, saved: 1, notes: 1, qa: 1, songs: 1, healthCache: 1, healthLog: 1, tasks: 1, photos: 1, lists: 1};
+    function snap246(){ var o = {}; for(var k in state){ if(SNAP_SKIP[k] || !Object.prototype.hasOwnProperty.call(state, k)) continue; try{ o[k] = JSON.stringify(state[k]); }catch(e){} } return o; }
+    function special246(t){ try{ return !!((listById(t.listId) || {}).experienceBased) || isTrip(t); }catch(e){ return false; } }
+    var unPill = null, unTimer = null;
+    function unHide(){ clearTimeout(unTimer); if(unPill){ var p = unPill; unPill = null; p.classList.add("bye"); setTimeout(function(){ p.remove(); }, 220); } }
+    function undoPill(t, before, tj, label, how, custom){
+      unHide();
+      var p = mk("div", "un246", '<span class="un-t">' + (label ? "" : tick("")) + '<b></b></span><button type="button">Undo</button><i></i>');
+      p.setAttribute("role", "status"); p.querySelector("b").textContent = label || t.title;
+      p.querySelector("button").addEventListener("click", function(){
+        unHide();
+        if(custom){ try{ custom(); }catch(e){} return; }
+        try{
+          for(var k in before){ var now; try{ now = JSON.stringify(state[k]); }catch(e){ now = null; } if(now !== before[k]){ if(before[k] === undefined) delete state[k]; else state[k] = JSON.parse(before[k]); } }
+          var old = JSON.parse(tj); Object.keys(t).forEach(function(k2){ delete t[k2]; }); for(var k3 in old) t[k3] = old[k3];
+          try{ touch(t); }catch(e){ t.mtime = Date.now(); }
+          try{ if(localStorage.getItem("us-w2-daydone") === todayISO() + me()) localStorage.removeItem("us-w2-daydone"); }catch(e){}
+          [].forEach.call(document.querySelectorAll(".dd"), function(n){ n.remove(); });
+          persist(); track("task_undone", {how: how || "undo"}); buzz(6);
+          try{ renderAll(); }catch(e){} try{ toast("Back on the list."); }catch(e){}
+        }catch(e){ try{ console.warn("undo", e); toast("Couldn’t undo that."); }catch(_){} }
+      });
+      document.body.appendChild(p); unPill = p;
+      unTimer = setTimeout(unHide, 6000);
+    }
+    try{
+      var _ct246 = completeTask;
+      completeTask = function(id){
+        var t = null, before = null, tj = null;
+        try{ t = (state.tasks || []).find(function(x){ return x && x.id === id; }); if(t && t.status === "open" && !special246(t)){ before = snap246(); tj = JSON.stringify(t); } }catch(e){ before = null; }
+        var r = _ct246.apply(this, arguments);
+        try{ if(before && t.status === "done") undoPill(t, before, tj); }catch(e){}
+        return r;
+      };
+    }catch(e){}
+    /* later the same day: put a finished task back from its own sheet */
+    function putBack(t){
+      var today = todayISO(), actor = t.completedBy, pts = t.awardedPoints || 0, together = t.assignedTo === "both";
+      var bens = together ? (state.people || []).map(function(p){ return p.id; }) : [actor];
+      var down = function(o, k, n){ if(o && typeof o[k] === "number") o[k] = Math.max(0, o[k] - n); };
+      bens.forEach(function(pid){
+        var P = (state.points || {})[pid]; if(!P) return;
+        if(together) down(P, "personal", pts);
+        down(P, "totalCompleted", 1); down(P, "progressToSpin", 1);
+        var dc = (state.dailyCompletions || {})[pid];
+        if(dc && dc[today]){ if(dc[today] === 2) down(P, "personal", 5); dc[today] = Math.max(0, dc[today] - 1); }
+      });
+      if(!together && (state.points || {})[actor]) down(state.points[actor], t.awardedType === "thoughtful" ? "thoughtful" : "personal", pts);
+      try{ var mo = (state.monthly || {})[today.slice(0, 7)]; down(mo, "completed", 1); }catch(e){}
+      var title = t.title;
+      try{ state.activityLog = (state.activityLog || []).filter(function(x){ return !(x && String(x.text || "").indexOf('crossed off "' + title + '"') >= 0 && Date.now() - (typeof x.at === "number" ? x.at : Date.parse(x.at) || 0) < 864e5); }); }catch(e){}
+      t.status = "open"; t.completedBy = null; t.completedAt = null; t.completedDate = null; t.awardedPoints = null; t.awardedType = null; t.locked = false; t.pendingLock = false;
+      try{ touch(t); }catch(e){ t.mtime = Date.now(); }
+      try{ if(localStorage.getItem("us-w2-daydone") === today + me()) localStorage.removeItem("us-w2-daydone"); }catch(e){}
+      persist(); track("task_undone", {how: "sheet"});
+    }
+    function putBackOk(t){ return t && t.status === "done" && !special246(t) && (t.completedDate === todayISO() || String(t.completedAt || "").slice(0, 10) === todayISO()); }
+    try{
+      var _tm246 = tmOpen;
+      tmOpen = function(t){
+        var r = _tm246.apply(this, arguments);
+        try{
+          var acts = document.querySelector('[data-tm="actions"]'), old = acts && acts.querySelector(".pb246"); if(old) old.remove();
+          if(acts && putBackOk(t)){
+            var b = mk("button", "ghost pb246", "<span>Not done, put it back</span>"); b.type = "button";
+            b.addEventListener("click", function(){
+              var x = document.querySelector('[data-tm="close"]'); if(x) x.click();
+              setTimeout(function(){ try{ putBack(t); renderAll(); toast("Back on the list."); }catch(e){} }, 260);
+            });
+            acts.insertBefore(b, acts.firstChild);
+          }
+        }catch(e){}
+        return r;
+      };
+    }catch(e){}
+    /* the missed-day line: at the top only the day after; after that it sits under the score */
+    var missHome = null;
+    function missPlace(){
+      var c = document.getElementById("photoMissCard"); if(!c) return;
+      if(!missHome && c.parentNode && c.parentNode.id !== "w240Score") missHome = {p: c.parentNode, n: c.nextSibling};
+      var last = c.getAttribute("data-last") || "", quiet = c.classList.contains("miss-line") && c.style.display !== "none" && last && last < shiftISO(todayISO(), -1);
+      var sc = document.getElementById("w240Score");
+      if(quiet && sc){ if(c.parentNode !== sc || sc.lastElementChild !== c) sc.appendChild(c); c.classList.add("ml-quiet"); }
+      else { c.classList.remove("ml-quiet"); if(missHome && c.parentNode !== missHome.p){ try{ missHome.p.insertBefore(c, missHome.n && missHome.n.parentNode === missHome.p ? missHome.n : null); }catch(e){} } }
+    }
+    /* the chime is ready before the first tick */
+    W245.chimeReady = function(){ return !!chimeBuf; };
+    function chimeWarm(){ try{ if(!sfxOn() || chimeBuf) return; var ctx = sfxCtx(); if(ctx) loadChime(ctx); }catch(e){} }
+    try{ var _warm = function(){ chimeWarm(); if(chimeBuf){ document.removeEventListener("pointerdown", _warm, true); } }; document.addEventListener("pointerdown", _warm, true); }catch(e){}
+
+    /* =====================================================================
+       BUILD 247 - UNDO FOR THE OTHER TWO SLIPS, THE PHOTO STAYS HIDDEN EVERYWHERE,
+       A FIX TO SEND, AND THE DUPLICATE CHECK ON EVERY WAY IN
+       ===================================================================== */
+    try{
+      var _mf247 = markTaskFailed;
+      markTaskFailed = function(id){
+        var t = null, before = null, tj = null;
+        try{ t = (state.tasks || []).find(function(x){ return x && x.id === id; }); if(t){ before = snap246(); tj = JSON.stringify(t); } }catch(e){ before = null; }
+        var r = _mf247.apply(this, arguments);
+        try{ if(before && t && JSON.stringify(t) !== tj) undoPill(t, before, tj, "Marked “didn’t happen”", "failed"); }catch(e){}
+        return r;
+      };
+    }catch(e){}
+    W245.handed = function(t, prev){
+      if(!t || prev == null) return;
+      var to = t.assignedTo;
+      undoPill(t, null, null, to === "both" ? "Put on the line" : "Handed to " + nm(to), "handover", function(){
+        try{
+          if(t.assignedTo !== to) return;
+          t.assignedTo = prev; try{ touch(t); }catch(e){ t.mtime = Date.now(); }
+          var title = t.title;
+          try{ state.activityLog = (state.activityLog || []).filter(function(x){ var s = String((x && x.text) || ""); return !((s.indexOf('handed "' + title + '"') >= 0 || s.indexOf('put "' + title + '"') >= 0) && Date.now() - (typeof x.at === "number" ? x.at : Date.parse(x.at) || 0) < 60000); }); }catch(e){}
+          persist(); track("task_undone", {how: "handover"}); buzz(6);
+          try{ renderAll(); }catch(e){} try{ toast("Back where it was."); }catch(e){}
+        }catch(e){}
+      });
+    };
+
+    /* their photo for today is not shown ANYWHERE until yours is in */
+    var LOCK247 = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 375" width="300" height="375"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B4FD6"/><stop offset="1" stop-color="#F2684A"/></linearGradient></defs><rect width="300" height="375" fill="#1E1713"/><rect width="300" height="375" fill="url(#g)" opacity=".5"/><g fill="none" stroke="#FFF3D1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><rect x="112" y="150" width="76" height="62" rx="12" fill="#FFF3D1" fill-opacity=".14"/><path d="M127 150v-18a23 23 0 0 1 46 0v18"/></g><text x="150" y="258" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="19" font-weight="700" fill="#FFF3D1">Post yours to see it</text></svg>');
+    function lockVals(){
+      if(!hasTwo()) return null;
+      var m = me(), o = otherPerson(m), t = todayISO(), dp = state.dailyPhotos || {};
+      if(dp[m] && dp[m].date === t && dp[m].photo) return null;
+      var out = [], a = ((state.album || {})[t] || {})[o];
+      if(dp[o] && dp[o].date === t && dp[o].photo) out.push(dp[o].photo);
+      if(a && a.photo) out.push(a.photo);
+      return out.length ? out : null;
+    }
+    function lockSet(){
+      var raw = lockVals(); if(!raw) return null;
+      var out = [];
+      raw.forEach(function(v){ [v, (function(){ try{ return photoSrc(v); }catch(e){ return null; } })(), (function(){ try{ return memSrc(v); }catch(e){ return null; } })()].forEach(function(x){ if(x && out.indexOf(x) < 0) out.push(x); }); });
+      return out;
+    }
+    var lockObs = null, lockQueued = false;
+    function lockSweep(){
+      lockQueued = false;
+      var L = lockSet();
+      if(!L){ if(lockObs){ lockObs.disconnect(); lockObs = null; } return; }
+      [].forEach.call(document.querySelectorAll("img"), function(im){
+        if(im.closest && im.closest("#duoRow")) return;
+        var src = im.getAttribute("src") || ""; if(src.length < 40 || src === LOCK247) return;
+        if(L.indexOf(src) >= 0){ im.setAttribute("src", LOCK247); im.setAttribute("data-lk", "1"); }
+      });
+      [].forEach.call(document.querySelectorAll('[style*="background-image"]'), function(el){
+        if(el.closest && el.closest("#duoRow, .rc, .splash")) return;
+        var bg = el.style.backgroundImage || ""; if(bg.length < 60 || bg.indexOf("svg+xml") >= 0) return;
+        for(var i = 0; i < L.length; i++){ if(bg.indexOf(L[i]) >= 0){ el.style.backgroundImage = 'url("' + LOCK247 + '")'; el.setAttribute("data-lk", "1"); break; } }
+      });
+      if(!lockObs){
+        try{
+          lockObs = new MutationObserver(function(){ if(lockQueued) return; lockQueued = true; requestAnimationFrame(lockSweep); });
+          lockObs.observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["src", "style"]});
+        }catch(e){}
+      }
+    }
+    try{
+      var _opv247 = openPhotoView;
+      openPhotoView = function(src){
+        try{ var L = lockSet(); if(L && (L.indexOf(src) >= 0 || src === LOCK247)){ try{ toast("Post your photo first, then " + nm(otherPerson(me())) + "\u2019s is yours to see."); }catch(e){} return; } }catch(e){}
+        return _opv247.apply(this, arguments);
+      };
+    }catch(e){}
+
+    /* the Health fix, as a message to send */
+    function fixText(){
+      return "Your WeDO Health numbers have stopped coming through. A two-minute fix on your iPhone:\n\n" +
+        "1. Shortcuts app > Automation: check the daily WeDO Health automation is on and set to Run Immediately.\n" +
+        "2. Open the WeDO Health shortcut. In the sleep step (Find Health Samples) add three filters: Source is your one device, Value is not In Bed, Value is not Awake.\n" +
+        "3. Tap the play button once, then open WeDO.\n\n" +
+        "If nothing shows up: in WeDO open Settings, tap “Copy Health shortcut link for this phone”, and paste it into the shortcut’s last step.";
+    }
+    function fixBtn(){
+      var w = document.querySelector("#healthBody .health-stale-warn:not(.is-stuck)"); if(!w || w.querySelector(".hx-send")) return;
+      var o = otherPerson(me()), c = (state.healthCache || {})[o], age = null;
+      try{ age = c ? healthAgeDays(c) : null; }catch(e){}
+      if(!c || age == null || age < 2 || !hpOn(o)) return;
+      var b = mk("button", "ghost hx-send", icon("mail", 16) + "<span>Send " + esc(nm(o)) + " the fix</span>"); b.type = "button";
+      b.addEventListener("click", function(){
+        var text = fixText(); track("health_fix_sent");
+        try{ if(navigator.share){ navigator.share({text: text}).catch(function(){}); return; } }catch(e){}
+        try{ location.href = "sms:&body=" + encodeURIComponent(text); }catch(e){}
+      });
+      w.appendChild(b);
+    }
+    try{ var _hw247 = W245.healthWire; W245.healthWire = function(){ try{ _hw247(); }catch(e){} try{ fixBtn(); }catch(e){} }; }catch(e){}
+
+    /* duplicates, whichever way a task came in: caught on the next render */
+    var dupKnown = null, dupAllow = {};
+    /* used by the test suite to add a task the way a non-sheet path does */
+    W245._add = function(title){ var m = me(), now = Date.now(); state.tasks.push({id: uid(), title: title, assignedTo: m, difficulty: "easy", status: "open", createdMonth: todayISO().slice(0, 7), completedBy: null, completedAt: null, repeat: "none", listId: "list-todo", addedBy: m, createdAt: now, mtime: now}); persist(); renderAll(); };
+    function dupWatch(){
+      var list = state.tasks || [], now = Date.now(), fresh = [];
+      if(!dupKnown){ dupKnown = {}; list.forEach(function(t){ if(t) dupKnown[t.id] = 1; }); return; }
+      list.forEach(function(t){
+        if(!t || dupKnown[t.id]) return; dupKnown[t.id] = 1;
+        if(t.status !== "open" || now - rcMs(t.createdAt) > 8000) return;
+        var n = normT(t.title); if(n.length < 2 || (dupAllow[n] && now - dupAllow[n] < 15000)) return;
+        var twin = list.filter(function(x){ return x && x !== t && x.status === "open" && normT(x.title) === n && rcMs(x.createdAt) <= rcMs(t.createdAt) && fresh.indexOf(x) < 0; })[0];
+        if(twin) fresh.push(t);
+      });
+      if(!fresh.length) return;
+      track("duplicate_caught", {n: fresh.length, where: "after"});
+      var label = fresh.length === 1 ? "“" + fresh[0].title + "” was already on the list" : fresh.length + " of those were already on the list";
+      setTimeout(function(){
+        unHide();
+        var p = mk("div", "un246 dup247", '<span class="un-t"><b></b></span><button type="button">' + (fresh.length === 1 ? "Remove new one" : "Remove new ones") + '</button><i></i>');
+        p.setAttribute("role", "status"); p.querySelector("b").textContent = label;
+        p.querySelector("button").addEventListener("click", function(){
+          unHide();
+          try{
+            fresh.forEach(function(t){ try{ tombstoneTask(t); }catch(e){} });
+            state.tasks = (state.tasks || []).filter(function(x){ return fresh.indexOf(x) < 0; });
+            persist(); track("duplicate_removed", {n: fresh.length}); try{ renderAll(); }catch(e){} try{ toast(fresh.length === 1 ? "Removed the second one." : "Removed the repeats."); }catch(e){}
+          }catch(e){}
+        });
+        document.body.appendChild(p); unPill = p; unTimer = setTimeout(unHide, 8000);
+      }, 350);
+    }
+
     /* ---------- COUNTS: what gets used ---------- */
     var lastTab = null;
     function tabSeen(){ var t = R240.getAttribute("data-view") || "today"; if(t === lastTab) return; lastTab = t; try{ tabSlide(); }catch(e){} track("tab_view", {tab: t}); clearTimeout(thT); thT = setTimeout(threadLay, 60); }
@@ -33679,10 +33905,13 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       try{ milestones(); }catch(e){}
       try{ rcCard(); rcYear(); }catch(e){}
       try{ haloDress(); tkDress(); hpSettings(); }catch(e){}
+      try{ missPlace(); }catch(e){}
+      try{ dupWatch(); }catch(e){}
+      try{ lockSweep(); }catch(e){}
       return r;
     };
     function boot(){ try{ scoreWrap(); applyOrder(); arrangeLink(); tellMoody(); workToggleAdd(); dupSetup(); hearts(); counts(); threadBuild(); tabSeen(); usage(); countLine(); rcCard(); rcYear(); rcSettings(); }catch(e){ try{ console.warn("w240 boot", e); }catch(_){} } try{ boot245(); }catch(e){ try{ console.warn("w240 boot", e); }catch(_){} } }
-    setTimeout(function(){ try{ scoreWrap(); renderAll(); }catch(e){} boot(); }, 350); setTimeout(boot, 1600); setTimeout(function(){ try{ openerSeen(); achPrep(); }catch(e){} }, 2600);
+    setTimeout(function(){ try{ scoreWrap(); renderAll(); }catch(e){} boot(); }, 350); setTimeout(boot, 1600); setTimeout(function(){ try{ openerSeen(); achPrep(); }catch(e){} try{ chimeWarm(); missPlace(); }catch(e){} }, 2600);
     window.__wedoArrange = openArrange; window.__wedoWeek = showWeek;
   })();
 
@@ -37059,6 +37288,26 @@ main.pt-back, #w2Over .w2-shot.pt-back{ transition:transform .5s cubic-bezier(.2
 
 .rc-wall.sm{ margin-top:8px; }
 .rc-wall.sm button{ aspect-ratio:1; }
+
+/* ===== BUILD 246 ===== */
+.un246{ position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 96px); transform:translateX(-50%); z-index:2147483200; display:flex; align-items:center; gap:10px; max-width:min(92vw, 420px); padding:8px 8px 8px 14px; border-radius:999px; background:#1E1713; color:#FFF3D1; box-shadow:0 14px 30px -10px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.1); overflow:hidden; animation:un246in .28s cubic-bezier(.22,1,.36,1) both; }
+.un246.bye{ opacity:0; transform:translateX(-50%) translateY(8px); transition:opacity .2s ease, transform .2s ease; }
+.un246 .un-t{ display:flex; align-items:center; gap:8px; min-width:0; font:600 .9375rem/1.2 var(--ui); }
+.un246 .un-t svg{ width:16px; height:auto; flex:none; color:#9BFF3D; }
+.un246 .un-t b{ font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.un246 button{ flex:none; min-height:44px; padding:0 18px; border-radius:999px; border:0; background:#FFF3D1; color:#1E1713; font:700 .9375rem var(--ui); cursor:pointer; }
+.un246 > i{ position:absolute; left:0; bottom:0; height:3px; width:100%; background:#7ED321; transform-origin:0 50%; animation:un246bar 6s linear both; }
+@keyframes un246in{ from{ opacity:0; transform:translateX(-50%) translateY(14px); } }
+@keyframes un246bar{ to{ transform:scaleX(0); } }
+.miss-line.ml-quiet{ margin:10px 4px 2px; font-size:.75rem; opacity:.75; justify-content:center; }
+.pb246{ flex:1 1 100%; grid-column:1 / -1; width:100%; order:9; margin-top:2px; }
+@media (prefers-reduced-motion:reduce){ .un246, .un246 > i{ animation:none; } }
+
+/* ===== BUILD 247 ===== */
+.un246.dup247 > i{ animation-duration:8s; background:#F2B33D; }
+.un246.dup247 .un-t b{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:.875rem; }
+.hx-send{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; margin-top:12px; }
+.un246.dup247{ width:min(92vw, 420px); border-radius:26px; } .un246 .un-t{ flex:1 1 auto; } .un246 button{ white-space:nowrap; }
 
 
 
