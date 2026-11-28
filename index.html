@@ -10487,7 +10487,7 @@ function buildLiquidLensLogo(root, config) {
       <button type="button" class="ghost" id="noteArchiveMore" style="width:100%;margin-top:10px;display:none;">Show older</button>
     </div>
 
-    <button type="button" class="row-entry" id="rowEntry">Had a row?</button>
+    <button type="button" class="row-entry" id="rowEntry">Do we need to talk?</button>
 
     <!-- kept for the script that fills it; the live skin hides it (see CSS) -->
     <div class="card" id="quoteCard">
@@ -15154,6 +15154,21 @@ function buildLiquidLensLogo(root, config) {
       var hpf = {};
       [L.healthPref, R.healthPref].forEach(function(o){ for(var k in (o || {})){ var v = o[k]; if(v && (!hpf[k] || String(v.at || "") > String(hpf[k].at || ""))) hpf[k] = v; } });
       if(Object.keys(hpf).length) m.healthPref = hpf;
+      ["doweReady", "doweOpen"].forEach(function(k9){ var a9 = L[k9], b9 = R[k9]; if(a9 || b9) m[k9] = (a9 && b9) ? (String(a9) < String(b9) ? a9 : b9) : (a9 || b9); });
+      var wyL = L.withYou, wyR = R.withYou;
+      if(wyL || wyR) m.withYou = (!wyR || (wyL && String(wyL.at || "") >= String(wyR.at || ""))) ? wyL : wyR;
+      var tkL = L.talk, tkR = R.talk;
+      if(tkL || tkR){
+        if(tkL && tkR && tkL.id === tkR.id){
+          var tk = JSON.parse(JSON.stringify(String(tkL.u || "") >= String(tkR.u || "") ? tkL : tkR)), tko = (tk.u === tkL.u ? tkR : tkL);
+          tk.reply = tk.reply || {}; tk.talked = tk.talked || {};
+          for(var rp in (tko.reply || {})){ if(!tk.reply[rp] || String(tko.reply[rp].at || "") > String(tk.reply[rp].at || "")) tk.reply[rp] = tko.reply[rp]; }
+          for(var tp in (tko.talked || {})){ if(!tk.talked[tp]) tk.talked[tp] = tko.talked[tp]; }
+          if(tko.cancelled) tk.cancelled = true;
+          if(tko.doneAt && (!tk.doneAt || tko.doneAt < tk.doneAt)) tk.doneAt = tko.doneAt;
+          m.talk = tk;
+        } else m.talk = (!tkR || (tkL && String(tkL.at || "") >= String(tkR.at || ""))) ? tkL : tkR;
+      }
       var rcp = {};
       [L.recap, R.recap].forEach(function(o){ for(var k in (o || {})){ var v = o[k] || {}; if(!rcp[k]) rcp[k] = {ready: {}, seen: {}}; for(var p in (v.ready || {})){ if(!rcp[k].ready[p] || String(v.ready[p]) > String(rcp[k].ready[p])) rcp[k].ready[p] = v.ready[p]; } for(var q in (v.seen || {})){ if(!rcp[k].seen[q] || String(v.seen[q]) < String(rcp[k].seen[q])) rcp[k].seen[q] = v.seen[q]; } } });
       if(Object.keys(rcp).length) m.recap = rcp;
@@ -16297,7 +16312,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 247;
+  var BUILD_NUM = 250;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -21947,7 +21962,7 @@ function buildLiquidLensLogo(root, config) {
         : "Your turn — one question";
     } else {
       el.className = "row-entry";
-      el.textContent = "Had a row?";
+      if(window.__w245 && window.__w245.dwMini){ el.innerHTML = window.__w245.dwMini(); el.setAttribute("aria-label", "Do we need to talk?"); } else el.textContent = "Do we need to talk?";
     }
   }
 
@@ -31559,6 +31574,7 @@ function buildLiquidLensLogo(root, config) {
       return false;
     }
     function together(){
+      return false;   /* BUILD 248: the race never pauses, for any reason */
       var today = todayISO();
       if(signal()){ ls(CALM_KEY, today); return true; }
       var last = ls(CALM_KEY);
@@ -33865,6 +33881,624 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }, 350);
     }
 
+    /* =====================================================================
+       BUILD 248 - THE RACE NEVER PAUSES. TOGETHER IS A SWITCH. TALKING IS PRIVATE.
+       AND EVERY UPDATE SAYS WHAT CHANGED.
+       ===================================================================== */
+    function go248(tab){ try{ var b = document.querySelector('.tabs button[data-tab="' + tab + '"]'); if(b) b.click(); }catch(e){} }
+    function hl248(el){ if(!el) return; try{ el.scrollIntoView({block: "center", behavior: motionOff() ? "auto" : "smooth"}); }catch(e){} el.classList.add("wn-hl"); setTimeout(function(){ el.classList.remove("wn-hl"); }, 2600); }
+    function iso248(ms){ return new Date(ms).toISOString(); }
+
+    /* ---------- WE'RE TOGETHER: a switch either of you sets; off again at midnight ---------- */
+    function wyOn(){
+      try{ if(activeTrip()) return true; }catch(e){}
+      var w = state.withYou; return !!(w && w.on && w.date === todayISO());
+    }
+    function wySet(on){
+      state.withYou = {on: !!on, date: todayISO(), by: me(), at: new Date().toISOString()};
+      persist(); track("together_set", {on: !!on}); buzz(6);
+      try{ swapNext = true; }catch(e){} try{ renderAll(); }catch(e){}
+    }
+    function wyRow(glass){
+      if(!hasTwo() || view() === "work") return;
+      var trip = false; try{ trip = !!activeTrip(); }catch(e){}
+      var on = wyOn(), o = otherPerson(me());
+      var b = mk("button", "wy" + (on ? " on" : ""), '<span class="wy-h" aria-hidden="true"><i></i><i></i></span><span class="wy-t"><b>' + (on ? "We’re together today" : "Together today?") + '</b><small>' +
+        (trip ? "On for your trip. Things you do together come first." : on ? "Things you do together come first. Off again at midnight." : "Tap when you’re with " + esc(nm(o)) + " and Today puts shared things first.") + '</small></span><span class="wy-sw" aria-hidden="true"><i></i></span>');
+      b.type = "button"; b.id = "wySwitch"; b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on ? "true" : "false");
+      if(trip) b.disabled = true;
+      b.addEventListener("click", function(){ wySet(!wyOn()); });
+      glass.appendChild(b);
+    }
+    /* reorder only: nothing is hidden */
+    try{
+      var _sp248 = window.__w240.split, _ch248 = window.__w240.chips;
+      window.__w240.split = function(d, today){
+        var r = _sp248.apply(this, arguments);
+        try{
+          if(wyOn() && view() !== "work" && view() !== "mine"){
+            var extra = (d.open || []).filter(function(t){ return t && t.assignedTo === "both" && !t.work && r.both.indexOf(t) < 0 && r.late.indexOf(t) < 0 && !(t.dueDate && t.dueDate < today); })
+              .sort(function(a, b){ return String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")); }).slice(0, Math.max(0, 2 - r.both.length));
+            r = {mine: r.both.concat(extra, r.mine), both: [], theirs: r.theirs, late: r.late};
+          }
+        }catch(e){}
+        return r;
+      };
+      window.__w240.chips = function(glass){ var r = _ch248.apply(this, arguments); try{ wyRow(glass); }catch(e){} return r; };
+      /* the old pause wording is never reached now; kept harmless */
+      window.__w240.reason = function(){ return ""; };
+    }catch(e){}
+
+    /* ---------- IT'S BEEN QUIET: a nudge to reach out, not a paused race ---------- */
+    function quietCard(){
+      var over = document.getElementById("w2Over"); if(!over || !over.parentNode) return;
+      var el = document.getElementById("w248Quiet"), m = me(), o = otherPerson(m), seen = ((state.seenAt || {})[o]) || 0, t = todayISO();
+      var hid = false; try{ hid = localStorage.getItem("us-w2-quiet-v1") === t; }catch(e){}
+      var days = seen ? Math.floor((Date.now() - seen) / 864e5) : 0;
+      if(!hasTwo() || days < 2 || hid){ if(el) el.remove(); return; }
+      if(!el){ el = mk2("div", "card qt248"); el.id = "w248Quiet"; }
+      if(el.parentNode !== over.parentNode) over.parentNode.insertBefore(el, over);
+      var key = o + "|" + days; if(el.getAttribute("data-k") === key) return; el.setAttribute("data-k", key);
+      var when = ""; try{ when = new Date(seen).toLocaleDateString(undefined, {weekday: "long"}); }catch(e){}
+      el.innerHTML = '<p class="qt-e">It’s been quiet</p><h2>You haven’t heard from ' + esc(nm(o)) + ' here since ' + esc(when) + '.</h2>' +
+        '<div class="qt-a"><button type="button" class="primary qt-go">Send ' + esc(nm(o)) + ' a note</button><button type="button" class="qt-x">Not now</button></div>';
+      el.querySelector(".qt-go").addEventListener("click", function(){
+        track("quiet_note"); go248("notes");
+        setTimeout(function(){ var n = document.getElementById("noteText"); if(n){ try{ n.scrollIntoView({block: "center"}); n.focus({preventScroll: true}); }catch(e){} } }, 320);
+      });
+      el.querySelector(".qt-x").addEventListener("click", function(){ try{ localStorage.setItem("us-w2-quiet-v1", t); }catch(e){} track("quiet_dismissed"); el.remove(); });
+    }
+
+    /* ---------- DO WE NEED TO TALK? ----------
+       What you write lives on this phone only (localStorage), is never put in the
+       shared state, and deletes itself after a day. The only things that can travel
+       are the request to talk and, if you choose, your one opening line. */
+    /* BUILD 249: DO over WE. The logo's own two rows, swapped, so the question reads as
+       the name turned round. The tick stays out until you have both talked. */
+    function dwMark(cls, tickOn){
+      try{
+        var src = document.querySelector("header svg.wm-head") || document.querySelector("svg.wm"); if(!src) return "";
+        var c = src.cloneNode(true); c.setAttribute("class", "dwmk-s"); c.removeAttribute("style"); c.removeAttribute("id");
+        var r1 = c.querySelector(".wm-r1"), r2 = c.querySelector(".wm-r2"); if(!r1 || !r2) return "";
+        r1.setAttribute("transform", "translate(0,749.1)"); r2.setAttribute("transform", "translate(0,-749.1)");
+        return '<span class="dwmk ' + (cls || "") + (tickOn ? " tick" : "") + " " + soloCls() + '" aria-hidden="true">' + c.outerHTML + '</span><span class="sr249">Do we </span>';
+      }catch(e){ return ""; }
+    }
+    W245.dwMini = function(){ var m = dwMark("dk-mini"); return m ? m + '<span>need to talk?</span>' : "Do we need to talk?"; };
+    var DW_KEY = "us-w2-talk-v1", DW_COOL = 20 * 60000;
+    var DW_Q = [["What happened?", "Just the facts, the way a camera would have seen it."],
+                ["What did you feel underneath it?", "Hurt, ignored, embarrassed, scared, tired. Name it as plainly as you can."],
+                ["What do you need?", "Something they could actually do. Not an apology."]];
+    function dwGet(){ try{ var d = JSON.parse(localStorage.getItem(DW_KEY) || "null"); if(d && Date.now() - (d.at || 0) > 864e5){ localStorage.removeItem(DW_KEY); return null; } return d; }catch(e){ return null; } }
+    function dwPut(d){ try{ localStorage.setItem(DW_KEY, JSON.stringify(d)); }catch(e){} }
+    function dwWipe(){ try{ localStorage.removeItem(DW_KEY); }catch(e){} }
+    function dwTalk(){ var k = state.talk; if(!k || k.cancelled) return null; var age = Date.now() - (Date.parse(k.at) || 0); if(k.doneAt){ if(Date.now() - Date.parse(k.doneAt) > 864e5) return null; } else if(age > 2 * 864e5) return null; return k; }
+    function dwSave(k){ k.u = new Date().toISOString(); state.talk = k; persist(); try{ dwCard(); }catch(e){} }
+    var dwOpenEl = null, dwTick = null;
+    function dwClose(){ clearInterval(dwTick); dwTick = null; if(dwOpenEl){ var x = dwOpenEl; dwOpenEl = null; x.classList.add("bye"); setTimeout(function(){ x.remove(); }, motionOff() ? 0 : 240); } }
+    function dwOpen(){
+      if(dwOpenEl) return;
+      var o = otherPerson(me()), on = esc(nm(o));
+      var d = dwGet() || {at: Date.now(), step: 0, a: ["", "", ""], l: ["", "", ""], coolEnd: 0};
+      var ov = mk("div", "dw"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Do we need to talk?");
+      document.body.appendChild(ov); dwOpenEl = ov; track("talk_opened");
+      function save(){ dwPut(d); }
+      function shell(inner, foot){
+        ov.innerHTML = '<div class="dw-top"><span class="dw-lock">' + icon("lock", 14) + '<span>Only on this phone</span></span><button type="button" class="dw-x" aria-label="Close">×</button></div>' +
+          '<div class="dw-body">' + inner + '</div><div class="dw-foot">' + foot + '</div>';
+        ov.querySelector(".dw-x").addEventListener("click", function(){ save(); dwClose(); });
+      }
+      function step(n){ d.step = n; save(); clearInterval(dwTick); dwTick = null; track("talk_step", {n: n}); draw(); }
+      function draw(){
+        var n = d.step;
+        if(n === 0){
+          shell((dwMark("dk-big") ? '<div class="dw-hd">' + dwMark("dk-big") + '<span class="dw-hq">need<br>to talk?</span></div><h1 class="dw-h2">This part is just for you.</h1>' : '<p class="dw-e">Do we need to talk?</p><h1>This part is just for you.</h1>') +
+            '<p class="dw-l">Nothing you write here is sent to ' + on + ' or saved anywhere but this phone. It deletes itself after a day.</p>' +
+            '<ol class="dw-plan"><li><b>Cool down</b><span>Twenty minutes, or less if you’re already calm.</span></li><li><b>Write it out</b><span>Three short questions, for your eyes only.</span></li><li><b>Find your first sentence</b><span>Then ask ' + on + ' to talk.</span></li></ol>',
+            '<button type="button" class="primary dw-n">Start</button>');
+          ov.querySelector(".dw-n").addEventListener("click", function(){ d.coolEnd = Date.now() + DW_COOL; step(1); });
+        } else if(n === 1){
+          shell('<p class="dw-e">Cool down</p><div class="dw-breath" aria-hidden="true"><i></i><span></span></div><h1 class="dw-time" aria-live="off"></h1>' +
+            '<p class="dw-l">Breathe in as the circle grows, out as it shrinks. Nothing useful gets said in the first ten minutes. You can close this and come back.</p>',
+            '<button type="button" class="ghost dw-n">I’m calm, carry on</button>');
+          var tm = ov.querySelector(".dw-time"), bt = ov.querySelector(".dw-n"), lab = ov.querySelector(".dw-breath span"), t0 = Date.now();
+          var upd = function(){
+            var left = Math.max(0, (d.coolEnd || 0) - Date.now()), mm = Math.floor(left / 60000), ss = Math.floor(left % 60000 / 1000);
+            tm.textContent = left ? mm + ":" + (ss < 10 ? "0" : "") + ss : "Ready when you are.";
+            lab.textContent = Math.floor((Date.now() - t0) / 5000) % 2 === 0 ? "In" : "Out";
+            if(!left){ bt.className = "primary dw-n"; bt.textContent = "Carry on"; }
+          };
+          upd(); dwTick = setInterval(upd, 1000);
+          bt.addEventListener("click", function(){ step(2); });
+        } else if(n >= 2 && n <= 4){
+          var q = DW_Q[n - 2];
+          shell('<p class="dw-e">' + (n - 1) + ' of 3 · private</p><h1>' + q[0] + '</h1><p class="dw-l">' + q[1] + '</p>' +
+            '<textarea class="dw-ta" rows="6" maxlength="1200" aria-label="' + q[0] + '" placeholder="Write as much or as little as you like."></textarea>',
+            '<button type="button" class="ghost dw-b">Back</button><button type="button" class="primary dw-n">Next</button>');
+          var ta = ov.querySelector(".dw-ta"); ta.value = d.a[n - 2] || "";
+          ta.addEventListener("input", function(){ d.a[n - 2] = ta.value; save(); });
+          ov.querySelector(".dw-b").addEventListener("click", function(){ step(n === 2 ? 1 : n - 1); });
+          ov.querySelector(".dw-n").addEventListener("click", function(){ step(n + 1); });
+          setTimeout(function(){ try{ ta.focus({preventScroll: true}); }catch(e){} }, 60);
+        } else if(n === 5){
+          shell('<p class="dw-e">Your first sentence</p><h1>Say it so it can be heard.</h1><p class="dw-l">One feeling, one moment, one need. No “you always”.</p>' +
+            '<div class="dw-line"><label><span>I felt</span><input type="text" maxlength="60" placeholder="left out"></label><label><span>when</span><input type="text" maxlength="120" placeholder="the plan changed without me"></label><label><span>What I need is</span><input type="text" maxlength="120" placeholder="to be asked first"></label></div>' +
+            '<label class="wk-tog dw-send"><input type="checkbox"><span class="wk-box" aria-hidden="true">' + tick("") + '</span><span>Send this sentence with my request <small>Off: you say it yourself. Your three answers are never sent either way.</small></span></label>',
+            '<button type="button" class="ghost dw-b">Back</button><button type="button" class="primary dw-n">Ask ' + on + ' to talk</button>');
+          var ins = ov.querySelectorAll(".dw-line input"), cb = ov.querySelector(".dw-send input");
+          [].forEach.call(ins, function(inp, i){ inp.value = d.l[i] || ""; inp.addEventListener("input", function(){ d.l[i] = inp.value; save(); }); });
+          ov.querySelector(".dw-b").addEventListener("click", function(){ step(4); });
+          ov.querySelector(".dw-n").addEventListener("click", function(){
+            var line = "";
+            if(cb.checked && d.l[0].trim() && d.l[1].trim()) line = "I felt " + d.l[0].trim() + " when " + d.l[1].trim() + "." + (d.l[2].trim() ? " What I need is " + d.l[2].trim() + "." : "");
+            var now = new Date().toISOString();
+            dwSave({id: "k" + Date.now().toString(36), by: me(), at: now, line: line || null, reply: {}, talked: {}});
+            track("talk_asked", {line: !!line}); buzz(10); step(6);
+          });
+        } else {
+          shell('<p class="dw-e">Asked</p><h1>' + on + ' will see one line.</h1><p class="dw-quote">“' + esc(nm(me())) + ' would like to talk when you’re ready.”</p>' +
+            '<p class="dw-l">Their answer shows on Today. What you wrote stays here until tomorrow, then it’s gone.</p>',
+            '<button type="button" class="ghost dw-del">Delete my notes now</button><button type="button" class="primary dw-n">Done</button>');
+          ov.querySelector(".dw-del").addEventListener("click", function(){ dwWipe(); d = {at: Date.now(), step: 0, a: ["", "", ""], l: ["", "", ""], coolEnd: 0}; track("talk_wiped"); try{ toast("Deleted from this phone."); }catch(e){} dwClose(); });
+          ov.querySelector(".dw-n").addEventListener("click", function(){ d.step = 0; save(); dwClose(); });
+        }
+      }
+      draw();
+    }
+    W245.talk = dwOpen;
+    function dwBonus(k){
+      var id = "talk-" + k.id; if((state.tasks || []).some(function(t){ return t && t.id === id; })) return;
+      var now = Date.now(), iso = new Date().toISOString();
+      state.tasks.push({id: id, title: "We talked", assignedTo: "both", difficulty: "medium", status: "done", createdMonth: todayISO().slice(0, 7), completedBy: k.by, completedAt: iso, completedDate: todayISO(),
+        awardedPoints: 20, awardedType: "together", locked: true, repeat: "none", listId: "list-todo", addedBy: k.by, createdAt: now, mtime: now, talk: true});
+    }
+    function dwCard(){
+      var over = document.getElementById("w2Over"); if(!over || !over.parentNode) return;
+      var el = document.getElementById("w248Talk"), k = dwTalk(), m = me(), o = otherPerson(m);
+      var shut = false; try{ shut = !!k && localStorage.getItem("us-w2-talk-shut") === k.id; }catch(e){}
+      if(!k || shut || !hasTwo()){ if(el) el.remove(); return; }
+      if(!el){ el = mk2("div", "card dwc"); el.id = "w248Talk"; }
+      if(el.parentNode !== over.parentNode) over.parentNode.insertBefore(el, over);
+      var mineAsk = k.by === m, rep = (k.reply || {})[mineAsk ? o : m], iT = !!(k.talked || {})[m], tT = !!(k.talked || {})[o], on = esc(nm(o));
+      if(iT && tT && !k.doneAt){ k.doneAt = new Date().toISOString(); dwBonus(k); dwSave(k); track("talk_done"); try{ W245.powerUp(); }catch(e){} try{ renderAll(); }catch(e){} return; }
+      var key = [k.id, k.u, iT, tT, !!rep].join("|"); if(el.getAttribute("data-k") === key) return; el.setAttribute("data-k", key);
+      var h = "", acts = "";
+      if(k.doneAt){
+        h = '<p class="dwc-e">You talked</p><h2>That’s the hard part done. +20 each.</h2><p class="dwc-s">One small thing to do together in the next day?</p>';
+        acts = '<div class="dwc-ch">' + ["A walk, phones away", "Dinner, just us", "Ten minutes on the couch"].map(function(x, i){ return '<button type="button" data-f="' + i + '">' + x + '</button>'; }).join("") + '</div><button type="button" class="dwc-x" data-a="shut">Not now</button>';
+      } else if(iT){
+        h = '<p class="dwc-e">When you’re ready</p><h2>Waiting for ' + on + ' to tap “We talked”.</h2>';
+      } else if(!mineAsk && !rep){
+        h = '<p class="dwc-e">When you’re ready</p><h2>' + on + ' would like to talk when you’re ready.</h2>' + (k.line ? '<p class="dwc-q">“' + esc(k.line) + '”</p>' : '');
+        acts = '<div class="dwc-a"><button type="button" class="primary" data-a="now">Now</button><button type="button" class="ghost" data-a="hour">Give me an hour</button></div>';
+      } else {
+        var when = ""; try{ if(rep && rep.r === "hour") when = new Date(Date.parse(rep.at) + 3600000).toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); }catch(e){}
+        h = '<p class="dwc-e">When you’re ready</p><h2>' + (mineAsk ? (rep ? (rep.r === "now" ? on + " is ready to talk now." : on + " needs an hour. Around " + esc(when) + ".") : "Asked. Waiting for " + on + ".")
+              : (rep.r === "now" ? "You said now. Go and find " + on + "." : "You asked for an hour. Around " + esc(when) + ".")) + '</h2>';
+        acts = '<div class="dwc-a"><button type="button" class="primary" data-a="talked">We talked</button>' + (mineAsk && !rep ? '<button type="button" class="ghost" data-a="cancel">Take it back</button>' : '') + '</div>';
+      }
+      el.innerHTML = h + acts;
+      [].forEach.call(el.querySelectorAll("[data-a]"), function(b){
+        b.addEventListener("click", function(){
+          var a = b.getAttribute("data-a"), cur = state.talk; if(!cur || cur.id !== k.id) return;
+          if(a === "now" || a === "hour"){ if(!cur.reply) cur.reply = {}; cur.reply[m] = {r: a, at: new Date().toISOString()}; track("talk_replied", {r: a}); dwSave(cur); }
+          else if(a === "talked"){ if(!cur.talked) cur.talked = {}; cur.talked[m] = new Date().toISOString(); track("talk_talked"); dwSave(cur); }
+          else if(a === "cancel"){ cur.cancelled = true; track("talk_cancelled"); dwSave(cur); }
+          else if(a === "shut"){ try{ localStorage.setItem("us-w2-talk-shut", k.id); }catch(e){} el.remove(); }
+          buzz(6);
+        });
+      });
+      [].forEach.call(el.querySelectorAll("[data-f]"), function(b){
+        b.addEventListener("click", function(){
+          var now = Date.now();
+          dupAllow[normT(b.textContent)] = now;
+          state.tasks.push({id: uid(), title: b.textContent, assignedTo: "both", difficulty: "easy", status: "open", createdMonth: todayISO().slice(0, 7), completedBy: null, completedAt: null, repeat: "none",
+            listId: "list-todo", addedBy: m, createdAt: now, mtime: now, dueDate: shiftISO(todayISO(), 1)});
+          try{ localStorage.setItem("us-w2-talk-shut", k.id); }catch(e){}
+          persist(); track("talk_followup"); try{ renderAll(); toast("Added for tomorrow, for both of you."); }catch(e){}
+        });
+      });
+    }
+    /* the two ways in */
+    try{
+      var _re248 = document.getElementById("rowEntry");
+      if(_re248) _re248.addEventListener("click", function(ev){ if(state.row) return; ev.stopImmediatePropagation(); ev.preventDefault(); dwOpen(); }, true);
+    }catch(e){}
+    function dwLink(){
+      var a = document.getElementById("arLink"); var host = a ? a.parentNode : null; if(!host || document.getElementById("w248TalkLink")) return;
+      var b = mk("button", "dw-link", "Do we need to talk?"); b.type = "button"; b.id = "w248TalkLink";
+      b.innerHTML = W245.dwMini(); b.setAttribute("aria-label", "Do we need to talk?");
+      b.addEventListener("click", dwOpen); host.insertBefore(b, a.nextSibling);
+    }
+
+    /* ---------- WHAT'S NEW: one card per change, once per phone per update ---------- */
+    var WN_KEY = "us-w2-wn-v1";
+    function wnCards(){
+      var o = nm(otherPerson(me()));
+      return [
+        {b: 250, k: "dowe", ico: "heart", t: "DO WE", s: "A private place to let it out, breathe, and look back later. Only you can read yours.", on: function(){ return dwOn(); }, go: function(){ jOpen("tour"); }},
+        {b: 248, k: "together", ico: "heart", t: "Together today", s: "Tap it when you’re in the same place and Today puts the things you do together first.", go: function(){ go248("today"); setTimeout(function(){ hl248(document.getElementById("wySwitch")); }, 350); }},
+        {b: 248, k: "race", ico: "trophy", t: "The race never pauses", s: "Your two scores always show side by side now, whatever kind of week it’s been.", go: function(){ go248("today"); setTimeout(function(){ hl248(document.getElementById("w240Score")); }, 350); }},
+        {b: 246, k: "undo", ico: "refresh", t: "Undo", s: "Ticked or handed over the wrong thing? Tap Undo in the next six seconds, or “Not done, put it back” the same day.", go: function(){ go248("tasks"); }},
+        {b: 245, k: "photo", ico: "camera", t: "Photos you reveal", s: o + "’s photo stays hidden until yours is in. Then rub it clear.", go: function(){ go248("today"); setTimeout(function(){ hl248(document.getElementById("duoRow")); }, 350); }},
+        {b: 244, k: "recap", ico: "play", t: "Your month, as a story", s: "On the 1st, watch the month back together. You can preview it any time.", go: function(){ rcPlay(parseInt(todayISO().slice(8, 10), 10) >= 20 ? todayISO().slice(0, 7) : rcPrevMk(), true); }},
+        {b: 245, k: "tickets", ico: "ticket", t: "Experiences are tickets", s: "Each one carries its date, place and price. Doing it tears the stub.", go: function(){ go248("tasks"); }},
+        {b: 245, k: "health", ico: "pulse", t: "Health is your choice", s: "Each of you decides whether your steps, calories and sleep show. The switch is in Settings.", go: null},
+        {b: 247, k: "dup", ico: "search", t: "No more doubles", s: "Add something that’s already on the list and WeDO tells you, however you added it.", go: null},
+        {b: 245, k: "openers", ico: "spark", t: "New ways in", s: "The opening changes each time, and now and then it shows an achievement or a memory.", go: null}
+      ];
+    }
+    var wnEl = null;
+    function wnShow(cards, manual){
+      if(wnEl || !cards.length) return;
+      var i = 0, ov = mk("div", "wn"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "What’s new");
+      ov.innerHTML = '<div class="wn-card"><div class="wn-top"><span class="wn-e">What’s new · Build ' + BUILD_NUM + '</span><button type="button" class="wn-x" aria-label="Close">×</button></div><div class="wn-body"></div>' +
+        '<div class="wn-dots"></div><div class="wn-foot"><button type="button" class="ghost wn-go">Show me</button><button type="button" class="primary wn-n">Next</button></div></div>';
+      document.body.appendChild(ov); wnEl = ov;
+      var body = ov.querySelector(".wn-body"), dots = ov.querySelector(".wn-dots"), goB = ov.querySelector(".wn-go"), nB = ov.querySelector(".wn-n");
+      function done(how){ if(!wnEl) return; wnEl = null; try{ localStorage.setItem(WN_KEY, String(BUILD_NUM)); }catch(e){} if(how) track(how, {build: BUILD_NUM, at: i + 1, of: cards.length}); ov.classList.add("bye"); setTimeout(function(){ ov.remove(); }, motionOff() ? 0 : 240); }
+      function draw(){
+        var c = cards[i];
+        var art = c.k === "dowe" && dwMark("dk-wn") ? '<div class="wn-mk">' + dwMark("dk-wn") + '</div>' : '<div class="wn-ico">' + icon(c.ico, 44) + '</div><h2>' + esc(c.t) + '</h2>';
+        body.innerHTML = art + '<p>' + esc(c.s) + '</p>';
+        body.classList.remove("in"); void body.offsetWidth; body.classList.add("in");
+        dots.innerHTML = cards.map(function(_, n){ return '<i class="' + (n === i ? "on" : "") + '"></i>'; }).join("");
+        goB.style.visibility = c.go ? "visible" : "hidden";
+        nB.textContent = i === cards.length - 1 ? "Done" : "Next";
+      }
+      nB.addEventListener("click", function(){ buzz(4); if(i === cards.length - 1) done("whatsnew_finished"); else { i++; draw(); } });
+      goB.addEventListener("click", function(){ var c = cards[i]; track("whatsnew_show_me", {k: c.k}); done(null); setTimeout(function(){ try{ c.go(); }catch(e){} }, 260); });
+      ov.querySelector(".wn-x").addEventListener("click", function(){ done("whatsnew_skipped"); });
+      ov.addEventListener("click", function(ev){ if(ev.target === ov) done("whatsnew_skipped"); });
+      ov.addEventListener("keydown", function(ev){ if(ev.key === "Escape") done("whatsnew_skipped"); });
+      track("whatsnew_shown", {build: BUILD_NUM, n: cards.length, manual: !!manual});
+      draw(); setTimeout(function(){ try{ nB.focus({preventScroll: true}); }catch(e){} }, 80);
+    }
+    W245.whatsNew = function(){ wnShow(wnCards().filter(function(c){ return !c.on || c.on(); }), true); };
+    function wnAuto(tries){
+      try{
+        var seen = parseInt(localStorage.getItem(WN_KEY) || "", 10) || 0;
+        if(seen >= BUILD_NUM) return;
+        var fr = (state.firstRun || {})[me()];
+        if(!deviceOwner() || !fr){ if((tries || 0) < 4) setTimeout(function(){ wnAuto((tries || 0) + 1); }, 4000); return; }
+        /* brand new here: everything is new, the first-run tour already covered it */
+        if(fr !== "existing" && !seen && Date.now() - (Date.parse(fr) || 0) < 2 * 864e5){ localStorage.setItem(WN_KEY, String(BUILD_NUM)); return; }
+        if(document.getElementById("splash") || document.querySelector(".fr, .rc, .dw, .modal-bg.show, .sheet-bg.show, .ob-bg.show, #onboard.show, .dd")){ if((tries || 0) < 8) setTimeout(function(){ wnAuto((tries || 0) + 1); }, 2500); return; }
+        var from = seen || 242, cards = wnCards().filter(function(c){ return c.b > from && (!c.on || c.on()); }).slice(0, 6);
+        if(!cards.length){ localStorage.setItem(WN_KEY, String(BUILD_NUM)); return; }
+        wnShow(cards, false);
+      }catch(e){}
+    }
+    function wnSettings(){
+      var w = document.querySelector(".tm-fb"); if(!w || document.getElementById("wnBtn")) return;
+      var b = mk("button", "ghost", icon("spark", 18) + "<span>What’s new in WeDO</span>"); b.type = "button"; b.id = "wnBtn";
+      b.addEventListener("click", function(){ W245.whatsNew(); }); w.appendChild(b);
+    }
+    function boot248(){ try{ quietCard(); dwCard(); dwLink(); wnSettings(); }catch(e){ try{ console.warn("w248", e); }catch(_){} } }
+
+    /* =====================================================================
+       BUILD 250 - DO WE: A PRIVATE JOURNAL
+       WE DO is the two of you getting things done. DO WE is one of you, working
+       on yourself: somewhere to let it out, breathe, and look back later.
+       Everything written here stays in this phone's own storage. It is never
+       put in the shared state and never sent with the usage counts.
+       Hidden until a couple has had a steady month and then starts to slip.
+       ===================================================================== */
+    var J_FEEL = ["Stressed", "Hurt", "Angry", "Sad", "Anxious", "Calm", "Grateful", "Proud"], J_HEAVY = 5;
+    function jKey(){ return "us-w2-dowe-" + me(); }
+    function jGet(){ try{ var d = JSON.parse(localStorage.getItem(jKey()) || "null"); return d && d.e ? d : {e: []}; }catch(e){ return {e: []}; } }
+    function jPut(d){ try{ d.e = d.e.slice(0, 600); localStorage.setItem(jKey(), JSON.stringify(d)); return true; }catch(e){ return false; } }
+    function jAdd(en){ var d = jGet(); en.id = "j" + Date.now().toString(36); en.at = Date.now(); d.e.unshift(en); return jPut(d); }
+    function lsG(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+    function lsS(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+    function soloCls(){ return me() === (((state.people || [])[0] || {}).id) ? "solo-a" : "solo-b"; }
+    function dwHeart(px){
+      try{
+        var src = document.querySelector("header svg.wm-head") || document.querySelector("svg.wm"), g = src && src.querySelector(".wm-r2 > g"); if(!g) return "";
+        var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "-6 -4 232 172"); s.setAttribute("fill", "none"); s.setAttribute("class", "dwmk-s"); s.setAttribute("aria-hidden", "true");
+        [].forEach.call(g.childNodes, function(n){ s.appendChild(n.cloneNode(true)); });
+        var w = document.createElement("span"); w.appendChild(s);
+        return '<span class="dwmk dk-heart ' + soloCls() + '" style="width:' + (px || 24) + 'px" aria-hidden="true">' + w.innerHTML + '</span>';
+      }catch(e){ return ""; }
+    }
+
+    /* ---------- when it appears ---------- */
+    function founders(){ var n = (state.people || []).map(function(p){ return String(p.name || "").trim().toLowerCase(); }); return n.indexOf("moody") >= 0 && n.indexOf("rae") >= 0; }
+    function dwOn(){
+      if(!deviceOwner()) return false;
+      var m = lsG("us-w2-dowe-on-" + me()); if(m === "1") return true; if(m === "0") return false;
+      return founders() || !!state.doweOpen;
+    }
+    function dwUnlockCheck(){
+      try{
+        if(state.doweOpen || !hasTwo()) return;
+        var P = state.people.slice(0, 2).map(function(p){ return p.id; }), t = todayISO();
+        var count = function(pid, days){ var n = 0; for(var i = 1; i <= days; i++){ if(activeOn(pid, shiftISO(t, -i))) n++; } return n; };
+        if(!state.doweReady){
+          if(count(P[0], 30) >= 20 && count(P[1], 30) >= 20){ state.doweReady = t; persist(); }
+          return;
+        }
+        if(daysBetweenISO(state.doweReady, t) < 7) return;
+        if(7 - count(P[0], 7) >= 3 || 7 - count(P[1], 7) >= 3){ state.doweOpen = new Date().toISOString(); persist(); track("dowe_unlocked"); }
+      }catch(e){}
+    }
+
+    /* ---------- tips: whose idea, in the app's own words; never a quotation ---------- */
+    var J_TIPS = {
+      gottman: ["John Gottman", "Give it twenty minutes.", "When you’re flooded, your body needs about twenty minutes to settle before you can really listen. Take them."],
+      siegel: ["Dan Siegel", "Name it to tame it.", "Putting one plain word on a feeling turns its volume down. Try finishing “I feel …” with a single word."],
+      penne: ["James Pennebaker", "Write without stopping.", "Fifteen minutes, no fixing, no rereading. His research found this kind of writing helps people work through hard things."],
+      rosen: ["Marshall Rosenberg", "Four parts, in order.", "What happened, what you felt, what you need, what you’re asking for. Keeping them separate is what lets the other person hear it."],
+      ground: ["A grounding exercise", "5, 4, 3, 2, 1.", "Five things you can see, four you can touch, three you can hear, two you can smell, one you can taste."]
+    };
+    function jTip(k){ var t = J_TIPS[k]; return '<div class="j-tip"><em>A tip · ' + t[0] + '</em><b>' + t[1] + '</b><p>' + t[2] + '</p></div>'; }
+
+    /* ---------- breathing ---------- */
+    var J_TECH = {
+      sigh: {n: "Long sigh", src: "1 to 5 min · Stanford study", s: "Two breaths in, one long breath out. The fastest way down.", how: "Two breaths in through your nose, one long breath out.", min: 2,
+             ph: [["Breathe in", 2, 0, .78], ["again", 1, .78, 1], ["Long breath out", 6, 1, 0]]},
+      box: {n: "Box breathing", src: "4 min · used by Navy SEALs", s: "In 4, hold 4, out 4, hold 4. Steady under pressure.", how: "In 4 · hold 4 · out 4 · hold 4", min: 4,
+            ph: [["Breathe in", 4, 0, 1], ["Hold", 4, 1, 1], ["Breathe out", 4, 1, 0], ["Hold", 4, 0, 0]]},
+      f78: {n: "4-7-8", src: "2 min · Dr Andrew Weil", s: "In 4, hold 7, out 8. For after an argument or before sleep.", how: "In 4 · hold 7 · out 8", min: 2,
+            ph: [["Breathe in", 4, 0, 1], ["Hold", 7, 1, 1], ["Breathe out", 8, 1, 0]]},
+      even: {n: "Slow and even", src: "5 min · resonance breathing", s: "Five and a half in, five and a half out. The gentlest.", how: "In for five and a half · out for five and a half", min: 5,
+             ph: [["Breathe in", 5.5, 0, 1], ["Breathe out", 5.5, 1, 0]]}
+    };
+    function jShape(k){
+      var g = '<svg class="j-sh" viewBox="0 0 58 58" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true">';
+      return g + (k === "sigh" ? '<circle cx="29" cy="29" r="9"/><circle cx="29" cy="29" r="17" opacity=".6"/><circle cx="29" cy="29" r="25" opacity=".3"/>'
+        : k === "box" ? '<rect x="8" y="8" width="42" height="42" rx="10"/><circle cx="50" cy="20" r="4" fill="currentColor" stroke="none"/>'
+        : k === "f78" ? '<path d="M29 6a23 23 0 1 1-20 12"/><path d="M29 16a13 13 0 1 1-11 6" opacity=".55"/>'
+        : '<path d="M4 32c8-16 14-16 22 0s14 16 28 0"/><path d="M4 42c8-12 14-12 22 0s14 12 28 0" opacity=".45"/>') + '</svg>';
+    }
+
+    /* ---------- the space itself ---------- */
+    var jEl = null, jRaf = 0;
+    function jClose(){ if(jRaf){ cancelAnimationFrame(jRaf); jRaf = 0; } if(jEl){ var x = jEl; jEl = null; x.classList.add("bye"); setTimeout(function(){ x.remove(); }, motionOff() ? 0 : 240); } try{ jSwitch(); }catch(e){} }
+    function jOpen(from, start){
+      if(jEl) return;
+      var ov = mk("div", "dw jn " + soloCls()); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "DO WE, your private journal");
+      document.body.appendChild(ov); jEl = ov; track("dowe_opened", {from: from || ""});
+      lsS("us-w2-dowe-nudge-miss", "0");
+      var o = otherPerson(me()), on = esc(nm(o)), draft = {text: "", feel: ""};
+      function shell(inner, foot, back){
+        if(jRaf){ cancelAnimationFrame(jRaf); jRaf = 0; }
+        ov.innerHTML = '<div class="dw-top"><span class="dw-lock">' + icon("lock", 14) + '<span>Only on this phone</span></span><button type="button" class="dw-x" aria-label="' + (back ? "Back" : "Close") + '">' + (back ? "‹" : "×") + '</button></div>' +
+          '<div class="dw-body">' + inner + '</div>' + (foot ? '<div class="dw-foot">' + foot + '</div>' : '');
+        ov.querySelector(".dw-x").addEventListener("click", function(){ if(back) back(); else jClose(); });
+        ov.querySelector(".dw-body").scrollTop = 0;
+      }
+      function when(ms){ try{ return new Date(ms).toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"}); }catch(e){ return ""; } }
+      function home(msg){
+        var d = jGet();
+        shell('<div class="j-hd">' + dwMark("dk-big") + '</div><p class="dw-l j-sub">Somewhere to let it out. Only you can read this.</p>' +
+          '<textarea class="dw-ta j-ta" rows="4" maxlength="4000" aria-label="What’s on your mind?" placeholder="What’s on your mind?"></textarea>' +
+          '<div class="j-chips" role="group" aria-label="How it feels (optional)">' + J_FEEL.map(function(f){ return '<button type="button" data-f="' + f + '">' + f + '</button>'; }).join("") + '</div>' +
+          '<div class="j-msg" role="status" aria-live="polite">' + (msg ? esc(msg) : "") + '</div>' +
+          '<div class="j-tools"><button type="button" data-t="breathe"><b>Breathe</b><small>Four ways to settle, 1 to 5 minutes</small></button><button type="button" data-t="work"><b>Work it through</b><small>Three questions for a hard moment</small></button></div>' +
+          (d.e.length ? '<p class="j-h">Looking back</p><div class="j-list">' + d.e.slice(0, 40).map(function(en){
+              var first = en.kind === "breath" ? (J_TECH[en.tech] ? J_TECH[en.tech].n : "Breathing") + ", " + en.min + " min" : String(en.text || "").split("\n")[0];
+              return '<button type="button" class="j-en" data-id="' + en.id + '"><span class="j-en-h"><b>' + esc(when(en.at)) + '</b>' + (en.feel ? '<i>' + esc(en.feel) + '</i>' : '') + (en.kind === "sunday" ? '<i class="q">Sunday</i>' : '') + '</span>' + (first ? '<span class="j-en-t">' + esc(first) + '</span>' : '') + '</button>';
+            }).join("") + '</div>' : jTip("penne")) +
+          '<button type="button" class="j-ask">Ask ' + on + ' to talk</button><p class="j-fine">General wellbeing, not treatment. If things feel too heavy, talk to someone you trust or a professional.</p>',
+          '<button type="button" class="primary j-save">Save</button>');
+        var ta = ov.querySelector(".j-ta"), msgEl = ov.querySelector(".j-msg");
+        ta.value = draft.text; ta.addEventListener("input", function(){ draft.text = ta.value; });
+        [].forEach.call(ov.querySelectorAll(".j-chips button"), function(b){
+          b.classList.toggle("on", draft.feel === b.getAttribute("data-f")); b.setAttribute("aria-pressed", draft.feel === b.getAttribute("data-f") ? "true" : "false");
+          b.addEventListener("click", function(){ var f = b.getAttribute("data-f"); draft.feel = draft.feel === f ? "" : f; buzz(4);
+            [].forEach.call(ov.querySelectorAll(".j-chips button"), function(x){ var onn = draft.feel === x.getAttribute("data-f"); x.classList.toggle("on", onn); x.setAttribute("aria-pressed", onn ? "true" : "false"); }); });
+        });
+        ov.querySelector(".j-save").addEventListener("click", function(){
+          var text = draft.text.trim();
+          if(!text && !draft.feel){ msgEl.textContent = "Write a line or pick a feeling first."; ta.focus(); return; }
+          if(!jAdd({kind: "note", text: text, feel: draft.feel || ""})){ msgEl.textContent = "Couldn’t save. This phone’s storage is full."; return; }
+          track("dowe_saved", {kind: "note", tagged: !!draft.feel}); buzz(8); draft = {text: "", feel: ""}; home("Saved. Only on this phone.");
+        });
+        ov.querySelector('[data-t="breathe"]').addEventListener("click", function(){ pick(); });
+        ov.querySelector('[data-t="work"]').addEventListener("click", function(){ work(0, ["", "", ""]); });
+        [].forEach.call(ov.querySelectorAll(".j-en"), function(b){ b.addEventListener("click", function(){ read(b.getAttribute("data-id")); }); });
+        ov.querySelector(".j-ask").addEventListener("click", function(){ ask(); });
+      }
+      function read(id){
+        var en = jGet().e.filter(function(x){ return x.id === id; })[0]; if(!en){ home(); return; }
+        var body = en.kind === "breath" ? (J_TECH[en.tech] ? J_TECH[en.tech].n : "Breathing") + ", " + en.min + " minutes." : en.text || "";
+        shell('<p class="dw-e">' + esc(when(en.at)) + (en.feel ? " · " + esc(en.feel) : "") + '</p><div class="j-read">' + esc(body).replace(/\n/g, "<br>") + '</div>',
+          '<button type="button" class="ghost j-del">Delete</button><button type="button" class="primary j-ok">Back</button>', function(){ home(); });
+        ov.querySelector(".j-ok").addEventListener("click", function(){ home(); });
+        var del = ov.querySelector(".j-del"), armed = false;
+        del.addEventListener("click", function(){ if(!armed){ armed = true; del.textContent = "Tap again to delete"; return; } var d = jGet(); d.e = d.e.filter(function(x){ return x.id !== id; }); jPut(d); track("dowe_deleted"); home("Deleted."); });
+      }
+      function work(n, a){
+        var q = DW_Q[n], tip = n === 0 ? "gottman" : n === 1 ? "siegel" : "rosen";
+        shell('<p class="dw-e">Work it through · ' + (n + 1) + ' of 3</p><h1>' + q[0] + '</h1><p class="dw-l">' + q[1] + '</p>' +
+          '<textarea class="dw-ta" rows="5" maxlength="1500" aria-label="' + q[0] + '" placeholder="Write as much or as little as you like."></textarea>' + jTip(tip),
+          '<button type="button" class="ghost j-b">Back</button><button type="button" class="primary j-n">' + (n === 2 ? "Save" : "Next") + '</button>', function(){ if(n === 0) home(); else work(n - 1, a); });
+        var ta = ov.querySelector(".dw-ta"); ta.value = a[n]; ta.addEventListener("input", function(){ a[n] = ta.value; });
+        ov.querySelector(".j-b").addEventListener("click", function(){ if(n === 0) home(); else work(n - 1, a); });
+        ov.querySelector(".j-n").addEventListener("click", function(){
+          if(n < 2){ work(n + 1, a); return; }
+          var text = DW_Q.map(function(x, i){ return a[i].trim() ? x[0] + "\n" + a[i].trim() : ""; }).filter(Boolean).join("\n\n");
+          if(text){ jAdd({kind: "work", text: text, feel: ""}); track("dowe_saved", {kind: "work", tagged: false}); }
+          home(text ? "Saved. Only on this phone." : "");
+        });
+      }
+      function pick(){
+        var hk = lsG("us-w2-dowe-health") === "1";
+        shell('<p class="dw-e">Breathe</p><h1>Pick how you want to settle.</h1><div class="j-techs">' + Object.keys(J_TECH).map(function(k){ var t = J_TECH[k];
+            return '<button type="button" class="j-tech" data-k="' + k + '">' + jShape(k) + '<span><em>' + t.src + '</em><b>' + t.n + '</b><small>' + t.s + '</small></span></button>'; }).join("") + '</div>' + jTip("ground") +
+          '<label class="wk-tog dw-send j-hk"><input type="checkbox"' + (hk ? " checked" : "") + '><span class="wk-box" aria-hidden="true">' + tick("") + '</span><span>Log to Apple Health as Mindful Minutes <small>Needs a Shortcut named “WeDO Mindful” with one action: Log Health Sample, Mindful Minutes, duration = Shortcut Input (minutes). Your phone hops to Shortcuts and back.</small></span></label>',
+          "", function(){ home(); });
+        [].forEach.call(ov.querySelectorAll(".j-tech"), function(b){ b.addEventListener("click", function(){ run(b.getAttribute("data-k")); }); });
+        ov.querySelector(".j-hk input").addEventListener("change", function(ev){ lsS("us-w2-dowe-health", ev.target.checked ? "1" : "0"); track("dowe_health_log", {on: ev.target.checked}); });
+      }
+      function run(k){
+        var T = J_TECH[k], total = T.min * 60, cyc = T.ph.reduce(function(s, p){ return s + p[1]; }, 0);
+        shell('<div class="j-stage"><canvas class="j-cv" width="640" height="640" aria-hidden="true"></canvas><div class="j-cue" aria-live="off"><span></span><b></b></div></div>' +
+          '<div class="j-meta"><b>' + T.n + '</b><p>' + T.how + '</p><div class="j-bar"><i></i></div></div>', '<button type="button" class="ghost j-end">End early</button>', function(){ pick(); });
+        var cv = ov.querySelector(".j-cv"), x = cv.getContext("2d"), lab = ov.querySelector(".j-cue span"), num = ov.querySelector(".j-cue b"), bar = ov.querySelector(".j-bar i");
+        var col = getComputedStyle(ov).getPropertyValue("--solo").trim() || "#A98BF2", t0 = performance.now(), lastLab = "", still = motionOff();
+        var N = 520, G = Math.PI * (3 - Math.sqrt(5)), pts = []; for(var i = 0; i < N; i++){ var yy = 1 - 2 * (i + .5) / N, rr0 = Math.sqrt(1 - yy * yy), aa = i * G; pts.push([rr0 * Math.cos(aa), yy, rr0 * Math.sin(aa)]); }
+        var ease = function(p){ return p * p * (3 - 2 * p); };
+        track("breath_started", {tech: k});
+        function finish(early){
+          if(jRaf){ cancelAnimationFrame(jRaf); jRaf = 0; }
+          var mins = Math.max(1, Math.round((performance.now() - t0) / 60000));
+          if(!early || (performance.now() - t0) > 45000){ jAdd({kind: "breath", tech: k, min: early ? mins : T.min}); track("breath_done", {tech: k, min: early ? mins : T.min, early: !!early}); }
+          if(early && (performance.now() - t0) <= 45000){ pick(); return; }
+          var m2 = early ? mins : T.min;
+          shell('<div class="j-done"><div class="j-done-h">' + dwHeart(84) + '</div><h1>' + m2 + (m2 === 1 ? " minute" : " minutes") + '. Well done.</h1><p class="dw-l">Notice how your shoulders feel now compared with before.</p></div>',
+            '<button type="button" class="ghost j-w">Write something down</button><button type="button" class="primary j-c">Done</button>');
+          ov.querySelector(".j-w").addEventListener("click", function(){ home(); }); ov.querySelector(".j-c").addEventListener("click", jClose);
+          if(lsG("us-w2-dowe-health") === "1"){ try{ location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("WeDO Mindful") + "&input=text&text=" + m2; }catch(e){} }
+        }
+        ov.querySelector(".j-end").addEventListener("click", function(){ finish(true); });
+        (function frame(now){
+          if(!jEl || !document.body.contains(cv)) return;
+          var el = (now - t0) / 1000; if(el >= total){ finish(false); return; }
+          var c = el % cyc, pi = 0, acc = 0; while(pi < T.ph.length - 1 && c >= acc + T.ph[pi][1]){ acc += T.ph[pi][1]; pi++; }
+          var ph = T.ph[pi], p = Math.min(1, (c - acc) / ph[1]), L = ph[2] + (ph[3] - ph[2]) * ease(p);
+          if(ph[0] !== lastLab){ lastLab = ph[0]; lab.textContent = ph[0]; buzz(ph[2] !== ph[3] ? 6 : 3); }
+          num.textContent = String(Math.max(1, Math.ceil(ph[1] - (c - acc))));
+          bar.style.width = (el / total * 100).toFixed(1) + "%";
+          x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, 640, 640); x.translate(320, 320);
+          if(k === "box"){
+            var S = 205, r = 44, per = [[-S, -S, S, -S], [S, -S, S, S], [S, S, -S, S], [-S, S, -S, -S]];
+            x.globalAlpha = .22; x.strokeStyle = "#F4EDE4"; x.lineWidth = 5; x.beginPath(); if(x.roundRect) x.roundRect(-S, -S, 2 * S, 2 * S, r); else x.rect(-S, -S, 2 * S, 2 * S); x.stroke();
+            x.globalAlpha = 1; x.strokeStyle = col; x.lineWidth = 9; x.lineCap = "round"; x.beginPath(); x.moveTo(-S, -S);
+            for(var s2 = 0; s2 < pi; s2++) x.lineTo(per[s2][2], per[s2][3]);
+            var sx = per[pi][0] + (per[pi][2] - per[pi][0]) * p, sy = per[pi][1] + (per[pi][3] - per[pi][1]) * p; x.lineTo(sx, sy); x.stroke();
+            x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 26; x.beginPath(); x.arc(sx, sy, 15, 0, 7); x.fill(); x.shadowBlur = 0;
+          } else {
+            var R = 150 + 100 * L, yaw = still ? .6 : el * .12, pit = .35, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pit), sp = Math.sin(pit);
+            x.globalAlpha = .16; x.strokeStyle = "#F4EDE4"; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 268, 0, 7); x.stroke();
+            x.fillStyle = col;
+            for(var q = 0; q < N; q++){ var P = pts[q], px = P[0] * cyw + P[2] * syw, pz = -P[0] * syw + P[2] * cyw, gy = P[1] * cp - pz * sp, gz = P[1] * sp + pz * cp, dp = (gz + 1) / 2;
+              x.globalAlpha = .14 + .86 * dp; x.beginPath(); x.arc(px * R, -gy * R, 1.1 + 3.4 * dp * (.7 + .3 * L), 0, 7); x.fill(); }
+          }
+          jRaf = requestAnimationFrame(frame);
+        })(t0);
+      }
+      function ask(){
+        shell('<p class="dw-e">Ask to talk</p><h1>' + on + ' will see one line.</h1><p class="dw-quote">“' + esc(nm(me())) + ' would like to talk when you’re ready.”</p><p class="dw-l">Nothing from your journal goes with it.</p>',
+          '<button type="button" class="ghost j-b">Not now</button><button type="button" class="primary j-n">Send it</button>', function(){ home(); });
+        ov.querySelector(".j-b").addEventListener("click", function(){ home(); });
+        ov.querySelector(".j-n").addEventListener("click", function(){ dwSave({id: "k" + Date.now().toString(36), by: me(), at: new Date().toISOString(), line: null, reply: {}, talked: {}}); track("talk_asked", {line: false}); buzz(10); home("Asked. Their answer will show on Today."); });
+      }
+      if(start === "breathe") pick(); else home();
+    }
+    /* everything that used to open the old flow opens the journal */
+    dwOpen = function(){ jOpen("link"); };
+    W245.talk = function(){ jOpen("link"); };
+    W245.dowe = jOpen;
+    dwLink = function(){ var x = document.getElementById("w248TalkLink"); if(x) x.remove(); };
+
+    /* ---------- the ways in ---------- */
+    /* 1. the door: your own heart, top of Today's list */
+    function jDoor(){
+      try{
+        var top = document.querySelector("#w2Over .w2-otop"), old = document.getElementById("jDoor");
+        if(!top || !dwOn()){ if(old) old.remove(); return; }
+        if(old && old.parentNode === top) return;
+        if(old) old.remove();
+        var b = mk("button", "j-door", dwHeart(24)); b.type = "button"; b.id = "jDoor"; b.setAttribute("aria-label", "DO WE, your private journal");
+        b.addEventListener("click", function(ev){ ev.stopPropagation(); jOpen("door"); });
+        var mv = top.querySelector(".m-view"); if(mv) top.insertBefore(b, mv); else top.appendChild(b);
+      }catch(e){}
+    }
+    try{
+      var _ch250 = window.__w240.chips;
+      window.__w240.chips = function(glass){ var r = _ch250.apply(this, arguments); jDoor(); return r; };
+    }catch(e){}
+    /* inside Notes: To them / Just me */
+    function jSwitch(){
+      var v = document.getElementById("view-notes"); if(!v) return;
+      var el = document.getElementById("jSw");
+      if(!dwOn()){ if(el) el.remove(); return; }
+      if(!el){
+        el = mk2("div", "j-sw"); el.id = "jSw"; el.setAttribute("role", "group"); el.setAttribute("aria-label", "Who these notes are for");
+        var sub = v.querySelector(".w2-sub"); if(sub && sub.parentNode === v) v.insertBefore(el, sub.nextSibling); else v.insertBefore(el, v.firstChild);
+      }
+      var key = otherPerson(me()) + soloCls(); if(el.getAttribute("data-k") === key) return; el.setAttribute("data-k", key);
+      el.innerHTML = '<button type="button" class="on" aria-pressed="true">To ' + esc(nm(otherPerson(me()))) + '</button><button type="button" class="j-me" aria-pressed="false">' + dwHeart(18) + '<span>Just me</span></button>';
+      el.querySelector(".j-me").addEventListener("click", function(){ jOpen("notes"); });
+    }
+    /* first time it unlocks: one card on Today */
+    function jIntro(){
+      var over = document.getElementById("w2Over"); if(!over || !over.parentNode) return false;
+      var el = document.getElementById("w250Intro"), k = "us-w2-dowe-intro-" + me();
+      if(!dwOn() || lsG(k) === "1" || jGet().e.length){ if(el) el.remove(); return false; }
+      if(!el){
+        el = mk2("div", "card dwc j-intro"); el.id = "w250Intro";
+        el.innerHTML = '<p class="dwc-e">Something for the harder weeks</p><div class="j-ih">' + dwMark("dk-wn") + '</div><p class="dwc-s">A private place to let it out, breathe, and look back later. Only you can read yours.</p>' +
+          '<div class="dwc-a"><button type="button" class="primary">Open DO WE</button><button type="button" class="ghost">Later</button></div>';
+        el.querySelector(".primary").addEventListener("click", function(){ lsS(k, "1"); el.remove(); jOpen("intro"); });
+        el.querySelector(".ghost").addEventListener("click", function(){ lsS(k, "1"); track("dowe_intro_later"); el.remove(); });
+      }
+      if(el.parentNode !== over.parentNode) over.parentNode.insertBefore(el, over);
+      return true;
+    }
+    /* 3. a nudge on a hard day: at most one a day, two a week; two dismissals in a row and it rests a fortnight */
+    function jNudgeKind(){
+      var m = me(), t = todayISO();
+      try{ var h = healthEff(m); if(h && h.date === t && h.sleepHours != null && h.sleepHours < 6) return ["sleep", "Short night.", "One slow breath before the day?", "breathe"]; }catch(e){}
+      try{
+        var fails = 0, late = 0;
+        (state.tasks || []).forEach(function(x){ if(!x) return; (x.fails || []).forEach(function(f){ if(f && f.by === m && String(f.at || "").slice(0, 10) === t) fails++; });
+          if(x.status === "open" && x.dueDate && x.dueDate < t && (x.assignedTo === m || x.assignedTo === "both") && !x.work) late++; });
+        if(fails >= 2 || late >= 8) return ["heavy", "Heavy week?", "Two minutes for yourself.", ""];
+      }catch(e){}
+      try{ var prev = window.__w2PrevSeen || 0; if(prev && Date.now() - prev > 3 * 864e5 && Date.now() - prev < 60 * 864e5 && !window.__w250BackUsed) return ["back", "Welcome back.", "Anything to put down first?", ""]; }catch(e){}
+      try{ var seen = ((state.seenAt || {})[otherPerson(m)]) || 0; if(seen && Date.now() - seen > 2 * 864e5 && !document.getElementById("w248Quiet")) return ["quiet", "It’s been quiet between you.", "Want to put down how that feels?", ""]; }catch(e){}
+      return null;
+    }
+    function jNudge(){
+      var over = document.getElementById("w2Over"); if(!over || !over.parentNode) return;
+      var el = document.getElementById("w250Nudge"), t = todayISO();
+      var st = {}; try{ st = JSON.parse(lsG("us-w2-dowe-nudge") || "{}"); }catch(e){}
+      var shown = (st.shown || []).filter(function(d){ return daysBetweenISO(d, t) < 7; });
+      var k = dwOn() && !document.getElementById("w250Intro") ? jNudgeKind() : null;
+      var already = shown.indexOf(t) >= 0, allowed = k && (already ? st.kind === k[0] && !st.closed : shown.length < 2) && !(st.mute && st.mute > t);
+      if(!allowed){ if(el) el.remove(); return; }
+      if(el && el.getAttribute("data-k") === k[0]) return;
+      if(!el){ el = mk2("div", "card dwc j-nudge"); el.id = "w250Nudge"; }
+      el.setAttribute("data-k", k[0]);
+      el.innerHTML = '<div class="j-nh">' + dwHeart(30) + '<span><b>' + k[1] + '</b> ' + k[2] + '</span></div><div class="dwc-a"><button type="button" class="primary">' + (k[3] === "breathe" ? "Breathe" : "Open DO WE") + '</button><button type="button" class="ghost">Not now</button></div>';
+      if(el.parentNode !== over.parentNode) over.parentNode.insertBefore(el, over);
+      if(!already){ shown.push(t); st.shown = shown; st.kind = k[0]; st.closed = false; lsS("us-w2-dowe-nudge", JSON.stringify(st)); track("dowe_nudge_shown", {k: k[0]}); }
+      el.querySelector(".primary").addEventListener("click", function(){ st.closed = true; st.miss = 0; lsS("us-w2-dowe-nudge", JSON.stringify(st)); if(k[0] === "back") window.__w250BackUsed = true; track("dowe_nudge_open", {k: k[0]}); el.remove(); jOpen("nudge", k[3]); });
+      el.querySelector(".ghost").addEventListener("click", function(){ st.closed = true; st.miss = (st.miss || 0) + 1; if(st.miss >= 2){ st.mute = shiftISO(t, 14); st.miss = 0; } lsS("us-w2-dowe-nudge", JSON.stringify(st)); if(k[0] === "back") window.__w250BackUsed = true; track("dowe_nudge_dismiss", {k: k[0]}); el.remove(); });
+    }
+    /* 2. the weekly ritual: one private question at the start of Sunday Reset */
+    W245.sundayFeel = function(body){
+      if(!dwOn()) return;
+      var wk = shiftISO(todayISO(), -((new Date().getDay() + 6) % 7)), key = "us-w2-dowe-sun-" + me(), got = lsG(key) || "", mine = got.indexOf(wk + "|") === 0 ? got.slice(wk.length + 1) : "";
+      var box = mk("div", "j-sun " + soloCls());
+      function draw(){
+        box.innerHTML = '<p class="j-sun-e">' + dwHeart(18) + '<span>Just for you</span></p><h3>How are you, really?</h3><div class="j-chips">' + J_FEEL.map(function(f){ return '<button type="button" data-f="' + f + '" class="' + (mine === f ? "on" : "") + '" aria-pressed="' + (mine === f ? "true" : "false") + '">' + f + '</button>'; }).join("") + '</div>' +
+          '<p class="j-sun-n">' + (mine ? (J_FEEL.indexOf(mine) < J_HEAVY ? 'Noted, privately. <button type="button" class="j-sun-go">Want to put it down?</button>' : "Noted, privately.") : esc(nm(otherPerson(me()))) + " doesn’t see this.") + '</p>';
+        [].forEach.call(box.querySelectorAll(".j-chips button"), function(b){ b.addEventListener("click", function(){
+          var f = b.getAttribute("data-f"); if(mine === f) return; var first = !mine; mine = f; lsS(key, wk + "|" + f);
+          if(first){ jAdd({kind: "sunday", text: "", feel: f}); track("sunday_feel"); } else { var d = jGet(), e0 = d.e.filter(function(x){ return x.kind === "sunday"; })[0]; if(e0){ e0.feel = f; jPut(d); } }
+          buzz(5); draw();
+        }); });
+        var goB = box.querySelector(".j-sun-go"); if(goB) goB.addEventListener("click", function(){ jOpen("sunday"); });
+      }
+      draw(); body.appendChild(box);
+    };
+    /* Settings: turn it on or off yourself */
+    function jSettings(){
+      var anchor = document.getElementById("hxPrefRow") || document.getElementById("healthLinkBtn"); if(!anchor || !anchor.parentNode || !deviceOwner()) return;
+      var row = document.getElementById("jPrefRow");
+      if(!row){
+        row = mk("label", "wk-tog hx-pref", '<input type="checkbox" id="jPref"><span class="wk-box" aria-hidden="true">' + tick("") + '</span><span>DO WE, a private journal <small>Somewhere to let it out and breathe. Only on this phone, only for you.</small></span>');
+        row.id = "jPrefRow"; anchor.parentNode.insertBefore(row, anchor);
+        row.querySelector("input").addEventListener("change", function(ev){ lsS("us-w2-dowe-on-" + me(), ev.target.checked ? "1" : "0"); track("dowe_toggle", {on: ev.target.checked}); try{ renderAll(); }catch(e){} });
+      }
+      row.querySelector("input").checked = dwOn();
+    }
+    function j250(){ try{ dwUnlockCheck(); jDoor(); jSwitch(); jSettings(); if(!jIntro()) jNudge(); dwLink(); }catch(e){ try{ console.warn("w250", e); }catch(_){} } }
+
     /* ---------- COUNTS: what gets used ---------- */
     var lastTab = null;
     function tabSeen(){ var t = R240.getAttribute("data-view") || "today"; if(t === lastTab) return; lastTab = t; try{ tabSlide(); }catch(e){} track("tab_view", {tab: t}); clearTimeout(thT); thT = setTimeout(threadLay, 60); }
@@ -33908,10 +34542,12 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       try{ missPlace(); }catch(e){}
       try{ dupWatch(); }catch(e){}
       try{ lockSweep(); }catch(e){}
+      try{ quietCard(); dwCard(); }catch(e){}
+      try{ j250(); }catch(e){}
       return r;
     };
     function boot(){ try{ scoreWrap(); applyOrder(); arrangeLink(); tellMoody(); workToggleAdd(); dupSetup(); hearts(); counts(); threadBuild(); tabSeen(); usage(); countLine(); rcCard(); rcYear(); rcSettings(); }catch(e){ try{ console.warn("w240 boot", e); }catch(_){} } try{ boot245(); }catch(e){ try{ console.warn("w240 boot", e); }catch(_){} } }
-    setTimeout(function(){ try{ scoreWrap(); renderAll(); }catch(e){} boot(); }, 350); setTimeout(boot, 1600); setTimeout(function(){ try{ openerSeen(); achPrep(); }catch(e){} try{ chimeWarm(); missPlace(); }catch(e){} }, 2600);
+    setTimeout(function(){ try{ scoreWrap(); renderAll(); }catch(e){} boot(); }, 350); setTimeout(boot, 1600); setTimeout(function(){ try{ openerSeen(); achPrep(); }catch(e){} try{ chimeWarm(); missPlace(); }catch(e){} try{ boot248(); }catch(e){} try{ j250(); }catch(e){} }, 2600); setTimeout(function(){ try{ wnAuto(0); }catch(e){} }, 4200);
     window.__wedoArrange = openArrange; window.__wedoWeek = showWeek;
   })();
 
@@ -34787,6 +35423,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function head(body, k, h, p){ body.appendChild(mk("div", "w2r-h", '<p class="w2r-eye">' + (k + 1) + ' of 5 · ' + STEPS[k] + '</p><h1>' + h + '</h1>' + (p ? '<p class="w2r-sub">' + p + '</p>' : ""))); }
 
     function recap(body){
+      try{ window.__w245.sundayFeel(body); }catch(e){}
       var s = weekStats(), A = nm("p1"), B = nm("p2");
       head(body, 0, s.total ? "Here’s your week." : "A quiet week.", s.best ? "Best day was " + dayName(s.best) + " with " + s.bestN + " done." : "This one’s a fresh start.");
       var c = mk("div", "w2r-recap");
@@ -37308,6 +37945,171 @@ main.pt-back, #w2Over .w2-shot.pt-back{ transition:transform .5s cubic-bezier(.2
 .un246.dup247 .un-t b{ white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:.875rem; }
 .hx-send{ display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:46px; margin-top:12px; }
 .un246.dup247{ width:min(92vw, 420px); border-radius:26px; } .un246 .un-t{ flex:1 1 auto; } .un246 button{ white-space:nowrap; }
+
+/* ===== BUILD 248 ===== */
+/* --- together switch (a row at the top of Today's list) --- */
+.wy{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; margin:2px 0 8px; padding:10px 12px; border-radius:18px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.07); color:inherit; text-align:left; cursor:pointer; font:inherit; }
+.wy:disabled{ cursor:default; opacity:1; }
+.wy-h{ flex:none; position:relative; width:34px; height:22px; }
+.wy-h i{ position:absolute; top:2px; width:18px; height:18px; border-radius:50%; border:2.5px solid #A98BF2; transition:left .35s cubic-bezier(.22,1,.36,1), transform .35s cubic-bezier(.22,1,.36,1); }
+.wy-h i:first-child{ left:0; } .wy-h i:last-child{ left:16px; border-color:#FF8466; }
+.wy.on .wy-h i:first-child{ left:5px; } .wy.on .wy-h i:last-child{ left:11px; }
+.wy-t{ flex:1; min-width:0; }
+.wy-t b{ display:block; font:700 .9375rem/1.2 var(--ui); }
+.wy-t small{ display:block; margin-top:2px; font:500 .75rem/1.3 var(--ui); opacity:.72; }
+.wy-sw{ flex:none; width:44px; height:26px; border-radius:999px; background:rgba(255,255,255,.2); position:relative; transition:background .25s ease; }
+.wy-sw i{ position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .3s cubic-bezier(.22,1,.36,1); box-shadow:0 1px 3px rgba(0,0,0,.3); }
+.wy.on .wy-sw{ background:linear-gradient(118deg,#7B4FD6,#F2684A); } .wy.on .wy-sw i{ transform:translateX(18px); }
+.wy:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+/* --- quiet nudge and talk card on Today --- */
+.qt248, .dwc{ padding:18px !important; border-radius:24px !important; }
+.qt-e, .dwc-e{ margin:0 0 6px; font:700 .6875rem/1.3 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.qt248 h2, .dwc h2{ margin:0; font:800 1.375rem/1.15 var(--display); letter-spacing:-.02em; }
+.qt-a, .dwc-a{ display:flex; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap; }
+.qt-a .primary, .dwc-a .primary{ flex:1 1 150px; min-height:48px; border-radius:999px; }
+.dwc-a .ghost{ flex:1 1 130px; min-height:48px; border-radius:999px; }
+.qt-x, .dwc-x{ min-height:44px; padding:0 8px; border:0; background:none; color:var(--muted); font:600 .875rem var(--ui); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.dwc-s{ margin:8px 0 0; font:500 .9375rem/1.4 var(--ui); color:var(--muted); }
+.dwc-q{ margin:10px 0 0; padding:12px 14px; border-radius:16px; background:rgba(128,128,128,.12); font:600 1rem/1.4 var(--ui); }
+.dwc-ch{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.dwc-ch button{ min-height:44px; padding:0 14px; border-radius:999px; border:1.5px solid rgba(128,128,128,.4); background:transparent; color:inherit; font:600 .875rem var(--ui); cursor:pointer; }
+.dw-link{ display:block; margin:6px auto 0; min-height:44px; padding:0 12px; border:0; background:none; color:var(--muted); font:600 .875rem var(--ui); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+/* --- the private space: always calm and dark --- */
+.dw{ position:fixed; inset:0; z-index:2147483000; display:flex; flex-direction:column; background:#17131A; color:#F4EDE4; font-family:var(--ui); animation:rcIn .3s cubic-bezier(.22,1,.36,1) both; overflow:hidden; }
+.dw::before{ content:""; position:absolute; inset:-20%; background:radial-gradient(50% 40% at 50% 10%, rgba(123,79,214,.28), transparent 70%), radial-gradient(45% 35% at 80% 95%, rgba(242,104,74,.16), transparent 70%); pointer-events:none; }
+.dw > *{ position:relative; }
+.dw.bye{ opacity:0; transition:opacity .22s ease; }
+.dw-top{ display:flex; align-items:center; justify-content:space-between; padding:calc(env(safe-area-inset-top) + 12px) 12px 0 20px; }
+.dw-lock{ display:inline-flex; align-items:center; gap:7px; font:700 .6875rem/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:rgba(244,237,228,.7); }
+.dw-x{ width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,.1); color:#F4EDE4; font:400 1.5rem/1 var(--ui); cursor:pointer; }
+.dw-body{ flex:1; min-height:0; overflow-y:auto; padding:22px 22px 8px; display:flex; flex-direction:column; }
+.dw-body > *{ flex:none; animation:rcUp .45s cubic-bezier(.22,1,.36,1) both; }
+.dw-e{ margin:0 0 10px; font:700 .6875rem/1.3 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:rgba(244,237,228,.62); }
+.dw h1{ margin:0; font:800 2.125rem/1.05 var(--display); letter-spacing:-.03em; color:#F4EDE4; }
+.dw-l{ margin:12px 0 0; font:500 1.0625rem/1.45 var(--ui); color:rgba(244,237,228,.8); }
+.dw-plan{ list-style:none; margin:22px 0 0; padding:0; counter-reset:dw; }
+.dw-plan li{ counter-increment:dw; position:relative; padding:14px 0 14px 46px; border-top:1px solid rgba(244,237,228,.14); }
+.dw-plan li::before{ content:counter(dw); position:absolute; left:0; top:14px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:rgba(255,255,255,.1); font:700 .8125rem var(--mono); }
+.dw-plan b{ display:block; font:700 1rem/1.2 var(--ui); } .dw-plan span{ display:block; margin-top:2px; font:500 .875rem/1.35 var(--ui); color:rgba(244,237,228,.7); }
+.dw-breath{ align-self:center; position:relative; width:190px; height:190px; margin:10px 0 18px; display:grid; place-items:center; }
+.dw-breath i{ position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle at 40% 35%, rgba(169,139,242,.75), rgba(123,79,214,.25) 60%, rgba(123,79,214,0) 72%); animation:dwBreath 10s ease-in-out infinite; }
+.dw-breath span{ position:relative; font:700 .875rem/1 var(--mono); letter-spacing:.2em; text-transform:uppercase; }
+@keyframes dwBreath{ 0%, 100%{ transform:scale(.55); opacity:.6; } 50%{ transform:scale(1); opacity:1; } }
+.dw-time{ text-align:center; font-variant-numeric:tabular-nums; }
+.dw-ta{ display:block; width:100%; box-sizing:border-box; margin-top:18px; padding:14px; border-radius:18px; border:1px solid rgba(244,237,228,.24) !important; background:rgba(0,0,0,.28) !important; color:#F4EDE4 !important; -webkit-text-fill-color:#F4EDE4; font:500 1.0625rem/1.45 var(--ui); resize:none; min-height:150px; box-shadow:none !important; }
+.dw-ta::placeholder, .dw-line input::placeholder{ color:rgba(244,237,228,.4) !important; -webkit-text-fill-color:rgba(244,237,228,.4); }
+.dw-ta:focus, .dw-line input:focus{ outline:2px solid #A98BF2; outline-offset:1px; }
+.dw-line{ margin-top:16px; display:flex; flex-direction:column; gap:10px; }
+.dw-line label{ display:block; } .dw-line span{ display:block; margin-bottom:5px; font:700 .9375rem var(--ui); }
+.dw-line input{ display:block; width:100%; box-sizing:border-box; height:50px; padding:0 14px; border-radius:14px; border:1px solid rgba(244,237,228,.24) !important; background:rgba(0,0,0,.28) !important; color:#F4EDE4 !important; -webkit-text-fill-color:#F4EDE4; font:600 1rem var(--ui); box-shadow:none !important; }
+.dw .dw-send{ margin-top:16px; color:#F4EDE4; }
+.dw .dw-send small{ color:rgba(244,237,228,.65); }
+.dw-quote{ margin:16px 0 0; padding:16px; border-radius:18px; background:rgba(255,255,255,.08); font:700 1.125rem/1.35 var(--display); }
+.dw-foot{ display:flex; gap:10px; padding:10px 20px calc(env(safe-area-inset-bottom) + 18px); }
+.dw-foot button{ flex:1; min-height:52px; border-radius:999px; font:700 1rem var(--ui); cursor:pointer; }
+.dw-foot .ghost{ border:1.5px solid rgba(244,237,228,.4) !important; background:transparent !important; color:#F4EDE4 !important; -webkit-text-fill-color:#F4EDE4; }
+/* --- what's new --- */
+.wn{ position:fixed; inset:0; z-index:2147483100; display:grid; place-items:end center; padding:16px 16px calc(env(safe-area-inset-bottom) + 16px); background:rgba(20,14,10,.55); animation:wnBg .25s ease both; }
+.wn.bye{ opacity:0; transition:opacity .22s ease; }
+.wn-card{ width:min(100%, 420px); border-radius:30px; padding:16px 18px 18px; background:var(--card, #FFF9E8); color:var(--text, #2B1D14); box-shadow:0 30px 60px -20px rgba(0,0,0,.6); animation:wnUp .4s cubic-bezier(.22,1,.36,1) both; }
+html:not([data-mode="light"]) .wn-card{ background:#29201A; color:#FFF3DC; }
+.wn-top{ display:flex; align-items:center; justify-content:space-between; }
+.wn-e{ font:700 .6875rem/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.wn-x{ width:44px; height:44px; margin-right:-8px; border-radius:50%; border:0; background:none; color:inherit; font:400 1.5rem/1 var(--ui); cursor:pointer; }
+.wn-body{ padding:6px 0 4px; min-height:214px; }
+.wn-body.in > *{ animation:rcUp .4s cubic-bezier(.22,1,.36,1) both; } .wn-body.in > h2{ animation-delay:.05s; } .wn-body.in > p{ animation-delay:.1s; }
+.wn-ico{ width:84px; height:84px; border-radius:26px; display:grid; place-items:center; color:#fff; background:linear-gradient(135deg,#7B4FD6,#F2684A); box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 16px 28px -14px rgba(123,79,214,.7); }
+.wn-body h2{ margin:16px 0 0; font:800 1.75rem/1.05 var(--display); letter-spacing:-.025em; }
+.wn-body p{ margin:8px 0 0; font:500 1.0625rem/1.4 var(--ui); color:var(--muted); }
+.wn-dots{ display:flex; gap:6px; margin:10px 0 14px; } .wn-dots i{ width:6px; height:6px; border-radius:50%; background:rgba(128,128,128,.35); transition:width .25s ease, background .25s ease; } .wn-dots i.on{ width:20px; border-radius:6px; background:currentColor; }
+.wn-foot{ display:flex; gap:10px; } .wn-foot button{ flex:1; min-height:50px; border-radius:999px; }
+.wn-hl{ outline:3px solid #A98BF2 !important; outline-offset:4px; border-radius:22px; animation:wnPulse 1.2s ease-in-out 2; }
+@keyframes wnBg{ from{ opacity:0; } } @keyframes wnUp{ from{ opacity:0; transform:translateY(30px); } }
+@keyframes wnPulse{ 0%, 100%{ outline-color:#A98BF2; } 50%{ outline-color:#FF8466; } }
+@media (prefers-reduced-motion:reduce){ .dw, .dw-body > *, .dw-breath i, .wn, .wn-card, .wn-body.in > *, .wn-hl{ animation:none !important; } }
+
+/* ===== BUILD 249: DO over WE ===== */
+.dwmk{ display:inline-block; flex:none; line-height:0; color:inherit; }
+.dwmk-s{ display:block; width:100%; height:auto; overflow:visible; }
+.dwmk .wm-i{ fill:currentColor !important; }
+.dwmk .wm-a{ fill:#7B4FD6 !important; opacity:1 !important; } .dwmk .wm-b{ fill:#F2684A !important; opacity:1 !important; }
+html:not([data-mode="light"]) .dwmk .wm-a, .dw .dwmk .wm-a{ fill:#A98BF2 !important; } html:not([data-mode="light"]) .dwmk .wm-b, .dw .dwmk .wm-b{ fill:#FF8466 !important; }
+.dwmk .wm-u{ display:none !important; }
+.dwmk .dr{ stroke-dasharray:none !important; stroke-dashoffset:0 !important; animation:none !important; }
+.dwmk .wm-r1, .dwmk .wm-r2{ animation:none !important; opacity:1 !important; }
+.dwmk .wm-c{ display:none; }
+.dwmk.tick .wm-c{ display:inline; fill:#7ED321 !important; opacity:1 !important; transform-box:fill-box; transform-origin:30% 70%; animation:b239pop .55s cubic-bezier(.2,1.5,.4,1) .35s both; }
+html:not([data-mode="light"]) .dwmk.tick .wm-c{ fill:#9BFF3D !important; }
+.dwmk.dk-big{ width:112px; } .dwmk.dk-card{ width:46px; } .dwmk.dk-mini{ width:26px; } .dwmk.dk-wn{ width:92px; }
+.dw-hd{ display:flex; align-items:flex-end; align-items:last baseline; gap:14px; margin:0 0 4px; color:#F4EDE4; }
+.dw-hq{ font:800 2.125rem/1 var(--display); letter-spacing:-.03em; }
+.dw h1.dw-h2{ font-size:1.5rem; margin-top:18px; }
+.dwc-hd{ display:flex; align-items:baseline; gap:9px; margin:0 0 10px; }
+.dwc-hd > span:last-child{ font:800 1.0625rem/1 var(--display); letter-spacing:-.02em; }
+.dw-link{ display:flex !important; align-items:baseline; justify-content:center; margin-top:14px; gap:6px; width:max-content; text-decoration:none; }
+.row-entry:not(.live){ display:flex; align-items:baseline; gap:6px; }
+.dw-link > span:last-child, .row-entry > span:last-child{ font-weight:700; line-height:1; }
+.wn-mk{ display:flex; align-items:flex-end; align-items:last baseline; gap:12px; margin:6px 0 2px; }
+.wn-mk > span:last-child{ font:800 1.75rem/1 var(--display); letter-spacing:-.025em; }
+@media (prefers-reduced-motion:reduce){ .dwmk.tick .wm-c{ animation:none !important; } }
+.sr249{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.dwmk{ vertical-align:baseline; }
+
+/* ===== BUILD 250: DO WE, a private journal ===== */
+.solo-a{ --solo:#A98BF2; } .solo-b{ --solo:#FF8466; }
+html[data-mode="light"] .solo-a{ --solo:#7B4FD6; } html[data-mode="light"] .solo-b{ --solo:#F2684A; }
+.dw.solo-a{ --solo:#A98BF2; } .dw.solo-b{ --solo:#FF8466; }
+html:root .dwmk.solo-a:not(#x) .wm-a, html:root .dwmk.solo-a:not(#x) .wm-b, html:root .dwmk.solo-b:not(#x) .wm-a, html:root .dwmk.solo-b:not(#x) .wm-b{ fill:var(--solo) !important; }
+html:root .dw:not(#x) .dwmk .wm-a, html:root .dw:not(#x) .dwmk .wm-b{ fill:var(--solo) !important; }
+.dwmk.dk-heart{ display:inline-block; }
+.row-entry:not(.live){ display:none !important; }
+.j-hd{ margin:0 0 4px; color:#F4EDE4; } .j-hd .dwmk{ width:124px; }
+.dw .j-sub{ margin-top:10px; }
+.dw .j-ta{ min-height:112px; margin-top:16px; }
+.j-chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.j-chips button{ min-height:40px; padding:0 14px; border-radius:999px; border:1.5px solid rgba(244,237,228,.28); background:transparent; color:#F4EDE4; font:600 .875rem var(--ui); cursor:pointer; }
+.j-chips button.on{ background:#F4EDE4; color:#17131A; border-color:#F4EDE4; }
+.j-msg{ min-height:20px; margin-top:10px; font:600 .875rem/1.3 var(--ui); color:var(--solo); }
+.j-tools{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; }
+.j-tools button{ text-align:left; padding:14px; border-radius:20px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); color:#F4EDE4; cursor:pointer; font:inherit; }
+.j-tools b{ display:block; font:700 1rem var(--ui); } .j-tools small{ display:block; margin-top:3px; font:500 .8125rem/1.3 var(--ui); color:rgba(244,237,228,.68); }
+.j-h{ margin:22px 0 4px; font:700 .6875rem/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:rgba(244,237,228,.6); }
+.j-en{ display:block; width:100%; text-align:left; padding:13px 0; border:0; border-top:1px solid rgba(244,237,228,.14); background:none; color:#F4EDE4; cursor:pointer; font:inherit; }
+.j-en-h{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; } .j-en-h b{ font:700 .9375rem var(--ui); }
+.j-en-h i{ font-style:normal; padding:3px 9px; border-radius:999px; background:color-mix(in srgb, var(--solo) 28%, transparent); font:700 .6875rem var(--mono); letter-spacing:.06em; text-transform:uppercase; } .j-en-h i.q{ background:rgba(255,255,255,.12); }
+.j-en-t{ display:block; margin-top:4px; font:500 .9375rem/1.35 var(--ui); color:rgba(244,237,228,.72); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.j-ask{ display:block; margin:18px auto 0; min-height:44px; padding:0 10px; border:0; background:none; color:rgba(244,237,228,.75); font:600 .875rem var(--ui); text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+.j-fine{ margin:6px 0 12px; text-align:center; font:500 .75rem/1.4 var(--ui); color:rgba(244,237,228,.5); }
+.j-read{ margin-top:6px; font:500 1.0625rem/1.5 var(--ui); color:#F4EDE4; overflow-wrap:anywhere; }
+.j-tip{ margin-top:16px; padding:16px 18px; border-radius:22px; background:#F4EDE4; color:#231B22; }
+.j-tip em{ font:700 .6875rem/1 var(--mono); font-style:normal; letter-spacing:.14em; text-transform:uppercase; color:#7B4FD6; }
+.j-tip b{ display:block; margin-top:8px; font:800 1.25rem/1.15 var(--display); } .j-tip p{ margin:6px 0 0; font:500 .9375rem/1.4 var(--ui); color:#4A3D46; }
+.j-techs{ display:flex; flex-direction:column; gap:10px; margin-top:14px; }
+.j-tech{ display:flex; align-items:center; gap:14px; text-align:left; padding:14px 16px; border-radius:22px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); color:#F4EDE4; cursor:pointer; font:inherit; }
+.j-sh{ flex:none; width:54px; height:54px; color:var(--solo); }
+.j-tech em{ display:block; font:700 .6875rem/1.2 var(--mono); font-style:normal; letter-spacing:.1em; text-transform:uppercase; color:var(--solo); }
+.j-tech b{ display:block; margin-top:3px; font:800 1.125rem var(--display); } .j-tech small{ display:block; margin-top:3px; font:500 .875rem/1.3 var(--ui); color:rgba(244,237,228,.7); }
+.dw .j-hk{ margin:16px 0 8px; }
+.j-stage{ flex:1 1 auto !important; min-height:300px; display:grid; place-items:center; position:relative; }
+.j-cv{ width:min(320px, 82vw); height:auto; aspect-ratio:1; }
+.j-cue{ position:absolute; text-align:center; pointer-events:none; padding:16px 22px; border-radius:50%; background:radial-gradient(closest-side, rgba(16,13,22,.92) 55%, rgba(16,13,22,0)); } .j-cue span{ display:block; font:700 .75rem/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:rgba(244,237,228,.75); } .j-cue b{ display:block; margin-top:6px; font:800 2.5rem/1 var(--display); font-variant-numeric:tabular-nums; }
+.j-meta{ text-align:center; padding-bottom:6px; } .j-meta b{ font:800 1.5rem var(--display); } .j-meta p{ margin:6px 0 0; font:500 .9375rem var(--ui); color:rgba(244,237,228,.7); }
+.j-bar{ height:4px; border-radius:4px; background:rgba(255,255,255,.15); margin:14px 40px 0; overflow:hidden; } .j-bar i{ display:block; height:100%; width:0; background:#F4EDE4; }
+.j-done{ margin:auto 0; text-align:center; } .j-done-h{ display:flex; justify-content:center; margin-bottom:18px; }
+/* the ways in */
+.j-door{ flex:none; width:44px; height:44px; margin:-8px 2px -8px 0; border:0; border-radius:50%; background:none; display:grid; place-items:center; cursor:pointer; }
+.j-door:focus-visible{ outline:2px solid #fff; outline-offset:-4px; }
+.j-sw{ display:flex; gap:4px; padding:4px; margin:10px 0 12px; border-radius:999px; background:rgba(128,128,128,.14); }
+.j-sw button{ flex:1; min-height:44px; border:0; border-radius:999px; background:none; color:inherit; font:700 .9375rem var(--ui); display:flex; align-items:center; justify-content:center; gap:8px; cursor:pointer; }
+.j-sw button.on{ background:var(--card, #fff); box-shadow:0 2px 8px -3px rgba(0,0,0,.3); }
+html:not([data-mode="light"]) .j-sw button.on{ background:rgba(255,255,255,.14); }
+.j-ih{ margin:2px 0 8px; line-height:0; }
+.j-nh{ display:flex; align-items:center; gap:12px; font:500 1.0625rem/1.3 var(--ui); } .j-nh b{ font-weight:800; }
+.j-sun{ margin:0 0 22px; padding:16px; border-radius:22px; border:1px solid rgba(128,128,128,.28); background:rgba(128,128,128,.08); }
+.j-sun-e{ display:flex; align-items:center; gap:8px; margin:0 0 6px; font:700 .6875rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.j-sun h3{ margin:0; font:800 1.375rem/1.1 var(--display); letter-spacing:-.02em; }
+.j-sun .j-chips button{ color:inherit; border-color:rgba(128,128,128,.4); } .j-sun .j-chips button.on{ background:var(--text); color:var(--bg); border-color:var(--text); }
+.j-sun-n{ margin:10px 0 0; font:500 .8125rem/1.4 var(--ui); color:var(--muted); } .j-sun-go{ border:0; background:none; padding:0; color:inherit; font:700 .8125rem var(--ui); text-decoration:underline; text-underline-offset:3px; cursor:pointer; min-height:28px; }
 
 
 
