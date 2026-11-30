@@ -9,7 +9,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<title>WeDO — Together, to get there</title>
+<title>WeDO — Do Stuff Together, To Get There</title>
 <!-- PWA install + push requirements: iOS only allows web push for a home-screen app that
      has a real manifest (display:standalone) — see WeDO-Notifications-Setup.md -->
 <link rel="manifest" href="manifest.json">
@@ -15155,6 +15155,12 @@ function buildLiquidLensLogo(root, config) {
       [L.healthPref, R.healthPref].forEach(function(o){ for(var k in (o || {})){ var v = o[k]; if(v && (!hpf[k] || String(v.at || "") > String(hpf[k].at || ""))) hpf[k] = v; } });
       if(Object.keys(hpf).length) m.healthPref = hpf;
       ["doweReady", "doweOpen"].forEach(function(k9){ var a9 = L[k9], b9 = R[k9]; if(a9 || b9) m[k9] = (a9 && b9) ? (String(a9) < String(b9) ? a9 : b9) : (a9 || b9); });
+      var ddL = L.dd, ddR = R.dd;
+      if(ddL || ddR){
+        if(!ddL || !ddR || ddL.mk !== ddR.mk) m.dd = (!ddR || (ddL && String(ddL.mk) >= String(ddR.mk))) ? ddL : ddR;
+        else{ m.dd = {mk: ddL.mk, p: {}}; var pa9 = ddL.p || {}, pb9 = ddR.p || {};
+          Object.keys(pa9).concat(Object.keys(pb9)).forEach(function(k9){ var x9 = pa9[k9], y9 = pb9[k9]; m.dd.p[k9] = (!y9 || (x9 && (+x9.u || 0) >= (+y9.u || 0))) ? x9 : y9; }); }
+      }
       var wyL = L.withYou, wyR = R.withYou;
       if(wyL || wyR) m.withYou = (!wyR || (wyL && String(wyL.at || "") >= String(wyR.at || ""))) ? wyL : wyR;
       var tkL = L.talk, tkR = R.talk;
@@ -16184,7 +16190,7 @@ function buildLiquidLensLogo(root, config) {
   function tourSteps(){
     var n2 = personName("p2");
     return [
-      {e:"💞", t:"Welcome to WeDO", x:"One app, one scoreboard, one rule: together, to get there."},
+      {e:"💞", t:"Welcome to WeDO", x:"One app, one scoreboard, one rule: do stuff together, to get there."},
       {e:"☀️", t:"Your morning minute", x:"That's the Today tab, and it's where the app opens. A greeting (" + n2 + ", expect a different dessert name every day), a quote, one considerate cue, and whatever the two of you are tracking today."},
       {e:"✅", t:"Do stuff", x:"The Tasks tab is the list, and nothing else. Four of them — Stuff, Trips, Experiences, Shopping. Tap the + to add anything. Checking things off earns points, and Together tasks pay you BOTH."},
       codesOn()
@@ -16312,7 +16318,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 251;
+  var BUILD_NUM = 254;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -30713,6 +30719,7 @@ function buildLiquidLensLogo(root, config) {
             body: "Use it or lose it. Cash it in under Us."};
         });
       });
+      try{ window.__w245.pushWant(out, at, ok); }catch(e){}
       return out;
     }
     function bookSync(){
@@ -31328,7 +31335,7 @@ function buildLiquidLensLogo(root, config) {
         rwCard.appendChild(mk("h2", "", "One reward this week")); rwCard.appendChild(go);
       }
       if(asked.length){
-        if(!theirs.length) rwCard.appendChild(mk("h2", "", "One reward this week"));
+        if(!theirs.length){ rwCard.style.display = "none"; return; }   /* asked: done, out of Updates */
         rwCard.appendChild(mk("p", "dn-sub", '<i class="w2-tick" aria-hidden="true"></i>' + escapeHtml("You asked for “" + asked[asked.length - 1].name + "”. It goes on the wheel when " + personName(o) + " approves it.")));
         return;
       }
@@ -33131,6 +33138,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         '<p class="rc-eye">What you got done</p><div class="rc-big"><span class="rc-count" data-to="' + d.total + '">0</span></div><h1 class="rc-h2">thing' + (d.total === 1 ? "" : "s") + ' crossed off.</h1>' +
         '<div class="rc-split"><div class="a"><b>' + d.per[A].done + '</b><span>' + esc(d.an) + '</span></div><div class="t"><b>' + d.bothDone + '</b><span>Together</span></div><div class="b"><b>' + d.per[B].done + '</b><span>' + esc(d.bn) + '</span></div></div>' +
         '<div class="rc-rows">' + bigRows.map(function(r){ return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join("") + '</div>'});
+      ch.push({key: "misses", tag: "Carry lighter", html:
+        '<p class="rc-eye">The honest part, briefly</p><h1 class="rc-h3">' + (d.miss.length ? "What to carry lighter." : "Nothing slipped.") + '</h1><p class="rc-lead">' + (d.miss.length ? "Nobody lands a whole month. One small thing to try for each." : "No missed photos, nothing late, no penalties. That almost never happens.") + '</p>' +
+        '<div class="rc-miss">' + d.miss.slice(0, 4).map(function(m, i){ return '<div style="--d:' + i + '"><b>' + esc(m.n) + '</b><span>' + esc(m.t) + '<small>' + esc(m.s) + '</small><u>' + icon("bulb", 15) + '<span>' + esc(m.tip) + '</span></u></span></div>'; }).join("") + '</div>'});
+      try{ var ddc = ddRecapDec(d); if(ddc) ch.splice(1, 0, ddc); }catch(e){}
       if(d.photos.length){
         var show = d.photos.slice(-12).reverse();
         ch.push({key: "photos", tag: "In photos", hint: "Tap a photo to open it", html:
@@ -33152,17 +33163,17 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           '<p class="rc-eye">' + d.words.length + ' answer' + (d.words.length === 1 ? "" : "s") + ' to each other</p><h1 class="rc-h3">In your words.</h1>' +
           '<div class="rc-quotes">' + pick.map(function(n, i){ return '<blockquote class="' + (n.fromId === A ? "a" : "b") + '" style="--d:' + i + '"><small>' + esc(n.q) + '</small><p>' + esc(String(n.text).slice(0, 180)) + '</p><cite>' + esc(nm(n.fromId)) + ' · ' + rcDate(String(n.date).slice(0, 10), {month: "short", day: "numeric"}) + '</cite></blockquote>'; }).join("") + '</div>'});
       }
-      ch.push({key: "misses", tag: "The misses", html:
-        '<p class="rc-eye">The honest part</p><h1 class="rc-h3">' + (d.miss.length ? "Not everything landed." : "Nothing slipped.") + '</h1><p class="rc-lead">' + (d.miss.length ? "One thing to try for each." : "No missed photos, nothing late, no penalties. That almost never happens.") + '</p>' +
-        '<div class="rc-miss">' + d.miss.slice(0, 4).map(function(m, i){ return '<div style="--d:' + i + '"><b>' + esc(m.n) + '</b><span>' + esc(m.t) + '<small>' + esc(m.s) + '</small><u>' + icon("bulb", 15) + '<span>' + esc(m.tip) + '</span></u></span></div>'; }).join("") + '</div>'});
       var hs = d.hearts[A] + d.hearts[B], th = d.thanks[A] + d.thanks[B];
       if(hs + th + fo > 0){
         ch.push({key: "each", tag: "For each other", html:
           '<p class="rc-eye">The part that isn’t tasks</p><h1 class="rc-h3">For each other.</h1>' +
-          '<div class="rc-duo"><div class="a"><b>' + esc(d.an) + '</b><p><i>' + d.per[A].forOther + '</i> done for ' + esc(d.bn) + '</p><p><i>' + d.hearts[A] + '</i> hearts sent</p><p><i>' + d.thanks[A] + '</i> thanks and props</p></div>' +
-          '<div class="b"><b>' + esc(d.bn) + '</b><p><i>' + d.per[B].forOther + '</i> done for ' + esc(d.an) + '</p><p><i>' + d.hearts[B] + '</i> hearts sent</p><p><i>' + d.thanks[B] + '</i> thanks and props</p></div></div>'});
+          '<div class="rc-duo">' + [[A, d.an, d.bn, "a"], [B, d.bn, d.an, "b"]].map(function(x){
+            var rows = [[d.per[x[0]].forOther, "done for " + esc(x[2])], [d.hearts[x[0]], "hearts sent"], [d.thanks[x[0]], "thanks and props"]].filter(function(r){ return r[0] > 0; });
+            return '<div class="' + x[3] + '"><b>' + esc(x[1]) + '</b>' + (rows.length ? rows.map(function(r){ return '<p><i>' + r[0] + '</i> ' + r[1] + '</p>'; }).join("") : '<p class="z">A quiet month here. December is a clean page.</p>') + '</div>';
+          }).join("") + '</div>'});
       }
       var nov = d.mk.slice(5) === "11";
+      try{ if(nov && ddMk()) ch.push({key: "next", tag: "The next chapter", html: ddRecapHtml(), after: function(el){ ddRecapWire(el, true); }}); }catch(e){}
       ch.push({key: "end", tag: "The end", hint: "Watch it again any time from Settings", html:
         '<div class="rc-end"><div class="rc-logo big">' + rcLogo() + '</div><p class="rc-sl"><i>Plan.</i> <i>Do.</i> <i>Grow.</i></p><p class="rc-tg">Together, to get there.</p>' +
         '<button type="button" class="primary rc-share">Share ' + d.name + '</button>' +
@@ -33204,6 +33215,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(!motionOff()) setTimeout(function(){ if(document.body.contains(grid)){ try{ if(!(d.ch.full && W245.powerUp())) chime(); }catch(e){} buzz(12); if(d.ch.full){ try{ var gr = grid.getBoundingClientRect(); W245.firework(gr.left + gr.width / 2, gr.top + gr.height / 2, 1.6); }catch(e){} } } }, Math.min(2400, 260 + n * 55));
     }
     function rcEnd(el, d){
+      try{ var yb = el.querySelector(".rc-year"), pp = ddP(me());
+        if(yb && d.mk.slice(5) === "11" && pp && pp.join){ yb.classList.add("rc-tease"); yb.innerHTML = '<p class="rc-eye">To be continued</p><p class="rc-tz">December’s story opens <b>January 1</b>.</p><p class="rc-lead">Your three, 31 days, and how the year ends.</p>'; } }catch(e){}
       var sh = el.querySelector(".rc-share");
       if(sh) sh.addEventListener("click", function(ev){ ev.stopPropagation(); track("recap_shared", {month: d.mk}); rcShare(d); });
       var sv = el.querySelector(".rc-ysave"), box = el.querySelector(".rc-year");
@@ -33961,7 +33974,11 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var c = src.cloneNode(true); c.setAttribute("class", "dwmk-s"); c.removeAttribute("style"); c.removeAttribute("id");
         var r1 = c.querySelector(".wm-r1"), r2 = c.querySelector(".wm-r2"); if(!r1 || !r2) return "";
         r1.setAttribute("transform", "translate(0,749.1)"); r2.setAttribute("transform", "translate(0,-749.1)");
-        return '<span class="dwmk ' + (cls || "") + (tickOn ? " tick" : "") + " " + soloCls() + '" aria-hidden="true">' + c.outerHTML + '</span><span class="sr249">Do we </span>';
+        /* DO ME: the W of WE turned over is the M; the heart stands as tall as the D */
+        try{ var w0 = r1.querySelector("path"); if(w0) w0.setAttribute("transform", "translate(0,-681) scale(1,-1)");
+             var hg = r2.querySelector("g"); if(hg) hg.setAttribute("transform", "translate(628.2,35.6) scale(4.633,4.633)");
+             c.setAttribute("viewBox", "7.75 -681 1600 1443.16"); }catch(e){}
+        return '<span class="dwmk ' + (cls || "") + (tickOn ? " tick" : "") + " " + soloCls() + '" aria-hidden="true">' + c.outerHTML + '</span><span class="sr249">Do me </span>';
       }catch(e){ return ""; }
     }
     W245.dwMini = function(){ var m = dwMark("dk-mini"); return m ? m + '<span>need to talk?</span>' : "Do we need to talk?"; };
@@ -34116,8 +34133,12 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
-        {b: 251, k: "kb", ico: "pencil", t: "Typing stays in view", s: "Sheets with a text box now lift above the keyboard, so you can see what you’re writing."},
-        {b: 250, k: "dowe", ico: "heart", t: "DO WE", s: "A private place to let it out, breathe, and look back later. Only you can read yours.", on: function(){ return dwOn(); }, go: function(){ jOpen("tour"); }},
+        {b: 254, k: "rc2", ico: "spark", t: "A better ending to your month", s: "The recap now runs warmer: the misses come early and short, and it ends on what’s next."},
+        {b: 253, k: "nx", ico: "spark", t: "The recap has a next chapter", s: "November’s story now ends by asking if you’re in for December."},
+        {b: 252, k: "dd", ico: "target", t: "Discipline December", s: "31 days, three goals each: body, life, future. One tick a day for each, on Today.", on: function(){ return !!ddMk(); }, go: function(){ go248("today"); }},
+        {b: 252, k: "nudges", ico: "clock", t: "A few more nudges", s: "A reminder when a task has sat for 30 days, ME TIME twice a week, and your open ticks in the evening."},
+        {b: 251, k: "kb", ico: "edit", t: "Typing stays in view", s: "Sheets with a text box now lift above the keyboard, so you can see what you’re writing."},
+        {b: 252, k: "dowe", ico: "heart", t: "DO ME", s: "DO WE is now DO ME: your own place to let it out, breathe, and look back later. Only you can read yours.", on: function(){ return dwOn(); }, go: function(){ jOpen("tour"); }},
         {b: 248, k: "together", ico: "heart", t: "Together today", s: "Tap it when you’re in the same place and Today puts the things you do together first.", go: function(){ go248("today"); setTimeout(function(){ hl248(document.getElementById("wySwitch")); }, 350); }},
         {b: 248, k: "race", ico: "trophy", t: "The race never pauses", s: "Your two scores always show side by side now, whatever kind of week it’s been.", go: function(){ go248("today"); setTimeout(function(){ hl248(document.getElementById("w240Score")); }, 350); }},
         {b: 246, k: "undo", ico: "refresh", t: "Undo", s: "Ticked or handed over the wrong thing? Tap Undo in the next six seconds, or “Not done, put it back” the same day.", go: function(){ go248("tasks"); }},
@@ -34258,13 +34279,13 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function jClose(){ if(jRaf){ cancelAnimationFrame(jRaf); jRaf = 0; } if(jEl){ var x = jEl; jEl = null; x.classList.add("bye"); setTimeout(function(){ x.remove(); }, motionOff() ? 0 : 240); } try{ jSwitch(); }catch(e){} }
     function jOpen(from, start){
       if(jEl) return;
-      var ov = mk("div", "dw jn " + soloCls()); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "DO WE, your private journal");
+      var ov = mk("div", "dw jn " + soloCls()); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "DO ME, your private space");
       document.body.appendChild(ov); jEl = ov; track("dowe_opened", {from: from || ""});
       lsS("us-w2-dowe-nudge-miss", "0");
       var o = otherPerson(me()), on = esc(nm(o)), draft = {text: "", feel: ""};
       function shell(inner, foot, back){
         if(jRaf){ cancelAnimationFrame(jRaf); jRaf = 0; }
-        ov.innerHTML = '<div class="dw-top"><span class="dw-lock">' + icon("lock", 14) + '<span>Only on this phone</span></span><button type="button" class="dw-x" aria-label="' + (back ? "Back" : "Close") + '">' + (back ? "‹" : "×") + '</button></div>' +
+        ov.innerHTML = '<div class="dw-top"><span class="dw-lock">' + icon("lock", 14) + '<span>Your words stay on this phone</span></span><button type="button" class="dw-x" aria-label="' + (back ? "Back" : "Close") + '">' + (back ? "‹" : "×") + '</button></div>' +
           '<div class="dw-body">' + inner + '</div>' + (foot ? '<div class="dw-foot">' + foot + '</div>' : '');
         ov.querySelector(".dw-x").addEventListener("click", function(){ if(back) back(); else jClose(); });
         ov.querySelector(".dw-body").scrollTop = 0;
@@ -34348,9 +34369,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           if(!early || (performance.now() - t0) > 45000){ jAdd({kind: "breath", tech: k, min: early ? mins : T.min}); track("breath_done", {tech: k, min: early ? mins : T.min, early: !!early}); }
           if(early && (performance.now() - t0) <= 45000){ pick(); return; }
           var m2 = early ? mins : T.min;
-          shell('<div class="j-done"><div class="j-done-h">' + dwHeart(84) + '</div><h1>' + m2 + (m2 === 1 ? " minute" : " minutes") + '. Well done.</h1><p class="dw-l">Notice how your shoulders feel now compared with before.</p></div>',
+          shell('<div class="j-done"><div class="j-done-h">' + dwHeart(84) + '</div><h1>' + m2 + (m2 === 1 ? " minute" : " minutes") + '. Well done.</h1><p class="dw-l">Notice how your shoulders feel now compared with before.</p>' + ((founders() || state.doweOpen) ? '<label class="j-hl j-tell"><input type="checkbox" id="jTellC"' + (jTellOn() ? " checked" : "") + '><span><b>Let ' + esc(nm(otherPerson(me()))) + ' know you took time to breathe</b><small>A day later, once a week at most. Never when, never why, never anything you wrote.</small></span></label>' : '') + '</div>',
             '<button type="button" class="ghost j-w">Write something down</button><button type="button" class="primary j-c">Done</button>');
-          ov.querySelector(".j-w").addEventListener("click", function(){ home(); }); ov.querySelector(".j-c").addEventListener("click", jClose);
+          ov.querySelector(".j-w").addEventListener("click", function(){ home(); }); ov.querySelector(".j-c").addEventListener("click", jClose); var tc = ov.querySelector("#jTellC"); if(tc) tc.addEventListener("change", function(){ lsS("us-w2-dowe-tell-" + me(), tc.checked ? "1" : "0"); track("breath_tell_toggle", {on: tc.checked}); if(tc.checked) jTell(); }); if(!early || (performance.now() - t0) > 45000) jTell();
           if(lsG("us-w2-dowe-health") === "1"){ try{ location.href = "shortcuts://run-shortcut?name=" + encodeURIComponent("WeDO Mindful") + "&input=text&text=" + m2; }catch(e){} }
         }
         ov.querySelector(".j-end").addEventListener("click", function(){ finish(true); });
@@ -34402,7 +34423,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(!top || !dwOn()){ if(old) old.remove(); return; }
         if(old && old.parentNode === top) return;
         if(old) old.remove();
-        var b = mk("button", "j-door", dwHeart(24)); b.type = "button"; b.id = "jDoor"; b.setAttribute("aria-label", "DO WE, your private journal");
+        var b = mk("button", "j-door", dwHeart(24)); b.type = "button"; b.id = "jDoor"; b.setAttribute("aria-label", "DO ME, your private space");
         b.addEventListener("click", function(ev){ ev.stopPropagation(); jOpen("door"); });
         var mv = top.querySelector(".m-view"); if(mv) top.insertBefore(b, mv); else top.appendChild(b);
       }catch(e){}
@@ -34432,7 +34453,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(!el){
         el = mk2("div", "card dwc j-intro"); el.id = "w250Intro";
         el.innerHTML = '<p class="dwc-e">Something for the harder weeks</p><div class="j-ih">' + dwMark("dk-wn") + '</div><p class="dwc-s">A private place to let it out, breathe, and look back later. Only you can read yours.</p>' +
-          '<div class="dwc-a"><button type="button" class="primary">Open DO WE</button><button type="button" class="ghost">Later</button></div>';
+          '<div class="dwc-a"><button type="button" class="primary">Open DO ME</button><button type="button" class="ghost">Later</button></div>';
         el.querySelector(".primary").addEventListener("click", function(){ lsS(k, "1"); el.remove(); jOpen("intro"); });
         el.querySelector(".ghost").addEventListener("click", function(){ lsS(k, "1"); track("dowe_intro_later"); el.remove(); });
       }
@@ -34492,13 +34513,13 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var anchor = document.getElementById("hxPrefRow") || document.getElementById("healthLinkBtn"); if(!anchor || !anchor.parentNode || !deviceOwner()) return;
       var row = document.getElementById("jPrefRow");
       if(!row){
-        row = mk("label", "wk-tog hx-pref", '<input type="checkbox" id="jPref"><span class="wk-box" aria-hidden="true">' + tick("") + '</span><span>DO WE, a private journal <small>Somewhere to let it out and breathe. Only on this phone, only for you.</small></span>');
+        row = mk("label", "wk-tog hx-pref", '<input type="checkbox" id="jPref"><span class="wk-box" aria-hidden="true">' + tick("") + '</span><span>DO ME, a private space <small>Somewhere to let it out and breathe. Your words stay on this phone.</small></span>');
         row.id = "jPrefRow"; anchor.parentNode.insertBefore(row, anchor);
         row.querySelector("input").addEventListener("change", function(ev){ lsS("us-w2-dowe-on-" + me(), ev.target.checked ? "1" : "0"); track("dowe_toggle", {on: ev.target.checked}); try{ renderAll(); }catch(e){} });
       }
       row.querySelector("input").checked = dwOn();
     }
-    function j250(){ try{ dwUnlockCheck(); jDoor(); jSwitch(); jSettings(); if(!jIntro()) jNudge(); dwLink(); }catch(e){ try{ console.warn("w250", e); }catch(_){} } }
+    function j250(){ try{ dwUnlockCheck(); jDoor(); jSwitch(); jSettings(); if(!jIntro()) jNudge(); dwLink(); }catch(e){ try{ console.warn("w250", e); }catch(_){} } try{ dd252(); }catch(e){} }
 
     /* =====================================================================
        BUILD 251 - THE KEYBOARD NO LONGER COVERS A SHEET
@@ -34530,6 +34551,240 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       document.addEventListener("focusin", kbSoon); document.addEventListener("focusout", kbSoon);
       window.__w245.kb = kbSoon;
     }catch(e){}
+
+    /* =====================================================================
+       BUILD 252 - DISCIPLINE DECEMBER, DO ME, AND A FEW MORE NUDGES
+       ===================================================================== */
+    /* --- fix: the thread did not hear about a song being added --- */
+    try{ var _rst252 = renderSongTicket; renderSongTicket = function(){ var r = _rst252.apply(this, arguments); try{ threadBuild(); }catch(e){} return r; }; }catch(e){}
+
+    /* ---------- Discipline December ---------- */
+    var DD_G = [["body", "Body"], ["life", "Life"], ["future", "Future"]];
+    var DD_IDEAS = {body: ["Move for 30 minutes", "Three workouts a week", "In bed by eleven"],
+                    life: ["First hour without my phone", "Read for 20 minutes", "One thing I’ve been putting off"],
+                    future: ["Learn something for 20 minutes", "Put money aside", "An hour on my own project"]};
+    function ddMk(){ var d = new Date(), y = d.getFullYear(), m = d.getMonth(); return (m === 11 || (m === 10 && d.getDate() >= 27)) ? y + "-12" : ""; }
+    function ddP(pid){ var s = state.dd, k = ddMk(); return (k && s && s.mk === k && s.p && s.p[pid]) || null; }
+    function ddW(fn){
+      var k = ddMk(), m = me(); if(!k || !m) return;
+      if(!state.dd || state.dd.mk !== k) state.dd = {mk: k, p: {}};
+      if(!state.dd.p) state.dd.p = {};
+      var p = state.dd.p[m] || (state.dd.p[m] = {}); fn(p); p.u = Date.now(); persist();
+    }
+    function ddStarted(){ var k = ddMk(); return !!k && todayISO() >= k + "-01"; }
+    function ddDay(){ return ddStarted() ? Math.min(31, parseInt(todayISO().slice(8), 10)) : 0; }
+    function ddTicks(p, iso){ var t = p && p.t && p.t[iso]; return [0, 1, 2].map(function(i){ return t && t[i] ? 1 : 0; }); }
+    function ddSum(a){ return a[0] + a[1] + a[2]; }
+    function ddFull(p){ var n = 0; if(p && p.t) Object.keys(p.t).forEach(function(d){ if(ddSum(ddTicks(p, d)) === 3) n++; }); return n; }
+    var ddEl = null;
+    function ddClose(){ if(ddEl){ var x = ddEl; ddEl = null; x.classList.add("bye"); setTimeout(function(){ x.remove(); }, motionOff() ? 0 : 220); try{ renderAll(); }catch(e){} } }
+    function ddSetup(cb){
+      if(ddEl) return; if(typeof cb !== "function") cb = null;
+      var p = ddP(me()) || {}, g = (p.g || ["", "", ""]).slice(), o = otherPerson(me());
+      var ov = mk("div", "dd-ov"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Pick your three goals");
+      ov.innerHTML = '<div class="dd-ot"><p class="dd-e"><span>Discipline December</span><i>Dec 1 – Dec 31</i></p><button type="button" class="dd-x" aria-label="Close">×</button></div>' +
+        '<div class="dd-ob"><h1 class="dd-h">Pick your three<b>.</b></h1><p class="dd-s">Small enough to do on a bad day. ' + esc(nm(o)) + ' can see them, and you tick each one daily.</p>' +
+        DD_G.map(function(d, i){
+          return '<div class="dd-f"><label for="ddG' + i + '">' + d[1] + '</label><input id="ddG' + i + '" type="text" maxlength="60" autocomplete="off" placeholder="' + esc(DD_IDEAS[d[0]][0]) + '" value="' + esc(g[i] || "") + '">' +
+            '<div class="dd-ideas">' + DD_IDEAS[d[0]].map(function(t){ return '<button type="button" data-i="' + i + '">' + esc(t) + '</button>'; }).join("") + '</div></div>';
+        }).join("") + '<p class="dd-msg" role="status"></p></div>' +
+        '<div class="dd-of"><button type="button" class="primary dd-go">' + (p.join ? "Save my three" : "Lock them in") + '</button></div>';
+      document.body.appendChild(ov); ddEl = ov;
+      requestAnimationFrame(function(){ ov.classList.add("in"); });
+      ov.querySelector(".dd-x").addEventListener("click", ddClose);
+      [].forEach.call(ov.querySelectorAll(".dd-ideas button"), function(b){ b.addEventListener("click", function(){ var inp = ov.querySelector("#ddG" + b.getAttribute("data-i")); inp.value = b.textContent; buzz(4); }); });
+      ov.querySelector(".dd-go").addEventListener("click", function(){
+        var v = [0, 1, 2].map(function(i){ return (ov.querySelector("#ddG" + i).value || "").trim(); });
+        if(v.some(function(x){ return !x; })){ ov.querySelector(".dd-msg").textContent = "Fill in all three. One line each is plenty."; return; }
+        var first = !p.join;
+        ddW(function(q){ q.g = v; if(!q.join) q.join = todayISO(); delete q.no; });
+        track(first ? "dd_joined" : "dd_goals_changed", {day: ddDay()}); buzz(10);
+        if(first){ try{ chime(); }catch(e){} try{ announce("joined Discipline December. 31 days, three goals"); }catch(e){} }
+        ddClose(); if(cb){ try{ cb(first); }catch(e){} }
+      });
+    }
+    function ddCard(){
+      var over = document.getElementById("w2Over"), el = document.getElementById("w252DD");
+      var k = ddMk(), m = me();
+      if(!over || !over.parentNode || !k || !m){ if(el) el.remove(); return; }
+      var p = ddP(m), o = otherPerson(m), q = ddP(o), today = todayISO();
+      if(p && p.no && !p.join){ if(el) el.remove(); return; }
+      if(!el){ el = mk("div", "card dd-card"); el.id = "w252DD"; }
+      var anchor = document.getElementById("w250Intro") || document.getElementById("w250Nudge") || over;
+      if(el.parentNode !== over.parentNode || el.nextSibling !== anchor) over.parentNode.insertBefore(el, anchor);
+      if(el.contains(document.activeElement) && /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+      var partnerIn = !!(q && q.join);
+      if(!p || !p.join){
+        el.className = "card dd-card dd-offer";
+        el.innerHTML = '<p class="dd-e"><span>Dec 1 – Dec 31</span><i>31 days</i></p><h2 class="dd-h">Discipline December<b>.</b></h2>' +
+          '<p class="dd-s">Three goals each: one for your body, one for your life, one for your future. One tick a day for each.' + (partnerIn ? ' <b>' + esc(nm(o)) + ' is in.</b>' : '') + '</p>' +
+          '<div class="dwc-a"><button type="button" class="primary">I’m in</button><button type="button" class="ghost">Not this month</button></div>';
+        el.querySelector(".primary").addEventListener("click", ddSetup);
+        el.querySelector(".ghost").addEventListener("click", function(){ ddW(function(x){ x.no = 1; }); track("dd_declined"); el.remove(); ddSettings(); });
+        if(lsG("us-w2-dd-fr") === "1"){ lsS("us-w2-dd-fr", "0"); setTimeout(ddSetup, 500); }
+        return;
+      }
+      var started = ddStarted(), mine = ddTicks(p, today), theirs = q && q.join ? ddTicks(q, today) : null;
+      var d1 = started && !(p.d1 && p.d1.date) && (today === k + "-01" || today === p.join);
+      var ph = (state.dailyPhotos || {})[m], photoIn = !!(ph && ph.date === today);
+      el.className = "card dd-card dd-live" + (ddSum(mine) === 3 ? " all" : "");
+      el.innerHTML = '<p class="dd-e"><span>Discipline December</span><i>' + (started ? "Day " + ddDay() + " of 31" : "Starts Dec 1") + '</i></p>' +
+        '<div class="dd-rows">' + DD_G.map(function(d, i){
+          return '<button type="button" class="dd-row' + (mine[i] ? " on" : "") + '" data-i="' + i + '" aria-pressed="' + (mine[i] ? "true" : "false") + '"' + (started ? "" : " disabled") + '>' +
+            '<span class="dd-box" aria-hidden="true"><i class="dd-fill"></i>' + tick("") + '</span><span class="dd-t"><small>' + d[1] + '</small>' + esc((p.g || [])[i] || "") + '</span></button>';
+        }).join("") + '</div>' +
+        (d1 ? '<div class="dd-d1"><b>Day one.</b><span>One line on where you’re starting. You’ll see it again on Dec 31, next to today’s photo. ' + esc(nm(o)) + ' can read it.</span>' +
+              '<textarea rows="2" maxlength="240" placeholder="Where I’m starting…" aria-label="Day one note"></textarea><div class="dd-d1a"><em>' + (photoIn ? "Today’s photo is in." : "Add today’s photo too.") + '</em><button type="button" class="primary">Save</button></div></div>' : '') +
+        '<p class="dd-p">' + (started
+            ? (theirs ? esc(nm(o)) + ': ' + ddSum(theirs) + ' of 3 today' : esc(nm(o)) + ' hasn’t joined yet') + ' · You: ' + ddFull(p) + (ddFull(p) === 1 ? " full day" : " full days")
+            : (partnerIn ? esc(nm(o)) + ' is in too.' : esc(nm(o)) + ' hasn’t joined yet.') + ' Ticks open on Dec 1.') +
+        ' <button type="button" class="dd-edit">Change my 3</button></p>';
+      el.querySelector(".dd-edit").addEventListener("click", ddSetup);
+      [].forEach.call(el.querySelectorAll(".dd-row"), function(b){ b.addEventListener("click", function(){
+        if(!ddStarted()) return;
+        var i = +b.getAttribute("data-i"), now = ddTicks(ddP(me()), todayISO()); now[i] = now[i] ? 0 : 1;
+        var allNow = ddSum(now) === 3, told = false;
+        ddW(function(x){ if(!x.t) x.t = {}; x.t[todayISO()] = now; if(allNow && !(x.all && x.all === todayISO())){ x.all = todayISO(); told = true; } });
+        track("dd_tick", {n: ddSum(now), on: !!now[i], day: ddDay()}); buzz(now[i] ? 10 : 4);
+        if(now[i]){ try{ chime(); }catch(e){} }
+        if(told){ try{ announce("kept all 3 today. Discipline December, day " + ddDay()); }catch(e){} try{ var fr9 = el.getBoundingClientRect(); W245.firework(fr9.left + fr9.width / 2, fr9.top + 90, 1.3); }catch(e){} }
+        ddCard();
+        var nb = document.querySelector('#w252DD .dd-row[data-i="' + i + '"]'); if(nb && now[i] && !motionOff()) nb.classList.add("pop");
+      }); });
+      if(d1){ el.querySelector(".dd-d1 .primary").addEventListener("click", function(){
+        var v = (el.querySelector(".dd-d1 textarea").value || "").trim(); if(!v) return;
+        ddW(function(x){ x.d1 = {note: v, date: todayISO()}; }); track("dd_dayone"); buzz(8); try{ document.activeElement.blur(); }catch(e){} ddCard();
+      }); }
+    }
+    /* December's own recap chapter */
+    function ddRecapDec(d){
+      var s = state.dd; if(!s || s.mk !== d.mk || d.mk.slice(5) !== "12" || !s.p) return null;
+      var ids = (state.people || []).slice(0, 2).map(function(p){ return p.id; }).filter(function(id){ return s.p[id] && s.p[id].join; }); if(!ids.length) return null;
+      var first = d.mk + "-01", total = 0;
+      var cols = ids.map(function(id, n){
+        var p = s.p[id], from = p.join > first ? p.join : first, days = Math.max(1, 31 - parseInt(from.slice(8), 10) + 1), per = [0, 0, 0], full = 0;
+        Object.keys(p.t || {}).forEach(function(day){ if(day.slice(0, 7) !== d.mk) return; var t = ddTicks(p, day); t.forEach(function(v, i){ per[i] += v; }); if(ddSum(t) === 3) full++; });
+        total += per[0] + per[1] + per[2];
+        var ph = (d.photos || []).filter(function(x){ return x.by === id; }), a = ph[0], z = ph.length > 1 ? ph[ph.length - 1] : null;
+        return '<div class="rc-ddp ' + (id === (state.people[0] || {}).id ? "a" : "b") + '" style="--d:' + n + '"><b>' + esc(nm(id)) + '</b><em>' + full + (full === 1 ? " full day" : " full days") + ' of ' + days + '</em>' +
+          DD_G.map(function(g, i){ return '<p><span><small>' + g[1] + '</small>' + esc((p.g || [])[i] || "") + '</span><i>' + per[i] + '<u>/' + days + '</u></i><s style="--w:' + Math.round(100 * per[i] / days) + '%"></s></p>'; }).join("") +
+          (p.d1 && p.d1.note ? '<blockquote><small>Day one</small>' + esc(p.d1.note) + '</blockquote>' : '') +
+          (a && z ? '<div class="rc-ddf"><span style="background-image:url(&quot;' + a.src + '&quot;)"><small>' + rcDate(a.day, {month: "short", day: "numeric"}) + '</small></span><span style="background-image:url(&quot;' + z.src + '&quot;)"><small>' + rcDate(z.day, {month: "short", day: "numeric"}) + '</small></span></div>' : '') + '</div>';
+      }).join("");
+      return {key: "dd", tag: "Discipline December", html: '<p class="rc-eye">The big one</p><div class="rc-big"><span class="rc-count" data-to="' + total + '">0</span></div><h1 class="rc-h2">tick' + (total === 1 ? "" : "s") + '. Discipline December.</h1><div class="rc-dd' + (ids.length === 1 ? " one" : "") + '">' + cols + '</div>'};
+    }
+    /* the recap's last page before The end: the next chapter */
+    function ddRecapHtml(){
+      var m = me(), o = otherPerson(m), p = ddP(m), q = ddP(o), inn = !!(p && p.join), g = (p && p.g) || [];
+      var hint = ["One for your body", "One for your life", "One for your future"];
+      return '<p class="rc-eye">The next chapter</p><h1 class="rc-h3 rc-nx-h">Ready to finish this year’s book <em>with a bang?</em></h1>' +
+        '<div class="rc-nx' + (inn ? " in" : "") + '"><p class="rc-nx-e"><span>Discipline December</span><i>Dec 1 – Dec 31</i></p>' +
+        '<ul class="rc-nx-l">' + DD_G.map(function(d, i){ return '<li style="--i:' + i + '"><b>' + d[1] + '</b><span>' + esc(inn ? (g[i] || "") : hint[i]) + '</span></li>'; }).join("") + '</ul>' +
+        (inn ? '<p class="rc-nx-in">' + tick("rc-dtk") + '<span>You’re in. ' + (q && q.join ? esc(nm(o)) + ' is in too.' : 'Waiting on ' + esc(nm(o)) + '.') + '</span></p>'
+             : '<button type="button" class="primary rc-nx-go">I’m in</button><p class="rc-nx-s">31 days. Three goals each. One tick a day' + (q && q.join ? '. <b>' + esc(nm(o)) + ' is in.</b>' : '.') + '</p>') + '</div>';
+    }
+    function ddRecapWire(el, first){
+      try{
+        var go = el.querySelector(".rc-nx-go"), box = el.querySelector(".rc-nx");
+        if(box) ["click", "pointerdown"].forEach(function(t){ box.addEventListener(t, function(ev){ ev.stopPropagation(); }); });
+        function bang(sc){ try{ var em = el.querySelector(".rc-nx-h em"); if(!em || motionOff()) return; var r = em.getBoundingClientRect(); W245.firework(r.left + r.width / 2, r.top + r.height / 2, sc || 1.2); buzz(10); }catch(e){} }
+        if(first) setTimeout(function(){ if(document.body.contains(el)) bang(1.2); }, 900);
+        if(go) go.addEventListener("click", function(ev){ ev.stopPropagation(); ddSetup(function(){
+          var host = box.parentNode; if(!host) return; host.innerHTML = ddRecapHtml(); ddRecapWire(host, false);
+          setTimeout(function(){ bang(1.7); try{ if(!W245.powerUp()) chime(); }catch(e){} }, 260);
+        }); });
+      }catch(e){}
+    }
+    function ddSettings(){
+      var anchor = document.getElementById("jPrefRow") || document.getElementById("hxPrefRow"); if(!anchor || !anchor.parentNode) return;
+      var b = document.getElementById("ddPrefBtn"), p = ddP(me()), want = !!ddMk() && !!(p && p.no && !p.join);
+      if(!want){ if(b) b.remove(); return; }
+      if(!b){ b = mk("button", "ghost", "Join Discipline December"); b.type = "button"; b.id = "ddPrefBtn"; b.style.cssText = "width:100%;margin:6px 0"; anchor.parentNode.insertBefore(b, anchor);
+        b.addEventListener("click", function(){ ddW(function(x){ delete x.no; }); go248("today"); try{ renderAll(); }catch(e){} setTimeout(ddSetup, 400); }); }
+    }
+    /* Sunday Reset: look back, adjust */
+    try{
+      var _sf252 = W245.sundayFeel;
+      W245.sundayFeel = function(body){
+        try{ _sf252.apply(this, arguments); }catch(e){}
+        try{
+          var p = ddP(me()); if(!p || !p.join || !ddStarted()) return;
+          var n = 0, poss = 0, i, d;
+          for(i = 0; i < 7; i++){ d = shiftISO(todayISO(), -i); if(d < p.join || d < ddMk() + "-01") continue; poss += 3; n += ddSum(ddTicks(p, d)); }
+          var box = mk("div", "dd-sun", '<p class="dd-e"><span>Discipline December</span><i>Day ' + ddDay() + ' of 31</i></p><h3>' + n + ' of ' + poss + ' ticks this week.</h3><p>Still the right three? Make one smaller before you drop it. <button type="button">Change my 3</button></p>');
+          box.querySelector("button").addEventListener("click", ddSetup); body.appendChild(box);
+        }catch(e){}
+      };
+    }catch(e){}
+    /* new couples: asked on the last first-run screen */
+    try{
+      var _ha252 = W245.healthAsk, _fw252 = W245.frWire;
+      W245.healthAsk = function(){
+        var h = ""; try{ h = _ha252.apply(this, arguments) || ""; }catch(e){}
+        if(!ddMk()) return h;
+        return h + '<div class="fr-hq fr-dd"><b>Discipline December</b><p>31 days, three goals each, one tick a day. Want in? You’ll pick your three on Today.</p>' +
+          '<div class="fr-hq-b"><button type="button" data-dd="1">I’m in</button><button type="button" data-dd="0">Not this month</button></div></div>';
+      };
+      W245.frWire = function(fr, d){
+        var r; try{ r = _fw252.apply(this, arguments); }catch(e){}
+        try{ [].forEach.call(fr.querySelectorAll("[data-dd]"), function(b){ if(b._dd) return; b._dd = 1; b.addEventListener("click", function(ev){
+          ev.stopPropagation(); var yes = b.getAttribute("data-dd") === "1";
+          [].forEach.call(fr.querySelectorAll("[data-dd]"), function(x){ x.classList.toggle("on", x === b); });
+          lsS("us-w2-dd-fr", yes ? "1" : "0"); if(!yes) ddW(function(x){ x.no = 1; }); else ddW(function(x){ delete x.no; });
+          track("dd_firstrun", {yes: yes});
+        }); }); }catch(e){}
+        return r;
+      };
+    }catch(e){}
+
+    /* ---------- pushes booked ahead for this phone's owner ---------- */
+    W245.pushWant = function(out, at, ok){
+      try{
+        var m = me(), today = todayISO(), now = Date.now(), dow = new Date().getDay();
+        /* Discipline December: ticks still open in the evening */
+        var p = ddP(m);
+        if(p && p.join && ddStarted()){
+          var left = 3 - ddSum(ddTicks(p, today)), a = at(20, 0);
+          if(left > 0 && ok(a)) out["dd-" + today] = {at: a, sig: String(left), title: "Discipline December · day " + ddDay(), body: left === 3 ? "Your three are still open for today." : left + (left === 1 ? " tick" : " ticks") + " left today."};
+        }
+        /* ME TIME: Wednesday and Saturday, only if you have not taken a breath in three days */
+        if(dwOn() && (dow === 3 || dow === 6)){
+          var recent = jGet().e.some(function(e){ return e.kind === "breath" && now - (Date.parse(e.at) || 0) < 3 * 864e5; }), b = at(15, 0);
+          if(!recent && ok(b)) out["metime-" + today] = {at: b, sig: "", title: "ME TIME", body: "Take a few minutes to breathe."};
+        }
+        /* a task that has sat for 30 days: one a week */
+        var wk = shiftISO(today, -((dow + 6) % 7)), st = (lsG("us-w2-stale") || "").split("|"), keep = st[0] === wk && +st[1] > now;
+        if(st[0] !== wk || keep){
+          var old = (state.tasks || []).filter(function(t){ return t && t.status === "open" && !t.trip && (t.assignedTo === m || t.assignedTo === "both") && +t.createdAt > 15e11 && now - (+t.createdAt) >= 30 * 864e5; })
+                      .sort(function(x, y){ return (+x.createdAt) - (+y.createdAt); })[0];
+          if(old){
+            var c = keep ? new Date(+st[1]) : at(12, 30);
+            if(!keep && !ok(c)){ c = new Date(c.getTime() + 864e5); }
+            if(shiftISO(today, 0) && c.getTime() - now < 8 * 864e5){
+              if(!keep) lsS("us-w2-stale", wk + "|" + c.getTime() + "|" + old.id);
+              var tid = keep ? st[2] : old.id, tt = (state.tasks || []).filter(function(t){ return t && t.id === tid && t.status === "open"; })[0];
+              if(tt){ var days = Math.floor((now - (+tt.createdAt)) / 864e5); out["stale-" + wk] = {at: c, sig: String(tid), title: "Still on your list", body: "“" + tt.title + "” has been on your list for " + days + " days… 🤔 Do it, move it or drop it."}; }
+            }
+          }
+        }
+      }catch(e){}
+    };
+    /* your partner hears, a day later and at most once a week, that you took time to breathe. Off until you say so. */
+    function jTellOn(){ return lsG("us-w2-dowe-tell-" + me()) === "1"; }
+    function jTell(){
+      try{
+        if(!jTellOn() || !pushConfigured() || !(founders() || state.doweOpen)) return;
+        var last = +(lsG("us-w2-dowe-told") || 0), now = Date.now(); if(now - last < 7 * 864e5) return;
+        var to = otherPerson(me()); if(!to) return;
+        var when = new Date(); when.setDate(when.getDate() + 1); when.setHours(10, 0, 0, 0);
+        lsS("us-w2-dowe-told", String(now));
+        osSend({app_id: state.onesignalAppId, include_aliases: {external_id: [to]}, target_channel: "push", headings: {en: "WeDO"},
+                contents: {en: nm(me()) + " took a few minutes to breathe this week. Want to try one?"}, send_after: when.toISOString()}).catch(function(){});
+        track("breath_told");
+      }catch(e){}
+    }
+    W245.jTell = jTell; W245.jTellOn = jTellOn;
+    function dd252(){ try{ ddCard(); ddSettings(); }catch(e){ try{ console.warn("w252", e); }catch(_){} } }
 
     /* ---------- COUNTS: what gets used ---------- */
     var lastTab = null;
@@ -38148,6 +38403,91 @@ html.kb-up .album-bg, html.kb-up .sheet-bg, html.kb-up .confirm-bg{ padding-bott
 html.kb-up .modal-bg{ padding-bottom:calc(var(--kb, 0px) + 12px) !important; box-sizing:border-box; }
 html.kb-up .album-bg .album-sheet, html.kb-up .sheet-bg .sheet{ max-height:calc(100vh - var(--kb, 0px) - 56px) !important; padding-bottom:14px !important; }
 html.kb-up .album-bg, html.kb-up .sheet-bg{ transition:padding-bottom .18s ease; }
+
+/* ===== BUILD 252: Discipline December, DO ME ===== */
+.dd-card{ position:relative; overflow:hidden; padding:18px 18px 16px !important; }
+.dd-e{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 10px; font:700 .6875rem/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.dd-e i{ font-style:normal; padding:6px 10px; border:1px solid currentColor; border-radius:999px; letter-spacing:.12em; white-space:nowrap; }
+.dd-h{ margin:0 0 8px; font:800 1.875rem/1.02 var(--display) !important; letter-spacing:-.02em; color:var(--text); }
+.dd-h b{ color:#F2684A; } html:not([data-mode="light"]) .dd-h b{ color:#FF8466; }
+.dd-s{ margin:0 0 14px; font:400 .9375rem/1.45 var(--ui); color:var(--muted); } .dd-s b{ color:var(--text); font-weight:700; }
+.dd-rows{ display:grid; gap:0; margin:2px 0 6px; }
+.dd-row{ display:flex; align-items:center; gap:14px; width:100%; min-height:60px; padding:10px 0; border:0; border-top:1px solid var(--border); background:none; color:var(--text); text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.dd-row:first-child{ border-top:0; } .dd-row[disabled]{ cursor:default; opacity:.75; }
+.dd-box{ position:relative; flex:none; width:34px; height:34px; border-radius:11px; overflow:hidden; box-shadow:inset 0 0 0 2px color-mix(in srgb, var(--text) 45%, transparent); }
+.dd-fill{ position:absolute; width:68px; height:68px; left:-60px; top:-60px; background:#7ED321; transform:rotate(45deg); transition:left .3s ease, top .3s ease; }
+html:not([data-mode="light"]) .dd-fill{ background:#9BFF3D; }
+.dd-row.on .dd-fill{ left:-17px; top:-17px; } .dd-row.on .dd-box{ box-shadow:none; }
+.dd-box svg{ position:absolute; inset:5px; width:24px; height:24px; opacity:0; transform:scale(.6); transition:opacity .15s ease .12s, transform .3s cubic-bezier(.2,1.5,.4,1) .12s; color:#16240a; }
+.dd-box svg *{ stroke:#16240a !important; } .dd-box svg [fill]:not([fill="none"]){ fill:#16240a !important; }
+.dd-row.on .dd-box svg{ opacity:1; transform:none; }
+.dd-row.pop .dd-box{ animation:b239pop .5s cubic-bezier(.2,1.5,.4,1) both; }
+.dd-t{ display:block; min-width:0; font:600 1.0625rem/1.25 var(--ui); } .dd-t small{ display:block; margin-bottom:2px; font:700 .6875rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.dd-row.on .dd-t{ color:var(--muted); }
+.dd-p{ margin:10px 0 0; font:400 .8125rem/1.5 var(--ui); color:var(--muted); }
+.dd-edit, .dd-sun button{ border:0; background:none; padding:0; margin-left:4px; color:var(--text); font:600 .8125rem var(--ui); text-decoration:underline; text-underline-offset:3px; cursor:pointer; min-height:28px; }
+.dd-d1{ margin:8px 0 4px; padding:14px; border-radius:16px; background:color-mix(in srgb, var(--text) 7%, transparent); display:grid; gap:8px; }
+.dd-d1 b{ font:800 1.0625rem var(--display); } .dd-d1 span{ font:400 .8125rem/1.45 var(--ui); color:var(--muted); }
+.dd-d1 textarea{ width:100%; box-sizing:border-box; padding:10px 12px; border-radius:12px; border:1px solid var(--border); background:var(--card); color:var(--text); font:400 1rem/1.4 var(--ui); resize:none; }
+.dd-d1a{ display:flex; align-items:center; justify-content:space-between; gap:10px; } .dd-d1a em{ font:400 .8125rem var(--ui); font-style:normal; color:var(--muted); } .dd-d1a .primary{ min-height:40px; padding:0 20px; }
+.dd-ov{ position:fixed; inset:0; z-index:9200; display:flex; flex-direction:column; background:var(--bg); color:var(--text); opacity:0; transform:translateY(16px); transition:opacity .22s ease, transform .28s cubic-bezier(.2,.8,.2,1); }
+.dd-ov.in{ opacity:1; transform:none; } .dd-ov.bye{ opacity:0; transform:translateY(16px); }
+.dd-ot{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:calc(env(safe-area-inset-top, 0px) + 16px) 20px 0; } .dd-ot .dd-e{ flex:1; margin:0; }
+.dd-x{ flex:none; width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:1.25rem; cursor:pointer; }
+.dd-ob{ flex:1; overflow-y:auto; padding:22px 20px 20px; -webkit-overflow-scrolling:touch; } .dd-ob .dd-h{ font-size:2.25rem !important; }
+.dd-f{ margin:18px 0 0; } .dd-f label{ display:block; margin-bottom:8px; font:700 .6875rem/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.dd-f input{ width:100%; box-sizing:border-box; min-height:52px; padding:0 14px; border-radius:14px; border:1px solid var(--border); background:var(--card) !important; color:var(--text) !important; -webkit-text-fill-color:var(--text); font:500 1.0625rem var(--ui); }
+.dd-ideas{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; } .dd-ideas button{ min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--border); background:none; color:var(--muted); font:500 .8125rem var(--ui); cursor:pointer; }
+.dd-msg{ min-height:20px; margin:14px 0 0; font:600 .875rem var(--ui); color:#F2684A; }
+.dd-of{ padding:12px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); } .dd-of .primary{ width:100%; min-height:54px; }
+html.kb-up .dd-ov{ padding-bottom:var(--kb, 0px); box-sizing:border-box; }
+.dd-sun{ margin:0 0 22px; padding:18px; border-radius:22px; border:1px solid var(--border); background:var(--card); } .dd-sun h3{ margin:0 0 6px; font:800 1.375rem/1.15 var(--display); } .dd-sun p:last-child{ margin:0; font:400 .9375rem/1.45 var(--ui); color:var(--muted); }
+.fr-dd{ margin-top:12px; }
+.j-tell{ display:flex; align-items:flex-start; gap:12px; margin:26px auto 0; max-width:340px; text-align:left; cursor:pointer; } .j-tell input{ flex:none; width:22px; height:22px; margin-top:2px; accent-color:var(--solo); }
+.j-tell b{ display:block; font:600 .9375rem/1.3 var(--ui); } .j-tell small{ display:block; margin-top:4px; font:400 .8125rem/1.4 var(--ui); color:rgba(244,237,228,.65); }
+@media (prefers-reduced-motion:reduce){ .dd-fill, .dd-box svg, .dd-ov{ transition:none; } .dd-row.pop .dd-box{ animation:none; } }
+
+/* ===== BUILD 253: the recap's next chapter ===== */
+.dd-ov{ z-index:2147483200; }
+.rc[data-ch="next"]::before{background:radial-gradient(55% 40% at 78% 18%,rgba(255,132,102,.5),transparent 70%),radial-gradient(50% 40% at 12% 80%,rgba(169,139,242,.5),transparent 70%)}
+.rc-nx-h{ margin-bottom:22px; } .rc-nx-h em{ font-style:normal; display:inline-block; background:linear-gradient(90deg,#A98BF2,#FF8466); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; animation:rcNxBang .7s cubic-bezier(.2,1.6,.4,1) .55s both; }
+@keyframes rcNxBang{ from{ transform:scale(.6) rotate(-4deg); opacity:0; } to{ transform:none; opacity:1; } }
+.rc-nx{ position:relative; z-index:2; margin-top:24px; padding:18px; border-radius:24px; background:rgba(0,0,0,.3); border:1px solid rgba(255,243,209,.22); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+.rc-nx-e{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 6px; font:700 .6875rem/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:rgba(255,243,209,.8); }
+.rc-nx-e i{ font-style:normal; padding:6px 10px; border:1px solid currentColor; border-radius:999px; white-space:nowrap; letter-spacing:.12em; }
+.rc-nx-l{ list-style:none; margin:0 0 14px; padding:0; }
+.rc-nx-l li{ display:flex; align-items:baseline; gap:14px; padding:13px 0; border-top:1px solid rgba(255,243,209,.16); animation:rcNxUp .5s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(.9s + var(--i) * .14s); }
+.rc-nx-l li:first-child{ border-top:0; }
+.rc-nx-l b{ flex:none; width:64px; font:700 .6875rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:#FF8466; }
+.rc-nx-l span{ font:600 1.125rem/1.25 var(--ui); color:#FFF3D1; }
+@keyframes rcNxUp{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:none; } }
+.rc-nx-go{ width:100%; min-height:54px; } .rc-nx-s{ margin:10px 0 0; text-align:center; font:400 .875rem/1.4 var(--ui); color:rgba(255,243,209,.75); } .rc-nx-s b{ color:#FFF3D1; }
+.rc-nx-in{ display:flex; align-items:center; gap:10px; margin:0; font:600 1rem/1.3 var(--ui); color:#FFF3D1; } .rc-nx-in svg{ width:26px; height:26px; flex:none; }
+@media (prefers-reduced-motion:reduce){ .rc-nx-h em, .rc-nx-l li{ animation:none; } }
+
+/* ===== BUILD 254: recap pass ===== */
+.rc-body.in .rc-split>div{animation:rcPop .5s cubic-bezier(.2,1.5,.4,1) both}
+.rc-body.in .rc-split>div:nth-child(1){animation-delay:.55s}.rc-body.in .rc-split>div:nth-child(2){animation-delay:.68s}.rc-body.in .rc-split>div:nth-child(3){animation-delay:.81s}
+.rc-body.in .rc-rows>div{animation:rcUp .45s cubic-bezier(.2,.8,.2,1) both}
+.rc-body.in .rc-rows>div:nth-child(1){animation-delay:1s}.rc-body.in .rc-rows>div:nth-child(2){animation-delay:1.1s}.rc-body.in .rc-rows>div:nth-child(3){animation-delay:1.2s}.rc-body.in .rc-rows>div:nth-child(4){animation-delay:1.3s}.rc-body.in .rc-rows>div:nth-child(n+5){animation-delay:1.4s}
+.rc-body.in .rc-duo>div{animation:rcUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:.3s}.rc-body.in .rc-duo>div+div{animation-delay:.45s}
+.rc-duo p.z{font-style:italic;color:rgba(255,243,209,.6)}
+.rc-tease{border-style:solid !important;text-align:center !important;background:rgba(0,0,0,.25)}
+.rc-tz{margin:6px 0 6px;font:800 1.5rem/1.15 var(--display);color:#FFF3D1}.rc-tz b{background:linear-gradient(90deg,#A98BF2,#FF8466);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.rc[data-ch="dd"]::before{background:radial-gradient(60% 45% at 50% 25%,rgba(126,211,33,.3),transparent 70%),radial-gradient(45% 35% at 90% 85%,rgba(255,132,102,.4),transparent 70%)}
+.rc-dd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.rc-dd.one{grid-template-columns:1fr}
+.rc-ddp{min-width:0;padding:14px 12px;border-radius:22px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14)}
+.rc-body.in .rc-ddp{animation:rcUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d) * 140ms + 500ms)}
+.rc-ddp>b{display:block;font:800 1.25rem/1.1 var(--display);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc-ddp.a>b{color:#A98BF2}.rc-ddp.b>b{color:#FF8466}
+.rc-ddp>em{display:block;margin:4px 0 6px;font:700 .6875rem/1.2 var(--mono);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,243,209,.7)}
+.rc-ddp p{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:0;padding:10px 0 12px;border-top:1px solid rgba(255,243,209,.14)}
+.rc-ddp p span{min-width:0;font:500 .8125rem/1.25 var(--ui);color:rgba(255,243,209,.85)}.rc-ddp p small{display:block;font:700 .625rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,243,209,.55);margin-bottom:3px}
+.rc-ddp p i{flex:none;font:800 1.375rem/1 var(--display);font-style:normal;color:#FFF3D1;font-variant-numeric:tabular-nums}.rc-ddp p u{text-decoration:none;font:600 .75rem var(--ui);color:rgba(255,243,209,.55)}
+.rc-ddp p s{position:absolute;left:0;bottom:4px;height:3px;width:var(--w);max-width:100%;border-radius:2px;background:#9BFF3D;text-decoration:none}
+.rc-body.in .rc-ddp p s{animation:rcGrow .8s cubic-bezier(.2,.8,.2,1) 1s both}@keyframes rcGrow{from{width:0}}
+.rc-ddp blockquote{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.28);font:500 .875rem/1.35 var(--ui);color:#FFF3D1}.rc-ddp blockquote small{display:block;font:700 .625rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,243,209,.55);margin-bottom:5px}
+.rc-ddf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.rc-ddf span{position:relative;aspect-ratio:4/5;border-radius:12px;background:#333 center/cover}.rc-ddf small{position:absolute;left:6px;bottom:6px;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,.6);font:700 .625rem/1 var(--mono);color:#FFF3D1;letter-spacing:.06em;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.rc-body.in .rc-split>div,.rc-body.in .rc-rows>div,.rc-body.in .rc-duo>div,.rc-body.in .rc-ddp,.rc-body.in .rc-ddp p s{animation:none}}
 
 
 
