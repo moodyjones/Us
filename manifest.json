@@ -1,7 +1,7 @@
 {
   "name": "WeDO",
   "short_name": "WeDO",
-  "description": "Do stuff together, to get there.",
+  "description": "Together, to get there.",
   "start_url": "./index.html",
   "id": "./index.html",
   "display": "standalone",
