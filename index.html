@@ -16318,7 +16318,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 254;
+  var BUILD_NUM = 255;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34133,6 +34133,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 255, k: "ddall", ico: "target", t: "All of them", s: "Discipline December can now be the full fifteen, each on its own rhythm. Switch off any you don’t want.", on: function(){ var pp = ddP(me()); return founders() && !!ddMk() && !!(pp && pp.join); }, go: function(){ go248("today"); setTimeout(ddSetup, 400); }},
         {b: 254, k: "rc2", ico: "spark", t: "A better ending to your month", s: "The recap now runs warmer: the misses come early and short, and it ends on what’s next."},
         {b: 253, k: "nx", ico: "spark", t: "The recap has a next chapter", s: "November’s story now ends by asking if you’re in for December."},
         {b: 252, k: "dd", ico: "target", t: "Discipline December", s: "31 days, three goals each: body, life, future. One tick a day for each, on Today.", on: function(){ return !!ddMk(); }, go: function(){ go248("today"); }},
@@ -34575,32 +34576,122 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function ddDay(){ return ddStarted() ? Math.min(31, parseInt(todayISO().slice(8), 10)) : 0; }
     function ddTicks(p, iso){ var t = p && p.t && p.t[iso]; return [0, 1, 2].map(function(i){ return t && t[i] ? 1 : 0; }); }
     function ddSum(a){ return a[0] + a[1] + a[2]; }
-    function ddFull(p){ var n = 0; if(p && p.t) Object.keys(p.t).forEach(function(d){ if(ddSum(ddTicks(p, d)) === 3) n++; }); return n; }
+    /* BUILD 255 - "All of them": the 15, each with its own rhythm, any of them switchable off */
+    var DD_ALL = [
+      ["body", "Move every day", "Walk, stretch, lift, anything.", "d"],
+      ["body", "Train three times this week", "", "w3"],
+      ["body", "Eat like you care how you feel", "Real food, more protein.", "d"],
+      ["body", "Write your three big goals for the month", "", "o"],
+      ["body", "Give less time to people who drain you", "", "d"],
+      ["life", "Clean up your feed", "Follow people who make you think bigger.", "w1"],
+      ["life", "Learn something for 20 minutes", "A skill, a book, a course.", "d"],
+      ["life", "Say no when you mean no", "", "d"],
+      ["life", "Do the thing you keep putting off", "", "d"],
+      ["life", "Keep the promises you make to yourself", "", "d"],
+      ["future", "Sunday reset", "Look back, adjust, keep going.", "sun"],
+      ["future", "Clear out one thing that doesn’t fit", "A habit, clutter, an excuse.", "w1"],
+      ["future", "Swap an hour of scrolling", "For something that builds you.", "d"],
+      ["future", "Do something uncomfortable on purpose", "", "w1"],
+      ["future", "Day one photo and note", "Compared on Dec 31.", "d1"]
+    ];
+    var DD_RH = {d: "Daily", w3: "3 a week", w1: "Once a week", sun: "Sundays", o: "Once", d1: "Day one"};
+    function ddIsAll(p){ return !!(p && p.mode === "all"); }
+    function ddOnI(p, i){ return !(p && p.off && p.off[i]); }
+    function ddWk(iso){ var dw = new Date(iso + "T12:00:00").getDay(); return shiftISO(iso, -((dw + 6) % 7)); }
+    function ddAT(p, iso, i){ return !!(p && p.a && p.a[iso] && p.a[iso][i]); }
+    function ddWkN(p, iso, i, incl){ var ws = ddWk(iso), n = 0, k, d; for(k = 0; k < 7; k++){ d = shiftISO(ws, k); if(d > iso || (!incl && d === iso)) break; if(ddAT(p, d, i)) n++; } return n; }
+    function ddEver(p, iso, i){ var a = (p && p.a) || {}; return Object.keys(a).some(function(d){ return d < iso && a[d] && a[d][i]; }); }
+    function ddItem(p, iso, i){
+      if(!ddOnI(p, i)) return null;
+      var r = DD_ALL[i][3], t = ddAT(p, iso, i);
+      if(r === "d1"){ return (!p.d1 || p.d1.date === iso) ? {done: !!(p.d1 && p.d1.date === iso)} : null; }
+      if(r === "d") return {done: t};
+      if(r === "w3") return ddWkN(p, iso, i, false) < 3 ? {done: t, wk: ddWkN(p, iso, i, true)} : null;
+      if(r === "w1") return ddWkN(p, iso, i, false) < 1 ? {done: t} : null;
+      if(r === "sun") return new Date(iso + "T12:00:00").getDay() === 0 ? {done: t} : null;
+      if(r === "o") return ddEver(p, iso, i) ? null : {done: t};
+      return null;
+    }
+    function ddDayAll(p, iso){ var x = {due: 0, done: 0, list: []}; DD_ALL.forEach(function(_, i){ var s = ddItem(p, iso, i); if(s){ x.due++; if(s.done) x.done++; x.list.push(i); } }); return x; }
+    function ddCount(p, iso){ if(ddIsAll(p)){ var x = ddDayAll(p, iso); return [x.done, x.due]; } return [ddSum(ddTicks(p, iso)), 3]; }
+    /* totals over a stretch of days: weekly things count once per week (3 for "3 a week"), Sundays once, one-offs once */
+    function ddAgg(p, from, to){
+      var r = {done: 0, due: 0, g: {}}, wk = {}, d, i;
+      DD_G.forEach(function(g){ r.g[g[0]] = [0, 0]; });
+      function add(i2, dn, du){ var gg = r.g[DD_ALL[i2][0]]; gg[0] += dn; gg[1] += du; r.done += dn; r.due += du; }
+      for(d = from; d <= to; d = shiftISO(d, 1)){
+        for(i = 0; i < DD_ALL.length; i++){
+          if(!ddOnI(p, i)) continue; var rh = DD_ALL[i][3], t = ddAT(p, d, i) ? 1 : 0;
+          if(rh === "d") add(i, t, 1);
+          else if(rh === "sun"){ if(new Date(d + "T12:00:00").getDay() === 0) add(i, t, 1); }
+          else if(rh === "w1" || rh === "w3"){ var key = i + "|" + ddWk(d); if(!wk[key]) wk[key] = {i: i, n: 0, tg: rh === "w3" ? 3 : 1}; wk[key].n += t; }
+        }
+      }
+      Object.keys(wk).forEach(function(k2){ var w = wk[k2]; add(w.i, Math.min(w.n, w.tg), w.tg); });
+      [3, 14].forEach(function(i3){ if(!ddOnI(p, i3) || from > to) return;
+        var dn = i3 === 14 ? (p.d1 && p.d1.date >= from && p.d1.date <= to ? 1 : 0) : (Object.keys(p.a || {}).some(function(x){ return x >= from && x <= to && p.a[x][i3]; }) ? 1 : 0);
+        var first = i3 === 14 ? (p.d1 && p.d1.date ? p.d1.date : from) : from;
+        if(dn || (i3 === 3 ? !ddEver(p, from, i3) : !p.d1 || (p.d1.date >= from && p.d1.date <= to))) add(i3, dn, 1); });
+      return r;
+    }
+    function ddFrom(p, mk){ var f = mk + "-01"; return p.join > f ? p.join : f; }
+    function ddFull(p, mk){
+      if(!p) return 0; mk = mk || ddMk(); if(!mk) return 0;
+      if(!ddIsAll(p)){ var n0 = 0; Object.keys(p.t || {}).forEach(function(d){ if(d.slice(0, 7) === mk && ddSum(ddTicks(p, d)) === 3) n0++; }); return n0; }
+      var n = 0, t = todayISO(), d;
+      for(d = ddFrom(p, mk); d <= t && d.slice(0, 7) === mk; d = shiftISO(d, 1)){ var x = ddDayAll(p, d); if(x.due && x.done === x.due) n++; }
+      return n;
+    }
     var ddEl = null;
     function ddClose(){ if(ddEl){ var x = ddEl; ddEl = null; x.classList.add("bye"); setTimeout(function(){ x.remove(); }, motionOff() ? 0 : 220); try{ renderAll(); }catch(e){} } }
     function ddSetup(cb){
       if(ddEl) return; if(typeof cb !== "function") cb = null;
-      var p = ddP(me()) || {}, g = (p.g || ["", "", ""]).slice(), o = otherPerson(me());
-      var ov = mk("div", "dd-ov"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Pick your three goals");
-      ov.innerHTML = '<div class="dd-ot"><p class="dd-e"><span>Discipline December</span><i>Dec 1 – Dec 31</i></p><button type="button" class="dd-x" aria-label="Close">×</button></div>' +
-        '<div class="dd-ob"><h1 class="dd-h">Pick your three<b>.</b></h1><p class="dd-s">Small enough to do on a bad day. ' + esc(nm(o)) + ' can see them, and you tick each one daily.</p>' +
+      var p = ddP(me()) || {}, g = (p.g || ["", "", ""]).slice(), o = otherPerson(me()), can = founders(), mode = (can && ddIsAll(p)) ? "all" : "three";
+      var ov = mk("div", "dd-ov"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Discipline December, your goals");
+      var three = '<div class="dd-pn" data-p="three"><h1 class="dd-h">Pick your three<b>.</b></h1><p class="dd-s">Small enough to do on a bad day. ' + esc(nm(o)) + ' can see them, and you tick each one daily.</p>' +
         DD_G.map(function(d, i){
           return '<div class="dd-f"><label for="ddG' + i + '">' + d[1] + '</label><input id="ddG' + i + '" type="text" maxlength="60" autocomplete="off" placeholder="' + esc(DD_IDEAS[d[0]][0]) + '" value="' + esc(g[i] || "") + '">' +
             '<div class="dd-ideas">' + DD_IDEAS[d[0]].map(function(t){ return '<button type="button" data-i="' + i + '">' + esc(t) + '</button>'; }).join("") + '</div></div>';
-        }).join("") + '<p class="dd-msg" role="status"></p></div>' +
-        '<div class="dd-of"><button type="button" class="primary dd-go">' + (p.join ? "Save my three" : "Lock them in") + '</button></div>';
+        }).join("") + '</div>';
+      var all = !can ? "" : '<div class="dd-pn" data-p="all"><h1 class="dd-h">All fifteen<b>.</b></h1><p class="dd-s">Each one on its own rhythm. Switch off any you don’t want; you can change it any time. ' + esc(nm(o)) + ' can see your list.</p>' +
+        DD_G.map(function(d){
+          return '<div class="dd-ag"><p class="dd-agh">' + d[1] + '</p>' + DD_ALL.map(function(it, i){ if(it[0] !== d[0]) return ""; var on = ddOnI(p, i);
+            return '<label class="dd-al"><span class="dd-alt"><b>' + esc(it[1]) + '</b>' + (it[2] ? '<small>' + esc(it[2]) + '</small>' : '') + '<em>' + DD_RH[it[3]] + '</em></span><input type="checkbox" class="dd-sw" data-i="' + i + '"' + (on ? " checked" : "") + ' aria-label="' + esc(it[1]) + '"></label>'; }).join("") + '</div>';
+        }).join("") + '</div>';
+      ov.innerHTML = '<div class="dd-ot"><p class="dd-e"><span>Discipline December</span><i>Dec 1 – Dec 31</i></p><button type="button" class="dd-x" aria-label="Close">×</button></div>' +
+        '<div class="dd-ob">' + (can ? '<div class="dd-seg" role="tablist"><button type="button" role="tab" data-m="three">Pick 3</button><button type="button" role="tab" data-m="all">All of them</button></div>' : '') +
+        three + all + '<p class="dd-msg" role="status"></p></div>' +
+        '<div class="dd-of"><button type="button" class="primary dd-go"></button></div>';
       document.body.appendChild(ov); ddEl = ov;
+      function setMode(m2){
+        mode = m2; ov.setAttribute("data-mode", m2);
+        [].forEach.call(ov.querySelectorAll(".dd-seg button"), function(b){ var on = b.getAttribute("data-m") === m2; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+        [].forEach.call(ov.querySelectorAll(".dd-pn"), function(pn){ pn.hidden = pn.getAttribute("data-p") !== m2; });
+        ov.querySelector(".dd-go").textContent = p.join ? (m2 === "all" ? "Save my list" : "Save my three") : (m2 === "all" ? "I’m in for all of them" : "Lock them in");
+        ov.querySelector(".dd-msg").textContent = ""; var ob = ov.querySelector(".dd-ob"); if(ob) ob.scrollTop = 0;
+      }
+      setMode(mode);
       requestAnimationFrame(function(){ ov.classList.add("in"); });
       ov.querySelector(".dd-x").addEventListener("click", ddClose);
+      [].forEach.call(ov.querySelectorAll(".dd-seg button"), function(b){ b.addEventListener("click", function(){ setMode(b.getAttribute("data-m")); buzz(4); }); });
       [].forEach.call(ov.querySelectorAll(".dd-ideas button"), function(b){ b.addEventListener("click", function(){ var inp = ov.querySelector("#ddG" + b.getAttribute("data-i")); inp.value = b.textContent; buzz(4); }); });
       ov.querySelector(".dd-go").addEventListener("click", function(){
-        var v = [0, 1, 2].map(function(i){ return (ov.querySelector("#ddG" + i).value || "").trim(); });
-        if(v.some(function(x){ return !x; })){ ov.querySelector(".dd-msg").textContent = "Fill in all three. One line each is plenty."; return; }
         var first = !p.join;
-        ddW(function(q){ q.g = v; if(!q.join) q.join = todayISO(); delete q.no; });
-        track(first ? "dd_joined" : "dd_goals_changed", {day: ddDay()}); buzz(10);
-        if(first){ try{ chime(); }catch(e){} try{ announce("joined Discipline December. 31 days, three goals"); }catch(e){} }
-        ddClose(); if(cb){ try{ cb(first); }catch(e){} }
+        if(mode === "all"){
+          var off = {}, n = 0;
+          [].forEach.call(ov.querySelectorAll(".dd-sw"), function(c){ if(!c.checked) off[c.getAttribute("data-i")] = 1; else n++; });
+          if(!n){ ov.querySelector(".dd-msg").textContent = "Keep at least one switched on."; return; }
+          ddW(function(q){ q.mode = "all"; q.off = off; if(!q.join) q.join = todayISO(); delete q.no; });
+          track(first ? "dd_joined" : "dd_goals_changed", {day: ddDay(), mode: "all", n: n});
+          if(first){ try{ chime(); }catch(e){} try{ announce("joined Discipline December: all " + n + " of them"); }catch(e){} }
+        } else {
+          var v = [0, 1, 2].map(function(i){ return (ov.querySelector("#ddG" + i).value || "").trim(); });
+          if(v.some(function(x){ return !x; })){ ov.querySelector(".dd-msg").textContent = "Fill in all three. One line each is plenty."; return; }
+          ddW(function(q){ q.g = v; q.mode = "three"; if(!q.join) q.join = todayISO(); delete q.no; });
+          track(first ? "dd_joined" : "dd_goals_changed", {day: ddDay(), mode: "three"});
+          if(first){ try{ chime(); }catch(e){} try{ announce("joined Discipline December. 31 days, three goals"); }catch(e){} }
+        }
+        buzz(10); ddClose(); if(cb){ try{ cb(first); }catch(e){} }
       });
     }
     function ddCard(){
@@ -34624,6 +34715,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(lsG("us-w2-dd-fr") === "1"){ lsS("us-w2-dd-fr", "0"); setTimeout(ddSetup, 500); }
         return;
       }
+      if(ddIsAll(p)){ ddCardAll(el, p, q, o, today, k); return; }
       var started = ddStarted(), mine = ddTicks(p, today), theirs = q && q.join ? ddTicks(q, today) : null;
       var d1 = started && !(p.d1 && p.d1.date) && (today === k + "-01" || today === p.join);
       var ph = (state.dailyPhotos || {})[m], photoIn = !!(ph && ph.date === today);
@@ -34636,7 +34728,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         (d1 ? '<div class="dd-d1"><b>Day one.</b><span>One line on where you’re starting. You’ll see it again on Dec 31, next to today’s photo. ' + esc(nm(o)) + ' can read it.</span>' +
               '<textarea rows="2" maxlength="240" placeholder="Where I’m starting…" aria-label="Day one note"></textarea><div class="dd-d1a"><em>' + (photoIn ? "Today’s photo is in." : "Add today’s photo too.") + '</em><button type="button" class="primary">Save</button></div></div>' : '') +
         '<p class="dd-p">' + (started
-            ? (theirs ? esc(nm(o)) + ': ' + ddSum(theirs) + ' of 3 today' : esc(nm(o)) + ' hasn’t joined yet') + ' · You: ' + ddFull(p) + (ddFull(p) === 1 ? " full day" : " full days")
+            ? (theirs ? esc(nm(o)) + ': ' + ddCount(q, today)[0] + ' of ' + ddCount(q, today)[1] + ' today' : esc(nm(o)) + ' hasn’t joined yet') + ' · You: ' + ddFull(p) + (ddFull(p) === 1 ? " full day" : " full days")
             : (partnerIn ? esc(nm(o)) + ' is in too.' : esc(nm(o)) + ' hasn’t joined yet.') + ' Ticks open on Dec 1.') +
         ' <button type="button" class="dd-edit">Change my 3</button></p>';
       el.querySelector(".dd-edit").addEventListener("click", ddSetup);
@@ -34656,6 +34748,54 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         ddW(function(x){ x.d1 = {note: v, date: todayISO()}; }); track("dd_dayone"); buzz(8); try{ document.activeElement.blur(); }catch(e){} ddCard();
       }); }
     }
+    function ddD1Html(o, today){
+      var ph = (state.dailyPhotos || {})[me()], photoIn = !!(ph && ph.date === today);
+      return '<div class="dd-d1"><b>Day one.</b><span>One line on where you’re starting. You’ll see it again on Dec 31, next to today’s photo. ' + esc(nm(o)) + ' can read it.</span>' +
+        '<textarea rows="2" maxlength="240" placeholder="Where I’m starting…" aria-label="Day one note"></textarea><div class="dd-d1a"><em>' + (photoIn ? "Today’s photo is in." : "Add today’s photo too.") + '</em><button type="button" class="primary">Save</button></div></div>';
+    }
+    function ddCardAll(el, p, q, o, today, k){
+      var started = ddStarted(), x = ddDayAll(p, today), open = lsG("us-w2-dd-open") === "1";
+      var showList = started ? x.list : DD_ALL.map(function(_, i){ return i; }).filter(function(i){ return ddOnI(p, i); });
+      var d1 = started && x.list.indexOf(14) >= 0 && !(p.d1 && p.d1.date);
+      var pct = x.due ? Math.round(100 * x.done / x.due) : 0, done = started && x.due && x.done === x.due;
+      el.className = "card dd-card dd-live dd-allm" + (done ? " all" : "") + (open ? " open" : "");
+      el.innerHTML = '<p class="dd-e"><span>Discipline December</span><i>' + (started ? "Day " + ddDay() + " of 31" : "Starts Dec 1") + '</i></p>' +
+        '<button type="button" class="dd-sum" aria-expanded="' + (open ? "true" : "false") + '"><span class="dd-sn"><b>' + (started ? x.done + ' of ' + x.due : showList.length) + '</b>' + (started ? (done ? ' today. All done.' : ' today') : ' things, from Dec 1') + '</span>' +
+          '<span class="dd-sb" aria-hidden="true"><i style="width:' + pct + '%"></i></span><span class="dd-chev" aria-hidden="true"></span></button>' +
+        '<div class="dd-rows"' + (open ? "" : " hidden") + '>' + DD_G.map(function(g){
+          var rows = showList.filter(function(i){ return DD_ALL[i][0] === g[0]; }); if(!rows.length) return "";
+          return '<p class="dd-gh">' + g[1] + '</p>' + rows.map(function(i){
+            var it = DD_ALL[i], st = started ? ddItem(p, today, i) : null, on = !!(st && st.done);
+            var sub = it[3] === "w3" ? ((st ? st.wk : 0) + ' of 3 this week') : DD_RH[it[3]];
+            return '<button type="button" class="dd-row' + (on ? " on" : "") + '" data-a="' + i + '" aria-pressed="' + (on ? "true" : "false") + '"' + (started ? "" : " disabled") + '>' +
+              '<span class="dd-box" aria-hidden="true"><i class="dd-fill"></i>' + tick("") + '</span><span class="dd-t"><small>' + sub + '</small>' + esc(it[1]) + '</span></button>';
+          }).join("");
+        }).join("") + '</div>' + (d1 ? ddD1Html(o, today) : '') +
+        '<p class="dd-p">' + (started
+            ? (q && q.join ? esc(nm(o)) + ': ' + ddCount(q, today)[0] + ' of ' + ddCount(q, today)[1] + ' today' : esc(nm(o)) + ' hasn’t joined yet') + ' · You: ' + ddFull(p) + (ddFull(p) === 1 ? " full day" : " full days")
+            : (q && q.join ? esc(nm(o)) + ' is in too.' : esc(nm(o)) + ' hasn’t joined yet.') + ' Ticks open on Dec 1.') +
+        ' <button type="button" class="dd-edit">Change my list</button></p>';
+      el.querySelector(".dd-edit").addEventListener("click", ddSetup);
+      el.querySelector(".dd-sum").addEventListener("click", function(){ lsS("us-w2-dd-open", open ? "0" : "1"); buzz(4); ddCard(); });
+      [].forEach.call(el.querySelectorAll(".dd-row"), function(b){ b.addEventListener("click", function(){
+        if(!ddStarted()) return;
+        var i = +b.getAttribute("data-a"), t = todayISO();
+        if(DD_ALL[i][3] === "d1"){ var ta = el.querySelector(".dd-d1 textarea"); if(ta){ ta.focus(); } return; }
+        var was = ddAT(ddP(me()), t, i), told = false;
+        ddW(function(x2){ if(!x2.a) x2.a = {}; if(!x2.a[t]) x2.a[t] = {}; if(was) delete x2.a[t][i]; else x2.a[t][i] = 1;
+          var c = ddDayAll(x2, t); if(c.due && c.done === c.due && x2.all !== t){ x2.all = t; told = true; } });
+        var c2 = ddCount(ddP(me()), t);
+        track("dd_tick", {n: c2[0], of: c2[1], on: !was, day: ddDay(), mode: "all"}); buzz(was ? 4 : 10);
+        if(!was){ try{ chime(); }catch(e){} }
+        if(told){ try{ announce("did everything on the list today. Discipline December, day " + ddDay()); }catch(e){} try{ var fr9 = el.getBoundingClientRect(); W245.firework(fr9.left + fr9.width / 2, fr9.top + 70, 1.4); }catch(e){} }
+        ddCard();
+        var nb = document.querySelector('#w252DD .dd-row[data-a="' + i + '"]'); if(nb && !was && !motionOff()) nb.classList.add("pop");
+      }); });
+      if(d1){ el.querySelector(".dd-d1 .primary").addEventListener("click", function(){
+        var v = (el.querySelector(".dd-d1 textarea").value || "").trim(); if(!v) return;
+        ddW(function(x3){ x3.d1 = {note: v, date: todayISO()}; }); track("dd_dayone"); buzz(8); try{ chime(); }catch(e){} try{ document.activeElement.blur(); }catch(e){} ddCard();
+      }); }
+    }
     /* December's own recap chapter */
     function ddRecapDec(d){
       var s = state.dd; if(!s || s.mk !== d.mk || d.mk.slice(5) !== "12" || !s.p) return null;
@@ -34663,6 +34803,15 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var first = d.mk + "-01", total = 0;
       var cols = ids.map(function(id, n){
         var p = s.p[id], from = p.join > first ? p.join : first, days = Math.max(1, 31 - parseInt(from.slice(8), 10) + 1), per = [0, 0, 0], full = 0;
+        if(ddIsAll(p)){
+          var gd = {}, gn = {}, ag9 = ddAgg(p, from, d.mk + "-31"); DD_G.forEach(function(g){ gd[g[0]] = ag9.g[g[0]][0]; gn[g[0]] = ag9.g[g[0]][1]; });
+          var fl = ddFull(p, d.mk), tt = 0; DD_G.forEach(function(g){ tt += gd[g[0]]; }); total += tt;
+          var ph9 = (d.photos || []).filter(function(xx){ return xx.by === id; }), a9 = ph9[0], z9 = ph9.length > 1 ? ph9[ph9.length - 1] : null;
+          return '<div class="rc-ddp ' + (id === (state.people[0] || {}).id ? "a" : "b") + '" style="--d:' + n + '"><b>' + esc(nm(id)) + '</b><em>' + fl + (fl === 1 ? " full day" : " full days") + ' of ' + days + '</em>' +
+            DD_G.map(function(g){ var cnt = DD_ALL.filter(function(it, ii){ return it[0] === g[0] && ddOnI(p, ii); }).length; return '<p><span><small>' + g[1] + '</small>' + cnt + (cnt === 1 ? " thing" : " things") + '</span><i>' + gd[g[0]] + '<u>/' + gn[g[0]] + '</u></i><s style="--w:' + (gn[g[0]] ? Math.round(100 * gd[g[0]] / gn[g[0]]) : 0) + '%"></s></p>'; }).join("") +
+            (p.d1 && p.d1.note ? '<blockquote><small>Day one</small>' + esc(p.d1.note) + '</blockquote>' : '') +
+            (a9 && z9 ? '<div class="rc-ddf"><span style="background-image:url(&quot;' + a9.src + '&quot;)"><small>' + rcDate(a9.day, {month: "short", day: "numeric"}) + '</small></span><span style="background-image:url(&quot;' + z9.src + '&quot;)"><small>' + rcDate(z9.day, {month: "short", day: "numeric"}) + '</small></span></div>' : '') + '</div>';
+        }
         Object.keys(p.t || {}).forEach(function(day){ if(day.slice(0, 7) !== d.mk) return; var t = ddTicks(p, day); t.forEach(function(v, i){ per[i] += v; }); if(ddSum(t) === 3) full++; });
         total += per[0] + per[1] + per[2];
         var ph = (d.photos || []).filter(function(x){ return x.by === id; }), a = ph[0], z = ph.length > 1 ? ph[ph.length - 1] : null;
@@ -34679,7 +34828,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var hint = ["One for your body", "One for your life", "One for your future"];
       return '<p class="rc-eye">The next chapter</p><h1 class="rc-h3 rc-nx-h">Ready to finish this year’s book <em>with a bang?</em></h1>' +
         '<div class="rc-nx' + (inn ? " in" : "") + '"><p class="rc-nx-e"><span>Discipline December</span><i>Dec 1 – Dec 31</i></p>' +
-        '<ul class="rc-nx-l">' + DD_G.map(function(d, i){ return '<li style="--i:' + i + '"><b>' + d[1] + '</b><span>' + esc(inn ? (g[i] || "") : hint[i]) + '</span></li>'; }).join("") + '</ul>' +
+        '<ul class="rc-nx-l">' + DD_G.map(function(d, i){ var cnt = DD_ALL.filter(function(it, ii){ return it[0] === d[0] && ddOnI(p, ii); }).length; return '<li style="--i:' + i + '"><b>' + d[1] + '</b><span>' + esc(inn ? (ddIsAll(p) ? cnt + (cnt === 1 ? " thing, every day it’s due" : " things, each on its rhythm") : (g[i] || "")) : hint[i]) + '</span></li>'; }).join("") + '</ul>' +
         (inn ? '<p class="rc-nx-in">' + tick("rc-dtk") + '<span>You’re in. ' + (q && q.join ? esc(nm(o)) + ' is in too.' : 'Waiting on ' + esc(nm(o)) + '.') + '</span></p>'
              : '<button type="button" class="primary rc-nx-go">I’m in</button><p class="rc-nx-s">31 days. Three goals each. One tick a day' + (q && q.join ? '. <b>' + esc(nm(o)) + ' is in.</b>' : '.') + '</p>') + '</div>';
     }
@@ -34710,8 +34859,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         try{
           var p = ddP(me()); if(!p || !p.join || !ddStarted()) return;
           var n = 0, poss = 0, i, d;
-          for(i = 0; i < 7; i++){ d = shiftISO(todayISO(), -i); if(d < p.join || d < ddMk() + "-01") continue; poss += 3; n += ddSum(ddTicks(p, d)); }
-          var box = mk("div", "dd-sun", '<p class="dd-e"><span>Discipline December</span><i>Day ' + ddDay() + ' of 31</i></p><h3>' + n + ' of ' + poss + ' ticks this week.</h3><p>Still the right three? Make one smaller before you drop it. <button type="button">Change my 3</button></p>');
+          if(ddIsAll(p)){ var f7 = shiftISO(todayISO(), -6); if(f7 < ddFrom(p, ddMk())) f7 = ddFrom(p, ddMk()); var ag = ddAgg(p, f7, todayISO()); n = ag.done; poss = ag.due; }
+          else for(i = 0; i < 7; i++){ d = shiftISO(todayISO(), -i); if(d < p.join || d < ddMk() + "-01") continue; var cc = ddCount(p, d); poss += cc[1]; n += cc[0]; }
+          var box = mk("div", "dd-sun", '<p class="dd-e"><span>Discipline December</span><i>Day ' + ddDay() + ' of 31</i></p><h3>' + n + ' of ' + poss + ' ticks this week.</h3><p>' + (ddIsAll(p) ? 'Switch one off before you let them all slide. <button type="button">Change my list</button>' : 'Still the right three? Make one smaller before you drop it. <button type="button">Change my 3</button>') + '</p>');
           box.querySelector("button").addEventListener("click", ddSetup); body.appendChild(box);
         }catch(e){}
       };
@@ -34744,8 +34894,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         /* Discipline December: ticks still open in the evening */
         var p = ddP(m);
         if(p && p.join && ddStarted()){
-          var left = 3 - ddSum(ddTicks(p, today)), a = at(20, 0);
-          if(left > 0 && ok(a)) out["dd-" + today] = {at: a, sig: String(left), title: "Discipline December · day " + ddDay(), body: left === 3 ? "Your three are still open for today." : left + (left === 1 ? " tick" : " ticks") + " left today."};
+          var cl = ddCount(p, today), left = cl[1] - cl[0], a = at(20, 0);
+          if(left > 0 && ok(a)) out["dd-" + today] = {at: a, sig: String(left), title: "Discipline December · day " + ddDay(), body: left === cl[1] ? (ddIsAll(p) ? "Today’s list is still open." : "Your three are still open for today.") : left + (left === 1 ? " tick" : " ticks") + " left today."};
         }
         /* ME TIME: Wednesday and Saturday, only if you have not taken a breath in three days */
         if(dwOn() && (dow === 3 || dow === 6)){
@@ -38488,6 +38638,27 @@ html.kb-up .dd-ov{ padding-bottom:var(--kb, 0px); box-sizing:border-box; }
 .rc-ddp blockquote{margin:8px 0 0;padding:10px 12px;border-radius:14px;background:rgba(0,0,0,.28);font:500 .875rem/1.35 var(--ui);color:#FFF3D1}.rc-ddp blockquote small{display:block;font:700 .625rem/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,243,209,.55);margin-bottom:5px}
 .rc-ddf{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.rc-ddf span{position:relative;aspect-ratio:4/5;border-radius:12px;background:#333 center/cover}.rc-ddf small{position:absolute;left:6px;bottom:6px;padding:3px 6px;border-radius:6px;background:rgba(0,0,0,.6);font:700 .625rem/1 var(--mono);color:#FFF3D1;letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.rc-body.in .rc-split>div,.rc-body.in .rc-rows>div,.rc-body.in .rc-duo>div,.rc-body.in .rc-ddp,.rc-body.in .rc-ddp p s{animation:none}}
+
+/* ===== BUILD 255: Discipline December, all of them ===== */
+.dd-seg{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; margin:0 0 20px; border-radius:999px; background:color-mix(in srgb, var(--text) 8%, transparent); }
+.dd-seg button{ min-height:42px; border:0; border-radius:999px; background:none; color:var(--muted); font:600 .9375rem var(--ui); cursor:pointer; transition:background .2s ease, color .2s ease; }
+.dd-seg button.on{ background:var(--text); color:var(--bg); -webkit-text-fill-color:var(--bg); box-shadow:0 2px 10px rgba(0,0,0,.18); }
+.dd-ag{ margin-top:18px; } .dd-agh{ margin:0 0 4px; font:700 .6875rem/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.dd-al{ display:flex; align-items:center; gap:14px; padding:12px 0; border-top:1px solid var(--border); cursor:pointer; }
+.dd-alt{ flex:1; min-width:0; } .dd-alt b{ display:block; font:600 1rem/1.3 var(--ui); color:var(--text); } .dd-alt small{ display:block; margin-top:2px; font:400 .8125rem/1.35 var(--ui); color:var(--muted); }
+.dd-alt em{ display:inline-block; margin-top:6px; font:700 .625rem/1 var(--mono); font-style:normal; letter-spacing:.12em; text-transform:uppercase; color:#F2684A; } html:not([data-mode="light"]) .dd-alt em{ color:#FF8466; }
+.dd-sw{ -webkit-appearance:none; appearance:none; flex:none; position:relative; width:50px; height:30px; margin:0; border-radius:999px; background:color-mix(in srgb, var(--text) 22%, transparent); cursor:pointer; transition:background .2s ease; }
+.dd-sw::after{ content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.3); transition:transform .22s cubic-bezier(.2,.8,.2,1); }
+.dd-sw:checked{ background:#7ED321; } .dd-sw:checked::after{ transform:translateX(20px); } .dd-sw:focus-visible{ outline:2px solid var(--text); outline-offset:2px; }
+.dd-sum{ display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:6px 0; border:0; background:none; color:var(--text); text-align:left; cursor:pointer; }
+.dd-sn{ flex:none; font:500 1rem var(--ui); color:var(--muted); } .dd-sn b{ font:800 1.75rem/1 var(--display); color:var(--text); margin-right:4px; font-variant-numeric:tabular-nums; }
+.dd-sb{ flex:1; height:6px; border-radius:3px; background:color-mix(in srgb, var(--text) 12%, transparent); overflow:hidden; } .dd-sb i{ display:block; height:100%; border-radius:3px; background:#7ED321; transition:width .4s cubic-bezier(.2,.8,.2,1); }
+html:not([data-mode="light"]) .dd-sb i{ background:#9BFF3D; }
+.dd-chev{ flex:none; width:10px; height:10px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:rotate(45deg) translate(-2px,-2px); transition:transform .25s ease; } .dd-allm.open .dd-chev{ transform:rotate(-135deg) translate(-2px,-2px); }
+.dd-allm .dd-gh{ margin:14px 0 0; font:700 .6875rem/1 var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); }
+.dd-allm .dd-gh + .dd-row{ border-top:0; } .dd-allm .dd-t{ font-size:1rem; }
+.dd-allm .dd-rows:not([hidden]){ animation:rcUp .35s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion:reduce){ .dd-sw, .dd-sw::after, .dd-sb i, .dd-chev{ transition:none; } .dd-allm .dd-rows:not([hidden]){ animation:none; } }
 
 
 
