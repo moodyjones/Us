@@ -16319,7 +16319,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 256;
+  var BUILD_NUM = 257;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34141,6 +34141,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 257, k: "dd3", ico: "target", t: "Discipline December, on one screen", s: "Picking your goals is now one screen of bubbles. Tap to pick; switch any off in All of them.", on: function(){ return !!ddMk(); }, go: function(){ go248("today"); }},
         {b: 256, k: "rc3", ico: "spark", t: "Your month, in motion", s: "The recap is rebuilt: one line runs through every page, numbers roll up, and it ends on WE DID.", go: function(){ go248("today"); }},
         {b: 256, k: "live", ico: "users", t: "Watch it together, from anywhere", s: "On a call? Both tap “I’m here”, then Start together. It opens on both phones at once, and whoever taps moves you both."},
         {b: 256, k: "hearts", ico: "heart", t: "Rate with hearts", s: "Five hearts on the song card. Tap one or slide across; it saves when you let go."},
@@ -35268,6 +35269,99 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         return r;
       };
     }catch(e){}
+
+    /* =====================================================================
+       BUILD 257 - DISCIPLINE DECEMBER SETUP: ONE SCREEN, GLASS, BUBBLES
+       ===================================================================== */
+    var DD3_SHORT = {"Move for 30 minutes": "Move for 30 min", "Three workouts a week": "3 workouts a week", "In bed by eleven": "In bed by 11",
+      "First hour without my phone": "First hour, no phone", "Read for 20 minutes": "Read 20 min", "One thing I’ve been putting off": "The thing I put off",
+      "Learn something for 20 minutes": "Learn 20 min", "Put money aside": "Put money aside", "An hour on my own project": "An hour on my project"};
+    var DD3_ALL = [["steps", "Move daily"], ["bolt", "Train"], ["plant", "Eat well"], ["target", "3 big goals"], ["ring", "Less drain"],
+      ["phone", "Clean feed"], ["book", "Learn 20"], ["x", "Say no"], ["flame", "Do the thing"], ["key", "Keep promises"],
+      ["refresh", "Sunday reset"], ["trash", "Clear one"], ["eye", "Less scroll"], ["up", "Uncomfortable"], ["camera", "Day one"]];
+    var DD3_BADGE = {w3: "3×", w1: "wk", sun: "Sun", o: "1×", d1: "1×", d: ""};
+    var DD3_C2 = {body: "#FFB199", life: "#CDB8FF", future: "#F7B9D6"};
+    ddSetup = function(cb){
+      if(ddEl) return; if(typeof cb !== "function") cb = null;
+      var p = ddP(me()) || {}, g = (p.g || ["", "", ""]).slice(), o = otherPerson(me()), can = founders(), mode = (can && ddIsAll(p)) ? "all" : "three";
+      var ov = mk("div", "dd-ov dd3"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Discipline December, your goals");
+      var ARC = [DD_COL.body, DD_COL.life, DD_COL.future];
+      var ring3 = '<svg viewBox="0 0 70 70" aria-hidden="true"><circle cx="35" cy="35" r="30" class="d3rt"/>' + ARC.map(function(c, k){ return '<circle class="d3a" data-k="' + k + '" cx="35" cy="35" r="30" stroke="' + c + '" pathLength="3" stroke-dasharray="0 3" transform="rotate(' + (-90 + k * 120 + 4) + ' 35 35)"/>'; }).join("") + '</svg><span class="d3rn"></span>' + tkSvg("d3rtk");
+      var ringA = '<svg viewBox="0 0 70 70" aria-hidden="true"><defs><linearGradient id="d3rg"><stop offset="0" stop-color="#FF8466"/><stop offset="1" stop-color="#A98BF2"/></linearGradient></defs><circle cx="35" cy="35" r="30" class="d3rt"/><circle class="d3aa" cx="35" cy="35" r="30" stroke="url(#d3rg)" pathLength="15" stroke-dasharray="0 15" transform="rotate(-90 35 35)"/></svg><span class="d3rn"></span>';
+      function card(key, name, inner, sub){ return '<section class="d3c" data-g="' + key + '" style="--c:' + DD_COL[key] + ';--c2:' + DD3_C2[key] + '"><div class="d3h"><span class="d3o">' + icon(DD_ICO[key], 22) + '</span><span class="d3n"><b>' + name + '</b><small>' + sub + '</small></span></div>' + inner + '</section>'; }
+      var three = '<div class="d3p" data-p="three"><div class="d3hero"><div><h1>Pick your<br>three<b>.</b></h1><p>' + esc(nm(o)) + ' sees them. You tick each daily.</p></div><div class="d3ring">' + ring3 + '</div></div>' +
+        DD_G.map(function(d, i){
+          var ideas = DD_IDEAS[d[0]], cur = g[i] || "", own = cur && ideas.indexOf(cur) < 0;
+          var bb = ideas.map(function(t){ return '<button type="button" class="d3b' + (cur === t ? " on" : "") + '" data-v="' + esc(t) + '" aria-pressed="' + (cur === t) + '"><span class="d3f"></span>' + tkSvg("d3k") + '<span class="d3t">' + esc(DD3_SHORT[t] || t) + '</span></button>'; }).join("") +
+            '<button type="button" class="d3b own' + (own ? " on" : "") + '" data-own="1" aria-pressed="' + !!own + '"><span class="d3f"></span>' + tkSvg("d3k") + '<span class="d3t">' + (own ? esc(cur) : "＋ My own") + '</span></button>';
+          return card(d[0], d[1], '<div class="d3bs" data-i="' + i + '">' + bb + '</div><div class="d3own" hidden><input type="text" maxlength="40" autocomplete="off" placeholder="In your words" value="' + esc(own ? cur : "") + '" aria-label="Your own ' + d[1].toLowerCase() + ' goal"><button type="button" class="d3ok">Done</button></div>', cur ? esc(DD3_SHORT[cur] || cur) : "Pick one");
+        }).join("") + '</div>';
+      var all = !can ? "" : '<div class="d3p" data-p="all"><div class="d3hero"><div><h1>All<br>fifteen<b>.</b></h1><p>Tap any to switch it off.</p></div><div class="d3ring">' + ringA + '</div></div>' +
+        DD_G.map(function(d){
+          var ids = DD_ALL.map(function(_, i){ return i; }).filter(function(i){ return DD_ALL[i][0] === d[0]; });
+          var tiles = ids.map(function(i){ var on = ddOnI(p, i), bd = DD3_BADGE[DD_ALL[i][3]];
+            return '<button type="button" class="d3t5' + (on ? "" : " off") + '" data-i="' + i + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(DD_ALL[i][1]) + '"><span class="d3ti">' + icon(DD3_ALL[i][0], 18) + '</span><span class="d3tl">' + DD3_ALL[i][1] + '</span>' + (bd ? '<em>' + bd + '</em>' : "") + '</button>'; }).join("");
+          return card(d[0], d[1], '<div class="d3g5">' + tiles + '</div>', '<span class="d3cnt"></span> of 5 on');
+        }).join("") + '<p class="d3lg">Daily unless marked · 3× three a week · wk once a week · Sun Sundays · 1× once</p></div>';
+      ov.innerHTML = '<div class="d3gr" aria-hidden="true"><i></i><i></i><i></i></div><div class="d3in"><div class="d3top"><span class="d3e">Discipline December · Dec 1–31</span><button type="button" class="d3x" aria-label="Close">×</button></div>' +
+        (can ? '<div class="d3seg" role="tablist"><i></i><button type="button" role="tab" data-m="three">Pick 3</button><button type="button" role="tab" data-m="all">All of them</button></div>' : '') +
+        three + all + '<p class="d3msg" role="status"></p><button type="button" class="d3go"></button></div>';
+      document.body.appendChild(ov); ddEl = ov;
+      function val(i){ var bs = ov.querySelector('.d3bs[data-i="' + i + '"]'), on = bs && bs.querySelector(".d3b.on"); if(!on) return ""; if(on.getAttribute("data-own")) return (ov.querySelectorAll(".d3own input")[i].value || "").trim(); return on.getAttribute("data-v"); }
+      function sync(){
+        var go = ov.querySelector(".d3go");
+        if(mode === "three"){
+          var n = 0; [0, 1, 2].forEach(function(i){ var v = val(i), arc = ov.querySelector('.d3a[data-k="' + i + '"]'); if(v) n++; if(arc) arc.setAttribute("stroke-dasharray", (v ? .92 : 0) + " 3"); });
+          var rn = ov.querySelector('[data-p="three"] .d3rn'); if(rn) rn.textContent = n + "/3";
+          ov.querySelector('[data-p="three"] .d3ring').classList.toggle("full", n === 3);
+          go.textContent = n === 3 ? (p.join ? "Save my three" : "Lock in my three") : "Pick one in each · " + n + " of 3"; go.classList.toggle("live", n === 3);
+        } else {
+          var m = ov.querySelectorAll('.d3t5[aria-checked="true"]').length; var aa = ov.querySelector(".d3aa"); if(aa) aa.setAttribute("stroke-dasharray", m + " 15");
+          var rn2 = ov.querySelector('[data-p="all"] .d3rn'); if(rn2) rn2.textContent = String(m);
+          [].forEach.call(ov.querySelectorAll('[data-p="all"] .d3c'), function(c){ c.querySelector(".d3cnt").textContent = c.querySelectorAll('.d3t5[aria-checked="true"]').length; });
+          go.textContent = p.join ? "Save my list · " + m + " on" : "I’m in for " + m + " of " + DD_ALL.length; go.classList.toggle("live", m > 0);
+        }
+      }
+      function setMode(m2){ mode = m2; ov.setAttribute("data-mode", m2); [].forEach.call(ov.querySelectorAll(".d3seg button"), function(b){ var on = b.getAttribute("data-m") === m2; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+        [].forEach.call(ov.querySelectorAll(".d3p"), function(pn){ pn.hidden = pn.getAttribute("data-p") !== m2; }); ov.querySelector(".d3msg").textContent = ""; sync(); }
+      setMode(mode);
+      requestAnimationFrame(function(){ ov.classList.add("in"); });
+      ov.querySelector(".d3x").addEventListener("click", ddClose);
+      [].forEach.call(ov.querySelectorAll(".d3seg button"), function(b){ b.addEventListener("click", function(){ if(b.getAttribute("data-m") !== mode){ setMode(b.getAttribute("data-m")); buzz(5); } }); });
+      function burst(host, x, y){ if(motionOff()) return; var d = mk("span", "d3burst"); d.style.left = x + "px"; d.style.top = y + "px"; for(var k = 0; k < 7; k++){ var i = document.createElement("i"); i.style.setProperty("--a", (k * 51.4) + "deg"); d.appendChild(i); } host.appendChild(d); setTimeout(function(){ d.remove(); }, 700); }
+      [].forEach.call(ov.querySelectorAll(".d3b"), function(b){ b.addEventListener("click", function(ev){
+        var bs = b.parentNode, i = +bs.getAttribute("data-i"), sec = b.closest(".d3c"), ownBox = sec.querySelector(".d3own");
+        var r = b.getBoundingClientRect(), px = ev.clientX ? Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100)) : 50; b.style.setProperty("--x", px + "%");
+        [].forEach.call(bs.querySelectorAll(".d3b"), function(x){ var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+        b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
+        var sr = sec.getBoundingClientRect(); burst(sec, (ev.clientX || r.left + r.width / 2) - sr.left, r.top + r.height / 2 - sr.top);
+        if(b.getAttribute("data-own")){ ownBox.hidden = false; var inp = ownBox.querySelector("input"); setTimeout(function(){ inp.focus(); }, 40); sec.querySelector(".d3n small").textContent = inp.value.trim() || "Your own"; }
+        else { ownBox.hidden = true; sec.querySelector(".d3n small").textContent = b.querySelector(".d3t").textContent; }
+        buzz(8); sync();
+      }); });
+      [].forEach.call(ov.querySelectorAll(".d3own"), function(box, i){ var inp = box.querySelector("input"), sec = box.closest(".d3c");
+        function done(){ var v = inp.value.trim(); var ob = sec.querySelector(".d3b.own .d3t"); ob.textContent = v || "＋ My own"; sec.querySelector(".d3n small").textContent = v || "Pick one"; if(!v){ sec.querySelector(".d3b.own").classList.remove("on"); } box.hidden = true; try{ inp.blur(); }catch(e){} sync(); }
+        inp.addEventListener("input", function(){ sec.querySelector(".d3n small").textContent = inp.value.trim() || "Your own"; sync(); });
+        inp.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); done(); } });
+        box.querySelector(".d3ok").addEventListener("click", done); });
+      [].forEach.call(ov.querySelectorAll(".d3t5"), function(t){ t.addEventListener("click", function(){ var on = t.getAttribute("aria-checked") !== "true"; t.setAttribute("aria-checked", on ? "true" : "false"); t.classList.toggle("off", !on); t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop"); buzz(on ? 8 : 4); sync(); }); });
+      ov.querySelector(".d3go").addEventListener("click", function(){
+        var first = !p.join, msg = ov.querySelector(".d3msg");
+        if(mode === "all"){
+          var offs = {}, n = 0; [].forEach.call(ov.querySelectorAll(".d3t5"), function(c){ if(c.getAttribute("aria-checked") !== "true") offs[c.getAttribute("data-i")] = 1; else n++; });
+          if(!n){ msg.textContent = "Keep at least one switched on."; return; }
+          ddW(function(q){ q.mode = "all"; q.off = offs; if(!q.join) q.join = todayISO(); delete q.no; });
+          track(first ? "dd_joined" : "dd_goals_changed", {day: ddDay(), mode: "all", n: n});
+          if(first){ try{ chime(); }catch(e){} try{ announce("joined Discipline December: all " + n + " of them"); }catch(e){} }
+        } else {
+          var v = [0, 1, 2].map(val); if(v.some(function(x){ return !x; })){ msg.textContent = "Pick one in each, or write your own."; return; }
+          ddW(function(q){ q.g = v; q.mode = "three"; if(!q.join) q.join = todayISO(); delete q.no; });
+          track(first ? "dd_joined" : "dd_goals_changed", {day: ddDay(), mode: "three"});
+          if(first){ try{ chime(); }catch(e){} try{ announce("joined Discipline December. 31 days, three goals"); }catch(e){} }
+        }
+        buzz(12); ddClose(); if(cb){ try{ cb(first); }catch(e){} }
+      });
+    };
 
     /* ---------- COUNTS: what gets used ---------- */
     var lastTab = null;
@@ -39083,6 +39177,68 @@ html[data-mode="light"] .rc-who span{color:var(--muted);border-color:var(--borde
 .tk-hr span.big{transform:translateY(-6px) scale(1.28)}
 .tk-hl{margin:0;text-align:center;font:600 .78125rem var(--ui);color:var(--muted);transition:color .3s ease}.tk-hl.saved{color:#7ED321}
 .tk-h:focus-visible{box-shadow:0 0 0 2px var(--text);border-radius:14px}
+
+/* ===== BUILD 257: Discipline December setup, one screen ===== */
+.dd3{--g-tx:#FFF3D1;--g-mu:rgba(255,243,209,.62);--g-gl:rgba(255,255,255,.06);--g-gb:rgba(255,243,209,.13);--g-hi:rgba(255,255,255,.08);--g-bg:#17110E;background:var(--g-bg)!important;color:var(--g-tx)}
+html[data-mode="light"] .dd3{--g-tx:#2A1D14;--g-mu:rgba(42,29,20,.6);--g-gl:rgba(255,255,255,.55);--g-gb:rgba(42,29,20,.1);--g-hi:rgba(255,255,255,.9);--g-bg:#FBF1DC}
+.d3gr{position:absolute;inset:0;overflow:hidden;pointer-events:none}.d3gr i{position:absolute;border-radius:50%;filter:blur(60px)}
+.d3gr i:nth-child(1){width:360px;height:360px;left:-140px;top:-120px;background:rgba(123,79,214,.55)}.d3gr i:nth-child(2){width:380px;height:380px;right:-160px;top:36%;background:rgba(242,104,74,.42)}.d3gr i:nth-child(3){width:300px;height:300px;left:-80px;bottom:-120px;background:rgba(229,139,184,.35)}
+html[data-mode="light"] .d3gr i{opacity:.55}
+.d3in{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 12px);overflow-y:auto;scrollbar-width:none}
+.d3in::-webkit-scrollbar{display:none}.d3in>*{flex:none}
+.d3top{display:flex;align-items:center;justify-content:space-between}
+.d3e{font:700 10.5px/1 var(--ui);letter-spacing:.18em;text-transform:uppercase;color:var(--g-mu)}
+.d3x{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--g-gl);border:1px solid var(--g-gb);color:var(--g-tx);font-size:16px;cursor:pointer;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.d3seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px;background:var(--g-gl);border:1px solid var(--g-gb);margin:12px 0 2px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.d3seg i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--g-tx);box-shadow:0 6px 18px rgba(0,0,0,.25);transition:transform .38s cubic-bezier(.2,1.25,.4,1)}
+.dd3[data-mode="all"] .d3seg i{transform:translateX(100%)}
+.d3seg button{position:relative;border:0;background:none;padding:9px 0;font:700 13.5px var(--ui);color:var(--g-mu);cursor:pointer;transition:color .25s ease}.d3seg button.on{color:var(--g-bg)}
+.d3hero{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 2px}
+.d3hero h1{margin:0;font:800 34px/.95 var(--display);letter-spacing:-.035em;color:var(--g-tx)}.d3hero h1 b{color:#FF8466}
+.d3hero p{margin:6px 0 0;font:600 12.5px var(--ui);color:var(--g-mu)}
+.d3ring{position:relative;width:70px;height:70px;flex:none}.d3ring svg{position:absolute;inset:0;width:70px;height:70px}
+.d3ring circle{fill:none;stroke-width:6;stroke-linecap:round}.d3rt{stroke:var(--g-gb)}
+.d3a,.d3aa{transition:stroke-dasharray .7s cubic-bezier(.2,.8,.2,1)}
+.d3rn{position:absolute;inset:0;display:grid;place-items:center;font:800 20px var(--display);color:var(--g-tx);transition:opacity .3s ease}
+.d3ring .d3rtk{position:absolute;left:19px;top:20px;width:32px;height:30px;fill:#9BFF3D;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.2,.8,.2,1) .25s}
+.d3ring.full .d3rn{opacity:0}.d3ring.full .d3rtk{clip-path:inset(0 0 0 0)!important}.d3ring.full{filter:drop-shadow(0 0 12px rgba(155,255,61,.35))}
+.d3c{position:relative;border-radius:26px;padding:12px;margin-top:10px;background:var(--g-gl);border:1px solid var(--g-gb);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);box-shadow:inset 0 1px 0 var(--g-hi),0 14px 34px rgba(0,0,0,.18);overflow:hidden}
+.d3c::before{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.22;pointer-events:none}
+.d3h{position:relative;display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.d3o{width:40px;height:40px;flex:none;border-radius:14px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c2),var(--c));box-shadow:0 8px 18px color-mix(in srgb,var(--c) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+.d3o svg path{opacity:1!important}
+.d3n{flex:1;min-width:0}.d3n b{display:block;font:800 17px/1.1 var(--display);color:var(--g-tx)}.d3n small{display:block;margin-top:2px;font:600 12px var(--ui);color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d3bs{position:relative;display:flex;flex-wrap:wrap;gap:7px}
+.d3b{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:0;height:38px;min-height:0;padding:0 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:color-mix(in srgb,var(--c) 9%,transparent);color:var(--g-tx);font:600 13.5px var(--ui);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s ease,border-color .2s ease,box-shadow .3s ease,transform .12s ease}
+.d3b:active{transform:scale(.93)}
+.d3f{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(135deg,var(--c2),var(--c));clip-path:circle(0% at var(--x,50%) 50%);transition:clip-path .45s cubic-bezier(.2,.8,.2,1)}
+.d3t{position:relative;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d3k{position:relative;width:0;height:13px;fill:#fff;opacity:0;transition:width .3s ease .08s,opacity .2s ease .12s,margin .3s ease .08s}
+.d3b.on{border-color:transparent;color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--c) 45%,transparent)}
+.d3b.on .d3f{clip-path:circle(150% at var(--x,50%) 50%)}.d3b.on .d3k{width:14px;opacity:1;margin-right:6px}
+.d3b.own:not(.on) .d3t{color:var(--g-mu)}
+.d3b.pop{animation:d3pop .5s cubic-bezier(.2,1.6,.4,1)}@keyframes d3pop{0%{transform:scale(.93)}100%{transform:scale(1)}}
+.d3burst{position:absolute;width:0;height:0;pointer-events:none;z-index:3}
+.d3burst i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--c);animation:d3b .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes d3b{0%{transform:rotate(var(--a)) translateX(0) scale(1);opacity:1}100%{transform:rotate(var(--a)) translateX(34px) scale(0);opacity:0}}
+.d3own{position:relative;display:flex;gap:8px;margin-top:8px}.d3own[hidden]{display:none}
+.d3own input{flex:1;min-width:0;height:40px;min-height:0;padding:0 14px;border-radius:999px;border:1px solid var(--c)!important;background:var(--g-gl)!important;color:var(--g-tx)!important;-webkit-text-fill-color:var(--g-tx);font:600 14px var(--ui)}
+.d3ok{flex:none;height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--c);color:#fff;font:700 13px var(--ui);cursor:pointer}
+.d3g5{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.d3t5{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:0;padding:9px 2px 8px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,transparent),color-mix(in srgb,var(--c) 10%,transparent));color:var(--g-tx);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .25s ease,background .25s ease,border-color .25s ease}
+.d3ti{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--c2),var(--c));box-shadow:0 6px 14px color-mix(in srgb,var(--c) 40%,transparent);transition:all .25s ease}
+.d3ti svg path{opacity:1!important}
+.d3tl{font:700 10.5px/1.15 var(--ui);text-align:center;min-height:24px;display:flex;align-items:center}
+.d3t5 em{position:absolute;top:5px;right:4px;font:800 8.5px var(--ui);font-style:normal;padding:2px 4px;border-radius:6px;background:var(--g-bg);color:var(--c)}
+.d3t5.off{background:transparent;border-style:dashed;opacity:.5}.d3t5.off .d3ti{background:transparent;color:var(--g-mu);box-shadow:none;border:1.5px solid var(--g-gb)}
+.d3t5.pop{animation:d3pop .45s cubic-bezier(.2,1.6,.4,1)}
+.d3lg{margin:10px 4px 0;font:600 11.5px var(--ui);color:var(--g-mu)}
+.d3msg{min-height:0;margin:8px 4px 0;font:600 13px var(--ui);color:#FF8466}.d3msg:empty{display:none}
+.d3go{margin-top:auto;position:sticky;bottom:0;height:56px;min-height:0;border-radius:28px;border:0;font:800 15.5px var(--ui);color:#1E1713;background:linear-gradient(90deg,#A98BF2,#FF8466);box-shadow:0 14px 30px rgba(169,139,242,.3);opacity:.6;cursor:pointer;transition:opacity .3s ease,transform .3s cubic-bezier(.2,1.5,.4,1)}
+.d3go.live{opacity:1}.d3p+.d3msg,.d3p~.d3go{margin-top:12px}
+.dd3 .d3p[hidden]{display:none}
+@media (max-height:700px){.d3hero h1{font-size:28px}.d3b{height:34px;font-size:12.5px;padding:0 12px}.d3c{padding:10px;margin-top:8px}.d3o{width:34px;height:34px}}
+@media (prefers-reduced-motion:reduce){.d3f,.d3k,.d3a,.d3aa,.d3seg i,.d3rtk{transition:none}.d3b.pop,.d3t5.pop,.d3burst i{animation:none}}
 
 
 
