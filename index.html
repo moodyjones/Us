@@ -16319,7 +16319,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 257;
+  var BUILD_NUM = 258;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -23887,15 +23887,15 @@ function buildLiquidLensLogo(root, config) {
         html += '<div class="troph-month">' + escapeHtml(monthName(t.mk)) + '</div>';
       }
       var r = trophyRank(t);
-      var first = r.n === 1;
-      html += '<div class="troph' + (first ? " is-first" : "") + '">' +
+      var first = r.n === 1 && !t.custom;
+      html += '<div class="troph' + (first ? " is-first" : "") + (t.custom ? " is-custom" : "") + '">' +
         '<span class="troph-ico">' + (iconForEmoji(t.ico, 20) || escapeHtml(t.ico || "")) + '</span>' +
         '<span class="troph-body">' +
           '<span class="troph-title">' + escapeHtml(t.title) + '</span>' +
           '<div class="troph-who">' + escapeHtml(t.who || "") + '</div>' +
           '<div class="troph-why">' + escapeHtml(t.why || "") + '</div>' +
         '</span>' +
-        '<span class="troph-rank">' + (first ? "First ever" : "#" + r.n) + '</span>' +
+        '<span class="troph-rank">' + (t.custom ? escapeHtml(t.custom) : first ? "First ever" : "#" + r.n) + '</span>' +
       '</div>';
     });
     wrap.innerHTML = html;
@@ -34141,6 +34141,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 258, k: "dd4", ico: "camera", t: "Day one, then your day", s: "Discipline December now starts with a full-body photo. After that: a few ticks today, rings for the week, and the rules that are always on."},
+        {b: 258, k: "troph", ico: "trophy", t: "Challenges become trophies", s: "When a challenge runs its course it leaves Today and goes into your trophies under Us."},
         {b: 257, k: "dd3", ico: "target", t: "Discipline December, on one screen", s: "Picking your goals is now one screen of bubbles. Tap to pick; switch any off in All of them.", on: function(){ return !!ddMk(); }, go: function(){ go248("today"); }},
         {b: 256, k: "rc3", ico: "spark", t: "Your month, in motion", s: "The recap is rebuilt: one line runs through every page, numbers roll up, and it ends on WE DID.", go: function(){ go248("today"); }},
         {b: 256, k: "live", ico: "users", t: "Watch it together, from anywhere", s: "On a call? Both tap “I’m here”, then Start together. It opens on both phones at once, and whoever taps moves you both."},
@@ -34532,7 +34534,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }
       row.querySelector("input").checked = dwOn();
     }
-    function j250(){ try{ dwUnlockCheck(); jDoor(); jSwitch(); jSettings(); if(!jIntro()) jNudge(); dwLink(); }catch(e){ try{ console.warn("w250", e); }catch(_){} } try{ dd252(); }catch(e){} }
+    function j250(){ try{ dwUnlockCheck(); jDoor(); jSwitch(); jSettings(); if(!jIntro()) jNudge(); dwLink(); }catch(e){ try{ console.warn("w250", e); }catch(_){} } try{ dd252(); }catch(e){} try{ W245.d4Boot && W245.d4Boot(); }catch(e){} }
 
     /* =====================================================================
        BUILD 251 - THE KEYBOARD NO LONGER COVERS A SHEET
@@ -35362,6 +35364,141 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         buzz(12); ddClose(); if(cb){ try{ cb(first); }catch(e){} }
       });
     };
+
+    /* =====================================================================
+       BUILD 258 - DISCIPLINE DECEMBER ON TODAY: DAY ONE FIRST, TODAY / THIS WEEK /
+       ALWAYS ON, AND FINISHED CHALLENGES BECOME TROPHIES
+       ===================================================================== */
+    [2, 4, 7, 9].forEach(function(i){ DD_ALL[i][3] = "rule"; });
+    DD_ALL[2][1] = "Eat like you care"; DD_ALL[4][1] = "Remove people who drain you"; DD_ALL[7][1] = "Say no when you mean no"; DD_ALL[9][1] = "Keep promises to yourself"; DD3_ALL[4][1] = "Remove drain";
+    DD_RH.rule = "Always on"; DD3_BADGE.rule = "∞";
+    /* a full day is the daily ticks; weekly, once and always-on things never block it */
+    ddDayAll = function(p, iso){ var x = {due: 0, done: 0, list: []}; DD_ALL.forEach(function(it, i){ if(it[3] !== "d" || !ddOnI(p, i)) return; x.due++; if(ddAT(p, iso, i)) x.done++; x.list.push(i); }); return x; };
+    function d4Wk(p, i){ var r = DD_ALL[i][3], tg = r === "w3" ? 3 : 1, t = todayISO(); return {n: r === "sun" ? (ddAT(p, t, i) ? 1 : 0) : ddWkN(p, t, i, true), tg: tg, today: ddAT(p, t, i)}; }
+    function d4Ring(n, d, size, col, label){ var r = size / 2 - 4, sw = size > 50 ? 5 : 4;
+      return '<svg viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" class="d4rt" stroke-width="' + sw + '"/>' + (d > 0 ? '<circle class="d4ra" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke="' + col + '" stroke-width="' + sw + '" pathLength="' + n + '" stroke-dasharray="' + Math.min(d, n) + ' ' + n + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' : "") + '</svg><b>' + label + '</b>'; }
+    function d4Grp(i){ return DD_ALL[i][0]; }
+    function d4Day1(p){ return ddStarted() && !(p.d1 && p.d1.date) && lsG("us-w2-d1-later") !== todayISO(); }
+    function d4Photo(){ var ph = (state.dailyPhotos || {})[me()]; return ph && ph.date === todayISO() ? rcSrc(ph.photo) : ""; }
+    function d4Burst(host, ev, col){ if(motionOff() || !host) return; var hr = host.getBoundingClientRect(), d = mk("span", "d3burst"); d.style.setProperty("--c", col); d.style.left = (ev.clientX - hr.left) + "px"; d.style.top = (ev.clientY - hr.top) + "px"; for(var k = 0; k < 7; k++){ var i = document.createElement("i"); i.style.setProperty("--a", (k * 51.4) + "deg"); d.appendChild(i); } host.appendChild(d); setTimeout(function(){ d.remove(); }, 700); }
+    function d4Save(note, goals){ ddW(function(x){ x.d1 = {note: note, date: todayISO()}; if(goals) x.goals = goals; if(ddIsAll(x) && ddOnI(x, 3) && goals){ if(!x.a) x.a = {}; if(!x.a[todayISO()]) x.a[todayISO()] = {}; x.a[todayISO()][3] = 1; } }); track("dd_dayone", {goals: !!goals}); buzz(10); try{ chime(); }catch(e){} }
+    function d4Day1Html(p, o){
+      var src = d4Photo(), big = ddIsAll(p) && ddOnI(p, 3);
+      return '<div class="d4h"><div><h2>Start with day one.</h2><p>Your before shot. You’ll see it again next to Dec 31.</p></div></div>' +
+        '<div class="d4d1"><p class="d4st"><i>1</i>A full-body photo</p><button type="button" class="d4ph"' + (src ? ' style="background-image:url(&quot;' + src + '&quot;)"' : '') + '>' + (src ? '<span class="d4phx">Retake</span>' : icon("camera", 32) + '<b>Take your full-body photo</b><small>It’s today’s daily photo too</small>') + '</button>' +
+        '<p class="d4st"><i>2</i>One line on where you’re starting</p><textarea class="d4n" rows="2" maxlength="240" placeholder="Where I’m starting…" aria-label="Where you’re starting"></textarea>' +
+        (big ? '<p class="d4st"><i>3</i>Your three big goals for the month</p><textarea class="d4g" rows="2" maxlength="240" placeholder="One, two, three…" aria-label="Your three big goals"></textarea>' : '') +
+        '<button type="button" class="d4go">Save day one</button></div><p class="d4nx"><button type="button" class="d4later">Later</button>' + esc(nm(o)) + ' can see your note.</p>';
+    }
+    function d4Day1Wire(root, p, done){
+      var ph = root.querySelector(".d4ph"); if(ph) ph.addEventListener("click", function(){ var src = d4Photo(); if(src && !confirm("Replace today’s photo with your full-body photo?")) return; try{ pickDailyPhoto(me()); }catch(e){} });
+      var go = root.querySelector(".d4go"); if(go) go.addEventListener("click", function(){ var n = (root.querySelector(".d4n").value || "").trim(), gEl = root.querySelector(".d4g"), g = gEl ? (gEl.value || "").trim() : "";
+        if(!d4Photo()){ ph.classList.remove("shake"); void ph.offsetWidth; ph.classList.add("shake"); return; }
+        if(!n){ root.querySelector(".d4n").focus(); return; }
+        d4Save(n, g); if(done) done(); ddCard(); });
+      var lt = root.querySelector(".d4later"); if(lt) lt.addEventListener("click", function(){ lsS("us-w2-d1-later", todayISO()); track("dd_dayone_later"); if(done) done(); ddCard(); });
+    }
+    ddCard = function(){
+      var over = document.getElementById("w2Over"), el = document.getElementById("w252DD"), k = ddMk(), m = me();
+      if(!over || !over.parentNode || !k || !m){ if(el) el.remove(); return; }
+      var p = ddP(m), o = otherPerson(m), q = ddP(o), today = todayISO();
+      if(p && p.no && !p.join){ if(el) el.remove(); return; }
+      if(!el){ el = mk("div", "card dd-card"); el.id = "w252DD"; }
+      var anchor = document.getElementById("w250Intro") || document.getElementById("w250Nudge") || over;
+      if(el.parentNode !== over.parentNode || el.nextSibling !== anchor) over.parentNode.insertBefore(el, anchor);
+      if(el.contains(document.activeElement) && /TEXTAREA|INPUT/.test(document.activeElement.tagName)) return;
+      var partnerIn = !!(q && q.join);
+      if(!p || !p.join){
+        el.className = "card dd-card dd4 offer";
+        el.innerHTML = '<p class="d4e"><span>Dec 1 – Dec 31</span><i>31 days</i></p><h2 class="d4t">Discipline December<b>.</b></h2>' +
+          '<p class="d4s">A few things each day, a few each week, and the rules you live by. ' + (partnerIn ? '<b>' + esc(nm(o)) + ' is in.</b>' : '') + '</p>' +
+          '<div class="dwc-a"><button type="button" class="primary">I’m in</button><button type="button" class="ghost">Not this month</button></div>';
+        el.querySelector(".primary").addEventListener("click", ddSetup);
+        el.querySelector(".ghost").addEventListener("click", function(){ ddW(function(x){ x.no = 1; }); track("dd_declined"); el.remove(); ddSettings(); });
+        if(lsG("us-w2-dd-fr") === "1"){ lsS("us-w2-dd-fr", "0"); setTimeout(ddSetup, 500); }
+        return;
+      }
+      var started = ddStarted(), all = ddIsAll(p), head = '<p class="d4e"><span>Discipline December</span><i>' + (started ? "Day " + ddDay() + " of 31" : "Starts Dec 1") + '</i></p>';
+      el.className = "card dd-card dd4";
+      if(d4Day1(p)){ el.innerHTML = head + d4Day1Html(p, o); d4Day1Wire(el, p); return; }
+      /* today */
+      var ids = all ? DD_ALL.map(function(_, i){ return i; }).filter(function(i){ return DD_ALL[i][3] === "d" && ddOnI(p, i); }) : [0, 1, 2];
+      var dn = ids.filter(function(i){ return all ? ddAT(p, today, i) : ddTicks(p, today)[i]; }).length, qc = partnerIn ? ddCount(q, today) : null;
+      var tiles = ids.map(function(i){ var on = all ? ddAT(p, today, i) : !!ddTicks(p, today)[i], g = all ? d4Grp(i) : DD_G[i][0], lab = all ? DD3_ALL[i][1] : (DD3_SHORT[(p.g || [])[i]] || (p.g || [])[i] || "");
+        return '<button type="button" class="d4tl' + (on ? " on" : "") + '" data-i="' + i + '" aria-pressed="' + on + '"' + (started ? "" : " disabled") + ' style="--c:' + DD_COL[g] + ';--c2:' + DD3_C2[g] + '"><span class="d4o">' + (on ? tkSvg("d4k") : icon(all ? DD3_ALL[i][0] : DD_ICO[g], 18)) + '</span><span class="d4l">' + esc(lab) + '</span></button>'; }).join("");
+      var html = head + '<div class="d4h"><div><h2>Today</h2><p>' + (started ? "Tap when it’s done." : "Ticks open on Dec 1.") + (qc ? " " + esc(nm(o)) + ": " + qc[0] + " of " + qc[1] + "." : partnerIn ? "" : " " + esc(nm(o)) + " hasn’t joined yet.") + '</p></div><div class="d4rg' + (dn === ids.length && ids.length ? " full" : "") + '">' + d4Ring(Math.max(1, ids.length), dn, 58, "url(#d4g)", dn + "/" + ids.length) + tkSvg("d4rtk") + '</div></div>' +
+        '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="d4g"><stop offset="0" stop-color="#FF8466"/><stop offset="1" stop-color="#A98BF2"/></linearGradient></defs></svg>' +
+        '<div class="d4tls" style="--n:' + ids.length + '">' + tiles + '</div>';
+      if(all){
+        var wk = DD_ALL.map(function(_, i){ return i; }).filter(function(i){ return /^(w3|w1|sun)$/.test(DD_ALL[i][3]) && ddOnI(p, i); });
+        var rules = [2, 7, 4, 9].filter(function(i){ return DD_ALL[i][3] === "rule" && ddOnI(p, i); });
+        if(wk.length){ var wdone = wk.filter(function(i){ var s = d4Wk(p, i); return s.n >= s.tg; }).length;
+          html += '<p class="d4lab"><span>This week</span><span>' + wdone + ' of ' + wk.length + '</span></p><div class="d4wk">' + wk.map(function(i){ var s = d4Wk(p, i), g = d4Grp(i), col = DD_COL[g], full = s.n >= s.tg, sunWait = DD_ALL[i][3] === "sun" && new Date().getDay() !== 0;
+            return '<button type="button" class="d4w' + (s.today ? " on" : "") + '" data-i="' + i + '"' + (started && !sunWait ? "" : " disabled") + ' style="--c:' + col + '"><span class="d4r">' + d4Ring(s.tg, s.n, 46, col, full ? tkSvg("d4wk") : (sunWait ? "Sun" : s.n + "/" + s.tg)) + '</span><span class="d4wl">' + DD3_ALL[i][1] + '</span></button>'; }).join("") + '</div>'; }
+        if(rules.length) html += '<p class="d4lab"><span>Always on</span><span>no ticking</span></p><div class="d4ru">' + rules.map(function(i){ var g = d4Grp(i); return '<span style="--c:' + DD_COL[g] + '">' + icon(DD3_ALL[i][0], 14) + esc(DD_ALL[i][1]) + '</span>'; }).join("") + '</div>';
+      }
+      html += '<p class="d4ft"><span>You: ' + ddFull(p) + (ddFull(p) === 1 ? " full day" : " full days") + '</span><button type="button" class="dd-edit">' + (all ? "Change my list" : "Change my 3") + '</button></p>';
+      el.innerHTML = html;
+      el.querySelector(".dd-edit").addEventListener("click", ddSetup);
+      function tickFx(b, ev){ b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); d4Burst(el, ev, getComputedStyle(b).getPropertyValue("--c")); }
+      [].forEach.call(el.querySelectorAll(".d4tl"), function(b){ b.addEventListener("click", function(ev){
+        if(!ddStarted()) return; var i = +b.getAttribute("data-i"), t = todayISO(), was, told = false;
+        if(all){ was = ddAT(ddP(me()), t, i); ddW(function(x){ if(!x.a) x.a = {}; if(!x.a[t]) x.a[t] = {}; if(was) delete x.a[t][i]; else x.a[t][i] = 1; var c = ddDayAll(x, t); if(c.due && c.done === c.due && x.all !== t){ x.all = t; told = true; } }); }
+        else { var now = ddTicks(ddP(me()), t); was = !!now[i]; now[i] = was ? 0 : 1; ddW(function(x){ if(!x.t) x.t = {}; x.t[t] = now; if(ddSum(now) === 3 && x.all !== t){ x.all = t; told = true; } }); }
+        var cc = ddCount(ddP(me()), t); track("dd_tick", {n: cc[0], of: cc[1], on: !was, day: ddDay(), mode: all ? "all" : "three"}); buzz(was ? 4 : 10);
+        if(!was){ try{ chime(); }catch(e){} }
+        if(told){ try{ announce("did everything for today. Discipline December, day " + ddDay()); }catch(e){} setTimeout(function(){ try{ var rg = el.querySelector(".d4rg").getBoundingClientRect(); W245.firework(rg.left + rg.width / 2, rg.top + rg.height / 2, 1.3); }catch(e){} }, 250); }
+        ddCard(); var nb = el.querySelector('.d4tl[data-i="' + i + '"]'); if(nb && !was) tickFx(nb, ev);
+      }); });
+      [].forEach.call(el.querySelectorAll(".d4w"), function(b){ b.addEventListener("click", function(ev){
+        if(!ddStarted() || b.disabled) return; var i = +b.getAttribute("data-i"), t = todayISO(), s = d4Wk(ddP(me()), i);
+        if(!s.today && s.n >= s.tg) return;
+        ddW(function(x){ if(!x.a) x.a = {}; if(!x.a[t]) x.a[t] = {}; if(s.today) delete x.a[t][i]; else x.a[t][i] = 1; });
+        track("dd_tick", {week: 1, on: !s.today, day: ddDay(), mode: "all"}); buzz(s.today ? 4 : 10); if(!s.today){ try{ chime(); }catch(e){} }
+        ddCard(); var nb = el.querySelector('.d4w[data-i="' + i + '"]'); if(nb && !s.today) tickFx(nb, ev);
+      }); });
+    };
+    /* the first thing on opening: day one */
+    function d4Launch(){
+      try{
+        var p = ddP(me()); if(!p || !p.join || !d4Day1(p) || document.getElementById("d4Sheet") || lsG("us-w2-d1-ask") === todayISO()) return;
+        if(document.querySelector(".fr:not(.min), .wn, .rc, .dd-ov, #splash:not(.gone)")) return;
+        lsS("us-w2-d1-ask", todayISO());
+        var ov = mk("div", "d4sh"); ov.id = "d4Sheet"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Day one");
+        ov.innerHTML = '<div class="d3gr" aria-hidden="true"><i></i><i></i><i></i></div><div class="d4shi"><p class="d4e"><span>Discipline December</span><i>Day ' + ddDay() + ' of 31</i></p><div class="dd4 card">' + d4Day1Html(p, otherPerson(me())) + '</div></div>';
+        document.body.appendChild(ov); requestAnimationFrame(function(){ ov.classList.add("in"); });
+        function close(){ ov.classList.remove("in"); setTimeout(function(){ ov.remove(); }, motionOff() ? 0 : 300); }
+        d4Day1Wire(ov, p, close); track("dd_dayone_prompt");
+        var t = setInterval(function(){ if(!document.body.contains(ov)){ clearInterval(t); return; } var src = d4Photo(), b = ov.querySelector(".d4ph"); if(src && b && !b.style.backgroundImage){ b.style.backgroundImage = 'url("' + src + '")'; b.innerHTML = '<span class="d4phx">Retake</span>'; } }, 600);
+      }catch(e){}
+    }
+    /* a finished challenge becomes a trophy, and leaves Today */
+    function d4Trophy(){
+      try{
+        var c = state.challenge; if(!c || !c.startDate || c.endedAt || !challengeRanOut(c)) return;
+        var dry = /dry|sober/i.test(c.title || ""), end = shiftISO(c.startDate, c.days - 1), key = end.slice(0, 7) + "|challenge-" + (c.id || c.startDate);
+        c.endedAt = new Date().toISOString(); c.mtime = Date.now();
+        if(!Array.isArray(state.trophies)) state.trophies = [];
+        if(!state.trophies.some(function(t){ return t.key === key; })){
+          var P = (state.people || []).slice(0, 2).map(function(x){ return x.name; }).join(" + ");
+          state.trophies.push({key: key, mk: end.slice(0, 7), ico: dry ? "💧" : "🏅", title: (c.title || "Challenge") + ". Done.", who: P, why: c.days + (dry ? " days, zero drinks." : " days, together."), custom: c.days + " days", at: new Date().toISOString()});
+        }
+        persist(); lsS("us-w2-troph-new", key); track("challenge_trophy", {days: c.days});
+        try{ renderAll(); }catch(e){}
+      }catch(e){}
+    }
+    function d4TrophyCard(){
+      var over = document.getElementById("w2Over"), el = document.getElementById("d4Troph"), key = lsG("us-w2-troph-new");
+      var t = key && (state.trophies || []).filter(function(x){ return x.key === key; })[0];
+      if(!over || !over.parentNode || !t){ if(el) el.remove(); return; }
+      if(!el){ el = mk("div", "card d4tro"); el.id = "d4Troph";
+        el.innerHTML = '<span class="d4ti">' + icon("trophy", 28) + '</span><span class="d4tt"><b>' + esc(t.title) + '</b><small>' + esc(t.why) + ' Added to your trophies under Us.</small></span><button type="button" class="d4tx" aria-label="Close">×</button>';
+        el.querySelector(".d4tx").addEventListener("click", function(){ lsS("us-w2-troph-new", ""); el.remove(); });
+        setTimeout(function(){ try{ var r = el.getBoundingClientRect(); if(r.top < innerHeight && r.bottom > 0) W245.firework(r.left + 40, r.top + r.height / 2, 1.2); }catch(e){} }, 900); }
+      if(el.parentNode !== over.parentNode) over.parentNode.insertBefore(el, document.getElementById("w252DD") || over);
+    }
+    function d4Boot(){ try{ d4Trophy(); d4TrophyCard(); }catch(e){} try{ d4Launch(); }catch(e){} }
+    W245.d4Boot = d4Boot;
 
     /* ---------- COUNTS: what gets used ---------- */
     var lastTab = null;
@@ -39239,6 +39376,58 @@ html[data-mode="light"] .d3gr i{opacity:.55}
 .dd3 .d3p[hidden]{display:none}
 @media (max-height:700px){.d3hero h1{font-size:28px}.d3b{height:34px;font-size:12.5px;padding:0 12px}.d3c{padding:10px;margin-top:8px}.d3o{width:34px;height:34px}}
 @media (prefers-reduced-motion:reduce){.d3f,.d3k,.d3a,.d3aa,.d3seg i,.d3rtk{transition:none}.d3b.pop,.d3t5.pop,.d3burst i{animation:none}}
+
+/* ===== BUILD 258: Discipline December on Today ===== */
+.dd4{position:relative;overflow:hidden;padding:16px 14px 14px!important}
+.dd4 .d4e,.d4sh .d4e{display:flex;justify-content:space-between;align-items:center;margin:0;font:700 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.d4e i{font-style:normal;padding:6px 10px;border:1px solid currentColor;border-radius:999px;white-space:nowrap}
+.d4t{margin:10px 0 6px;font:800 1.75rem/1.02 var(--display)!important}.d4t b{color:#FF8466}.d4s{margin:0 0 12px;font:500 .9375rem/1.45 var(--ui);color:var(--muted)}.d4s b{color:var(--text)}
+.d4h{display:flex;align-items:center;gap:14px;margin:12px 2px 10px}.d4h>div:first-child{flex:1;min-width:0}
+.d4h h2{margin:0;font:800 26px/1.02 var(--display)!important;letter-spacing:-.02em;color:var(--text)}.d4h p{margin:4px 0 0;font:600 12.5px/1.35 var(--ui);color:var(--muted)}
+.d4rg{position:relative;width:58px;height:58px;flex:none}.d4rg svg{position:absolute;inset:0;width:58px;height:58px}.d4rg>b{position:absolute;inset:0;display:grid;place-items:center;font:800 17px var(--display);color:var(--text);transition:opacity .3s ease}
+.d4rt{fill:none;stroke:var(--border)}.d4ra{fill:none;stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1)}
+.d4rg .d4rtk{position:absolute;left:14px;top:15px;width:30px;height:28px;fill:#7ED321;clip-path:inset(0 100% 0 0);transition:clip-path .5s cubic-bezier(.2,.8,.2,1) .2s}
+html:not([data-mode="light"]) .d4rg .d4rtk{fill:#9BFF3D}
+.d4rg.full>b{opacity:0}.d4rg.full .d4rtk{clip-path:inset(0 0 0 0)}
+.d4tls{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:7px}
+.d4tl{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:11px 2px 10px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:color-mix(in srgb,var(--c) 10%,transparent);color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .3s ease,box-shadow .3s ease,border-color .3s ease,transform .12s ease}
+.d4tl:active{transform:scale(.94)}.d4tl[disabled]{opacity:.7;cursor:default}
+.d4o{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--c);border:2px solid color-mix(in srgb,var(--c) 55%,transparent);transition:all .3s ease}
+.d4o svg path{opacity:1!important}.d4o .d4k{width:20px;height:19px;fill:#fff}
+.d4l{font:700 11px/1.15 var(--ui);text-align:center;min-height:25px;display:flex;align-items:center;padding:0 2px}
+.d4tl.on{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 34%,transparent),color-mix(in srgb,var(--c) 14%,transparent));border-color:transparent;box-shadow:0 8px 18px color-mix(in srgb,var(--c) 28%,transparent)}
+.d4tl.on .d4o{background:linear-gradient(140deg,var(--c2),var(--c));border-color:transparent;box-shadow:0 6px 14px color-mix(in srgb,var(--c) 45%,transparent)}
+.d4tl.pop,.d4w.pop{animation:d3pop .5s cubic-bezier(.2,1.6,.4,1)}
+.d4lab{display:flex;justify-content:space-between;margin:16px 2px 8px;font:700 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.d4wk{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.d4w{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:0;border:0;background:none;color:var(--text);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.d4w[disabled]{cursor:default}
+.d4r{position:relative;width:46px;height:46px}.d4r svg{position:absolute;inset:0;width:46px;height:46px}.d4r>b{position:absolute;inset:0;display:grid;place-items:center;font:800 11.5px var(--ui);color:var(--text)}
+.d4r .d4wk{position:static;width:20px;height:19px;fill:var(--c)}
+.d4w.on .d4r{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 50%,transparent))}
+.d4wl{font:700 10px/1.15 var(--ui);text-align:center;color:var(--muted)}
+.d4ru{display:flex;flex-wrap:wrap;gap:6px}.d4ru span{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:999px;font:600 12px var(--ui);color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent);border:1px solid var(--border)}
+.d4ru span svg{color:var(--c)}.d4ru span svg path{opacity:1!important}
+.d4ft{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 0;font:600 12.5px var(--ui);color:var(--muted)}
+.d4d1{border-radius:24px;overflow:hidden;padding:12px;background:linear-gradient(150deg,rgba(169,139,242,.2),rgba(255,132,102,.18));border:1px solid var(--border)}
+.d4st{display:flex;align-items:center;gap:10px;margin:2px 2px 8px;font:700 10.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.d4st i{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 11px var(--ui);font-style:normal;background:var(--text);color:var(--bg)}
+.d4ph{position:relative;display:grid;place-items:center;align-content:center;gap:4px;width:100%;height:170px;min-height:0;margin:0 0 12px;border-radius:18px;border:2px dashed color-mix(in srgb,var(--text) 30%,transparent);background:center/cover no-repeat color-mix(in srgb,var(--text) 4%,transparent);color:var(--text);cursor:pointer}
+.d4ph[style*="background-image"]{border:0;height:220px}
+.d4ph b{font:800 18px var(--display)}.d4ph small{font:600 12px var(--ui);color:var(--muted)}.d4ph svg path{opacity:1!important}
+.d4phx{position:absolute;right:10px;bottom:10px;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;font:700 12px var(--ui)}
+.d4ph.shake{animation:d4shake .4s ease}@keyframes d4shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.d4d1 textarea{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:1px solid var(--border)!important;background:var(--card)!important;color:var(--text)!important;-webkit-text-fill-color:var(--text);font:500 15px/1.4 var(--ui);resize:none}
+.d4go{display:block;width:100%;height:50px;min-height:0;border:0;border-radius:25px;font:800 15px var(--ui);color:#1E1713;background:linear-gradient(90deg,#A98BF2,#FF8466);cursor:pointer}
+.d4nx{display:flex;align-items:center;gap:10px;margin:10px 2px 0;font:600 12.5px var(--ui);color:var(--muted)}.d4later{border:0;background:none;padding:6px 0;font:700 13px var(--ui);color:var(--text);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.d4sh{position:fixed;inset:0;z-index:9300;background:var(--bg);opacity:0;transform:translateY(20px);transition:opacity .3s ease,transform .35s cubic-bezier(.2,.8,.2,1)}
+.d4sh.in{opacity:1;transform:none}
+.d4shi{position:relative;height:100%;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.d4shi .dd4{margin-top:12px;background:var(--card)}
+.d4tro{display:flex;gap:12px;align-items:center;padding:14px!important;background:linear-gradient(135deg,rgba(155,255,61,.18),rgba(155,255,61,.04))!important;border:1px solid rgba(126,211,33,.5)!important}
+.d4ti{width:52px;height:52px;flex:none;border-radius:16px;display:grid;place-items:center;background:linear-gradient(140deg,#C6FF8A,#7ED321);color:#16240a;box-shadow:0 8px 20px rgba(126,211,33,.4)}.d4ti svg path{opacity:1!important}
+.d4tt{flex:1;min-width:0}.d4tt b{display:block;font:800 18px var(--display);color:var(--text)}.d4tt small{display:block;margin-top:3px;font:600 12.5px/1.35 var(--ui);color:var(--muted)}
+.d4tx{flex:none;width:32px;height:32px;min-height:0;border-radius:50%;border:0;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.d4tl.pop,.d4w.pop,.d4ph.shake{animation:none}.d4sh,.d4ra,.d4rg .d4rtk{transition:none}}
 
 
 
