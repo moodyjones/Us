@@ -16319,7 +16319,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 259;
+  var BUILD_NUM = 260;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34161,7 +34161,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
-        {b: 259, k: "today9", ico: "camera", t: "Photos first, again", s: "Today opens on your two photos. The days run across the top: two dots show who showed up, and the green line is your streak."},
+        {b: 260, k: "sun260", ico: "check", t: "Sunday Reset works again", s: "Step 3, Date night, used to show a blank card. Fixed. The date row at the top of Today is gone, so your photos sit right under the logo."},
+        {b: 259, k: "today9", ico: "camera", t: "Photos first, again", s: "Today opens on your two photos."},
         {b: 259, k: "nums9", ico: "spark", t: "Numbers you can read", s: "Every count now comes with a small picture and a line, like “1 of 4 done · on pace”. Tap a day to look back or ahead."},
         {b: 258, k: "dd4", ico: "camera", t: "Day one, then your day", s: "Discipline December now starts with a full-body photo. After that: a few ticks today, rings for the week, and the rules that are always on."},
         {b: 258, k: "troph", ico: "trophy", t: "Challenges become trophies", s: "When a challenge runs its course it leaves Today and goes into your trophies under Us."},
@@ -34522,7 +34523,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(el && el.getAttribute("data-k") === k[0]) return;
       if(!el){ el = mk2("div", "card dwc j-nudge"); el.id = "w250Nudge"; }
       el.setAttribute("data-k", k[0]);
-      el.innerHTML = '<div class="j-nh">' + dwHeart(30) + '<span><b>' + k[1] + '</b> ' + k[2] + '</span></div><div class="dwc-a"><button type="button" class="primary">' + (k[3] === "breathe" ? "Breathe" : "Open DO WE") + '</button><button type="button" class="ghost">Not now</button></div>';
+      el.innerHTML = '<div class="j-nh">' + dwHeart(30) + '<span><b>' + k[1] + '</b> ' + k[2] + '</span></div><div class="dwc-a"><button type="button" class="primary">' + (k[3] === "breathe" ? "Breathe" : "Open DO ME") + '</button><button type="button" class="ghost">Not now</button></div>';
       if(el.parentNode !== over.parentNode) over.parentNode.insertBefore(el, over);
       if(!already){ shown.push(t); st.shown = shown; st.kind = k[0]; st.closed = false; lsS("us-w2-dowe-nudge", JSON.stringify(st)); track("dowe_nudge_shown", {k: k[0]}); }
       el.querySelector(".primary").addEventListener("click", function(){ st.closed = true; st.miss = 0; lsS("us-w2-dowe-nudge", JSON.stringify(st)); if(k[0] === "back") window.__w250BackUsed = true; track("dowe_nudge_open", {k: k[0]}); el.remove(); jOpen("nudge", k[3]); });
@@ -35666,12 +35667,11 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     /* ---------------- date strip ---------------- */
     function dueOn9(iso){ return (state.tasks || []).filter(function(t){ return t.status !== "done" && !t.completedAt && t.dueDate === iso; }).length; }
     function strip9(){
+      /* BUILD 260: the date row is gone (Moody, 7 Dec: "lets get the row gone"). The photo pair stays first. */
       var main = document.querySelector("main"); if(!main) return;
-      var s = document.getElementById("ds9");
-      if(!s){ s = mk("div", "ds9"); s.id = "ds9"; }
-      if(main.firstElementChild !== s) main.insertBefore(s, main.firstChild);
-      /* ritual order: today's photo and list come straight after the strip; challenge cards follow */
-      var ov = document.getElementById("w2Over"); if(ov && ov.parentNode === main && s.nextElementSibling !== ov) main.insertBefore(ov, s.nextSibling);
+      var s = document.getElementById("ds9"); if(s) s.remove();
+      var ov = document.getElementById("w2Over"); if(ov && ov.parentNode === main && main.firstElementChild !== ov) main.insertBefore(ov, main.firstChild);
+      return;
       var today = todayISO(), ps = (state.people || []).slice(0, 2).map(function(p){ return p.id; });
       var cs = {days: 0}; try{ cs = coupleStreak(); }catch(e){}
       /* the streak's days, newest first: today if both are in, otherwise from yesterday back */
@@ -36174,7 +36174,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(arranging) return; arranging = true;
       try{
         placeStack();
-        var els = ORDER.map(function(id){ return $(id); }).filter(Boolean);
+        var els = ORDER.map(function(id){ return $(id); }).filter(function(el){ return el && !(el.closest && el.closest(".w2-reset")); }); /* BUILD 260: a card inside the Sunday flow is left alone */
         els.forEach(function(el){ if(el.parentNode !== cardsBox) cardsBox.appendChild(el); el.classList.remove("w2-stk-dis", "w2-stk-top", "w2-stk-b1", "w2-stk-b2", "w2-stk-rest"); el.style.removeProperty("--th"); });
         var live = els.filter(function(el){ if(el.hidden) return false; var cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden" && String(el.textContent || "").trim().length > 0; });
         var shown = [];
@@ -36964,7 +36964,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function date(body){
       head(body, 2, "Date night", "Pick what you’d enjoy and when you’re free.");
       var dn = $("w2Date");
-      if(dn){ dnHome = document.createComment("w2Date"); dn.parentNode.insertBefore(dnHome, dn); body.appendChild(dn); }
+      if(dn){ dnHome = document.createComment("w2Date"); dn.parentNode.insertBefore(dnHome, dn); body.appendChild(dn);
+        /* BUILD 260: the card arrives wearing the Today stack's classes (hidden children, no taps) */
+        dn.classList.remove("w2-stk-dis", "w2-stk-top", "w2-stk-b1", "w2-stk-b2", "w2-stk-rest"); dn.style.removeProperty("--th"); dn.style.transform = ""; dn.style.opacity = ""; dn.hidden = false; }
       body.appendChild(mk("p", "w2r-note", icon("camera", 18) + " On the night, WeDO will ask you for a photo together."));
     }
     function rewards(body){
