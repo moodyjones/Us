@@ -16324,7 +16324,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 262;
+  var BUILD_NUM = 263;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34166,6 +34166,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 263, k: "fix263", ico: "check", t: "No more blank cards", s: "Skipping or answering a card in Updates used to leave an empty card over the page. Fixed."},
         {b: 262, k: "dec262", ico: "check", t: "December, simpler", s: "Your daily habits are one row on Today. The weekly ones are now tasks on your list, due Sunday. The rest is one tap away from the row."},
         {b: 261, k: "gd261", ico: "check", t: "Get it done, together", s: "Today now keeps score in points, you and your partner side by side. Pick your three for the day and tick them off. The + adds a task in one line."},
         {b: 261, k: "mus261", ico: "spark", t: "Your music keeps playing", s: "Opening WeDO no longer pauses what you’re listening to."},
@@ -36583,6 +36584,11 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }catch(e){}
       arranging = false;
     }
+    /* BUILD 263: a card that hides or empties itself (Not this week, asked, answered, approved) re-deals the pile.
+       Before, the card behind it stayed as a blank sheet, as tall as the old top card, over whatever came next. */
+    function liveSig(){ return ORDER.map(function(id){ var el = $(id); if(!el || el.hidden || (el.closest && el.closest(".w2-reset"))) return ""; return (el.style.display === "none" || !String(el.textContent || "").trim().length) ? "" : id + ":" + el.offsetHeight; }).join(","); }
+    var lastSig = null, sigT = 0;
+    try{ new MutationObserver(function(){ if(arranging) return; clearTimeout(sigT); sigT = setTimeout(function(){ var s = liveSig(); if(s !== lastSig){ arrange(); lastSig = liveSig(); } }, 80); }).observe(cardsBox, {childList: true, subtree: true, attributes: true, attributeFilter: ["style", "hidden", "class"]}); }catch(e){}
     function dismiss(el){
       var id = el.id; if(!state.hiddenCards) state.hiddenCards = {};
       var prev = state.hiddenCards[id];
