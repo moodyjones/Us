@@ -16324,7 +16324,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 263;
+  var BUILD_NUM = 264;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34166,6 +34166,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 264, k: "un264", ico: "refresh", t: "Untick in Your three", s: "Ticked the wrong one? Tap the green tick again the same day and it goes back, points and all."},
         {b: 263, k: "fix263", ico: "check", t: "No more blank cards", s: "Skipping or answering a card in Updates used to leave an empty card over the page. Fixed."},
         {b: 262, k: "dec262", ico: "check", t: "December, simpler", s: "Your daily habits are one row on Today. The weekly ones are now tasks on your list, due Sunday. The rest is one tap away from the row."},
         {b: 261, k: "gd261", ico: "check", t: "Get it done, together", s: "Today now keeps score in points, you and your partner side by side. Pick your three for the day and tick them off. The + adds a task in one line."},
@@ -36136,7 +36137,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
             if(!x){ h += '<li><button type="button" class="gd1-slot empty" data-i="' + i + '"><span class="gd1-ring"></span><span>' + (n ? "Pick one more" : i === 0 ? "Pick your first" : "And another") + '</span>' + CHEV + '</button></li>'; continue; }
             var dn = x.status === "done", late = x.dueDate && x.dueDate < t && !dn, pts = PTS[x.difficulty] || 10;
             var meta = (x.addedBy === o && x.assignedTo === m ? e1(personName(o)) + " asked · " : late ? "late · " : x.assignedTo === "both" ? "together · " : "") + "+" + pts;
-            h += '<li><div class="gd1-slot' + (dn ? " done" : "") + '">' + (has ? '<button type="button" class="gd1-ring" data-id="' + e1(x.id) + '" aria-label="' + (dn ? "Done: " : "Finish ") + e1(x.title) + '" ' + (dn ? "disabled" : "") + '>' + tick("gd1-k") + '</button>' : '<span class="gd1-ring"></span>') +
+            h += '<li><div class="gd1-slot' + (dn ? " done" : "") + '">' + (has ? '<button type="button" class="gd1-ring" data-id="' + e1(x.id) + '" aria-label="' + (dn ? "Done, tap to put back: " : "Finish ") + e1(x.title) + '" aria-pressed="' + (dn ? "true" : "false") + '">' + tick("gd1-k") + '</button>' : '<span class="gd1-ring"></span>') +
               '<span class="gd1-t">' + e1(x.title) + '<small class="' + (late ? "l" : "") + '">' + meta + '</small></span><button type="button" class="gd1-swap" data-i="' + i + '">Swap</button></div></li>';
           }
           h += '</ol>';
@@ -36197,7 +36198,18 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         picker(+b.getAttribute("data-i")); }); });
       var ok = c.querySelector(".gd1-ok"); if(ok) ok.addEventListener("click", function(){ setThree(me1(), ok.getAttribute("data-ids").split(",").filter(Boolean)); try{ track("three_set", {how: "suggested"}); }catch(e){} render(); });
       [].forEach.call(c.querySelectorAll(".gd1-ring[data-id]"), function(b){ b.addEventListener("click", function(){
-        var slot = b.closest(".gd1-slot"); if(slot.classList.contains("go")) return; slot.classList.add("go");
+        var slot = b.closest(".gd1-slot");
+        /* BUILD 264: a finished row unticks the same day (the app's own put-back: points, counts and the day's bonus come off) */
+        if(slot.classList.contains("done")){
+          var dt = (state.tasks || []).find(function(x){ return x.id === b.getAttribute("data-id"); });
+          var can = false; try{ can = putBackOk(dt); }catch(e){}
+          if(!can){ try{ toast("That one is locked in. Only today\u2019s ticks can be undone."); }catch(e){} return; }
+          try{ putBack(dt); track("three_unticked", {}); }catch(e){ return; }
+          try{ document.querySelectorAll(".undo-toast").forEach(function(u){ u.remove(); }); }catch(e){}
+          renderAll(); setTimeout(render, 60); try{ toast("Back on your three."); }catch(e){}
+          return;
+        }
+        if(slot.classList.contains("go")) return; slot.classList.add("go");
         var m = me1(), id = b.getAttribute("data-id"), left = three(m).filter(function(x){ return x.status !== "done" && x.id !== id; }).length, all = three(m).length === 3 && left === 0;
         setTimeout(function(){
           /* peak-end: a quiet tick per task, the big moment once, when the third lands */
