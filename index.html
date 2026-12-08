@@ -12329,6 +12329,14 @@ function buildLiquidLensLogo(root, config) {
       scheduleSync();
       return true;
     }catch(e){
+      // 265: full? move today's stored pictures to refs and try once more
+      try{
+        if(dehydrateLocalPhotos({all: true}).freed){
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          hideSaveWarn(); scheduleSync();
+          return true;
+        }
+      }catch(e4){}
       showSaveWarn(e);
       return false;
     }
@@ -12420,6 +12428,7 @@ function buildLiquidLensLogo(root, config) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     hideSaveWarn();
     scheduleSync();
+    try{ stashSoon(); }catch(e){}
   }
   // localStorage stores UTF-16 — two bytes per character — so the length of the string is
   // HALF what the quota is actually counting. "2378 KB used" was a phone sitting on ~4.6 MB
@@ -15313,6 +15322,154 @@ function buildLiquidLensLogo(root, config) {
   // The bytes are safe in the gist. What the phone needs to hold is the REFERENCE, plus the
   // few pictures actually on screen. So once a sync has confirmed a photo's file exists in
   // the gist, the local copy goes back to being a ref.
+  // ================= BUILD 265: PHOTO BYTES LIVE IN INDEXEDDB =================
+  // localStorage on an iPhone stops at about 5 MB for the whole app, and it counts every
+  // character twice. Rae's phone hit that wall with nothing left the app could hand back:
+  // four days of both of your photos, today's photo stored twice (Today + the album) and
+  // trophy photos at 900 px filled it on their own. IndexedDB has no such small cap. From
+  // 265 the state keeps a "ref:" for every older picture and the bytes sit here.
+  // Safe by construction: a picture only becomes a ref once its bytes are in this store or
+  // in the gist, and one that is only here waits in PHOTO_UP_KEY until a sync uploads it.
+  var PDB = null, pdbWaiters = [], idbHave = {}, idbAsked = {};
+  var PHOTO_UP_KEY = "us-photo-up-v1";   // gist file name -> photo id, stored here, not uploaded yet
+  function pdbOpen(cb){
+    if(PDB){ cb(PDB); return; }
+    pdbWaiters.push(cb);
+    if(pdbWaiters.length > 1) return;
+    function done(db){ PDB = db; var w = pdbWaiters; pdbWaiters = []; w.forEach(function(f){ try{ f(db); }catch(e){} }); }
+    try{
+      var rq = indexedDB.open("wedo-photos", 1);
+      rq.onupgradeneeded = function(){ try{ rq.result.createObjectStore("p"); }catch(e){} };
+      rq.onsuccess = function(){ done(rq.result); };
+      rq.onerror = function(){ done(null); };
+      rq.onblocked = function(){ done(null); };
+    }catch(e){ done(null); }
+  }
+  function pdbPutMany(map){
+    return new Promise(function(res){
+      var ids = Object.keys(map);
+      if(!ids.length){ res([]); return; }
+      pdbOpen(function(db){
+        if(!db){ res([]); return; }
+        try{
+          var tx = db.transaction("p", "readwrite"), st = tx.objectStore("p");
+          ids.forEach(function(id){ st.put(map[id], id); });
+          tx.oncomplete = function(){ ids.forEach(function(id){ idbHave[id] = 1; }); res(ids); };
+          tx.onerror = function(){ res([]); };
+          tx.onabort = function(){ res([]); };
+        }catch(e){ res([]); }
+      });
+    });
+  }
+  function pdbGetMany(ids){
+    return new Promise(function(res){
+      var out = {};
+      if(!ids.length){ res(out); return; }
+      pdbOpen(function(db){
+        if(!db){ res(out); return; }
+        try{
+          var tx = db.transaction("p", "readonly"), st = tx.objectStore("p");
+          ids.forEach(function(id){
+            var r = st.get(id);
+            r.onsuccess = function(){ if(typeof r.result === "string" && r.result.indexOf("data:") === 0) out[id] = r.result; };
+          });
+          tx.oncomplete = function(){ res(out); };
+          tx.onerror = function(){ res(out); };
+          tx.onabort = function(){ res(out); };
+        }catch(e){ res(out); }
+      });
+    });
+  }
+  function pdbLoadKeys(){
+    return new Promise(function(res){
+      pdbOpen(function(db){
+        if(!db){ res(); return; }
+        try{
+          var r = db.transaction("p", "readonly").objectStore("p").getAllKeys();
+          r.onsuccess = function(){ (r.result || []).forEach(function(k){ idbHave[k] = 1; }); res(); };
+          r.onerror = function(){ res(); };
+        }catch(e){ res(); }
+      });
+    });
+  }
+  function cachePhoto(id, data){
+    if(!id || !isInlinePhoto(data) || idbHave[id]) return;
+    var m = {}; m[id] = data; pdbPutMany(m);
+  }
+  function photoUpQueue(){ try{ return JSON.parse(localStorage.getItem(PHOTO_UP_KEY) || "{}") || {}; }catch(e){ return {}; } }
+  function photoUpSave(q){ try{ localStorage.setItem(PHOTO_UP_KEY, JSON.stringify(q)); }catch(e){} }
+  // Copy every picture the state still holds inline into the store, then let dehydrate
+  // swap the ones that may go for refs.
+  var stashTimer = null, stashing = null;
+  function stashSoon(){ clearTimeout(stashTimer); stashTimer = setTimeout(function(){ stashPhotos(); }, 1200); }
+  function stashPhotos(){
+    if(stashing) return stashing;
+    var map = {};
+    eachPhotoSlot(state, function(o){
+      if(isInlinePhoto(o.photo)){ var id = photoId(o.photo); if(!idbHave[id]) map[id] = o.photo; }
+    });
+    stashing = pdbPutMany(map).then(function(){
+      stashing = null;
+      var r = {freed: 0};
+      try{ r = dehydrateLocalPhotos(); renderSpaceLabel(); }catch(e){}
+      return r;
+    }, function(){ stashing = null; return {freed: 0}; });
+    return stashing;
+  }
+  // Bytes for pictures waiting to upload, pulled into memory before a sync builds its write.
+  function preloadPendingUploads(){
+    var q = photoUpQueue(), ids = [];
+    for(var n in q){ if(q[n] && !memBytes[q[n]]) ids.push(q[n]); }
+    return pdbGetMany(ids).then(function(m){ for(var id in m) memBytes[id] = m[id]; });
+  }
+  // What is using the room: inline photos (today's) vs everything else, and the upload queue.
+  function storageBreakdown(){
+    var chars = 0;
+    eachPhotoSlot(state, function(o){ if(isInlinePhoto(o.photo)) chars += o.photo.length; });
+    var photoKB = Math.round(chars * 2 / 1024), total = storageKB();
+    return {totalKB: total, photoKB: photoKB, otherKB: Math.max(0, total - photoKB),
+            waiting: Object.keys(photoUpQueue()).length};
+  }
+  // GitHub lists at most 300 files of a gist and marks the gist `truncated` when there are
+  // more. Every photo is its own file, so a long album passes 300, and the files past the cut
+  // (alphabetical, so wedo-state.json is among the first to drop) looked like they did not
+  // exist: never "backed up", never freed, and the state file read as empty. Past the cut,
+  // a file is fetched by name from the exact version just listed.
+  function gistRawUrl(g, name){
+    try{
+      var v = g.history && g.history[0] && g.history[0].version;
+      var o = g.owner && g.owner.login;
+      if(!v || !o || !g.id) return "";
+      return "https://gist.githubusercontent.com/" + o + "/" + g.id + "/raw/" + v + "/" + encodeURIComponent(name);
+    }catch(e){ return ""; }
+  }
+  // Resolves to the file's text, or null when the gist doesn't have it. Rejects when it can't tell.
+  function gistFileText(g, name){
+    var f = (g && g.files || {})[name];
+    if(f){
+      if(f.truncated && f.raw_url) return fetch(f.raw_url).then(function(r){ if(!r.ok) throw new Error("raw " + r.status); return r.text(); });
+      return Promise.resolve(f.content == null ? null : f.content);
+    }
+    if(!g || !g.truncated) return Promise.resolve(null);
+    var u = gistRawUrl(g, name);
+    if(!u) return Promise.reject(new Error("gist list cut at 300 files"));
+    return fetch(u, {cache: "no-store"}).then(function(r){
+      if(r.status === 404) return null;
+      if(!r.ok) throw new Error("raw " + r.status);
+      return r.text();
+    });
+  }
+  // A photo file past the 300 cut: try the album name, then the plain one.
+  function gistPhotoPastCut(g, id){
+    if(!g || !g.truncated) return Promise.resolve(null);
+    return gistFileText(g, photoFileName(id, "album")).catch(function(){ return null; }).then(function(t){
+      return t || gistFileText(g, photoFileName(id)).catch(function(){ return null; });
+    }).then(function(t){ return isInlinePhoto(t) ? t : null; });
+  }
+  setTimeout(function(){ pdbLoadKeys().then(function(){ return stashPhotos(); }).then(function(){ try{ renderAll(); }catch(e){} }); }, 1500);
+  window.__wedo265 = {stash: function(){ return stashPhotos(); }, breakdown: function(){ return storageBreakdown(); },
+    have: function(){ return Object.keys(idbHave).length; }, queue: function(){ return photoUpQueue(); }, st: function(){ return state; }};
+
   var confirmedPhotoFiles = {};        // file name -> 1, learned from each sync
   function noteConfirmedFiles(gistFiles){
     for(var n in gistFiles){ if(isPhotoStoreFile(n)) confirmedPhotoFiles[n] = 1; }
@@ -15328,15 +15485,15 @@ function buildLiquidLensLogo(root, config) {
   // hundred KB and means the trip works with no signal at all. The long tail of the album,
   // which is what actually filled the phone up, is still handed back.
   var PHOTO_KEEP_DAYS = 4;
+  // 265: today only. Older days load from the photo store on this phone (no signal needed),
+  // which is what the four-day window was protecting.
   function photoIsRecent(dateISO){
     if(!dateISO) return false;
-    var d = String(dateISO).slice(0, 10);
-    var t = Date.parse(d + "T12:00:00Z");
-    if(!isFinite(t)) return false;
-    return (Date.now() - t) < PHOTO_KEEP_DAYS * 86400000;
+    return String(dateISO).slice(0, 10) === todayISO();
   }
   function photoSlotIsHot(o, kind, dateHint){
-    if(kind === "album") return photoIsRecent(dateHint);
+    // 265: the album's copy of today is the same picture as Today's; it was stored twice.
+    if(kind === "album") return false;
     if(o && o.date) return photoIsRecent(o.date);                 // a daily slot
     if(dateHint) return photoIsRecent(dateHint);                  // a trip slot
     if(o && o.completedAt) return photoIsRecent(String(o.completedAt).slice(0, 10)); // a trophy
@@ -15345,14 +15502,16 @@ function buildLiquidLensLogo(root, config) {
 
   // Returns how many characters were handed back. Safe by construction: a photo is only
   // ever turned into a ref when its file is known to be in the gist.
-  function dehydrateLocalPhotos(){
+  function dehydrateLocalPhotos(opts){
     var before = storageChars();
-    var freed = 0;
+    var freed = 0, all = !!(opts && opts.all), q = null;
     function maybe(o, kind, dateHint){
       if(!o || !isInlinePhoto(o.photo)) return;
-      if(photoSlotIsHot(o, kind, dateHint)) return;
+      if(!all && photoSlotIsHot(o, kind, dateHint)) return;
       var id = photoId(o.photo);
-      if(!photoFileConfirmed(id, kind)) return;              // not uploaded yet — leave it
+      var inGist = photoFileConfirmed(id, kind);
+      if(!inGist && !idbHave[id]) return;                   // in neither place yet — leave it
+      if(!inGist){ q = q || photoUpQueue(); q[photoFileName(id, kind)] = id; }
       memBytes[id] = o.photo;                                // keep it for this session
       freed += o.photo.length;
       o.photo = PHOTO_REF + id;
@@ -15367,6 +15526,7 @@ function buildLiquidLensLogo(root, config) {
       if(!al[d]) continue;
       for(var who in al[d]){ if(al[d][who]) maybe(al[d][who], "album", d); }
     }
+    if(q) photoUpSave(q);                                    // the upload list first, then the refs
     if(freed){
       try{ saveOrThrow(); }catch(e){ /* nothing gained, nothing lost — refs are still valid */ }
     }
@@ -15378,16 +15538,23 @@ function buildLiquidLensLogo(root, config) {
   // all of that space is photos the gist already has a copy of, so the first move is to hand
   // those back and try the save again. Only if that doesn't free enough is it really full.
   function saveWithRoom(attempt, onFail){
-    try{ attempt(); return true; }catch(e){}
-    var r;
-    try{ r = dehydrateLocalPhotos(); }catch(e2){ r = {freed: 0}; }
-    if(r.freed){
-      try{
-        attempt();
-        toast("Freed " + Math.round(r.freed * 2 / 1024) + " KB \u2014 saved \u2705");
-        return true;
-      }catch(e3){}
+    try{ attempt(); stashSoon(); return true; }catch(e){}
+    // 265: first the usual hand-back, then today's other pictures too (they are in the photo
+    // store, so they still show). The picture being saved right now is never touched.
+    var r = {freed: 0}, total = 0;
+    for(var i = 0; i < 2; i++){
+      try{ r = dehydrateLocalPhotos(i ? {all: true} : null); }catch(e2){ r = {freed: 0}; }
+      total += r.freed || 0;
+      if(r.freed){
+        try{
+          attempt();
+          toast("Made room for it \u2014 saved \u2705");
+          stashSoon();
+          return true;
+        }catch(e3){}
+      }
     }
+    r.freed = total;
     if(onFail) onFail(r);
     return false;
   }
@@ -15418,7 +15585,17 @@ function buildLiquidLensLogo(root, config) {
   function ensurePhotoBytes(v){
     if(!isPhotoRef(v)) return;
     var id = v.slice(PHOTO_REF.length);
-    if(memBytes[id] || photoWanted[id] || !autoSyncOn()) return;
+    if(memBytes[id] || photoWanted[id]) return;
+    // 265: this phone's photo store first: no signal needed, no gist download
+    if(idbHave[id] && !idbAsked[id]){
+      idbAsked[id] = 1;
+      pdbGetMany([id]).then(function(m){
+        if(m[id]){ memBytes[id] = m[id]; schedulePhotoRerender(); }
+        else { delete idbHave[id]; ensurePhotoBytes(v); }
+      });
+      return;
+    }
+    if(!autoSyncOn()) return;
     if((photoTries[id] || 0) >= PHOTO_MAX_TRIES) return;
     photoWanted[id] = 1;
     if(photoFetchTimer || photoFetchInFlight) return;
@@ -15473,12 +15650,16 @@ function buildLiquidLensLogo(root, config) {
           delete photoWanted[id];
           photoTries[id] = (photoTries[id] || 0) + 1;
           var f = files[photoFileName(id, "album")] || files[photoFileName(id)];
-          if(!f) return;
+          if(!f){
+            waits.push(gistPhotoPastCut(g, id).then(function(t){ if(t){ memBytes[id] = t; cachePhoto(id, t); photoTries[id] = 0; } }));
+            return;
+          }
           if(f.truncated && f.raw_url){
             waits.push(fetch(f.raw_url).then(function(r){ return r.text(); })
-              .then(function(t){ if(t) memBytes[id] = t; }).catch(function(){}));
+              .then(function(t){ if(t){ memBytes[id] = t; cachePhoto(id, t); } }).catch(function(){}));
           } else if(f.content){
             memBytes[id] = f.content;
+            cachePhoto(id, f.content);
             photoTries[id] = 0;
           }
         });
@@ -15548,20 +15729,29 @@ function buildLiquidLensLogo(root, config) {
   // The album is deliberately NOT resolved here. A year of archived days is a year of
   // downloads on every sync, for pictures nobody has asked to look at. Album refs stay refs
   // until the Memories tab opens a month, which fetches only that month — see loadAlbumMonth.
-  function resolvePhotos(st, gistFiles){
+  // 265: a picture this phone already holds (memory or photo store) stays a ref; one that
+  // comes down is kept in the photo store and only goes inline when it's today's.
+  function resolvePhotos(st, gistFiles, g){
     var waits = [], complete = true, mine = localPhotoIndex();
-    eachPhotoSlot(st, function(o){
+    eachPhotoSlot(st, function(o, kind){
       if(!isPhotoRef(o.photo)) return;
       var id = o.photo.slice(PHOTO_REF.length);
       if(mine[id]){ o.photo = mine[id]; return; }       // we already hold it — use ours
+      if(memBytes[id] || idbHave[id]) return;
+      function took(t){ memBytes[id] = t; cachePhoto(id, t); if(photoSlotIsHot(o, kind)) o.photo = t; }
       var f = gistFiles[photoFileName(id)];
-      if(!f){ complete = false; noteMissingPhoto(id); return; }   // keep the ref, don't blank it
+      if(!f){
+        complete = false;                                 // keep the ref, don't blank it
+        // past GitHub's 300-file list it is unknown, not missing
+        if(!(g && g.truncated)) noteMissingPhoto(id);
+        return;
+      }
       if(f.truncated && f.raw_url){
         waits.push(fetch(f.raw_url).then(function(r){ return r.text(); })
-          .then(function(t){ if(t) o.photo = t; else complete = false; })
+          .then(function(t){ if(t) took(t); else complete = false; })
           .catch(function(){ complete = false; }));
       } else if(f.content){
-        o.photo = f.content;
+        took(f.content);
       } else {
         complete = false;
       }
@@ -15645,21 +15835,19 @@ function buildLiquidLensLogo(root, config) {
     setSyncStatus("syncing");
     var id = gistIdFromUrl();
     var headers = {Authorization: "Bearer " + ghToken(), Accept: "application/vnd.github+json"};
-    var gistFiles = {}, inboxTxt = "";
+    var gistFiles = {}, inboxTxt = "", gistMeta = null, stateWire = "";
     fetch("https://api.github.com/gists/" + id, {headers: headers, cache: "no-store"})
       .then(function(r){ if(!r.ok) throw new Error("read " + r.status); return r.json(); })
       .then(function(g){
         gistFiles = g.files || {};
+        gistMeta = g;
         noteConfirmedFiles(gistFiles);
         // BUILD 210: what chats added, edited or completed waits in its own file
-        var fi = gistFiles[INBOX_FILE];
-        var inboxP = !fi ? Promise.resolve("")
-          : (fi.truncated && fi.raw_url ? fetch(fi.raw_url).then(function(r){ return r.ok ? r.text() : ""; }).catch(function(){ return ""; })
-                                        : Promise.resolve(fi.content || ""));
-        var f = gistFiles["wedo-state.json"];
-        var stateP = !f ? Promise.resolve(null)
-          : (f.truncated ? fetch(f.raw_url).then(function(r){ return r.text(); }) : Promise.resolve(f.content));
-        return Promise.all([stateP, inboxP]).then(function(a){ inboxTxt = a[1] || ""; return a[0]; });
+        // 265: read by name when GitHub's list stops at 300 files. A state file that can't be
+        // read FAILS the sync: treating it as empty would overwrite the other phone's work.
+        var inboxP = gistFileText(g, INBOX_FILE).then(function(t){ return t || ""; }, function(){ return ""; });
+        var stateP = gistFileText(g, "wedo-state.json");
+        return Promise.all([stateP, inboxP, preloadPendingUploads()]).then(function(a){ inboxTxt = a[1] || ""; stateWire = a[0] || ""; return a[0]; });
       })
       .then(function(txt){
         var remote = null;
@@ -15667,7 +15855,7 @@ function buildLiquidLensLogo(root, config) {
         // swap the remote's "ref:" placeholders back into real images before merging, so
         // mergeStates only ever compares like with like
         if(!remote) return null;
-        return resolvePhotos(remote, gistFiles).then(function(res){
+        return resolvePhotos(remote, gistFiles, gistMeta).then(function(res){
           photosFullyResolved = res.complete;
           commitMissingPhotos();
           return remote;
@@ -15699,7 +15887,23 @@ function buildLiquidLensLogo(root, config) {
         // first: stripLocal is a shallow copy, so rewriting o.photo on it would blank the
         // pictures out of the live app.
         var outState = JSON.parse(JSON.stringify(stripLocal(merged)));
-        var ext = externalisePhotos(outState, gistFiles);
+        // 265: files this phone wrote this session count as there, even when GitHub's list
+        // stops before them, or today's photos go up again on every sync
+        var ext = externalisePhotos(outState, Object.assign({}, confirmedPhotoFiles, gistFiles));
+        // 265: pictures moved to the photo store before they reached the gist go up here,
+        // inside the same per-write limits. Ones nothing points at any more are dropped.
+        var upQ = photoUpQueue(), upLive = {}, upAdded = 0, upBytes = 0, upChanged = false;
+        eachPhotoSlot(outState, function(o, kind){ if(isPhotoRef(o.photo)) upLive[photoFileName(o.photo.slice(PHOTO_REF.length), kind)] = 1; });
+        for(var en in ext.files){ upAdded++; upBytes += ext.files[en].length; }
+        for(var qn in upQ){
+          if(gistFiles[qn] || confirmedPhotoFiles[qn] || !upLive[qn]){ delete upQ[qn]; upChanged = true; continue; }
+          if(ext.files[qn]) continue;
+          var qb = memBytes[upQ[qn]];
+          if(!qb) continue;
+          if(upAdded >= MAX_NEW_PHOTOS_PER_SYNC || (upAdded > 0 && upBytes + qb.length > MAX_PHOTO_BYTES_PER_SYNC)){ ext.deferred++; continue; }
+          ext.files[qn] = qb; upAdded++; upBytes += qb.length;
+        }
+        if(upChanged) photoUpSave(upQ);
         var outJson = JSON.stringify(outState);
         // Deleting is only safe when we know what's genuinely unreferenced. If any ref failed
         // to resolve this round, some photos are still refs we can't vouch for — cleaning up
@@ -15715,7 +15919,7 @@ function buildLiquidLensLogo(root, config) {
         var icsText = buildIcsFile(merged, personName, icsTitlesHidden());
 
         // did anything actually change? compare against the remote as it was ON THE WIRE
-        var remoteWire = gistFiles["wedo-state.json"] ? (gistFiles["wedo-state.json"].content || "") : "";
+        var remoteWire = gistFiles["wedo-state.json"] ? (gistFiles["wedo-state.json"].content || "") : stateWire;
         var nothingToDo = remote && outJson === remoteWire && statusText === statusWire &&
           !Object.keys(ext.files).length && !dead.length;
         if(nothingToDo){ pendingPhotoUploads = 0; return; }
@@ -15740,6 +15944,9 @@ function buildLiquidLensLogo(root, config) {
           if(!r.ok) throw new Error("write " + r.status);
           // a file this phone just wrote is as confirmed as one it read
           for(var pn in patch){ if(patch[pn] && isPhotoStoreFile(pn)) confirmedPhotoFiles[pn] = 1; }
+          var uq = photoUpQueue(), uqc = false;
+          for(var un in uq){ if(patch[un]){ delete uq[un]; uqc = true; } }
+          if(uqc) photoUpSave(uq);
         });
       })
       .then(function(){
@@ -15747,7 +15954,7 @@ function buildLiquidLensLogo(root, config) {
         markSyncOk();
         // Everything that just went up, or was already up there, no longer needs a full copy
         // on this phone. Without this the local state only ever grows.
-        try{ photoTries = {}; dehydrateLocalPhotos(); renderSpaceLabel(); }catch(e){}
+        try{ photoTries = {}; dehydrateLocalPhotos(); renderSpaceLabel(); stashSoon(); }catch(e){}
         setSyncStatus("ok");
         if(manual) toast("Synced with " + personName(otherPerson(state.currentUser)) + "'s phone ✅");
       })
@@ -16324,7 +16531,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 264;
+  var BUILD_NUM = 265;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -19985,7 +20192,7 @@ function buildLiquidLensLogo(root, config) {
           save();
           renderAll();
           showModal("💾","Out of photo storage",
-            "This phone's browser storage is full (~"+storageKB()+" KB used). Remove a photo from an older trophy to make room, or export your data from the sync panel.");
+            "This phone's storage is full (~"+storageKB()+" KB), even after moving older photos off it. Open Settings \u2192 Free up space to see what's using it, then try again.");
         }
       });
     });
@@ -24722,7 +24929,7 @@ function buildLiquidLensLogo(root, config) {
   // Fetch the files this month needs and nothing else. Silent on failure — a month you
   // can't load yet shows placeholders and works again next time there's signal.
   function loadAlbumMonth(mk){
-    if(memLoading[mk] || !autoSyncOn()) return;
+    if(memLoading[mk]) return;
     var want = {};
     function need(v){
       if(!isPhotoRef(v)) return;
@@ -24741,6 +24948,20 @@ function buildLiquidLensLogo(root, config) {
     trophyPhotos().forEach(function(x){ if(x.date.slice(0,7) === mk) need(x.task.photo); });
     var ids = Object.keys(want);
     if(!ids.length) return;
+    // 265: what this phone's photo store has comes from there, then the rest from the gist
+    var fromDb = ids.filter(function(id){ return idbHave[id] && !idbAsked[id]; });
+    if(fromDb.length){
+      fromDb.forEach(function(id){ idbAsked[id] = 1; });
+      memLoading[mk] = true;
+      pdbGetMany(fromDb).then(function(m){
+        for(var id in m) memBytes[id] = m[id];
+        memLoading[mk] = false;
+        if(memMonth === mk) renderMemories();
+        loadAlbumMonth(mk);
+      });
+      return;
+    }
+    if(!autoSyncOn()) return;
     memLoading[mk] = true;
     var headers = {Authorization: "Bearer " + ghToken(), Accept: "application/vnd.github+json"};
     fetch("https://api.github.com/gists/" + gistIdFromUrl(), {headers: headers})
@@ -24752,12 +24973,16 @@ function buildLiquidLensLogo(root, config) {
           // an archived day lives under "alb-", but a day archived before it was ever
           // synced may still only exist as the "photo-" copy
           var f = files[photoFileName(id, "album")] || files[photoFileName(id)];
-          if(!f) return;
+          if(!f){
+            waits.push(gistPhotoPastCut(g, id).then(function(t){ if(t){ memBytes[id] = t; cachePhoto(id, t); } }));
+            return;
+          }
           if(f.truncated && f.raw_url){
             waits.push(fetch(f.raw_url).then(function(r){ return r.text(); })
-              .then(function(t){ if(t) memBytes[id] = t; }).catch(function(){}));
+              .then(function(t){ if(t){ memBytes[id] = t; cachePhoto(id, t); } }).catch(function(){}));
           } else if(f.content){
             memBytes[id] = f.content;
+            cachePhoto(id, f.content);
           }
         });
         return waits.length ? Promise.all(waits) : null;
@@ -25015,9 +25240,8 @@ function buildLiquidLensLogo(root, config) {
           save();
           renderDailyPhotos();
           showModal("\uD83D\uDCBE","Out of photo storage",
-            "This phone's storage is genuinely full (~"+storageKB()+" KB) and everything that " +
-            "could be handed back to the cloud already has been. Remove a photo from an older " +
-            "trophy to make room, then try again.");
+            "This phone's storage is full (~"+storageKB()+" KB), even after moving older photos " +
+            "off it. Open Settings \u2192 Free up space to see what's using it, then try again.");
         }
       }, {maxDim: 620, quality: 0.7, noVideo: true});
     });
@@ -26953,25 +27177,28 @@ function buildLiquidLensLogo(root, config) {
     var tick = setInterval(renderSpaceLabel, 1500);
     setSyncStatus("syncing");
     syncNow(false, function(ok){
-      clearInterval(tick);
-      btn.disabled = false;
-      var r = dehydrateLocalPhotos();
-      r.freed = Math.max(r.freed, (startKB - storageKB()) * 512);  // count what earlier rounds freed too
-      renderSpaceLabel();
-      renderAll();
-      if(!ok && !r.freed){
-        showModal("\uD83D\uDCBE", "Couldn't free anything",
-          "This phone couldn't reach the gist, so it can't tell which photos are safely " +
-          "backed up \u2014 and it won't drop one it isn't sure about. Get a signal and try again.");
-        return;
-      }
-      showModal("\uD83D\uDCBE", r.freed ? "Freed " + Math.max(0, startKB - storageKB()) + " KB" : "Nothing to free",
-        r.freed
-          ? ("This phone was using " + startKB + " KB and is now using " + storageKB() + " KB. " +
-             "Nothing was deleted \u2014 the pictures live in the shared gist and come back " +
-             "the moment you look at them.")
-          : ("Everything that can be handed back already has been. This phone is using " +
-             r.afterKB + " KB; the rest is today's photos and the app itself."));
+      stashPhotos().then(function(){
+        clearInterval(tick);
+        btn.disabled = false;
+        dehydrateLocalPhotos();
+        var nowKB = storageKB(), freedKB = Math.max(0, startKB - nowKB);
+        renderSpaceLabel();
+        renderAll();
+        var b = storageBreakdown();
+        var line = "Now using " + nowKB + " KB: today's photos " + b.photoKB + " KB, everything else " +
+          b.otherKB + " KB." + (b.waiting ? " " + b.waiting + " photo" + (b.waiting === 1 ? " is" : "s are") +
+          " saved on this phone and will upload on the next sync." : "");
+        if(freedKB){
+          showModal("\uD83D\uDCBE", "Freed " + freedKB + " KB",
+            "Nothing was deleted. Older photos now sit in this phone's photo store and in the cloud, " +
+            "and load when you look at them. " + line);
+        } else if(!ok){
+          showModal("\uD83D\uDCBE", "Couldn't reach the cloud",
+            "This phone couldn't reach the cloud, so nothing new went up. " + line + " Try again with signal.");
+        } else {
+          showModal("\uD83D\uDCBE", "Nothing to free", "Everything that can move already has. " + line);
+        }
+      });
     });
   });
 
@@ -34166,6 +34393,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 265, k: "st265", ico: "check", t: "Room for every photo", s: "Older photos now live in your phone's photo store instead of the app's small save space, so \u201cout of storage\u201d should stop. Settings \u2192 Free up space shows what's using the room."},
         {b: 264, k: "un264", ico: "refresh", t: "Untick in Your three", s: "Ticked the wrong one? Tap the green tick again the same day and it goes back, points and all."},
         {b: 263, k: "fix263", ico: "check", t: "No more blank cards", s: "Skipping or answering a card in Updates used to leave an empty card over the page. Fixed."},
         {b: 262, k: "dec262", ico: "check", t: "December, simpler", s: "Your daily habits are one row on Today. The weekly ones are now tasks on your list, due Sunday. The rest is one tap away from the row."},
