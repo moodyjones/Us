@@ -14592,6 +14592,20 @@ function buildLiquidLensLogo(root, config) {
     return remote;
   }
   function LIST_IDS_OK(l){ return typeof l === "string" && /^list-[a-z0-9-]+$/.test(l); }
+  /* BUILD 270 - TASKS FROM CHATS, SECOND DOOR.
+     Chats cannot reach the gist, so the Build 210 inbox there never filled. They can
+     write to this app's own repository, so each sync also reads wedo-inbox.json from
+     beside index.html and folds it in with the same rules as the gist inbox: newer
+     mtime wins, a tombstone deletes. A missing or unreadable file is an empty inbox
+     and never fails the sync. The repository is public, so so is that file. */
+  function repoInboxText(){
+    if(location.protocol.indexOf("http") !== 0) return Promise.resolve("");
+    var url;
+    try{ url = new URL(INBOX_FILE, location.href); url.search = "?_v=" + Date.now(); }catch(e){ return Promise.resolve(""); }
+    return fetch(url.toString(), {cache: "no-store"})
+      .then(function(r){ return r.ok ? r.text() : ""; })
+      .then(function(t){ return t || ""; }, function(){ return ""; });
+  }
   var STARTERS = {
     "list-todo":  ["Plan a date night", "Cook dinner together", "20-minute tidy, both of us", "Book that appointment"],
     "list-exp":   ["Watch the sunrise somewhere", "Take a class together", "Cook a dish from a place we want to visit"],
@@ -15835,7 +15849,7 @@ function buildLiquidLensLogo(root, config) {
     setSyncStatus("syncing");
     var id = gistIdFromUrl();
     var headers = {Authorization: "Bearer " + ghToken(), Accept: "application/vnd.github+json"};
-    var gistFiles = {}, inboxTxt = "", gistMeta = null, stateWire = "";
+    var gistFiles = {}, inboxTxt = "", repoInboxTxt = "", gistMeta = null, stateWire = "";
     fetch("https://api.github.com/gists/" + id, {headers: headers, cache: "no-store"})
       .then(function(r){ if(!r.ok) throw new Error("read " + r.status); return r.json(); })
       .then(function(g){
@@ -15847,7 +15861,7 @@ function buildLiquidLensLogo(root, config) {
         // read FAILS the sync: treating it as empty would overwrite the other phone's work.
         var inboxP = gistFileText(g, INBOX_FILE).then(function(t){ return t || ""; }, function(){ return ""; });
         var stateP = gistFileText(g, "wedo-state.json");
-        return Promise.all([stateP, inboxP, preloadPendingUploads()]).then(function(a){ inboxTxt = a[1] || ""; stateWire = a[0] || ""; return a[0]; });
+        return Promise.all([stateP, inboxP, preloadPendingUploads(), repoInboxText()]).then(function(a){ inboxTxt = a[1] || ""; repoInboxTxt = a[3] || ""; stateWire = a[0] || ""; return a[0]; });
       })
       .then(function(txt){
         var remote = null;
@@ -15863,6 +15877,7 @@ function buildLiquidLensLogo(root, config) {
       })
       .then(function(remote){
         remote = foldInbox(remote, inboxTxt);
+        remote = foldInbox(remote, repoInboxTxt);   // 270: what chats wrote to the repository
         var merged = mergeStates(state, remote);
         var mergedJson = JSON.stringify(stripLocal(merged));
         var changedLocally = mergedJson !== JSON.stringify(stripLocal(state));
@@ -16531,7 +16546,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 269;
+  var BUILD_NUM = 270;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
