@@ -34662,6 +34662,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       return [
         {b: 271, k: "tr271", ico: "check", t: "Trips ask first", s: "WeDO no longer switches to trip mode just because the dates arrived. On the day it asks if you\u2019re there, and Today only changes on a yes."},
         {b: 271, k: "sg271", ico: "heart", t: "Song day counts", s: "One of you picks, the other rates, both by midnight: +" + SONG_DAY_PTS + " each. A missed day costs " + SONG_MISS_PTS + " and stays on that day. Starts " + new Date(SONG_DAY_FROM + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric"}) + "."},
+        {b: 271, k: "hb271", ico: "check", t: "Habits you can cross off", s: "December habits now only lists things you can do and tick. Three vague ones are gone, four are reworded, and two tick themselves when you finish a late task or all of Your three. Today\u2019s cue is gone too."},
         {b: 271, k: "st271", ico: "check", t: "Today holds still", s: "Ticking a habit or a task no longer moves the page. Your three now leads with what you typed yourself, and you can tick a suggestion straight away."},
         {b: 269, k: "ms269", ico: "check", t: "When it didn\u2019t happen", s: "A task now has two answers: Done or Didn\u2019t happen. Miss one and WeDO asks what got in the way, takes the points, and shows you the way back. Miss it twice for the same reason and it suggests a fix."},
         {b: 268, k: "fx268", ico: "check", t: "Photo back behind the glass", s: "Your photo is the backdrop again every day, not a full screen with a second copy under it. And \u201CDidn\u2019t happen\u201D now asks one clear question, so it can\u2019t be mistaken for Done."},
@@ -35126,6 +35127,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function ddTicks(p, iso){ var t = p && p.t && p.t[iso]; return [0, 1, 2].map(function(i){ return t && t[i] ? 1 : 0; }); }
     function ddSum(a){ return a[0] + a[1] + a[2]; }
     /* BUILD 255 - "All of them": the 15, each with its own rhythm, any of them switchable off */
+    /* BUILD 271: 4, 7 and 13 are gone (nobody can tick "say no when you mean no"); 2 and 9 stop being
+       untickable "always on" rules and become daily ticks from DD_CUT on; 8 and 9 tick themselves. */
+    var DD_GONE = {4: 1, 7: 1, 13: 1}, DD_NEWD = {2: 1, 9: 1}, DD_CUT = "2026-12-09";
     var DD_ALL = [
       ["body", "Move every day", "Walk, stretch, lift, anything.", "d"],
       ["body", "Train three times this week", "", "w3"],
@@ -35145,7 +35149,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     ];
     var DD_RH = {d: "Daily", w3: "3 a week", w1: "Once a week", sun: "Sundays", o: "Once", d1: "Day one"};
     function ddIsAll(p){ return !!(p && p.mode === "all"); }
-    function ddOnI(p, i){ return !(p && p.off && p.off[i]); }
+    function ddOnI(p, i){ return !DD_GONE[i] && !(p && p.off && p.off[i]); }
     function ddWk(iso){ var dw = new Date(iso + "T12:00:00").getDay(); return shiftISO(iso, -((dw + 6) % 7)); }
     function ddAT(p, iso, i){ return !!(p && p.a && p.a[iso] && p.a[iso][i]); }
     function ddWkN(p, iso, i, incl){ var ws = ddWk(iso), n = 0, k, d; for(k = 0; k < 7; k++){ d = shiftISO(ws, k); if(d > iso || (!incl && d === iso)) break; if(ddAT(p, d, i)) n++; } return n; }
@@ -35835,7 +35839,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         }).join("") + '</div>';
       var all = !can ? "" : '<div class="d3p" data-p="all"><div class="d3hero"><div><h1>All<br>fifteen<b>.</b></h1><p>Tap any to switch it off.</p></div><div class="d3ring">' + ringA + '</div></div>' +
         DD_G.map(function(d){
-          var ids = DD_ALL.map(function(_, i){ return i; }).filter(function(i){ return DD_ALL[i][0] === d[0]; });
+          var ids = DD_ALL.map(function(_, i){ return i; }).filter(function(i){ return DD_ALL[i][0] === d[0] && !DD_GONE[i]; });
           var tiles = ids.map(function(i){ var on = ddOnI(p, i), bd = DD3_BADGE[DD_ALL[i][3]];
             return '<button type="button" class="d3t5' + (on ? "" : " off") + '" data-i="' + i + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(DD_ALL[i][1]) + '"><span class="d3ti">' + icon(DD3_ALL[i][0], 18) + '</span><span class="d3tl">' + DD3_ALL[i][1] + '</span>' + (bd ? '<em>' + bd + '</em>' : "") + '</button>'; }).join("");
           return card(d[0], d[1], '<div class="d3g5">' + tiles + '</div>', '<span class="d3cnt"></span> of 5 on');
@@ -35856,7 +35860,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           var m = ov.querySelectorAll('.d3t5[aria-checked="true"]').length; var aa = ov.querySelector(".d3aa"); if(aa) aa.setAttribute("stroke-dasharray", m + " 15");
           var rn2 = ov.querySelector('[data-p="all"] .d3rn'); if(rn2) rn2.textContent = String(m);
           [].forEach.call(ov.querySelectorAll('[data-p="all"] .d3c'), function(c){ c.querySelector(".d3cnt").textContent = c.querySelectorAll('.d3t5[aria-checked="true"]').length; });
-          go.textContent = p.join ? "Save my list · " + m + " on" : "I’m in for " + m + " of " + DD_ALL.length; go.classList.toggle("live", m > 0);
+          go.textContent = p.join ? "Save my list · " + m + " on" : "I’m in for " + m + " of " + (DD_ALL.length - 3); go.classList.toggle("live", m > 0);
         }
       }
       function setMode(m2){ mode = m2; ov.setAttribute("data-mode", m2); [].forEach.call(ov.querySelectorAll(".d3seg button"), function(b){ var on = b.getAttribute("data-m") === m2; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
@@ -35906,9 +35910,38 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
        ===================================================================== */
     [2, 4, 7, 9].forEach(function(i){ DD_ALL[i][3] = "rule"; });
     DD_ALL[2][1] = "Eat like you care"; DD_ALL[4][1] = "Remove people who drain you"; DD_ALL[7][1] = "Say no when you mean no"; DD_ALL[9][1] = "Keep promises to yourself"; DD3_ALL[4][1] = "Remove drain";
+    /* BUILD 271: every row is something you can do and tick */
+    DD_ALL[2][3] = "d"; DD_ALL[9][3] = "d";
+    DD_ALL[2][1] = "No fast food today"; DD_ALL[2][2] = "";
+    DD_ALL[5][1] = "Unfollow five accounts"; DD_ALL[5][2] = "The ones that waste your time.";
+    DD_ALL[8][1] = "Finish something you put off"; DD_ALL[8][2] = "Ticks itself when you finish one of your late tasks.";
+    DD_ALL[9][1] = "Finish your three"; DD_ALL[9][2] = "Ticks itself when all of Your three are done.";
+    DD_ALL[11][1] = "Throw out or give away one thing"; DD_ALL[11][2] = "";
+    DD_ALL[12][1] = "One hour with the phone in another room"; DD_ALL[12][2] = "";
+    DD3_ALL[2][1] = "No fast food"; DD3_ALL[5][1] = "Unfollow 5"; DD3_ALL[8][1] = "Put-off task"; DD3_ALL[9][1] = "Your three"; DD3_ALL[11][1] = "Clear one"; DD3_ALL[12][1] = "Phone away";
     DD_RH.rule = "Always on"; DD3_BADGE.rule = "∞";
     /* a full day is the daily ticks; weekly, once and always-on things never block it */
-    ddDayAll = function(p, iso){ var x = {due: 0, done: 0, list: []}; DD_ALL.forEach(function(it, i){ if(it[3] !== "d" || !ddOnI(p, i)) return; x.due++; if(ddAT(p, iso, i)) x.done++; x.list.push(i); }); return x; };
+    /* 271: days before DD_CUT are judged by the list as it was then, so no past day changes */
+    ddDayAll = function(p, iso){ var x = {due: 0, done: 0, list: []}; DD_ALL.forEach(function(it, i){ if(it[3] !== "d" || !ddOnI(p, i)) return; if(DD_NEWD[i] && iso < DD_CUT) return; x.due++; if(ddAT(p, iso, i)) x.done++; x.list.push(i); }); return x; };
+    /* 271, Moody: "maybe you should cross this off if you realize I've crossed off 5 things."
+       Two rows tick themselves from real work, on the owner's phone, for today only:
+       8 when a task you typed yourself, that was already late, gets finished today;
+       9 when all three of Your three are done. Stored as 2 (a hand tick is 1) so it can be
+       taken back if the task is put back. */
+    window.dd271Sync = function(){
+      try{
+        var m = me(), p = ddP(m), t = todayISO(); if(!m || !p || !p.join || !ddIsAll(p)) return;
+        function dayOf(x){ if(x.completedDate) return x.completedDate; var d = new Date(x.completedAt); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+        var late = (state.tasks || []).some(function(x){ return x && x.status === "done" && x.completedBy === m && x.completedAt && dayOf(x) === t && x.dueDate && x.dueDate < t && !x.source && typeof x.dd !== "number" && String(x.id || "").indexOf("unb-") !== 0; });
+        var th = state.three && state.three.date === t && state.three.p && state.three.p[m], ids = (th && th.ids) || [];
+        var three = ids.length === 3 && ids.every(function(id){ var x = (state.tasks || []).find(function(y){ return y.id === id; }); return x && x.status === "done"; });
+        var want = {8: late, 9: three}, cur = (p.a && p.a[t]) || {}, change = [];
+        [8, 9].forEach(function(i){ if(!ddOnI(p, i)) return; if(want[i] && !cur[i]) change.push([i, 2]); else if(!want[i] && cur[i] === 2) change.push([i, 0]); });
+        if(!change.length) return;
+        ddW(function(x){ if(!x.a) x.a = {}; if(!x.a[t]) x.a[t] = {}; change.forEach(function(c){ if(c[1]) x.a[t][c[0]] = c[1]; else delete x.a[t][c[0]]; }); });
+        try{ track("dd_auto_tick", {n: change.length}); }catch(e){}
+      }catch(e){}
+    };
     function d4Wk(p, i){ var r = DD_ALL[i][3], tg = r === "w3" ? 3 : 1, t = todayISO(); return {n: r === "sun" ? (ddAT(p, t, i) ? 1 : 0) : ddWkN(p, t, i, true), tg: tg, today: ddAT(p, t, i)}; }
     function d4Ring(n, d, size, col, label){ var r = size / 2 - 4, sw = size > 50 ? 5 : 4;
       return '<svg viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" class="d4rt" stroke-width="' + sw + '"/>' + (d > 0 ? '<circle class="d4ra" cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" stroke="' + col + '" stroke-width="' + sw + '" pathLength="' + n + '" stroke-dasharray="' + Math.min(d, n) + ' ' + n + '" transform="rotate(-90 ' + size / 2 + ' ' + size / 2 + ')"/>' : "") + '</svg><b>' + label + '</b>'; }
@@ -36909,6 +36942,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       function drop(t){ try{ tombstoneTask(t); }catch(e){} state.tasks = state.tasks.filter(function(x){ return x.id !== t.id; }); }
       /* a new week starts clean: last week's unfinished December tasks go */
       (state.tasks || []).filter(function(t){ return typeof t.dd === "number" && t.assignedTo === m && t.status === "open" && t.ddw && t.ddw !== ws; }).forEach(function(t){ drop(t); changed = true; });
+      /* 271: the weekly task for a habit that no longer exists goes too */
+      (state.tasks || []).filter(function(t){ return typeof t.dd === "number" && DD_GONE[t.dd] && t.assignedTo === m && t.status === "open"; }).forEach(function(t){ drop(t); changed = true; });
       [].forEach.call(c.querySelectorAll(".d4w"), function(b){
         var i = +b.getAttribute("data-i"), rh = DD_ALL[i] && DD_ALL[i][3]; if(!rh || rh === "sun") return;
         var read = (b.querySelector(".wr9") || {}).textContent || "", done = /done/i.test(read);
@@ -38552,6 +38587,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       ".sj271.done .gd1-t{color:var(--muted)}",
       "#songTicket.hl271{animation:hl271 1.1s cubic-bezier(.22,1,.36,1) 1}",
       "@keyframes hl271{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--text) 40%,transparent)}100%{box-shadow:0 0 0 14px transparent}}",
+      ".hero-cue{display:none!important}",
       "@media (prefers-reduced-motion: reduce){.ta271.in,#songTicket.hl271{animation:none}.ta271 button:active{transform:none}}"
     ].join("\n");
     var st = document.createElement("style"); st.id = "css271"; st.textContent = css; document.head.appendChild(st);
@@ -38649,7 +38685,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     /* the score card is drawn by its own block after renderAll; redraw it and re-place this card */
     window.w271Today = function(){ try{ renderAll(); }catch(e){} };
     var ra = renderAll;
-    renderAll = function(){ var r = ra.apply(this, arguments); try{ render(); }catch(e){} setTimeout(function(){ try{ render(); }catch(e){} }, 120); return r; };
+    var syncing271 = false;
+    renderAll = function(){
+      if(!syncing271 && window.dd271Sync){ syncing271 = true; try{ window.dd271Sync(); }catch(e){} syncing271 = false; }
+      var r = ra.apply(this, arguments); try{ render(); }catch(e){} setTimeout(function(){ try{ render(); }catch(e){} }, 120); return r; };
     try{ render(); }catch(e){}
     setTimeout(function(){ try{ render(); }catch(e){} }, 400);
     setTimeout(function(){ try{ render(); }catch(e){} }, 1500);
