@@ -16531,7 +16531,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 267;
+  var BUILD_NUM = 269;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -30551,7 +30551,8 @@ function buildLiquidLensLogo(root, config) {
       /* Moody: the photo filling the card "looked good... but I don't want it like this
          every day, maybe every 2 days so it keeps things interesting." Odd days: the
          photo fills the card and the two slots sit below it. Even days: the slots lead. */
-      var full = !!ph && (Math.floor(Date.parse(today + "T12:00:00") / 86400000) % 2 === 1);
+      /* BUILD 268: full-photo days are off. Since 261 hid the old list, a full day was a bare 548px photo with the same photo again in the slot under it. Moody, 8 Dec: "It used to be in the background and looked very clean." */
+      var full = false;
       over.className = (ph ? "" : "nophoto") + (needPhoto ? " needphoto" : "") + (full ? " full" : "");
       over.setAttribute("data-me", m);
       if(duo && duo.parentNode === over) over.removeChild(duo);
@@ -34007,6 +34008,112 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         return r;
       };
     }catch(e){}
+    /* BUILD 269 (replaces the 268 confirm): the task sheet shows two answers, Done and Didn't happen,
+       with Edit / Remove / Mark as work behind "More". Didn't happen turns the sheet into one question,
+       "What got in the way?"; tapping a reason IS the confirm. The reason is kept on the fail record
+       (fails[].why). Then the miss moment: the points drop, one line, one way back. The same reason
+       twice in 7 days on one task swaps the line for a fix and a button back into the task. */
+    try{
+      var row269 = null;
+      var WHY269 = [["time", "No time"], ["forgot", "Forgot"], ["energy", "Low energy"], ["cameup", "Something came up"], ["priority", "Not a priority"]];
+      var TIP269 = {time: "No time, twice this week. Give it a fixed slot or make it smaller.", forgot: "Forgotten twice this week. Give it a due day, or tie it to something you already do.", energy: "Low energy, twice this week. Try it earlier in the day or make it smaller.", priority: "Not a priority, twice this week. Drop it or hand it over."};
+      var why269n = function(t, key){ var n = 0, lim = Date.now() - 7 * 864e5; (t.fails || []).forEach(function(f){ if(f && f.why === key && (Date.parse(f.at) || 0) >= lim) n++; }); return n; };
+      var miss269 = function(t, pts, key){
+        var old = document.querySelector(".ms269"); if(old) old.remove();
+        var label = ""; WHY269.forEach(function(w){ if(w[0] === key) label = w[1]; });
+        var tip = key && why269n(t, key) >= 2 ? TIP269[key] : "";
+        var o = ""; try{ o = personName(otherPerson(deviceOwner() || state.currentUser)); }catch(e){}
+        var el = mk("div", "ms269", '<div class="ms269-c" role="alertdialog" aria-modal="true" aria-label="Missed"><b class="ms269-n"></b><strong></strong><p></p><button type="button" class="primary ms269-ok">Back to it</button>' + (tip ? '<button type="button" class="ghost ms269-ed">Change this task</button>' : "") + '</div>');
+        el.querySelector(".ms269-n").textContent = "−" + pts;
+        el.querySelector("strong").textContent = "“" + t.title + "” slipped today";
+        el.querySelector("p").textContent = tip || ((label ? label + ". " : "") + "It’s back on your list. Do it next and you earn the " + pts + " back." + (o && o !== "?" ? " " + o + " can see it." : ""));
+        var timer = null, gone = false;
+        var close = function(then){ if(gone) return; gone = true; clearTimeout(timer); el.classList.add("bye"); setTimeout(function(){ el.remove(); if(typeof then === "function") then(); }, 200); };
+        el.querySelector(".ms269-ok").addEventListener("click", function(){ close(); });
+        var ed = el.querySelector(".ms269-ed");
+        if(ed) ed.addEventListener("click", function(){ close(function(){ try{ var row = (row269 && document.contains(row269)) ? row269 : (document.querySelector(".view.active") || document.body); tmOpen(t, row); var a = document.querySelector('[data-tm="actions"] .mo269'); if(a) a.click(); }catch(e){} }); });
+        el.addEventListener("click", function(ev){ if(ev.target === el) close(); });
+        document.body.appendChild(el);
+        try{ el.querySelector(".ms269-ok").focus({preventScroll: true}); }catch(e){}
+        if(!tip) timer = setTimeout(close, 3600);
+      };
+      var fail269 = function(tt, key){
+        var pts = 0; try{ pts = failPoints(tt); }catch(e){}
+        var before = (tt.fails || []).length, keep = null;
+        try{ keep = toast; toast = function(){}; }catch(e){ keep = null; }
+        try{ markTaskFailed(tt.id); }finally{ try{ if(keep) toast = keep; }catch(e){} }
+        if((tt.fails || []).length <= before) return;
+        try{ var f = tt.fails[tt.fails.length - 1]; if(f && key){ f.why = key; try{ touch(tt); }catch(e){ tt.mtime = Date.now(); } persist(); } }catch(e){}
+        try{ track("task_failed_why", {why: key || "none"}); }catch(e){}
+        miss269(tt, pts, key);
+      };
+      var tidy269 = function(acts){
+        var old = acts.querySelector(".mo269"); if(old) old.remove();
+        acts.classList.add("a269"); acts.classList.remove("more269");
+        var extra = [].slice.call(acts.children).filter(function(b){ return b.tagName === "BUTTON" && !/(^|\s)(tm-done|tm-fail|pb246)(\s|$)/.test(b.className); });
+        extra.forEach(function(b){ b.classList.toggle("x269", extra.length > 1); });
+        if(extra.length < 2) return;
+        var m = mk("button", "ghost mo269", "More"); m.type = "button"; m.setAttribute("aria-expanded", "false");
+        m.addEventListener("click", function(){ var on = acts.classList.toggle("more269"); m.setAttribute("aria-expanded", on ? "true" : "false"); m.textContent = on ? "Less" : "More"; });
+        acts.appendChild(m);
+      };
+      var _tm269 = tmOpen;
+      tmOpen = function(t){
+        var r = _tm269.apply(this, arguments);
+        try{
+          if(arguments[1]) row269 = arguments[1];
+          var acts = document.querySelector('[data-tm="actions"]');
+          var old = document.querySelector(".fc269"); if(old) old.remove();
+          if(acts){
+            acts.style.display = ""; acts._t269 = t; tidy269(acts);
+            if(!acts._f269){
+              acts._f269 = 1;
+              acts.addEventListener("click", function(ev){
+                var f = ev.target && ev.target.closest && ev.target.closest(".tm-fail"); if(!f) return;
+                ev.stopImmediatePropagation(); ev.preventDefault();
+                var tt = acts._t269; if(!tt) return;
+                var pts = 0; try{ pts = failPoints(tt); }catch(e){}
+                var box = mk("div", "fc269", '<b>What got in the way?</b><p></p><div class="fc269-g">' + WHY269.map(function(w){ return '<button type="button" class="ghost" data-why="' + w[0] + '">' + w[1] + '</button>'; }).join("") + '<button type="button" class="ghost fc269-n">Keep it open</button></div>');
+                box.setAttribute("role", "group"); box.setAttribute("aria-label", "Why it didn’t happen");
+                box.querySelector("p").textContent = "Costs " + pts + " points. Goes back on your list.";
+                box.addEventListener("click", function(e2){
+                  var b = e2.target && e2.target.closest && e2.target.closest("button"); if(!b) return;
+                  if(b.classList.contains("fc269-n")){ box.remove(); acts.style.display = ""; return; }
+                  var key = b.getAttribute("data-why"); if(!key) return;
+                  tmClose(function(){ fail269(tt, key); });
+                });
+                acts.style.display = "none"; acts.parentNode.insertBefore(box, acts);
+              }, true);
+            }
+          }
+        }catch(e){}
+        return r;
+      };
+      var st269 = document.createElement("style");
+      st269.textContent = [
+        ".tm-actions.a269:not(.more269) .x269{display:none!important}",
+        ".tm-actions.a269 .tm-done{order:0}.tm-actions.a269 .tm-fail,.tm-actions.a269 .pb246{order:1;flex:3 1 0}.tm-actions.a269 .mo269{order:2;flex:1 1 0;min-width:76px}.tm-actions.a269 .x269{order:3}",
+        ".fc269{margin-top:16px;animation:fc269 .22s cubic-bezier(.22,1,.36,1) both}",
+        ".fc269>b{display:block;font:800 20px/1.1 var(--display);letter-spacing:-.02em;color:var(--text)}",
+        ".fc269>p{margin:4px 0 16px;font:500 14px/1.4 var(--ui);color:var(--muted)}",
+        ".fc269-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fc269-g button{min-height:52px;width:100%}",
+        ".fc269-g .fc269-n{color:var(--muted)}",
+        "@keyframes fc269{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}",
+        ".ms269{position:fixed;inset:0;z-index:9400;display:grid;place-items:center;padding:24px;background:rgba(14,9,6,.66);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:ms269bg .2s ease both}",
+        ".ms269.bye{opacity:0;transition:opacity .2s ease}",
+        ".ms269-c{width:100%;max-width:340px;padding:32px 24px 24px;border-radius:32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;background:linear-gradient(160deg,rgba(96,58,30,.72),rgba(40,24,18,.8));-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,226,180,.5),inset 0 0 0 1px rgba(255,214,160,.16),0 36px 56px -24px rgba(10,4,0,.8);color:#FFF3DC;animation:ms269c .5s cubic-bezier(.3,1.3,.5,1) .28s both}",
+        ".ms269-n{font:800 88px/.85 var(--display);letter-spacing:-.05em;color:#FF7A66;font-variant-numeric:tabular-nums;animation:ms269n .62s cubic-bezier(.5,0,.9,.6) both}",
+        ".ms269-c strong{margin-top:8px;font:800 20px/1.15 var(--display);letter-spacing:-.02em;color:#FFF3DC}",
+        ".ms269-c p{margin:0 0 12px;font:500 15px/1.4 var(--ui);color:#E0CFB8}",
+        ".ms269-c button{width:100%;min-height:52px}.ms269-c .ghost{color:#FFF3DC;border-color:rgba(255,243,220,.3)}",
+        "@keyframes ms269bg{0%{opacity:0}100%{opacity:1}}",
+        "@keyframes ms269n{0%{opacity:0;transform:translateY(-120px) scale(1.15)}70%{opacity:1;transform:translateY(0) scale(1)}80%{transform:translateY(-10px)}100%{transform:none}}",
+        "@keyframes ms269c{0%{transform:translateY(0)}30%{transform:translateY(7px)}100%{transform:none}}",
+        "@media (prefers-reduced-motion:reduce){.fc269,.ms269,.ms269-c,.ms269-n{animation:none!important}}",
+        "@media (prefers-reduced-transparency:reduce){.ms269,.ms269-c{-webkit-backdrop-filter:none;backdrop-filter:none}.ms269-c{background:#2A1C14}}"
+      ].join("\n");
+      document.head.appendChild(st269);
+    }catch(e){ try{ console.warn("w269", e); }catch(_){} }
     /* the missed-day line: at the top only the day after; after that it sits under the score */
     var missHome = null;
     function missPlace(){
@@ -34393,6 +34500,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 269, k: "ms269", ico: "check", t: "When it didn\u2019t happen", s: "A task now has two answers: Done or Didn\u2019t happen. Miss one and WeDO asks what got in the way, takes the points, and shows you the way back. Miss it twice for the same reason and it suggests a fix."},
+        {b: 268, k: "fx268", ico: "check", t: "Photo back behind the glass", s: "Your photo is the backdrop again every day, not a full screen with a second copy under it. And \u201CDidn\u2019t happen\u201D now asks one clear question, so it can\u2019t be mistaken for Done."},
         {b: 267, k: "gl267", ico: "check", t: "Glass on Today", s: "The score, Your three and December habits are now warm glass with light moving behind them. Done is a green tick, like the logo."},
         {b: 266, k: "fix266", ico: "check", t: "Tabs and your list are back", s: "On days the photo fills the card, Tasks, Rewards and Saved opened nothing and the song went missing. Fixed."},
         {b: 265, k: "st265", ico: "check", t: "Room for every photo", s: "Older photos now live in your phone's photo store instead of the app's small save space, so \u201cout of storage\u201d should stop. Settings \u2192 Free up space shows what's using the room."},
