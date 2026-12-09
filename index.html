@@ -34662,6 +34662,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       return [
         {b: 271, k: "tr271", ico: "check", t: "Trips ask first", s: "WeDO no longer switches to trip mode just because the dates arrived. On the day it asks if you\u2019re there, and Today only changes on a yes."},
         {b: 271, k: "sg271", ico: "heart", t: "Song day counts", s: "One of you picks, the other rates, both by midnight: +" + SONG_DAY_PTS + " each. A missed day costs " + SONG_MISS_PTS + " and stays on that day. Starts " + new Date(SONG_DAY_FROM + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric"}) + "."},
+        {b: 271, k: "st271", ico: "check", t: "Today holds still", s: "Ticking a habit or a task no longer moves the page. Your three now leads with what you typed yourself, and you can tick a suggestion straight away."},
         {b: 269, k: "ms269", ico: "check", t: "When it didn\u2019t happen", s: "A task now has two answers: Done or Didn\u2019t happen. Miss one and WeDO asks what got in the way, takes the points, and shows you the way back. Miss it twice for the same reason and it suggests a fix."},
         {b: 268, k: "fx268", ico: "check", t: "Photo back behind the glass", s: "Your photo is the backdrop again every day, not a full screen with a second copy under it. And \u201CDidn\u2019t happen\u201D now asks one clear question, so it can\u2019t be mistaken for Done."},
         {b: 267, k: "gl267", ico: "check", t: "Glass on Today", s: "The score, Your three and December habits are now warm glass with light moving behind them. Done is a green tick, like the logo."},
@@ -36583,13 +36584,29 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function three(pid){ var e = picked(pid); if(!e) return []; return e.ids.map(function(id){ return (state.tasks || []).find(function(t){ return t.id === id; }); }).filter(Boolean); }
     function setThree(pid, ids){ var t = todayISO(); if(!state.three || state.three.date !== t) state.three = {date: t, p: {}}; state.three.p[pid] = {ids: ids.slice(0, 3), u: Date.now()}; try{ persist(); }catch(e){ try{ save(); }catch(e2){} } }
     /* never start at zero: the ask first, then what is due today, then the oldest late one */
+    /* BUILD 271, Moody: "the main thing is a to-do list that someone actually inputs. If I say I have
+       to do something, then I have to do it. You telling me is optional, extra points."
+       So: what you typed yourself leads (due today, then late, then your newest undated ones), then
+       what your partner asked of you, and only then the extras - tasks a chat or the app put there. */
+    function extra271(x){ return !!(x && (x.source || typeof x.dd === "number" || /^unb-\d/.test(x.id || ""))); }
     function suggest(m){
       var t = todayISO(), o = otherPerson(m), out = [], seen = {};
       function take(x){ if(x && !seen[x.id] && out.length < 3){ seen[x.id] = 1; out.push(x); } }
-      openTasks().filter(function(x){ return x.assignedTo === m && x.addedBy === o; }).forEach(take);
-      var mine = openTasks(m);
-      mine.filter(function(x){ return x.dueDate === t; }).sort(function(a, b){ return (PTS[b.difficulty] || 0) - (PTS[a.difficulty] || 0); }).forEach(take);
-      mine.filter(function(x){ return x.dueDate && x.dueDate < t; }).sort(function(a, b){ return a.dueDate < b.dueDate ? -1 : 1; }).forEach(take);
+      function byPts(a, b){ return (PTS[b.difficulty] || 0) - (PTS[a.difficulty] || 0); }
+      function byDue(a, b){ return a.dueDate < b.dueDate ? -1 : 1; }
+      function today(x){ return x.dueDate === t; }
+      function late(x){ return x.dueDate && x.dueDate < t; }
+      var mine = openTasks(m), own = mine.filter(function(x){ return x.addedBy === m && !extra271(x); });
+      own.filter(today).sort(byPts).forEach(take);
+      own.filter(late).sort(byDue).forEach(take);
+      openTasks().filter(function(x){ return x.assignedTo === m && x.addedBy === o && !extra271(x); }).forEach(take);
+      var rest = mine.filter(function(x){ return !extra271(x); });
+      rest.filter(today).sort(byPts).forEach(take);
+      rest.filter(late).sort(byDue).forEach(take);
+      own.filter(function(x){ return !x.dueDate; }).sort(function(a, b){ return (b.createdAt || 0) - (a.createdAt || 0); }).forEach(take);
+      var ex = mine.filter(extra271);
+      ex.filter(today).sort(byPts).forEach(take);
+      ex.filter(late).sort(byDue).forEach(take);
       return out;
     }
     function waitingOnMe(m){
@@ -36645,8 +36662,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
             var x = rows[i];
             if(!x){ h += '<li><button type="button" class="gd1-slot empty" data-i="' + i + '"><span class="gd1-ring"></span><span>' + (n ? "Pick one more" : i === 0 ? "Pick your first" : "And another") + '</span>' + CHEV + '</button></li>'; continue; }
             var dn = x.status === "done", late = x.dueDate && x.dueDate < t && !dn, pts = PTS[x.difficulty] || 10;
-            var meta = (x.addedBy === o && x.assignedTo === m ? e1(personName(o)) + " asked · " : late ? "late · " : x.assignedTo === "both" ? "together · " : "") + "+" + pts;
-            h += '<li><div class="gd1-slot' + (dn ? " done" : "") + '">' + (has ? '<button type="button" class="gd1-ring" data-id="' + e1(x.id) + '" aria-label="' + (dn ? "Done, tap to put back: " : "Finish ") + e1(x.title) + '" aria-pressed="' + (dn ? "true" : "false") + '">' + tick("gd1-k") + '</button>' : '<span class="gd1-ring"></span>') +
+            var meta = (extra271(x) ? "extra · " : "") + (x.addedBy === o && x.assignedTo === m ? e1(personName(o)) + " asked · " : late ? "late · " : x.assignedTo === "both" ? "together · " : "") + "+" + pts;
+            h += '<li><div class="gd1-slot' + (dn ? " done" : "") + '">' + '<button type="button" class="gd1-ring" data-id="' + e1(x.id) + '" aria-label="' + (dn ? "Done, tap to put back: " : "Finish ") + e1(x.title) + '" aria-pressed="' + (dn ? "true" : "false") + '">' + tick("gd1-k") + '</button>' +
               '<span class="gd1-t">' + e1(x.title) + '<small class="' + (late ? "l" : "") + '">' + meta + '</small></span><button type="button" class="gd1-swap" data-i="' + i + '">Swap</button></div></li>';
           }
           h += '</ol>';
@@ -36716,6 +36733,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var ok = c.querySelector(".gd1-ok"); if(ok) ok.addEventListener("click", function(){ setThree(me1(), ok.getAttribute("data-ids").split(",").filter(Boolean)); try{ track("three_set", {how: "suggested"}); }catch(e){} render(); });
       [].forEach.call(c.querySelectorAll(".gd1-ring[data-id]"), function(b){ b.addEventListener("click", function(){
         var slot = b.closest(".gd1-slot");
+        /* BUILD 271, Moody: tapping a suggested row did nothing until "Looks right". Ticking one now accepts the suggestion. */
+        var m0 = me1(); if(!picked(m0)){ var s0 = suggest(m0).map(function(x){ return x.id; }); if(s0.length){ setThree(m0, s0); try{ track("three_set", {how: "ticked"}); }catch(e){} } }
         /* BUILD 264: a finished row unticks the same day (the app's own put-back: points, counts and the day's bonus come off) */
         if(slot.classList.contains("done")){
           var dt = (state.tasks || []).find(function(x){ return x.id === b.getAttribute("data-id"); });
@@ -38578,6 +38597,54 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }); });
       try{ track("trip_ask_shown", {mode: mode}); }catch(e){}
     }
+
+    /* ---------- HOLD STILL ----------
+       Moody: "every time I click something on the daily things it scrolls down and I have to scroll
+       back up." A tick redraws Today; cards above or around the tap change height for a moment
+       (the habits row is rebuilt inside the score card), and Safari does not keep your place
+       when that happens. For a second after a tap, whatever you tapped is kept exactly where it
+       was. Stops the moment you scroll yourself, or the app scrolls on purpose. */
+    (function(){
+      var raf = 0, until = 0, chain = [];
+      var realScrollBy = window.scrollBy.bind(window);
+      function stop(){ until = 0; chain = []; if(raf){ cancelAnimationFrame(raf); raf = 0; } }
+      function tops(node){
+        var out = [], n = node;
+        while(n && n !== document.body && out.length < 6){ if(n.id){ out.push({id: n.id, top: n.getBoundingClientRect().top}); } n = n.parentNode; }
+        return out;
+      }
+      function step(){
+        raf = 0;
+        if(Date.now() > until || !chain.length) return stop();
+        for(var i = 0; i < chain.length; i++){
+          var e = document.getElementById(chain[i].id); if(!e) continue;
+          var rc = e.getBoundingClientRect(); if(!rc.height && !rc.width) continue;
+          var d = rc.top - chain[i].top;
+          if(Math.abs(d) > 1 && Math.abs(d) < 4000){
+            var before = window.scrollY; realScrollBy(0, d);
+            var moved = window.scrollY - before;
+            /* re-base everything by what the page really moved, so a clamp at the top or bottom is not chased */
+            for(var k = 0; k < chain.length; k++){ var e2 = document.getElementById(chain[k].id); if(e2 && k !== i) chain[k].top = e2.getBoundingClientRect().top; }
+            if(Math.abs(moved) < 1) chain[i].top = rc.top;
+          }
+          break;
+        }
+        raf = requestAnimationFrame(step);
+      }
+      document.addEventListener("click", function(ev){
+        var t = ev.target; if(!t || !t.closest) return;
+        if(!t.closest("#w2Over, #gd1, #dh2, #songTicket, #ta271")) return;       // Today's cards only
+        if(t.closest(".sj271, a[href], [data-noanchor]")) return;                 // these move the page on purpose
+        chain = tops(t); if(!chain.length) return;
+        until = Date.now() + 1200;
+        if(!raf) raf = requestAnimationFrame(step);
+      }, true);
+      ["touchmove", "wheel"].forEach(function(n){ window.addEventListener(n, stop, {passive: true, capture: true}); });
+      /* the app scrolling on purpose always wins */
+      ["scrollTo", "scroll", "scrollBy"].forEach(function(fn){ var o = window[fn]; if(typeof o !== "function") return; window[fn] = function(){ stop(); return o.apply(window, arguments); }; });
+      var siv = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function(){ stop(); return siv.apply(this, arguments); };
+      window.w271Hold = {stop: stop};
+    })();
     window.w271Trip = render;
     /* the score card is drawn by its own block after renderAll; redraw it and re-place this card */
     window.w271Today = function(){ try{ renderAll(); }catch(e){} };
