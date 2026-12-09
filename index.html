@@ -16531,7 +16531,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 265;
+  var BUILD_NUM = 267;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34393,6 +34393,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 267, k: "gl267", ico: "check", t: "Glass on Today", s: "The score, Your three and December habits are now warm glass with light moving behind them. Done is a green tick, like the logo."},
+        {b: 266, k: "fix266", ico: "check", t: "Tabs and your list are back", s: "On days the photo fills the card, Tasks, Rewards and Saved opened nothing and the song went missing. Fixed."},
         {b: 265, k: "st265", ico: "check", t: "Room for every photo", s: "Older photos now live in your phone's photo store instead of the app's small save space, so \u201cout of storage\u201d should stop. Settings \u2192 Free up space shows what's using the room."},
         {b: 264, k: "un264", ico: "refresh", t: "Untick in Your three", s: "Ticked the wrong one? Tap the green tick again the same day and it goes back, points and all."},
         {b: 263, k: "fix263", ico: "check", t: "No more blank cards", s: "Skipping or answering a card in Updates used to leave an empty card over the page. Fixed."},
@@ -36335,9 +36337,16 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(!c){ c = mk("section", "gd1"); c.id = "gd1"; c.setAttribute("aria-label", "Today, together"); }
       if(duo.nextElementSibling !== c) duo.parentNode.insertBefore(c, duo.nextSibling);
       if(hello) hello.style.display = "none";
+      /* BUILD 266: on full-photo days (every other day) the photo pair sits OUTSIDE #w2Over,
+         as a direct child of <main>. From 261 this card followed it there and the loop below
+         then hid every later child of <main>: all seven screens. Tabs went nowhere, the song
+         and the task list vanished. Hiding is now only ever done inside #w2Over. */
+      var in266 = duo.parentNode === ov;
+      [].forEach.call(document.querySelectorAll(".gd1-hid"), function(x){ if(x.parentNode !== ov) x.classList.remove("gd1-hid"); });
+      if(!in266){ [].forEach.call(ov.children, function(x){ if(!/(^|\s)w2-(shot|scrim|otop)(\s|$)/.test(x.className) && !x.classList.contains("gd1-keep")) x.classList.add("gd1-hid"); }); }
       [].forEach.call(document.querySelectorAll("#duoRow .duo-when"), function(x){ if(/tap to post/i.test(x.textContent)) x.textContent = ""; });
       /* one place per task: the old Today list and its Together switch step aside for Your three */
-      var sib = c.nextElementSibling; while(sib){ if(!sib.classList.contains("gd1-keep")) sib.classList.add("gd1-hid"); sib = sib.nextElementSibling; }
+      var sib = in266 ? c.nextElementSibling : null; while(sib){ if(!sib.classList.contains("gd1-keep")) sib.classList.add("gd1-hid"); sib = sib.nextElementSibling; }
       var m = me1(), o = otherPerson(m), t = todayISO(), ws = weekStart();
       var myT = score(m, t, t), heT = score(o, t, t);
       var myW = score(m, ws, t), heW = score(o, ws, t);
@@ -36513,6 +36522,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     var CSS = [
       "#ds9{display:none!important}",
       ".gd1-hid{display:none!important}",
+      "html[data-view]:not([data-view=\"today\"]) #gd1{display:none!important}",
       ".gd1{margin:16px 0 8px;display:flex;flex-direction:column;gap:16px}",
       ".gd1-sb,.gd1-three{border-radius:28px;background:var(--card);border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 18px 36px -24px rgba(43,29,20,.45);padding:24px}",
       ".gd1-h{display:flex;flex-direction:column;gap:8px}",
@@ -36671,11 +36681,54 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       ".dh2-b.on .dh2-l{color:var(--muted)}",
       ".dh2-f{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);font:600 12.5px/1 var(--ui);color:var(--muted)}",
       ".dh2-p{display:inline-flex;align-items:center;gap:8px}.dh2-p i{width:8px;height:8px;border-radius:50%;background:var(--c)}",
-      "@media (prefers-reduced-motion:reduce){.dh2 *{transition:none!important}}"
+      "@media (prefers-reduced-motion:reduce){.dh2 *{transition:none!important}}",
+      "/* BUILD 267: amber lacquer glass for the score, Your three and December habits (Moody picked B, 8 Dec). The tick is green, never the circle. */",
+      "#gd1{position:relative;isolation:isolate;--gp:.5;--tk:#7ED321;--muted:#E0CFB8}",
+      "html[data-mode=\"light\"] #gd1{--tk:var(--done-text,#3F7A12);--muted:#6A4E3A}",
+      "#gd1::before{content:\"\";position:absolute;z-index:-1;inset:-48px 0;pointer-events:none;background:radial-gradient(220px 220px at 12% calc(16% - var(--gp)*90px),rgba(122,79,224,.55),transparent 70%),radial-gradient(240px 240px at 96% calc(56% - var(--gp)*150px),rgba(240,96,60,.5),transparent 70%),radial-gradient(200px 200px at 30% calc(96% - var(--gp)*60px),rgba(224,160,64,.34),transparent 70%)}",
+      "html[data-mode=\"light\"] #gd1::before{opacity:.5}",
+      "#gd1 .gd1-sb,#gd1 .gd1-three,#gd1 .dh2{position:relative;overflow:hidden;border:0;background:linear-gradient(160deg,rgba(96,58,30,.58),rgba(40,24,18,.66));-webkit-backdrop-filter:blur(30px) saturate(1.7);backdrop-filter:blur(30px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,226,180,.5),inset 0 0 0 1px rgba(255,214,160,.16),0 8px 12px -6px rgba(10,4,0,.5),0 36px 56px -24px rgba(10,4,0,.7)}",
+      "html[data-mode=\"light\"] #gd1 .gd1-sb,html[data-mode=\"light\"] #gd1 .gd1-three,html[data-mode=\"light\"] #gd1 .dh2{background:linear-gradient(160deg,rgba(255,251,238,.74),rgba(255,238,206,.6));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(160,110,60,.18),0 8px 12px -6px rgba(43,29,20,.16),0 36px 56px -24px rgba(43,29,20,.4)}",
+      "#gd1 .gd1-sb::after,#gd1 .gd1-three::after,#gd1 .dh2::after{content:\"\";position:absolute;inset:-40% -20%;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,240,214,.16) 49%,rgba(255,240,214,.05) 54%,transparent 60%);transform:translateX(calc((var(--gp) - .5)*220px))}",
+      "#gd1 .gd1-n{text-shadow:0 0 28px color-mix(in srgb,var(--c) 55%,transparent)}",
+      "html[data-mode=\"light\"] #gd1 .gd1-n{text-shadow:none}",
+      "#gd1 .gd1-wk{height:12px;border-radius:6px;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)}#gd1 .gd1-wk u{box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}",
+      "#gd1 .gd1-ring{border-color:color-mix(in srgb,var(--text) 42%,transparent)}",
+      "#gd1 .gd1-slot.go .gd1-ring,#gd1 .gd1-slot.done .gd1-ring{background:none;border-color:color-mix(in srgb,var(--text) 42%,transparent)}",
+      "#gd1 .gd1-slot.go .gd1-ring{animation:tk267 .55s ease-out}",
+      "#gd1 .gd1-k{width:19px;height:18px;fill:var(--tk)}",
+      "#gd1 .dh2-b.on .dh2-o{background:none;border-color:color-mix(in srgb,var(--text) 34%,transparent)}",
+      "#gd1 .dh2-o svg{width:28px;height:27px;fill:var(--tk)}",
+      "@keyframes tk267{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--text) 45%,transparent)}100%{box-shadow:0 0 0 14px transparent}}",
+      "#gd1.in267>*{animation:in267 .5s cubic-bezier(.22,1,.36,1) both}#gd1.in267>*:nth-child(2){animation-delay:.07s}#gd1.in267>*:nth-child(3){animation-delay:.14s}#gd1.in267>*:nth-child(4){animation-delay:.21s}",
+      "@keyframes in267{0%{opacity:0;transform:translateY(18px) scale(.985)}100%{opacity:1;transform:none}}",
+      "@media (prefers-reduced-transparency:reduce){#gd1 .gd1-sb,#gd1 .gd1-three,#gd1 .dh2{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}#gd1::before{display:none}}",
+      "@media (prefers-reduced-motion:reduce){#gd1.in267>*,#gd1 .gd1-slot.go .gd1-ring{animation:none!important}#gd1 .gd1-sb::after,#gd1 .gd1-three::after,#gd1 .dh2::after{transform:none}#gd1::before{background-position:0 0}}"
     ].join("\n"); document.head.appendChild(st);
     var _ra2 = renderAll; renderAll = function(){ var r = _ra2.apply(this, arguments); setTimeout(function(){ try{ var ch = weekly(); row(); if(ch && !renderAll._dh){ renderAll._dh = 1; renderAll(); renderAll._dh = 0; } }catch(e){ console.warn("dh2 " + e); } }, 30); return r; };
     var _dd2 = ddCard; ddCard = function(){ var r = _dd2.apply(this, arguments); try{ row(); }catch(e){} return r; };
     setTimeout(function(){ try{ weekly(); row(); }catch(e){} }, 900);
+    /* BUILD 267: the light behind the glass moves slower than the cards (--gp, 0..1 as the
+       block crosses the screen), and the three cards rise in once, after the splash has gone. */
+    (function(){
+      var raf = 0, played = 0;
+      function still(){ try{ return window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(e){ return false; } }
+      function upd(){
+        raf = 0;
+        var g = document.getElementById("gd1"); if(!g || !g.offsetParent) return;
+        var r = g.getBoundingClientRect(), h = window.innerHeight || 800;
+        if(!still()) g.style.setProperty("--gp", Math.max(0, Math.min(1, (h - r.top) / (h + r.height))).toFixed(3));
+        if(!played){
+          var sp = document.getElementById("splash");
+          if(sp && sp.offsetParent && getComputedStyle(sp).opacity !== "0") return;
+          played = 1; if(still()) return;
+          g.classList.add("in267"); setTimeout(function(){ g.classList.remove("in267"); }, 1200);
+        }
+      }
+      function q(){ if(!raf) raf = requestAnimationFrame(upd); }
+      window.addEventListener("scroll", q, {passive: true}); window.addEventListener("resize", q);
+      var n = 0, iv = setInterval(function(){ q(); if(played || ++n > 40) clearInterval(iv); }, 400);
+    })();
   })();
 
 
