@@ -34695,6 +34695,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap its name in Your three to go straight to where it gets done. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
         {b: 272, k: "dn272", ico: "check", t: "Done you can feel", s: "Every tick has its sound, a burst where you tapped and a buzz on iPhone again. Sound on silent is in Settings, on unless you turn it off.", go: null},
@@ -35186,6 +35187,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       ["future", "Do something uncomfortable on purpose", "", "w1"],
       ["future", "Day one photo and note", "Compared on Dec 31.", "d1"]
     ];
+    var DD_LINK273 = {5: "https://claude.ai/artifact/7RgZderv1FBSJtex9DqGMS"};
     var DD_RH = {d: "Daily", w3: "3 a week", w1: "Once a week", sun: "Sundays", o: "Once", d1: "Day one"};
     function ddIsAll(p){ return !!(p && p.mode === "all"); }
     function ddOnI(p, i){ return !DD_GONE[i] && !(p && p.off && p.off[i]); }
@@ -36736,7 +36738,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
             var dn = x.status === "done", late = x.dueDate && x.dueDate < t && !dn, pts = PTS[x.difficulty] || 10;
             var meta = (extra271(x) ? "extra · " : "") + (x.addedBy === o && x.assignedTo === m ? e1(personName(o)) + " asked · " : late ? "late · " : x.assignedTo === "both" ? "together · " : "") + "+" + pts;
             h += '<li><div class="gd1-slot' + (dn ? " done" : "") + '">' + '<button type="button" class="gd1-ring" data-id="' + e1(x.id) + '" aria-label="' + (dn ? "Done, tap to put back: " : "Finish ") + e1(x.title) + '" aria-pressed="' + (dn ? "true" : "false") + '">' + tick("gd1-k") + '</button>' +
-              '<span class="gd1-t">' + e1(x.title) + '<small class="' + (late ? "l" : "") + '">' + meta + '</small></span><button type="button" class="gd1-swap" data-i="' + i + '">Swap</button></div></li>';
+              '<span class="gd1-t">' + (x.link && String(x.link).indexOf("https://") === 0 && !dn ? '<a class="gd1-tl" href="' + e1(x.link) + '" target="_blank" rel="noopener" aria-label="Open: ' + e1(x.title) + '">' + (function(tt){ var k = tt.lastIndexOf(" "); return tt.slice(0, k + 1) + '<span class="gd1-nw">' + tt.slice(k + 1) + CHEV + '</span>'; })(e1(x.title)) + '</a>' : e1(x.title)) + '<small class="' + (late ? "l" : "") + '">' + meta + '</small></span><button type="button" class="gd1-swap" data-i="' + i + '">Swap</button></div></li>';
           }
           h += '</ol>';
           var sj = null; try{ sj = songJobToday(); }catch(e){}
@@ -36933,6 +36935,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       ".gd1-ok{width:100%;min-height:52px;margin-top:16px;border:0;border-radius:26px;background:var(--text);color:var(--bg);font:800 16px var(--ui);box-shadow:0 12px 24px -14px rgba(43,29,20,.7)}.gd1-ok:active{transform:scale(.98)}",
       ".gd1-swap{flex:none;min-height:44px;padding:0 6px;border:0;background:none;font:600 13px var(--ui);color:var(--muted)}",
       ".gd1-slot.done .gd1-swap{display:none}",
+      ".gd1-tl{padding:5px 0;margin:-5px 0;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 28%,transparent);text-decoration-thickness:1.5px;text-underline-offset:4px;-webkit-tap-highlight-color:transparent}",
+      "#gd1 .gd1-tl .gd1-nw{white-space:nowrap}#gd1 .gd1-tl .gd1-ch{display:inline!important;position:static!important;flex:none;width:14px!important;height:14px!important;margin:0 0 0 3px!important;vertical-align:-2px;opacity:.75}",
+
       ".gd1-their{display:flex;align-items:center;gap:8px;margin:16px 0 0;font:600 13px/1.2 var(--ui);color:var(--muted)}",
       ".gd1-dots{display:inline-flex;gap:3px}.gd1-dots i{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 50%,transparent)}.gd1-dots i.set{box-shadow:inset 0 0 0 1.5px var(--c)}.gd1-dots i.on{background:var(--c);box-shadow:none}",
       ".gd1-add{display:flex;gap:8px;align-items:center}",
@@ -36991,9 +36996,11 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var open = (state.tasks || []).filter(function(t){ return t.dd === i && t.ddw === ws && t.assignedTo === m && t.status === "open"; });
         var n = rh === "w3" ? (parseInt(read, 10) || 0) + 1 : 0, title = rh === "w3" ? "Train (" + n + " of 3 this week)" : DD_ALL[i][1];
         if(done){ open.forEach(drop); if(open.length) changed = true; return; }          /* ticked on the December sheet: the task has nothing left to do */
-        if(open.length){ if(open[0].title !== title){ open[0].title = title; try{ touch(open[0]); }catch(e){} changed = true; } return; }
+        /* BUILD 273: a habit that has a tool gets its link, on new tasks and on this week's open one */
+        var lk = DD_LINK273[i] || null;
+        if(open.length){ if(open[0].title !== title || (lk && open[0].link !== lk)){ open[0].title = title; if(lk) open[0].link = lk; try{ touch(open[0]); }catch(e){} changed = true; } return; }
         var now = Date.now();
-        state.tasks.push({id: uid(), title: title, assignedTo: m, difficulty: rh === "w3" ? "medium" : "easy", status: "open", createdMonth: todayISO().slice(0, 7), completedBy: null, completedAt: null, repeat: "none", listId: "list-todo", addedBy: m, createdAt: now, mtime: now, dueDate: sun, dd: i, ddw: ws});
+        state.tasks.push({id: uid(), title: title, assignedTo: m, difficulty: rh === "w3" ? "medium" : "easy", status: "open", createdMonth: todayISO().slice(0, 7), completedBy: null, completedAt: null, repeat: "none", listId: "list-todo", addedBy: m, createdAt: now, mtime: now, dueDate: sun, dd: i, ddw: ws, link: lk});
         changed = true;
       });
       if(changed){ try{ persist(); }catch(e){} return true; }
