@@ -42,3 +42,11 @@ Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the
 - The newer `mtime` wins, so once a phone completes, edits or deletes the task, the phone's version stands. Entries can be removed from the file once the phones have them.
 - Because the file is public, keep titles free of private detail.
 - A task is not "in WeDO" until a phone has synced. Say "in the inbox, arrives on next sync".
+
+## Every chat task needs a link and a finish line (Moody, 10 Dec 2026)
+
+- `link`: the exact place to do the task (the artifact, doc, page or chat URL). The app already shows a task with a `link` as a tappable title. If no place exists, the chat builds the tool or says so before adding the task. Never add a task that tells Moody to do something without the way to do it.
+- `doneWhen`: one line saying what finished looks like.
+- The chat that finishes the work closes its own task in the same turn: set `status` "done", `completedBy`, `completedAt` and a new `mtime`.
+- Never bump `mtime` on an open task just to edit it unless Moody has just confirmed it is still open: the newer `mtime` replaces the whole task and would reopen one he ticked off on his phone.
+- One task per job. Search the file for the same job before adding.
