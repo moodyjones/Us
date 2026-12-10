@@ -29642,6 +29642,17 @@ function buildLiquidLensLogo(root, config) {
     tmEl.querySelector('[data-tm="facts"]').className = "tm-facts";
     tmEl.querySelector('[data-tm="note"]').className = "tm-note";
     tmFill(t);
+    /* BUILD 273: the sheet every task tap opens carries the task's link, above the actions */
+    try{
+      var go0 = tmEl.querySelector(".tm-go273"); if(go0) go0.remove();
+      if(t.link && String(t.link).indexOf("https://") === 0 && t.status === "open"){
+        var go = document.createElement("a");
+        go.className = "tm-go273"; go.href = t.link; go.target = "_blank"; go.rel = "noopener";
+        go.innerHTML = '<span></span><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        go.querySelector("span").textContent = t.linkLabel || "Open the link";
+        var acts0 = tmEl.querySelector('[data-tm="actions"]'); acts0.parentNode.insertBefore(go, acts0);
+      }
+    }catch(e){}
     tmOpenFor = t.id;
     tmPresent(rowEl);
   }
@@ -34695,7 +34706,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
-        {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap its name in Your three to go straight to where it gets done. Unfollow five accounts opens your Unfollow list.", go: null},
+        {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap it and hit Open, or tap its name in Your three. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
         {b: 272, k: "dn272", ico: "check", t: "Done you can feel", s: "Every tick has its sound, a burst where you tapped and a buzz on iPhone again. Sound on silent is in Settings, on unless you turn it off.", go: null},
@@ -35187,6 +35198,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       ["future", "Do something uncomfortable on purpose", "", "w1"],
       ["future", "Day one photo and note", "Compared on Dec 31.", "d1"]
     ];
+    var DD_LBL273 = {5: "Open your Unfollow list"};
     var DD_LINK273 = {5: "https://claude.ai/artifact/7RgZderv1FBSJtex9DqGMS"};
     var DD_RH = {d: "Daily", w3: "3 a week", w1: "Once a week", sun: "Sundays", o: "Once", d1: "Day one"};
     function ddIsAll(p){ return !!(p && p.mode === "all"); }
@@ -36936,6 +36948,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       ".gd1-swap{flex:none;min-height:44px;padding:0 6px;border:0;background:none;font:600 13px var(--ui);color:var(--muted)}",
       ".gd1-slot.done .gd1-swap{display:none}",
       ".gd1-tl{padding:5px 0;margin:-5px 0;color:inherit;text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 28%,transparent);text-decoration-thickness:1.5px;text-underline-offset:4px;-webkit-tap-highlight-color:transparent}",
+      ".tm-go273{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;margin:4px 0 12px;padding:0 18px;border-radius:26px;background:var(--text);color:var(--bg);font:700 16px/1.2 var(--ui);text-decoration:none;-webkit-tap-highlight-color:transparent}.tm-go273 svg{flex:none}.tm-go273:active{transform:scale(.98)}",
       "#gd1 .gd1-tl .gd1-nw{white-space:nowrap}#gd1 .gd1-tl .gd1-ch{display:inline!important;position:static!important;flex:none;width:14px!important;height:14px!important;margin:0 0 0 3px!important;vertical-align:-2px;opacity:.75}",
 
       ".gd1-their{display:flex;align-items:center;gap:8px;margin:16px 0 0;font:600 13px/1.2 var(--ui);color:var(--muted)}",
@@ -36998,9 +37011,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(done){ open.forEach(drop); if(open.length) changed = true; return; }          /* ticked on the December sheet: the task has nothing left to do */
         /* BUILD 273: a habit that has a tool gets its link, on new tasks and on this week's open one */
         var lk = DD_LINK273[i] || null;
-        if(open.length){ if(open[0].title !== title || (lk && open[0].link !== lk)){ open[0].title = title; if(lk) open[0].link = lk; try{ touch(open[0]); }catch(e){} changed = true; } return; }
+        var lb = DD_LBL273[i] || null;
+        if(open.length){ if(open[0].title !== title || (lk && (open[0].link !== lk || open[0].linkLabel !== lb))){ open[0].title = title; if(lk){ open[0].link = lk; open[0].linkLabel = lb; } try{ touch(open[0]); }catch(e){} changed = true; } return; }
         var now = Date.now();
-        state.tasks.push({id: uid(), title: title, assignedTo: m, difficulty: rh === "w3" ? "medium" : "easy", status: "open", createdMonth: todayISO().slice(0, 7), completedBy: null, completedAt: null, repeat: "none", listId: "list-todo", addedBy: m, createdAt: now, mtime: now, dueDate: sun, dd: i, ddw: ws, link: lk});
+        state.tasks.push({id: uid(), title: title, assignedTo: m, difficulty: rh === "w3" ? "medium" : "easy", status: "open", createdMonth: todayISO().slice(0, 7), completedBy: null, completedAt: null, repeat: "none", listId: "list-todo", addedBy: m, createdAt: now, mtime: now, dueDate: sun, dd: i, ddw: ws, link: lk, linkLabel: lb});
         changed = true;
       });
       if(changed){ try{ persist(); }catch(e){} return true; }
