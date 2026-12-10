@@ -16573,7 +16573,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 272;
+  var BUILD_NUM = 273;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -30682,7 +30682,10 @@ function buildLiquidLensLogo(root, config) {
         var d = (state.dailyPhotos || {})[p.id];
         if(!d || d.date !== today) return;
         var s = photoSrc(d.photo);
-        if(s && (!best || String(d.at || "") > String(best.at || ""))) best = {src: s, who: p.id, at: d.at};
+        /* BUILD 273: Rae's 3:37pm pavement became a flat grey wall behind everything. Of today's
+           photos, the one with more colour and detail leads; newest breaks a tie or waits for a score. */
+        if(s){ var sc = window.__vivid273 ? window.__vivid273(s) : null;
+          if(!best || (sc != null && best.sc != null ? sc > best.sc + .02 : String(d.at || "") > String(best.at || ""))) best = {src: s, who: p.id, at: d.at, sc: sc}; }
       });
       if(best){
         var tm = "";
@@ -33289,7 +33292,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function parallax(){
       pxRaf = 0; var s = document.querySelector("#w2Over .w2-shot"); if(!s || motionOff()) return;
       var y = Math.max(0, Math.min(700, window.scrollY || 0));
-      s.style.transform = "translate3d(0," + (y * .22).toFixed(1) + "px,0) scale(" + (1.06 + y * .00016).toFixed(4) + ")"; /* BUILD 272: .14 -> .22 */
+      s.style.transform = "translate3d(0," + (y * .38).toFixed(1) + "px,0) scale(" + (1.0 + y * .00012).toFixed(4) + ")"; /* BUILD 273: the photo itself moves, .14 -> .38 */
     }
     window.addEventListener("scroll", function(){ if(!pxRaf && R240.getAttribute("data-view") === "today") pxRaf = requestAnimationFrame(parallax); }, {passive: true});
     /* Saved: a picture for each link, and a one-tap paste */
@@ -34692,6 +34695,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
         {b: 272, k: "dn272", ico: "check", t: "Done you can feel", s: "Every tick has its sound, a burst where you tapped and a buzz on iPhone again. Sound on silent is in Settings, on unless you turn it off.", go: null},
         {b: 272, k: "op272", ico: "spark", t: "The intros are back", s: "Open WeDO after a few hours away, or on a new day, and the next intro plays again instead of only on a fresh start.", go: null},
@@ -41232,9 +41236,13 @@ background-image:linear-gradient(118deg,rgb(255 255 255/.2),rgb(255 255 255/0) 4
     /* the photo card is one warm lacquer tray: warm base, warm scrim, even 12px frame all round */
     "#w2Over{background:#1A120E;box-shadow:0 1px 0 rgba(255,226,180,.10) inset,0 30px 60px -30px rgba(43,24,12,.55)}",
     "#w2Over .w2-shot{background-color:#2A1C15}",
+    /* BUILD 273: the photo parallax. The backdrop was the whole 1300px card at blur 16px, so any photo
+       became one colour and its movement could not be seen. Now it is the photo itself across the top,
+       clear, fading into the tray, and it slides at 38% of your scroll under the slots and the glass. */
+    "#w2Over:not(.nophoto) .w2-shot{inset:0 0 auto 0!important;height:min(165vw,700px)!important;filter:saturate(1.08)!important;background-position:50% 30%!important;-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%)}",
     /* the photo shows through: a light warm scrim, and yesterday's photo no longer goes grey and
        dark through the afternoon (it hid the photo and its parallax; the nudge to post lives in the slots) */
-    "#w2Over .w2-scrim{background:linear-gradient(180deg,rgba(26,16,11,.12) 0%,rgba(26,16,11,.26) 30%,rgba(22,13,9,.46) 70%,rgba(18,11,8,.6) 100%)!important}",
+    "#w2Over .w2-scrim{background:linear-gradient(180deg,rgba(26,16,11,.42) 0%,rgba(26,16,11,.06) 14%,rgba(26,16,11,0) 30%,rgba(26,16,11,.18) 46%,rgba(22,13,9,.34) 100%)!important}",
     "#w2Over .w2-shot.stale{filter:grayscale(calc(var(--w2-ff,0) * .3)) brightness(calc(1 - var(--w2-ff,0) * .14))!important}",
     "#w2Over>#gd1{margin:0 12px 12px!important}",
     "#w2Over #gd1{display:flex;flex-direction:column;gap:12px}",
@@ -41290,6 +41298,29 @@ background-image:linear-gradient(118deg,rgb(255 255 255/.2),rgb(255 255 255/0) 4
     }catch(e){}
   }
   window.__haptic272 = haptic;
+
+  /* how much a photo has to look at: colour plus contrast, measured once on a 24px copy */
+  var viv = {}, vivBusy = {};
+  window.__vivid273 = function(src){
+    var k = src.length + ":" + src.slice(-48);
+    if(viv[k] != null) return viv[k];
+    if(vivBusy[k]) return null; vivBusy[k] = 1;
+    var im = new Image();
+    im.onload = function(){
+      try{
+        var c = document.createElement("canvas"); c.width = 24; c.height = 24;
+        var x = c.getContext("2d"); x.drawImage(im, 0, 0, 24, 24);
+        var d = x.getImageData(0, 0, 24, 24).data, n = 0, sl = 0, ss = 0, sat = 0;
+        for(var i = 0; i < d.length; i += 4){ var r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510;
+          sl += l; ss += l * l; sat += mx ? (mx - mn) / mx : 0; n++; }
+        var m = sl / n; viv[k] = Math.sqrt(Math.max(0, ss / n - m * m)) * 1.6 + (sat / n) * .6;
+      }catch(e){ viv[k] = 0; }
+      try{ if(typeof window.w271Today === "function") window.w271Today(); }catch(e){}
+    };
+    im.onerror = function(){ viv[k] = 0; };
+    im.src = src;
+    return null;
+  };
 
   window.__fx272 = function(o){
     haptic();
