@@ -34694,6 +34694,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       return [
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
         {b: 272, k: "dn272", ico: "check", t: "Done you can feel", s: "Every tick has its sound, a burst where you tapped and a buzz on iPhone again. Sound on silent is in Settings, on unless you turn it off.", go: null},
+        {b: 272, k: "op272", ico: "spark", t: "The intros are back", s: "Open WeDO after a few hours away, or on a new day, and the next intro plays again instead of only on a fresh start.", go: null},
         {b: 271, k: "tr271", ico: "check", t: "Trips ask first", s: "WeDO no longer switches to trip mode just because the dates arrived. On the day it asks if you\u2019re there, and Today only changes on a yes."},
         {b: 271, k: "sg271", ico: "heart", t: "Song day counts", s: "One of you picks, the other rates, both by midnight: +" + SONG_DAY_PTS + " each. A missed day costs " + SONG_MISS_PTS + " and stays on that day. Starts " + new Date(SONG_DAY_FROM + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric"}) + "."},
         {b: 271, k: "hb271", ico: "check", t: "Habits you can cross off", s: "December habits now only lists things you can do and tick. Three vague ones are gone, four are reworded, and two tick themselves when you finish a late task or all of Your three. Today\u2019s cue is gone too."},
@@ -41309,6 +41310,36 @@ background-image:linear-gradient(118deg,rgb(255 255 255/.2),rgb(255 255 255/0) 4
       if(b && !b.classList.contains("just272") && b.classList.contains("on")){ b.classList.add("just272"); window.__just272 = null; setTimeout(function(){ b.classList.remove("just272"); }, 700); }
     }).observe(document.body, {childList: true, subtree: true});
   }catch(e){}
+
+  /* The intros only played on a cold start, and an iPhone home-screen app usually resumes
+     instead, so Moody hadn't seen them in a while. Coming back after 3+ hours, or on a new day
+     after 10+ minutes away, plays the next intro: a fresh start, taken only when nothing is
+     being typed and no sheet is open. */
+  (function(){
+    var HID = "us-w2-hid-v1";
+    function day(ms){ var d = new Date(ms); return d.getFullYear() + "-" + d.getMonth() + "-" + d.getDate(); }
+    function busy(){
+      var a = document.activeElement;
+      if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return true;
+      var open = [].some.call(document.querySelectorAll(".wn, .ms269, .modal-bg.show, .sheet.open, [aria-modal=\"true\"]"), function(e){ var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden"; });
+      if(open) return true;
+      return /dh2-open|sheet-open|modal-open/.test(document.documentElement.className);
+    }
+    document.addEventListener("visibilitychange", function(){
+      try{
+        var now = Date.now();
+        if(document.visibilityState === "hidden"){ localStorage.setItem(HID, String(now)); return; }
+        var h = parseInt(localStorage.getItem(HID) || "0", 10); if(!h) return;
+        localStorage.removeItem(HID);
+        var away = now - h;
+        if(!(away >= 3 * 36e5 || (away >= 10 * 6e4 && day(h) !== day(now)))) return;
+        if(busy()) return;
+        try{ sessionStorage.removeItem("us-splash-v1"); }catch(e){}
+        try{ if(typeof track === "function") track("opener_replay", {away_min: Math.round(away / 6e4)}); }catch(e){}
+        location.reload();
+      }catch(e){}
+    });
+  })();
 
   /* a haptic on the other done controls too (task checkboxes, the sheet's Done) */
   document.addEventListener("click", function(ev){
