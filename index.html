@@ -10555,8 +10555,8 @@ function buildLiquidLensLogo(root, config) {
     </label>
     <label class="sfx-row" for="sfxLoudToggle">
       <input type="checkbox" id="sfxLoudToggle">
-      <span><strong>Sound on silent.</strong> Plays even with the silent switch on. If music is
-      playing, a done sound can pause it. Off: the silent switch mutes WeDO and music is never touched.</span>
+      <span><strong>Sound on silent.</strong> Off: your music keeps playing, and the silent switch
+      mutes WeDO (you still feel the buzz). On: done sounds play on silent, but they stop your music.</span>
     </label>
     <hr>
     <button class="ghost" id="exportBtn" style="width:100%;">Copy my data</button>
@@ -12659,14 +12659,14 @@ function buildLiquidLensLogo(root, config) {
      stops your music on open (261). Only while a done sound plays does the page ask for the
      media channel, which is the one iPhone plays with the silent switch on; it hands back
      right after. Off: sounds follow the silent switch, music is never touched. */
-  var SFX_LOUD_KEY = "us-sfx-loud-v1", loudT = 0;
-  function sfxLoudOn(){ try{ return localStorage.getItem(SFX_LOUD_KEY) !== "0"; }catch(e){ return true; } }
+  var SFX_LOUD_KEY = "us-sfx-loud-v2", loudT = 0; /* BUILD 274: off unless chosen; v1 was on by default and stopped music on every tick */
+  function sfxLoudOn(){ try{ return localStorage.getItem(SFX_LOUD_KEY) === "1"; }catch(e){ return false; } }
   function sfxLoud(){
     try{
       if(!navigator.audioSession || !sfxLoudOn()) return;
       if(navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
       clearTimeout(loudT);
-      loudT = setTimeout(function(){ try{ navigator.audioSession.type = "ambient"; }catch(e){} }, 2600);
+      loudT = setTimeout(function(){ loudT = 0; try{ navigator.audioSession.type = "ambient"; }catch(e){} }, 2600);
     }catch(e){}
   }
   window.__sfxLoud = sfxLoud; window.__sfxLoudOn = sfxLoudOn;
@@ -16573,7 +16573,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 273;
+  var BUILD_NUM = 274;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -25594,7 +25594,7 @@ function buildLiquidLensLogo(root, config) {
       if(box.checked) sfx("tick");
     });
     var lb = document.getElementById("sfxLoudToggle");
-    if(lb){ lb.checked = window.__sfxLoudOn ? window.__sfxLoudOn() : true;
+    if(lb){ lb.checked = window.__sfxLoudOn ? window.__sfxLoudOn() : false;
       lb.addEventListener("change", function(){ try{ window.__sfxLoudSet(lb.checked); }catch(e){} if(lb.checked) sfx("tick"); }); }
   })();
 
@@ -34709,6 +34709,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap it and hit Open, or tap its name in Your three. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
+        {b: 274, k: "mu274", ico: "check", t: "Your music keeps playing", s: "Ticking things off no longer stops Spotify or Music. On silent you feel the buzz; Settings has Sound on silent if you want the sound back, but it stops music.", go: null},
         {b: 272, k: "dn272", ico: "check", t: "Done you can feel", s: "Every tick has its sound, a burst where you tapped and a buzz on iPhone again. Sound on silent is in Settings, on unless you turn it off.", go: null},
         {b: 272, k: "op272", ico: "spark", t: "The intros are back", s: "Open WeDO after a few hours away, or on a new day, and the next intro plays again instead of only on a fresh start.", go: null},
         {b: 271, k: "tr271", ico: "check", t: "Trips ask first", s: "WeDO no longer switches to trip mode just because the dates arrived. On the day it asks if you\u2019re there, and Today only changes on a yes."},
