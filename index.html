@@ -16573,7 +16573,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 274;
+  var BUILD_NUM = 275;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -32755,7 +32755,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       p: {ids: ["duoRow"], name: "Photos", sub: "Yours and theirs for today", ico: "camera", bg: "#F2684A", fg: "#fff"},
       s: {ids: ["songTicket"], name: "Song of the day", sub: "Today’s pick", ico: "music", bg: "#7B4FD6", fg: "#fff"},
       u: {ids: ["w2Stack"], name: "Updates", sub: "What’s new, Sunday Reset", ico: "mail", bg: "#F2B33D", fg: "#3A2600"},
-      c: {ids: ["w240Score"], name: "Score", sub: "This week’s points", ico: "trophy", bg: "#2B1D14", fg: "#FFF3D1"}
+      c: {ids: ["w240Score"], name: "Score", sub: "This month’s points", ico: "trophy", bg: "#2B1D14", fg: "#FFF3D1"}
     };
     var DEF = ["t", "p", "s", "u", "c"];
     function order(){
@@ -33226,7 +33226,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         ["duoRow", "Photos", !!(mineP && mineP.date === today)],
         ["songTicket", "Song of the day", !!(tk && !tk.classList.contains("stub"))],
         ["w2Stack", stackOn ? "Updates" : "Updates \u00b7 all caught up", !stackOn],
-        ["w240Score", "This week", null],
+        ["w240Score", "This month", null],
         [hero, "For today", null]
       ];
       /* the order on screen is the order of the thread */
@@ -34709,6 +34709,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap it and hit Open, or tap its name in Your three. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
+        {b: 275, k: "ls275", ico: "check", t: "Your list comes first", s: "Tasks, Us and Keep now open straight onto their own content. The recap invite lives on Today only, and you can read it in the cream look. Today’s score card shows today; the month race is labelled as the month.", go: null},
         {b: 274, k: "mu274", ico: "check", t: "Your music keeps playing", s: "Ticking things off no longer stops Spotify or Music. On silent you feel the buzz; Settings has Sound on silent if you want the sound back, but it stops music.", go: null},
         {b: 272, k: "dn272", ico: "check", t: "Done you can feel", s: "Every tick has its sound, a burst where you tapped and a buzz on iPhone again. Sound on silent is in Settings, on unless you turn it off.", go: null},
         {b: 272, k: "op272", ico: "spark", t: "The intros are back", s: "Open WeDO after a few hours away, or on a new day, and the next intro plays again instead of only on a fresh start.", go: null},
@@ -36737,8 +36738,6 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
             '<span class="gd1-x">vs</span>' +
             '<div class="gd1-p r" style="--c:' + col(o) + '"><i class="gd1-n" data-n="' + heT + '">' + heT + '</i><span>' + e1(personName(o)) + '</span></div>' +
           '</div>' +
-          '<div class="gd1-wk" role="img" aria-label="This week: you ' + myW + ', ' + e1(personName(o)) + ' ' + heW + '"><u style="flex:' + (Math.max(0, myW) || .0001) + ';--c:' + col(m) + '"></u><u style="flex:' + (Math.max(0, heW) || .0001) + ';--c:' + col(o) + '"></u></div>' +
-          '<div class="gd1-wkl"><span>This week \u00b7 ' + num271(myW) + '</span><span>' + num271(heW) + '</span></div>' +
           (w && !three(m).some(function(x){ return x.id === w.task.id; }) ? '<button type="button" class="gd1-wait" data-id="' + e1(w.task.id) + '"><span class="gd1-dot" style="--c:' + (w.who === "both" ? "var(--text)" : col(w.who)) + '"></span><span><em>' + (w.who === "both" ? "Overdue for you both" : e1(personName(w.who)) + " is waiting on you") + '</em>' + e1(w.task.title) + '</span>' + '<span class="gd1-go">' + (three(m).length < 3 ? "Add to my three" : "") + '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>' : "") +
         '</div>' +
         (function(){
@@ -41401,5 +41400,16 @@ background-image:linear-gradient(118deg,rgb(255 255 255/.2),rgb(255 255 255/0) 4
   }, true);
 })();
 </script>
+<style id="b275">
+/* Build 275. The recap invite keeps its dark ground in every look (cream glass was replacing it, leaving cream text on cream). */
+html:root[data-w2][data-w2][data-w2][data-w2] .card.rc-card{background:#1E1713 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html:root[data-w2][data-w2][data-w2][data-w2] .card.rc-card::before{display:block !important}
+html:root[data-w2][data-w2][data-w2][data-w2] .card.rc-card h2{color:#FFF3D1 !important}
+html:root[data-w2][data-w2][data-w2][data-w2] .card.rc-card .rc-who span{color:rgba(255,243,209,.78) !important;border-color:rgba(255,243,209,.28) !important}
+html:root[data-w2][data-w2][data-w2][data-w2] .card.rc-card .rc-who span.on{color:#FFF3D1 !important;border-color:rgba(155,255,61,.5) !important}
+/* The invite belongs to Today; the month race to Today and Us. Tasks and Keep open on their own content. */
+html:root:not([data-view="today"]) #w244Card{display:none !important}
+html:root:not([data-view="today"]):not([data-view="rewards"]):not([data-view="board"]) #w240Score{display:none !important}
+</style>
 </body>
 </html>
