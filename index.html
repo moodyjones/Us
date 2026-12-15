@@ -16643,7 +16643,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 279;
+  var BUILD_NUM = 280;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34776,6 +34776,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 280, k: "dm280", ico: "heart", t: "DO ME checks in", s: "If you haven’t used DO ME for two days, WeDO sends one quiet reminder at 9 pm. It never says what you wrote, and using DO ME that day cancels it. Turn DO ME off in Settings to stop them.", go: null},
         {b: 279, k: "ce279", ico: "spark", t: "New ways to win", s: "Three more celebrations take turns with the ones you know: a ripple for easy, a rising light for medium, and the slam for hard ones and the ones you do together. They use your words: the task as you typed it, and a line you wrote yourself.", go: null},
         {b: 279, k: "in279", ico: "spark", t: "Three new openings", s: "Seven openings now take turns. New: the line that becomes the tick, your day dropping into place with your next task up top, and two hearts finding each other.", go: null},
         {b: 278, k: "dd278", ico: "check", t: "Three habits, not six", s: "December habits are down to Move daily, Learn 20 and Phone away for both of you. No fast food, the put-off task and Your three are off from today; the days before keep their ticks and your run.", go: null},
@@ -35154,6 +35155,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }catch(e){}
       try{ var prev = window.__w2PrevSeen || 0; if(prev && Date.now() - prev > 3 * 864e5 && Date.now() - prev < 60 * 864e5 && !window.__w250BackUsed) return ["back", "Welcome back.", "Anything to put down first?", ""]; }catch(e){}
       try{ var seen = ((state.seenAt || {})[otherPerson(m)]) || 0; if(seen && Date.now() - seen > 2 * 864e5 && !document.getElementById("w248Quiet")) return ["quiet", "It’s been quiet between you.", "Want to put down how that feels?", ""]; }catch(e){}
+      /* BUILD 280: no hard day needed. Four days without DO ME is reason enough to ask. */
+      try{ var jl4 = 0; jGet().e.forEach(function(e){ var t4 = Date.parse(e.at) || 0; if(t4 > jl4) jl4 = t4; }); if(Date.now() - jl4 > 4 * 864e5) return ["gap", "A few days since you checked in with yourself.", "Two minutes in DO ME?", ""]; }catch(e){}
       return null;
     }
     function jNudge(){
@@ -35587,6 +35590,15 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(dwOn() && (dow === 3 || dow === 6)){
           var recent = jGet().e.some(function(e){ return e.kind === "breath" && now - (Date.parse(e.at) || 0) < 3 * 864e5; }), b = at(15, 0);
           if(!recent && ok(b)) out["metime-" + today] = {at: b, sig: "", title: "ME TIME", body: "Take a few minutes to breathe."};
+        }
+        /* BUILD 280, Moody (15 Dec): "let's make sure there's reminders for that, especially even in
+           notifications directly to users." DO ME gets its own evening push: 9 pm on any day when
+           nothing has been put into DO ME for two days (a note, a breath or a work-through). Using
+           DO ME that day cancels it. The wording never says what is inside: a lock screen is not private. */
+        if(dwOn()){
+          var jl = 0; try{ jGet().e.forEach(function(e){ var t = Date.parse(e.at) || 0; if(t > jl) jl = t; }); }catch(e){}
+          var jc = at(21, 0), jlines = ["Two minutes for you. What you write stays on this phone.", "How was today, really? Put it down in DO ME.", "Before the day closes: one breath, one line. Just for you.", "A minute for yourself tonight?"];
+          if(now - jl > 2 * 864e5 && ok(jc)) out["dome-" + today] = {at: jc, sig: "", title: "DO ME", body: jlines[new Date().getDate() % jlines.length]};
         }
         /* a task that has sat for 30 days: one a week */
         var wk = shiftISO(today, -((dow + 6) % 7)), st = (lsG("us-w2-stale") || "").split("|"), keep = st[0] === wk && +st[1] > now;
