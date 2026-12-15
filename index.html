@@ -39949,7 +39949,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function seen(el){
       if(!el || !el.isConnected || !el.getClientRects().length) return false;
       for(var n = el; n && n.nodeType === 1; n = n.parentElement){ var cs = getComputedStyle(n); if(cs.visibility === "hidden" || parseFloat(cs.opacity) < .05) return false; }
-      var r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight;
+      /* BUILD 281: being scrolled out of view is not being gone. 278 also asked for the field to be on
+         screen, so a field focused just below the fold (the Day view's last free row) was let go. */
+      var r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1;
     }
     function typing(){
       var a = document.activeElement; if(!a || a === B || a === document.documentElement) return false;
