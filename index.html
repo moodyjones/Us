@@ -16573,7 +16573,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 275;
+  var BUILD_NUM = 276;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34709,6 +34709,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap it and hit Open, or tap its name in Your three. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
+        {b: 276, k: "dp276", ico: "check", t: "Plan your day by the hour", s: "Tasks has a new Day view. Give a repeating task a time and it sits there every day; tap any other task, then tap an hour. Connect Google Calendar to block the hours you are already busy. It reads busy times only.", go: null},
         {b: 275, k: "ls275", ico: "check", t: "Your list comes first", s: "Tasks, Us and Keep now open straight onto their own content. The recap invite lives on Today only, and you can read it in the cream look. Today’s score card shows today; the month race is labelled as the month.", go: null},
         {b: 274, k: "mu274", ico: "check", t: "Your music keeps playing", s: "Ticking things off no longer stops Spotify or Music. On silent you feel the buzz; Settings has Sound on silent if you want the sound back, but it stops music.", go: null},
         {b: 272, k: "dn272", ico: "check", t: "Done you can feel", s: "Every tick has its sound, a burst where you tapped and a buzz on iPhone again. Sound on silent is in Settings, on unless you turn it off.", go: null},
@@ -38754,6 +38755,365 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     try{ render(); }catch(e){}
     setTimeout(function(){ try{ render(); }catch(e){} }, 400);
     setTimeout(function(){ try{ render(); }catch(e){} }, 1500);
+  })();
+
+  /* =====================================================================
+     BUILD 276 - DAY PLAN: your tasks on the hours of the day
+     Moody, 14 Dec 20:23 PT: "a type of view that can have tasks set up by hour block ... gym is
+     always at 8 am daily, and then the rest of the tasks are shown and she organizes them on time
+     blocks". 20:27: "show the live calendar so times that are not available are blocked off".
+     20:31: "Show only busy". Mock: claude/wedo-day-plan-mock.md.
+     - Tasks gets a List | Day switch, remembered per phone.
+     - A task gains three optional fields: at ("HH:MM"), mins, and planDate (the day a one-off is
+       planned for). A repeating task with a time is fixed: it is on every day (weekly: on its
+       weekday, planDow) without being placed.
+     - Google Calendar is read for busy times only (scope calendar.events.freebusy). Busy times
+       stay on this phone (localStorage); they are never put in the shared state.
+     ===================================================================== */
+  (function(){
+    var VIEW_KEY = "us-day-view-v1", CAL_KEY = "us-cal-busy-v1", CAL_ON = "us-cal-on-v1", TOK_KEY = "us-cal-tok-v1";
+    var CLIENT_ID = "398854527885-mvthd779cdtghcm70ll3ajm7rdko169d.apps.googleusercontent.com";
+    var SCOPE = "https://www.googleapis.com/auth/calendar.events.freebusy";
+    var START = 6, END = 22, HR = 64;
+    var host = document.getElementById("view-tasks");
+    if(!host) return;
+    var sel = todayISO(), armed = null, openId = null, note = "", calState = "", gisWanted = false, tokenClient = null, fetching = {};
+
+    var css = [
+      "#dpSwitch{display:flex;justify-content:flex-end;margin:0 0 12px}",
+      "#dpSwitch .dp-seg{display:flex;padding:3px;border-radius:999px;background:rgba(30,23,19,.1)}",
+      "html[data-mode=\"dark\"] #dpSwitch .dp-seg{background:rgba(255,243,209,.12)}",
+      "#dpSwitch button{min-width:64px;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:none;font:700 14px/1 'WeUI',-apple-system,sans-serif;color:inherit;opacity:.7;cursor:pointer}",
+      "#dpSwitch button[aria-pressed=\"true\"]{background:#1E1713;color:#FFF3D1;opacity:1}",
+      "html[data-mode=\"dark\"] #dpSwitch button[aria-pressed=\"true\"]{background:#FFF3D1;color:#1E1713}",
+      "#view-tasks.dp-on > *:not(#dpSwitch):not(#dpRoot):not(#syncFailCard){display:none !important}",
+      "#dpRoot{display:none}",
+      "#view-tasks.dp-on #dpRoot{display:block;position:relative;border-radius:28px;background:#1A120E;color:#FFF3D1;font:500 15px/1.4 'WeUI',-apple-system,sans-serif;padding:18px 0 28px;margin-bottom:120px;--dpc:#FF8466;--dpk:#2A0F08}",
+      "#view-tasks.dp-on #dpRoot.p0{--dpc:#A98BF2;--dpk:#1B0F33}",
+      "#dpRoot::before{content:'';position:absolute;inset:0;border-radius:28px;pointer-events:none;background:radial-gradient(70% 24% at 100% 0%,rgba(233,165,69,.2),transparent 70%)}",
+      "#dpRoot button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}",
+      "#dpRoot button:focus-visible{outline:3px solid #9BFF3D;outline-offset:2px}",
+      "#dpRoot .dp-top{position:relative;padding:0 16px}",
+      "#dpRoot h2{margin:0;font:800 26px/1 'WeDisplay','WeUI',sans-serif;letter-spacing:-.025em;color:#FFF3D1}",
+      "#dpRoot .dp-date{margin:5px 0 0;font-size:13px;color:rgba(255,243,209,.7)}",
+      "#dpRoot .dp-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:14px}",
+      "#dpRoot .dp-wk button{display:flex;flex-direction:column;align-items:center;gap:5px;min-height:52px;padding:6px 0;border-radius:14px;font:600 11px/1 'WeUI',sans-serif;color:rgba(255,243,209,.7)}",
+      "#dpRoot .dp-wk button b{font:800 17px/1 'WeDisplay','WeUI',sans-serif;color:#FFF3D1}",
+      "#dpRoot .dp-wk button.now b{text-decoration:underline;text-decoration-color:#9BFF3D;text-underline-offset:4px;text-decoration-thickness:2px}",
+      "#dpRoot .dp-wk button[aria-pressed=\"true\"]{background:var(--dpc)}",
+      "#dpRoot .dp-wk button[aria-pressed=\"true\"],#dpRoot .dp-wk button[aria-pressed=\"true\"] b{color:var(--dpk)}",
+      "#dpRoot .dp-mid{min-width:0}",
+      "#dpRoot .dp-tray{position:sticky;top:58px;z-index:5;margin-top:14px;padding:10px 0 12px;background:rgba(26,18,14,.96);border-top:1px solid rgba(255,243,209,.13);border-bottom:1px solid rgba(255,243,209,.13)}",
+      "#dpRoot .dp-say{margin:0;padding:0 16px;min-height:19px;font:600 13px/1.4 'WeUI',sans-serif;color:rgba(255,243,209,.72)}",
+      "#dpRoot .dp-say b{color:#FFF3D1}",
+      "#dpRoot .dp-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0;scrollbar-width:none}",
+      "#dpRoot .dp-chips::-webkit-scrollbar{display:none}",
+      "#dpRoot .dp-chips button{flex:0 0 auto;max-width:240px;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,243,209,.32);font:700 14px/1 'WeUI',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      "#dpRoot .dp-chips button[aria-pressed=\"true\"]{background:var(--dpc);border-color:var(--dpc);color:var(--dpk)}",
+      "#dpRoot .dp-none{display:block;padding:10px 16px 0;font:700 14px/1.3 'WeUI',sans-serif;color:#9BFF3D}",
+      "#dpRoot .dp-cal{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 16px 0;font:600 12.5px/1.35 'WeUI',sans-serif;color:rgba(255,243,209,.72)}",
+      "#dpRoot .dp-cal button{min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,243,209,.13);font:700 13px/1 'WeUI',sans-serif;color:#FFF3D1}",
+      "#dpRoot .dp-cal button.go{background:#FFF3D1;color:#1E1713}",
+      "#dpRoot .dp-grid{position:relative;margin:14px 12px 0 0}",
+      "#dpRoot .dp-grid::before{content:'';position:absolute;left:77px;top:0;bottom:0;width:2px;background:rgba(255,243,209,.14)}",
+      "#dpRoot .dp-h{display:flex;width:100%;height:" + HR + "px;text-align:left;align-items:flex-start}",
+      "#dpRoot .dp-h span{flex:0 0 58px;padding-right:10px;text-align:right;font:600 12px/1 'WeUI',sans-serif;color:rgba(255,243,209,.7);transform:translateY(-6px);font-variant-numeric:tabular-nums}",
+      "#dpRoot .dp-h i{flex:1;height:100%;border-top:1px solid rgba(255,243,209,.13)}",
+      "#dpRoot .dp-grid.armed .dp-h i{background:rgba(255,243,209,.05)}",
+      "#dpRoot .dp-busy{position:absolute;left:58px;right:0;border-radius:12px;background:repeating-linear-gradient(135deg,rgba(255,243,209,.16) 0 6px,rgba(255,243,209,.05) 6px 12px);padding:6px 12px 0 52px;font:600 12px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.7);overflow:hidden}",
+      "#dpRoot .dp-blk{position:absolute;left:58px;right:0;display:grid;grid-template-columns:40px 1fr 46px;column-gap:12px;align-items:start}",
+      "#dpRoot .dp-pill{align-self:start;border-radius:20px;background:var(--dpc);min-height:26px;display:grid;place-items:center}",
+      "#dpRoot .dp-pill svg{width:18px;height:18px}",
+      "#dpRoot .dp-blk.fix .dp-pill{background:#E9A545}",
+      "#dpRoot .dp-t{display:block;width:100%;text-align:left;padding-top:3px;font:700 15.5px/1.2 'WeUI',sans-serif;color:#FFF3D1}",
+      "#dpRoot .dp-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
+      "#dpRoot .dp-t small{display:block;font:500 12px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.7);margin-top:3px}",
+      "#dpRoot .dp-tk{width:46px;height:46px;display:grid;place-items:center;margin-top:-6px}",
+      "#dpRoot .dp-tick{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,243,209,.6);display:grid;place-items:center}",
+      "#dpRoot .dp-tick svg{width:16px;height:16px;opacity:0}",
+      "#dpRoot .dp-blk.done .dp-tick svg{opacity:1}",
+      "#dpRoot .dp-blk.done .dp-pill{opacity:.4}",
+      "#dpRoot .dp-blk.done .dp-t{opacity:.62}",
+      "#dpRoot .dp-blk.done .dp-t b{text-decoration:line-through;text-decoration-color:rgba(255,243,209,.5)}",
+      "#dpRoot .dp-blk.later .dp-tick{border-style:dashed;opacity:.5}",
+      "#dpRoot .dp-acts{display:none;gap:6px;flex-wrap:wrap;margin-top:8px}",
+      "#dpRoot .dp-blk.open .dp-acts{display:flex}",
+      "#dpRoot .dp-blk.open{z-index:3}",
+      "#dpRoot .dp-blk.open .dp-mid{background:#2B201A;border-radius:14px;padding:6px 10px 10px;margin:-6px 0 0 -10px;position:relative;z-index:2;box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}",
+      "#dpRoot .dp-acts button{min-height:40px;padding:0 12px;border-radius:999px;background:rgba(255,243,209,.13);font:700 12.5px/1 'WeUI',sans-serif}",
+      "#dpRoot .dp-now{position:absolute;left:50px;right:0;height:0;border-top:2px solid #9BFF3D;pointer-events:none;z-index:4}",
+      "#dpRoot .dp-now::before{content:'';position:absolute;left:0;top:-5px;width:8px;height:8px;border-radius:50%;background:#9BFF3D}"
+    ].join("\n");
+    var st = document.createElement("style"); st.id = "b276css"; st.textContent = css; document.head.appendChild(st);
+
+    var sw = document.createElement("div"); sw.id = "dpSwitch";
+    sw.innerHTML = '<div class="dp-seg" role="group" aria-label="Tasks view"><button type="button" data-v="list">List</button><button type="button" data-v="day">Day</button></div>';
+    var root = document.createElement("div"); root.id = "dpRoot";
+    host.insertBefore(root, host.firstChild); host.insertBefore(sw, root);
+
+    function dayOn(){ try{ return localStorage.getItem(VIEW_KEY) === "day"; }catch(e){ return false; } }
+    function setView(v){
+      try{ localStorage.setItem(VIEW_KEY, v); }catch(e){}
+      armed = null; openId = null; note = "";
+      apply();
+      try{ if(typeof track === "function") track("day_view", {on: v === "day"}); }catch(e){}
+    }
+    function apply(){
+      var on = dayOn();
+      host.classList.toggle("dp-on", on);
+      [].forEach.call(sw.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", (b.getAttribute("data-v") === "day") === on ? "true" : "false"); });
+      if(on){ draw(); wantGis(); maybeFetch(sel); }
+    }
+    sw.addEventListener("click", function(ev){
+      var b = ev.target.closest && ev.target.closest("button[data-v]"); if(!b) return;
+      setView(b.getAttribute("data-v"));
+    });
+
+    /* ---------- time helpers ---------- */
+    function who(){ return deviceOwner() || state.currentUser || "p1"; }
+    function toMin(at){ var m = /^(\d{1,2}):(\d{2})$/.exec(at || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+    function toAt(m){ return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
+    function lab(m){ var h = Math.floor(m / 60), mm = m % 60, ap = h < 12 ? "AM" : "PM", hh = h % 12 || 12; return hh + (mm ? ":" + (mm < 10 ? "0" : "") + mm : "") + " " + ap; }
+    function dOf(iso){ return new Date(iso + "T12:00:00"); }
+    function esc(s){ var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
+    function isRep(t){ return t.repeat === "daily" || t.repeat === "weekly"; }
+    function mine(t){ var w = who(); return t && (t.assignedTo === w || t.assignedTo === "both") && t.listId === "list-todo"; }
+    function onDay(t, D){
+      if(toMin(t.at) == null) return false;
+      if(t.repeat === "daily") return true;
+      if(t.repeat === "weekly") return typeof t.planDow === "number" ? t.planDow === dOf(D).getDay() : true;
+      return t.planDate === D;
+    }
+    function doneOn(t, D){ return t.status === "done" && (t.completedDate === D || String(t.completedAt || "").slice(0, 10) === D); }
+    function blocksFor(D){
+      var today = todayISO();
+      return (state.tasks || []).filter(function(t){
+        if(!mine(t) || !onDay(t, D)) return false;
+        if(t.status === "open") return true;
+        if(isRep(t)) return true;
+        return doneOn(t, D);
+      }).map(function(t){
+        var s = toMin(t.at), len = Math.max(30, Math.min(180, +t.mins || 60));
+        return {t: t, id: t.id, title: t.title, start: s, len: len, fix: isRep(t), done: D === today ? doneOn(t, D) : (D < today && doneOn(t, D))};
+      }).filter(function(b){ return b.start >= START * 60 && b.start < END * 60; })
+        .sort(function(a, b){ return a.start - b.start; });
+    }
+    function trayFor(D){
+      var today = todayISO();
+      return (state.tasks || []).filter(function(t){
+        if(!mine(t) || t.status !== "open") return false;
+        if(isRep(t)) return toMin(t.at) == null;
+        if(toMin(t.at) != null && t.planDate === D) return false;
+        if(toMin(t.at) != null && t.planDate && t.planDate > today && t.planDate !== D) return false;
+        return true;
+      });
+    }
+    function busyFor(D){
+      var c = calCache()[D]; if(!c || !c.busy) return [];
+      return c.busy.filter(function(b){ return !(b[0] <= START * 60 && b[1] >= END * 60); })
+        .map(function(b){ return [Math.max(b[0], START * 60), Math.min(b[1], END * 60)]; })
+        .filter(function(b){ return b[1] > b[0]; });
+    }
+    function allDay(D){ var c = calCache()[D]; return !!(c && c.busy && c.busy.some(function(b){ return b[0] <= START * 60 && b[1] >= END * 60; })); }
+    function clash(D, start, len, skip){
+      if(start < START * 60 || start + len > END * 60) return "the end of the day";
+      var bl = blocksFor(D).filter(function(b){ return b.id !== skip && start < b.start + b.len && b.start < start + len; })[0];
+      if(bl) return bl.title;
+      var bz = busyFor(D).some(function(b){ return start < b[1] && b[0] < start + len; });
+      return bz ? "your calendar" : "";
+    }
+    function say(html){ note = html || ""; var el = root.querySelector(".dp-say"); if(el) el.innerHTML = note || idleLine(); }
+    function idleLine(){
+      var n = trayFor(sel).length;
+      if(sel < todayISO()) return "A day that has passed. Pick today or later to plan.";
+      return n ? "<b>" + n + " to place.</b> Tap one, then tap an hour." : "";
+    }
+    function commit(t){ touch(t); save(); try{ scheduleSync(); }catch(e){} }
+
+    /* ---------- drawing ---------- */
+    function draw(){
+      if(!dayOn()) return;
+      var today = todayISO(), w = who(), idx = 0;
+      (state.people || []).forEach(function(p, i){ if(p.id === w) idx = i; });
+      root.className = idx === 0 ? "p0" : "p1";
+      if(armed && !trayFor(sel).some(function(t){ return t.id === armed; })) armed = null;
+      var n = new Date(), mon = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7));
+      var wk = "";
+      for(var i = 0; i < 7; i++){
+        var dd = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i), iso = todayISO(dd);
+        wk += '<button type="button" data-d="' + iso + '" class="' + (iso === today ? "now" : "") + '" aria-pressed="' + (iso === sel ? "true" : "false") + '" aria-label="' + esc(dd.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"})) + (iso === today ? ", today" : "") + '">' + esc(dd.toLocaleDateString(undefined, {weekday: "short"})) + "<b>" + dd.getDate() + "</b></button>";
+      }
+      var tray = trayFor(sel), chips = "";
+      if(sel >= today){
+        if(tray.length) tray.forEach(function(t){ chips += '<button type="button" data-chip="' + esc(t.id) + '" aria-pressed="' + (armed === t.id ? "true" : "false") + '">' + esc(t.title) + "</button>"; });
+        else if(blocksFor(sel).length) chips = '<span class="dp-none">Everything has a time.</span>';
+        else chips = '<span class="dp-none" style="color:rgba(255,243,209,.72)">Nothing on your list yet. Add a task with +.</span>';
+      }
+      var hours = "";
+      for(var h = START; h < END; h++) hours += '<button type="button" class="dp-h" data-h="' + h + '" aria-label="' + (armed ? "Place at " : "") + lab(h * 60) + '"><span>' + lab(h * 60) + "</span><i></i></button>";
+      var layer = "";
+      busyFor(sel).forEach(function(b){
+        layer += '<div class="dp-busy" style="top:' + (((b[0] - START * 60) / 60 * HR) + 2) + "px;height:" + Math.max(18, (b[1] - b[0]) / 60 * HR - 4) + 'px">Busy · ' + lab(b[0]) + " to " + lab(b[1]) + "</div>";
+      });
+      var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6.5" fill="none" stroke="#9BFF3D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      var LOOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12a5 5 0 019-3M17 12a5 5 0 01-9 3M16 6v3h-3M8 18v-3h3" fill="none" stroke="#2A1A05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      blocksFor(sel).forEach(function(b){
+        var top = (b.start - START * 60) / 60 * HR, ht = Math.max(26, b.len / 60 * HR - 6), isOpen = openId === b.id, later = sel !== today && !b.done;
+        var fixNote = b.fix ? (b.t.repeat === "daily" ? " · Every day" : " · Every week") : "";
+        layer += '<div class="dp-blk' + (b.fix ? " fix" : "") + (b.done ? " done" : "") + (later ? " later" : "") + (isOpen ? " open" : "") + '" data-b="' + esc(b.id) + '" style="top:' + (top + 3) + "px;" + (isOpen ? "" : "height:" + ht + "px") + '">' +
+          '<span class="dp-pill" aria-hidden="true" style="height:' + ht + 'px">' + (b.fix ? LOOP : "") + "</span>" +
+          '<div class="dp-mid"><button type="button" class="dp-t" data-open="' + esc(b.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '"><b>' + esc(b.title) + "</b><small>" + lab(b.start) + " to " + lab(b.start + b.len) + fixNote + (b.done ? " · done" : "") + "</small></button>" +
+          '<div class="dp-acts"><button type="button" data-act="longer">Longer</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="back">' + (b.fix ? "Remove the time" : "Back to tray") + "</button></div></div>" +
+          '<button type="button" class="dp-tk" data-tick="' + esc(b.id) + '" aria-pressed="' + (b.done ? "true" : "false") + '" aria-label="' + (b.done ? "Done: " : "Mark done: ") + esc(b.title) + '"><span class="dp-tick">' + CHECK + "</span></button></div>";
+      });
+      if(sel === today){ var m = n.getHours() * 60 + n.getMinutes(); if(m >= START * 60 && m < END * 60) layer += '<div class="dp-now" style="top:' + ((m - START * 60) / 60 * HR) + 'px"></div>'; }
+      var keep = root.querySelector(".dp-chips"), sx = keep ? keep.scrollLeft : 0;
+      root.innerHTML = '<div class="dp-top"><h2>Your day</h2><p class="dp-date">' + esc(dOf(sel).toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"})) + (sel === today ? " · today" : "") + '</p><div class="dp-wk" role="group" aria-label="Day">' + wk + "</div></div>" +
+        '<div class="dp-tray"><p class="dp-say" role="status">' + (note || idleLine()) + '</p><div class="dp-chips" role="group" aria-label="Tasks to place">' + chips + "</div></div>" +
+        calLine() + '<div class="dp-grid' + (armed ? " armed" : "") + '">' + hours + layer + "</div>";
+      var nk = root.querySelector(".dp-chips"); if(nk && sx) nk.scrollLeft = sx;
+    }
+
+    root.addEventListener("click", function(ev){
+      var x = ev.target, today = todayISO(), el;
+      if(!(x && x.closest)) return;
+      if((el = x.closest("[data-d]"))){ sel = el.getAttribute("data-d"); armed = null; openId = null; note = ""; draw(); maybeFetch(sel); return; }
+      if((el = x.closest("[data-chip]"))){
+        var id = el.getAttribute("data-chip"); armed = armed === id ? null : id; openId = null;
+        var t0 = (state.tasks || []).filter(function(t){ return t.id === id; })[0];
+        note = armed && t0 ? "Tap an hour for <b>" + esc(t0.title) + "</b>." : ""; draw(); return;
+      }
+      if((el = x.closest("[data-cal]"))){ calAct(el.getAttribute("data-cal")); return; }
+      if(x.closest(".dp-busy")){ say("<b>That time is taken</b> by your calendar." + (armed ? " Pick another hour." : "")); return; }
+      if((el = x.closest("[data-tick]"))){
+        var b = find(el.getAttribute("data-tick")); if(!b) return;
+        if(b.done){ say("<b>" + esc(b.title) + "</b> is done. Untick it from List if you need to."); return; }
+        if(sel !== today){ say("You can tick <b>" + esc(b.title) + "</b> on the day."); return; }
+        armed = null; openId = null; note = "<b>" + esc(b.title) + "</b> done.";
+        var from = null; try{ from = originOf(el); }catch(e){}
+        try{ if(typeof haptic === "function") haptic(); }catch(e){}
+        completeTask(b.id, from); draw(); return;
+      }
+      if((el = x.closest("[data-open]"))){
+        var b1 = find(el.getAttribute("data-open")); if(!b1) return;
+        if(armed){ say("<b>" + lab(b1.start) + " is taken</b> by " + esc(b1.title) + ". Pick another hour."); return; }
+        if(b1.done || sel < today){ return; }
+        openId = openId === b1.id ? null : b1.id; note = ""; draw(); return;
+      }
+      if((el = x.closest("[data-act]"))){
+        var host2 = el.closest("[data-b]"), b2 = host2 && find(host2.getAttribute("data-b")), a = el.getAttribute("data-act"); if(!b2) return;
+        if(a === "longer"){
+          if(b2.len >= 180){ say("Three hours is the longest block."); return; }
+          var c1 = clash(sel, b2.start, b2.len + 30, b2.id);
+          if(c1){ say("<b>" + lab(b2.start + b2.len) + " is taken</b> by " + esc(c1) + "."); return; }
+          b2.t.mins = b2.len + 30; commit(b2.t); note = "<b>" + esc(b2.title) + "</b> now runs to " + lab(b2.start + b2.len + 30) + "."; draw(); return;
+        }
+        if(a === "shorter"){
+          if(b2.len <= 30){ say("Half an hour is the shortest block."); return; }
+          b2.t.mins = b2.len - 30; commit(b2.t); note = "<b>" + esc(b2.title) + "</b> now runs to " + lab(b2.start + b2.len - 30) + "."; draw(); return;
+        }
+        if(a === "back"){ b2.t.at = null; b2.t.mins = null; b2.t.planDate = null; b2.t.planDow = null; commit(b2.t); openId = null; note = ""; draw(); return; }
+      }
+      if((el = x.closest("[data-h]"))){
+        var h = +el.getAttribute("data-h");
+        if(sel < today){ say(); return; }
+        if(!armed){ openId = null; note = trayFor(sel).length ? "Pick a task from the row above, then tap an hour." : ""; draw(); return; }
+        var t = (state.tasks || []).filter(function(q){ return q.id === armed; })[0]; if(!t){ armed = null; draw(); return; }
+        var s = h * 60, len = !clash(sel, s, 60) ? 60 : !clash(sel, s, 30) ? 30 : 0;
+        if(!len && !clash(sel, s + 30, 30)){ s += 30; len = 30; }
+        if(!len){ say("<b>" + lab(h * 60) + " is taken</b> by " + esc(clash(sel, h * 60, 60)) + ". Pick another hour."); return; }
+        t.at = toAt(s); t.mins = len;
+        if(isRep(t)){ t.planDate = null; t.planDow = t.repeat === "weekly" ? dOf(sel).getDay() : null; }
+        else { t.planDate = sel; t.planDow = null; }
+        commit(t); armed = null; openId = t.id;
+        note = "<b>" + esc(t.title) + "</b> is set for " + lab(s) + (isRep(t) ? (t.repeat === "daily" ? ", every day." : ", every week.") : ".");
+        try{ if(typeof track === "function") track("day_place", {fixed: isRep(t)}); }catch(e){}
+        draw(); return;
+      }
+    });
+    function find(id){ return blocksFor(sel).filter(function(b){ return b.id === id; })[0]; }
+
+    /* ---------- Google Calendar: busy times only ---------- */
+    function calCache(){ try{ return JSON.parse(localStorage.getItem(CAL_KEY) || "{}") || {}; }catch(e){ return {}; } }
+    function calPut(D, busy){
+      var c = calCache(), cut = todayISO(new Date(Date.now() - 2 * 864e5));
+      Object.keys(c).forEach(function(k){ if(k < cut) delete c[k]; });
+      c[D] = {at: Date.now(), busy: busy};
+      try{ localStorage.setItem(CAL_KEY, JSON.stringify(c)); }catch(e){}
+    }
+    function calOn(){ try{ return localStorage.getItem(CAL_ON) === "1"; }catch(e){ return false; } }
+    function tok(){ try{ var o = JSON.parse(sessionStorage.getItem(TOK_KEY) || "null"); return o && o.exp > Date.now() + 30000 ? o.t : null; }catch(e){ return null; } }
+    function calLine(){
+      var c = calCache()[sel], has = !!tok(), txt, btn;
+      if(calState === "loading") return '<div class="dp-cal">Reading your calendar…</div>';
+      if(!calOn()){
+        txt = calState === "fail" ? "Google didn't connect. Try again." : calState === "wait" ? "Google is still loading. Tap again in a moment." : "Block the hours your calendar already has. Busy times only, never event names.";
+        btn = '<button type="button" class="go" data-cal="connect">Connect Google Calendar</button>';
+        return '<div class="dp-cal">' + btn + "<span>" + txt + "</span></div>";
+      }
+      var asof = c ? "Busy times as of " + new Date(c.at).toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}) + (allDay(sel) ? " · your calendar is busy all day" : "") : "No busy times read for this day yet";
+      if(calState === "fail") asof = "Couldn't read your calendar. " + (c ? asof : "");
+      if(calState === "wait") asof = "Google is still loading. Tap again in a moment.";
+      btn = has ? '<button type="button" data-cal="refresh">Refresh</button>' : '<button type="button" class="go" data-cal="connect">Reconnect calendar</button>';
+      return '<div class="dp-cal"><span>' + asof + "</span>" + btn + '<button type="button" data-cal="off">Disconnect</button></div>';
+    }
+    function wantGis(){
+      if(gisWanted) return; gisWanted = true;
+      if(window.google && google.accounts && google.accounts.oauth2) return;
+      try{ var s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.onerror = function(){ gisWanted = false; }; document.head.appendChild(s); }catch(e){ gisWanted = false; }
+    }
+    function gisReady(){ return !!(window.google && google.accounts && google.accounts.oauth2 && google.accounts.oauth2.initTokenClient); }
+    function calAct(a){
+      if(a === "off"){
+        var t = tok();
+        try{ if(t && gisReady()) google.accounts.oauth2.revoke(t, function(){}); }catch(e){}
+        try{ sessionStorage.removeItem(TOK_KEY); localStorage.removeItem(CAL_ON); localStorage.removeItem(CAL_KEY); }catch(e){}
+        calState = ""; draw(); return;
+      }
+      if(a === "refresh" && tok()){ fetchBusy(sel, true); return; }
+      /* connect / reconnect: must run inside this tap, so Google has to be loaded already */
+      if(!gisReady()){ wantGis(); calState = "wait"; draw(); return; }
+      try{
+        if(!tokenClient) tokenClient = google.accounts.oauth2.initTokenClient({client_id: CLIENT_ID, scope: SCOPE, callback: onToken, error_callback: function(){ calState = "fail"; draw(); }});
+        tokenClient.requestAccessToken({prompt: calOn() ? "" : "consent"});
+      }catch(e){ calState = "fail"; draw(); }
+    }
+    function onToken(r){
+      if(!r || !r.access_token){ calState = "fail"; draw(); return; }
+      try{ sessionStorage.setItem(TOK_KEY, JSON.stringify({t: r.access_token, exp: Date.now() + (Math.max(60, +r.expires_in || 3600) * 1000)})); localStorage.setItem(CAL_ON, "1"); }catch(e){}
+      try{ if(typeof track === "function") track("cal_connect", {}); }catch(e){}
+      fetchBusy(sel, true);
+    }
+    function maybeFetch(D){
+      if(!dayOn() || !calOn() || !tok()) return;
+      var c = calCache()[D]; if(c && Date.now() - c.at < 5 * 60000) return;
+      fetchBusy(D, false);
+    }
+    function fetchBusy(D, loud){
+      var t = tok(); if(!t || fetching[D]) return;
+      fetching[D] = true; if(loud){ calState = "loading"; draw(); }
+      var d0 = dOf(D), a = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate(), 0, 0, 0), b = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1, 0, 0, 0);
+      fetch("https://www.googleapis.com/calendar/v3/freeBusy", {method: "POST", headers: {"Authorization": "Bearer " + t, "Content-Type": "application/json"},
+        body: JSON.stringify({timeMin: a.toISOString(), timeMax: b.toISOString(), items: [{id: "primary"}]})})
+        .then(function(r){ if(r.status === 401){ try{ sessionStorage.removeItem(TOK_KEY); }catch(e){} throw new Error("401"); } if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+        .then(function(j){
+          var list = (((j || {}).calendars || {}).primary || {}).busy || [];
+          var busy = list.map(function(x){
+            var s = new Date(x.start), e = new Date(x.end);
+            return [Math.max(0, Math.round((s - a) / 60000)), Math.min(1440, Math.round((e - a) / 60000))];
+          }).filter(function(x){ return x[1] > x[0]; });
+          calPut(D, busy); fetching[D] = false; calState = ""; draw();
+        })
+        .catch(function(){ fetching[D] = false; calState = "fail"; draw(); });
+    }
+
+    /* redraw with the rest of the app, and when the day rolls over or the phone comes back */
+    var ra276 = renderAll;
+    renderAll = function(){ var r = ra276.apply(this, arguments); try{ if(dayOn()) draw(); }catch(e){} return r; };
+    document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible" && dayOn()){ try{ draw(); maybeFetch(sel); }catch(e){} } });
+    setInterval(function(){ try{ if(dayOn() && document.visibilityState === "visible" && !openId && !armed) draw(); }catch(e){} }, 5 * 60000);
+    window.__wedoDay = {draw: draw, set: setView};
+    apply();
   })();
 
 })();
