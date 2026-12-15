@@ -34709,7 +34709,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap it and hit Open, or tap its name in Your three. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
-        {b: 276, k: "dp276", ico: "check", t: "Plan your day by the hour", s: "Tasks has a new Day view. Give a repeating task a time and it sits there every day; tap any other task, then tap an hour. Connect Google Calendar to block the hours you are already busy. It reads busy times only.", go: null},
+        {b: 276, k: "dp276", ico: "check", t: "Plan your day by the hour", s: "Tasks has a new Day view. Hold a task and drag it onto an hour, or tap it and tap the hour. A repeating task keeps its time every day. Each task gets a colour and icon by type, and finishing one on time lights up the line through your day. Connect Google Calendar to block the hours you are already busy; it reads busy times only.", go: null},
         {b: 275, k: "ls275", ico: "check", t: "Your list comes first", s: "Tasks, Us and Keep now open straight onto their own content. The recap invite lives on Today only, and you can read it in the cream look. Today’s score card shows today; the month race is labelled as the month.", go: null},
         {b: 274, k: "mu274", ico: "check", t: "Your music keeps playing", s: "Ticking things off no longer stops Spotify or Music. On silent you feel the buzz; Settings has Sound on silent if you want the sound back, but it stops music.", go: null},
         {b: 272, k: "dn272", ico: "check", t: "Done you can feel", s: "Every tick has its sound, a burst where you tapped and a buzz on iPhone again. Sound on silent is in Settings, on unless you turn it off.", go: null},
@@ -38762,11 +38762,17 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
      Moody, 14 Dec 20:23 PT: "a type of view that can have tasks set up by hour block ... gym is
      always at 8 am daily, and then the rest of the tasks are shown and she organizes them on time
      blocks". 20:27: "show the live calendar so times that are not available are blocked off".
-     20:31: "Show only busy". Mock: claude/wedo-day-plan-mock.md.
+     20:31: "Show only busy". 21:20: "more intuitive with moving things around ... colors or icons based
+     on the task ... the animation motion flow when the item is done on time"; 21:28 on mock v4:
+     "Mock up looks good". Mock: claude/wedo-day-plan-mock.md.
      - Tasks gets a List | Day switch, remembered per phone.
      - A task gains three optional fields: at ("HH:MM"), mins, and planDate (the day a one-off is
        planned for). A repeating task with a time is fixed: it is on every day (weekly: on its
-       weekday, planDow) without being placed.
+       weekday, planDow) without being placed. Two more optional fields: cat (a type chosen by hand;
+       otherwise the type is read from the title) and doneOnTime (ticked before its block ended).
+     - Hold and drag a block or a tray task; pull a pill's grip to stretch it; Plan my day fills the
+       free hours. Ticking on time plays a finish (pill fills, a token flies to the ring, the day's
+       line turns green) and only then hands over to completeTask and the app's own celebration.
      - Google Calendar is read for busy times only (scope calendar.events.freebusy). Busy times
        stay on this phone (localStorage); they are never put in the shared state.
      ===================================================================== */
@@ -38778,6 +38784,19 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     var host = document.getElementById("view-tasks");
     if(!host) return;
     var sel = todayISO(), armed = null, openId = null, note = "", calState = "", gisWanted = false, tokenClient = null, fetching = {};
+    var drag = null, hold = null, ghost = null, floatEl = null, raf = 0, lastY = 0, justDragged = 0, animating = false, lastRing = null, lastSegs = {}, fresh = null;
+    var CATS = {
+      move: {n: "Move", c: "#FF8466", k: /gym|train|run|pilates|yoga|walk|workout|stretch|swim|ride/i, i: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" fill="none" stroke="#2A0F08" stroke-width="2.2" stroke-linecap="round"/>'},
+      work: {n: "Work", c: "#A98BF2", k: /deck|review|email|send|brief|meeting|report|invoice|draft|launch|audit|plan/i, i: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" fill="none" stroke="#1B0F33" stroke-width="2" stroke-linejoin="round"/>'},
+      errand: {n: "Errands", c: "#7CC6E8", k: /order|buy|pick up|book|pay|dentist|doctor|call|return|post|renew/i, i: '<path d="M6 8h12l-1 11H7zM9 8a3 3 0 016 0" fill="none" stroke="#0B2633" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'},
+      home: {n: "Home", c: "#E9A545", k: /clean|laundry|cook|meal|kitchen|wrap|tidy|dishes|groceries|trash/i, i: '<path d="M4 11l8-6 8 6v8H4z" fill="none" stroke="#2A1A05" stroke-width="2" stroke-linejoin="round"/>'},
+      mind: {n: "Mind", c: "#F2A7C3", k: /read|journal|meditat|study|learn|write/i, i: '<path d="M5 6h6a2 2 0 012 2v10a2 2 0 00-2-2H5zM13 18a2 2 0 012-2h4V6h-4a2 2 0 00-2 2" fill="none" stroke="#33101F" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'},
+      us: {n: "Us", c: "#FF6F91", k: /date night|together|dinner with|anniversary/i, i: '<path d="M12 19s-7-4.4-7-9a4 4 0 017-2.4A4 4 0 0119 10c0 4.6-7 9-7 9z" fill="none" stroke="#330A16" stroke-width="2" stroke-linejoin="round"/>'}
+    };
+    var ORDER = ["move", "work", "errand", "home", "mind", "us"], DETECT = ["us", "move", "home", "mind", "errand", "work"];
+    function catOf(t){ if(t.cat && CATS[t.cat]) return t.cat; for(var i = 0; i < DETECT.length; i++){ if(CATS[DETECT[i]].k.test(t.title || "")) return DETECT[i]; } return "work"; }
+    function ico(c){ return '<svg viewBox="0 0 24 24" aria-hidden="true">' + CATS[c].i + "</svg>"; }
+    function still(){ try{ return matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(e){ return false; } }
 
     var css = [
       "#dpSwitch{display:flex;justify-content:flex-end;margin:0 0 12px}",
@@ -38793,7 +38812,19 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       "#dpRoot::before{content:'';position:absolute;inset:0;border-radius:28px;pointer-events:none;background:radial-gradient(70% 24% at 100% 0%,rgba(233,165,69,.2),transparent 70%)}",
       "#dpRoot button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}",
       "#dpRoot button:focus-visible{outline:3px solid #9BFF3D;outline-offset:2px}",
+      "#dpRoot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
       "#dpRoot .dp-top{position:relative;padding:0 16px}",
+      "#dpRoot .dp-row{display:flex;align-items:center;justify-content:space-between;gap:12px}",
+      "#dpRoot .dp-ring{position:relative;width:58px;height:58px;flex:0 0 58px}",
+      "#dpRoot .dp-ring svg{width:58px;height:58px;transform:rotate(-90deg)}",
+      "#dpRoot .dp-ring circle{fill:none;stroke-width:5}",
+      "#dpRoot .dp-ring .bg{stroke:rgba(255,243,209,.14)}",
+      "#dpRoot .dp-ring .fg{stroke:#9BFF3D;stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.2,1.3,.4,1)}",
+      "#dpRoot .dp-ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 15px/1 'WeDisplay','WeUI',sans-serif;font-variant-numeric:tabular-nums;color:#FFF3D1}",
+      "#dpRoot .dp-ring.bump{animation:dpBump .5s cubic-bezier(.2,1.6,.4,1)}",
+      "@keyframes dpBump{40%{transform:scale(1.16)}}",
+      "#dpRoot .dp-next{margin:12px 0 0;padding:9px 12px;border-radius:12px;background:rgba(255,243,209,.07);font:600 13px/1.35 'WeUI',sans-serif;color:rgba(255,243,209,.72)}",
+      "#dpRoot .dp-next b{color:#FFF3D1}",
       "#dpRoot h2{margin:0;font:800 26px/1 'WeDisplay','WeUI',sans-serif;letter-spacing:-.025em;color:#FFF3D1}",
       "#dpRoot .dp-date{margin:5px 0 0;font-size:13px;color:rgba(255,243,209,.7)}",
       "#dpRoot .dp-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:14px}",
@@ -38808,11 +38839,17 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       "#dpRoot .dp-say b{color:#FFF3D1}",
       "#dpRoot .dp-chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 0;scrollbar-width:none}",
       "#dpRoot .dp-chips::-webkit-scrollbar{display:none}",
-      "#dpRoot .dp-chips button{flex:0 0 auto;max-width:240px;min-height:44px;padding:0 15px;border-radius:999px;border:1px solid rgba(255,243,209,.32);font:700 14px/1 'WeUI',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
-      "#dpRoot .dp-chips button[aria-pressed=\"true\"]{background:var(--dpc);border-color:var(--dpc);color:var(--dpk)}",
+      "#dpRoot .dp-chips button{flex:0 0 auto;display:flex;align-items:center;gap:8px;max-width:260px;min-height:44px;padding:0 15px 0 6px;border-radius:999px;border:1px solid rgba(255,243,209,.32);font:700 14px/1 'WeUI',sans-serif;white-space:nowrap}",
+      "#dpRoot .dp-chips button span{overflow:hidden;text-overflow:ellipsis}",
+      "#dpRoot .dp-chips i,.dp-float i{flex:0 0 32px;width:32px;height:32px;border-radius:50%;background:var(--c);display:grid;place-items:center}",
+      "#dpRoot .dp-chips i svg,.dp-float i svg{width:17px;height:17px}",
+      "#dpRoot .dp-chips button.dp-plan{padding:0 16px;background:#FFF3D1;color:#1E1713;border-color:#FFF3D1}",
+      ".dp-float{position:fixed;z-index:9000;display:flex;align-items:center;gap:8px;max-width:260px;min-height:44px;padding:0 14px 0 6px;border-radius:999px;background:#3A2B22;color:#FFF3D1;border:1px solid #FFF3D1;font:700 14px/1 'WeUI',sans-serif;white-space:nowrap;overflow:hidden;pointer-events:none;box-shadow:0 14px 30px -8px rgba(0,0,0,.8);transform:translate(-50%,-50%) rotate(-2deg)}",
+      ".dp-token{position:fixed;z-index:9000;padding:6px 11px;border-radius:999px;background:#9BFF3D;color:#10210A;font:800 13px/1 'WeUI',sans-serif;pointer-events:none;white-space:nowrap}",
+      "#dpRoot .dp-chips button[aria-pressed=\"true\"]{background:rgba(255,243,209,.16);border-color:#FFF3D1}",
       "#dpRoot .dp-none{display:block;padding:10px 16px 0;font:700 14px/1.3 'WeUI',sans-serif;color:#9BFF3D}",
       "#dpRoot .dp-cal{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:12px 16px 0;font:600 12.5px/1.35 'WeUI',sans-serif;color:rgba(255,243,209,.72)}",
-      "#dpRoot .dp-cal button{min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,243,209,.13);font:700 13px/1 'WeUI',sans-serif;color:#FFF3D1}",
+      "#dpRoot .dp-cal button{min-height:40px;padding:0 12px;border-radius:999px;background:rgba(255,243,209,.13);font:700 13px/1 'WeUI',sans-serif;color:#FFF3D1}",
       "#dpRoot .dp-cal button.go{background:#FFF3D1;color:#1E1713}",
       "#dpRoot .dp-grid{position:relative;margin:14px 12px 0 0}",
       "#dpRoot .dp-grid::before{content:'';position:absolute;left:77px;top:0;bottom:0;width:2px;background:rgba(255,243,209,.14)}",
@@ -38822,16 +38859,37 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       "#dpRoot .dp-grid.armed .dp-h i{background:rgba(255,243,209,.05)}",
       "#dpRoot .dp-busy{position:absolute;left:58px;right:0;border-radius:12px;background:repeating-linear-gradient(135deg,rgba(255,243,209,.16) 0 6px,rgba(255,243,209,.05) 6px 12px);padding:6px 12px 0 52px;font:600 12px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.7);overflow:hidden}",
       "#dpRoot .dp-blk{position:absolute;left:58px;right:0;display:grid;grid-template-columns:40px 1fr 46px;column-gap:12px;align-items:start}",
-      "#dpRoot .dp-pill{align-self:start;border-radius:20px;background:var(--dpc);min-height:26px;display:grid;place-items:center}",
-      "#dpRoot .dp-pill svg{width:18px;height:18px}",
-      "#dpRoot .dp-blk.fix .dp-pill{background:#E9A545}",
+      "#dpRoot .dp-pill{position:relative;align-self:start;border-radius:20px;background:var(--c);min-height:26px;display:grid;place-items:center;overflow:hidden}",
+      "#dpRoot .dp-pill > svg{position:relative;z-index:1;width:19px;height:19px}",
+      "#dpRoot .dp-pill::after{content:'';position:absolute;left:0;right:0;bottom:0;height:0;background:#9BFF3D;transition:height .55s cubic-bezier(.3,.9,.3,1)}",
+      "#dpRoot .dp-blk.doing .dp-pill::after{height:100%}",
+      "#dpRoot .dp-fixb{position:absolute;z-index:2;right:1px;top:1px;width:15px;height:15px;border-radius:50%;background:#1A120E;display:grid;place-items:center}",
+      "#dpRoot .dp-fixb svg{width:10px;height:10px}",
+      "#dpRoot .dp-grip{position:absolute;z-index:2;left:0;right:0;bottom:0;height:18px;touch-action:none;cursor:ns-resize}",
+      "#dpRoot .dp-grip::before{content:'';position:absolute;left:13px;right:13px;bottom:5px;height:3px;border-radius:2px;background:rgba(30,23,19,.45)}",
+      "#dpRoot .dp-spine{position:absolute;left:77px;width:2px;background:#9BFF3D;box-shadow:0 0 10px rgba(155,255,61,.7);transition:height .8s cubic-bezier(.3,.8,.3,1);pointer-events:none}",
+      "#dpRoot .dp-blk.drop{animation:dpDrop .45s cubic-bezier(.2,1.4,.4,1) backwards}",
+      "@keyframes dpDrop{from{opacity:0;transform:translateY(-14px) scale(.96)}}",
+      "#dpRoot .dp-blk.lift{z-index:9}",
+      "#dpRoot .dp-blk.lift .dp-pill{box-shadow:0 14px 26px -8px rgba(0,0,0,.85);transform:scale(1.06)}",
+      "#dpRoot .dp-ghost{position:absolute;left:58px;right:0;border-radius:14px;border:1.5px dashed #FFF3D1;background:rgba(255,243,209,.07);padding:5px 12px 0 52px;font:700 12.5px/1.2 'WeUI',sans-serif;color:#FFF3D1;pointer-events:none;z-index:8}",
+      "#dpRoot .dp-ghost.no{border-color:#FF8466;color:#FFB7A3;background:rgba(255,132,102,.12)}",
+      "#dpRoot .dp-t small em{font-style:normal;color:#FFB7A3;font-weight:700}",
+      "#dpRoot .dp-acts .dp-sw{width:40px;padding:0;background:var(--c);display:grid;place-items:center}",
+      "#dpRoot .dp-acts .dp-sw svg{width:17px;height:17px}",
+      "#dpRoot .dp-acts .dp-sw[aria-pressed=\"true\"]{outline:2px solid #FFF3D1;outline-offset:2px}",
+      "@media (prefers-reduced-motion:reduce){#dpRoot *,#dpRoot *::after{animation:none !important;transition:none !important}}",
       "#dpRoot .dp-t{display:block;width:100%;text-align:left;padding-top:3px;font:700 15.5px/1.2 'WeUI',sans-serif;color:#FFF3D1}",
       "#dpRoot .dp-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
       "#dpRoot .dp-t small{display:block;font:500 12px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.7);margin-top:3px}",
       "#dpRoot .dp-tk{width:46px;height:46px;display:grid;place-items:center;margin-top:-6px}",
       "#dpRoot .dp-tick{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,243,209,.6);display:grid;place-items:center}",
-      "#dpRoot .dp-tick svg{width:16px;height:16px;opacity:0}",
-      "#dpRoot .dp-blk.done .dp-tick svg{opacity:1}",
+      "#dpRoot .dp-tick svg{width:16px;height:16px}",
+      "#dpRoot .dp-tick path{stroke-dasharray:26;stroke-dashoffset:26}",
+      "#dpRoot .dp-blk.done .dp-tick path{stroke-dashoffset:0}",
+      "#dpRoot .dp-blk.doing .dp-tick path{stroke-dashoffset:0;transition:stroke-dashoffset .32s ease-out .1s}",
+      "#dpRoot .dp-blk.doing .dp-tick{animation:dpPop .5s cubic-bezier(.2,1.7,.4,1)}",
+      "@keyframes dpPop{45%{transform:scale(1.35)}}",
       "#dpRoot .dp-blk.done .dp-pill{opacity:.4}",
       "#dpRoot .dp-blk.done .dp-t{opacity:.62}",
       "#dpRoot .dp-blk.done .dp-t b{text-decoration:line-through;text-decoration-color:rgba(255,243,209,.5)}",
@@ -38841,8 +38899,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       "#dpRoot .dp-blk.open{z-index:3}",
       "#dpRoot .dp-blk.open .dp-mid{background:#2B201A;border-radius:14px;padding:6px 10px 10px;margin:-6px 0 0 -10px;position:relative;z-index:2;box-shadow:0 12px 24px -10px rgba(0,0,0,.7)}",
       "#dpRoot .dp-acts button{min-height:40px;padding:0 12px;border-radius:999px;background:rgba(255,243,209,.13);font:700 12.5px/1 'WeUI',sans-serif}",
-      "#dpRoot .dp-now{position:absolute;left:50px;right:0;height:0;border-top:2px solid #9BFF3D;pointer-events:none;z-index:4}",
-      "#dpRoot .dp-now::before{content:'';position:absolute;left:0;top:-5px;width:8px;height:8px;border-radius:50%;background:#9BFF3D}"
+      "#dpRoot .dp-now{position:absolute;left:50px;right:0;height:0;border-top:2px solid #FFF3D1;opacity:.85;pointer-events:none;z-index:4}",
+      "#dpRoot .dp-now::before{content:'';position:absolute;left:0;top:-5px;width:8px;height:8px;border-radius:50%;background:#FFF3D1}"
     ].join("\n");
     var st = document.createElement("style"); st.id = "b276css"; st.textContent = css; document.head.appendChild(st);
 
@@ -38926,14 +38984,18 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function idleLine(){
       var n = trayFor(sel).length;
       if(sel < todayISO()) return "A day that has passed. Pick today or later to plan.";
-      return n ? "<b>" + n + " to place.</b> Tap one, then tap an hour." : "";
+      return n ? "<b>" + n + " to place.</b> Hold and drag one onto the day, or tap it and then an hour." : "";
     }
     function commit(t){ touch(t); save(); try{ scheduleSync(); }catch(e){} }
 
     /* ---------- drawing ---------- */
+    function nowMin(){ var n = new Date(); return n.getHours() * 60 + n.getMinutes(); }
+    function topOf(m){ return (m - START * 60) / 60 * HR; }
+    function dur(m){ var h = Math.floor(m / 60), r = m % 60; return ((h ? h + " h " : "") + (r ? r + " min" : "")).trim() || "0 min"; }
+    function onTimeToday(b){ return b.done && b.t.doneOnTime === 1; }
     function draw(){
-      if(!dayOn()) return;
-      var today = todayISO(), w = who(), idx = 0;
+      if(!dayOn() || drag || animating) return;
+      var today = todayISO(), w = who(), idx = 0, isToday = sel === today, nm = nowMin();
       (state.people || []).forEach(function(p, i){ if(p.id === w) idx = i; });
       root.className = idx === 0 ? "p0" : "p1";
       if(armed && !trayFor(sel).some(function(t){ return t.id === armed; })) armed = null;
@@ -38943,41 +39005,117 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var dd = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i), iso = todayISO(dd);
         wk += '<button type="button" data-d="' + iso + '" class="' + (iso === today ? "now" : "") + '" aria-pressed="' + (iso === sel ? "true" : "false") + '" aria-label="' + esc(dd.toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"})) + (iso === today ? ", today" : "") + '">' + esc(dd.toLocaleDateString(undefined, {weekday: "short"})) + "<b>" + dd.getDate() + "</b></button>";
       }
-      var tray = trayFor(sel), chips = "";
+      var bl = blocksFor(sel), tray = trayFor(sel), chips = "";
       if(sel >= today){
-        if(tray.length) tray.forEach(function(t){ chips += '<button type="button" data-chip="' + esc(t.id) + '" aria-pressed="' + (armed === t.id ? "true" : "false") + '">' + esc(t.title) + "</button>"; });
-        else if(blocksFor(sel).length) chips = '<span class="dp-none">Everything has a time.</span>';
+        if(tray.length){
+          if(tray.some(function(t){ return !isRep(t); })) chips += '<button type="button" class="dp-plan" data-plan="1">Plan my day</button>';
+          tray.forEach(function(t){ var c = catOf(t); chips += '<button type="button" data-chip="' + esc(t.id) + '" style="--c:' + CATS[c].c + '" aria-pressed="' + (armed === t.id ? "true" : "false") + '"><i>' + ico(c) + "</i><span>" + esc(t.title) + "</span></button>"; });
+        }
+        else if(bl.length) chips = '<span class="dp-none">Everything has a time.</span>';
         else chips = '<span class="dp-none" style="color:rgba(255,243,209,.72)">Nothing on your list yet. Add a task with +.</span>';
       }
       var hours = "";
       for(var h = START; h < END; h++) hours += '<button type="button" class="dp-h" data-h="' + h + '" aria-label="' + (armed ? "Place at " : "") + lab(h * 60) + '"><span>' + lab(h * 60) + "</span><i></i></button>";
       var layer = "";
       busyFor(sel).forEach(function(b){
-        layer += '<div class="dp-busy" style="top:' + (((b[0] - START * 60) / 60 * HR) + 2) + "px;height:" + Math.max(18, (b[1] - b[0]) / 60 * HR - 4) + 'px">Busy · ' + lab(b[0]) + " to " + lab(b[1]) + "</div>";
+        layer += '<div class="dp-busy" style="top:' + (topOf(b[0]) + 2) + "px;height:" + Math.max(18, (b[1] - b[0]) / 60 * HR - 4) + 'px">Busy · ' + lab(b[0]) + " to " + lab(b[1]) + "</div>";
       });
+      /* the line through the day: green along every run of blocks finished on time */
+      var segs = [], runS = null, runE = null;
+      if(isToday){ bl.forEach(function(x){ if(onTimeToday(x)){ if(!runS) runS = x; runE = x; } else if(runS){ segs.push([runS, runE]); runS = runE = null; } }); if(runS) segs.push([runS, runE]); }
+      var newSegs = {};
+      segs.forEach(function(sg){ var tp = topOf(sg[0].start) + 3, hh = topOf(sg[1].start + sg[1].len) - topOf(sg[0].start) - 6; newSegs[sg[0].id] = hh;
+        layer += '<div class="dp-spine" data-seg="' + esc(sg[0].id) + '" data-h="' + hh + '" style="top:' + tp + "px;height:" + Math.min(lastSegs[sg[0].id] || 0, hh) + 'px"></div>'; });
       var CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5.5 5.5L20 6.5" fill="none" stroke="#9BFF3D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      var LOOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12a5 5 0 019-3M17 12a5 5 0 01-9 3M16 6v3h-3M8 18v-3h3" fill="none" stroke="#2A1A05" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-      blocksFor(sel).forEach(function(b){
-        var top = (b.start - START * 60) / 60 * HR, ht = Math.max(26, b.len / 60 * HR - 6), isOpen = openId === b.id, later = sel !== today && !b.done;
-        var fixNote = b.fix ? (b.t.repeat === "daily" ? " · Every day" : " · Every week") : "";
-        layer += '<div class="dp-blk' + (b.fix ? " fix" : "") + (b.done ? " done" : "") + (later ? " later" : "") + (isOpen ? " open" : "") + '" data-b="' + esc(b.id) + '" style="top:' + (top + 3) + "px;" + (isOpen ? "" : "height:" + ht + "px") + '">' +
-          '<span class="dp-pill" aria-hidden="true" style="height:' + ht + 'px">' + (b.fix ? LOOP : "") + "</span>" +
-          '<div class="dp-mid"><button type="button" class="dp-t" data-open="' + esc(b.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '"><b>' + esc(b.title) + "</b><small>" + lab(b.start) + " to " + lab(b.start + b.len) + fixNote + (b.done ? " · done" : "") + "</small></button>" +
-          '<div class="dp-acts"><button type="button" data-act="longer">Longer</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="back">' + (b.fix ? "Remove the time" : "Back to tray") + "</button></div></div>" +
+      var LOOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12a5 5 0 019-3M17 12a5 5 0 01-9 3M16 6v3h-3M8 18v-3h3" fill="none" stroke="#FFF3D1" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      bl.forEach(function(b){
+        var top = topOf(b.start), ht = Math.max(26, b.len / 60 * HR - 6), isOpen = openId === b.id, later = sel !== today && !b.done, c = catOf(b.t);
+        var late = isToday && !b.done && b.start + b.len <= nm, canEdit = !b.done && sel >= today;
+        var fixNote = b.fix ? (b.t.repeat === "daily" ? " · every day" : " · every week") : "";
+        var sw = ""; if(isOpen) ORDER.forEach(function(k){ sw += '<button type="button" class="dp-sw" data-cat="' + k + '" style="--c:' + CATS[k].c + '" aria-pressed="' + (c === k ? "true" : "false") + '" aria-label="' + CATS[k].n + '">' + ico(k) + "</button>"; });
+        var isNew = fresh && fresh[b.id];
+        layer += '<div class="dp-blk' + (b.fix ? " fix" : "") + (b.done ? " done" : "") + (later ? " later" : "") + (isOpen ? " open" : "") + (isNew ? " drop" : "") + '" data-b="' + esc(b.id) + '" style="--c:' + CATS[c].c + ";top:" + (top + 3) + "px;" + (isOpen ? "" : "height:" + ht + "px;") + (isNew ? "animation-delay:" + isNew + "ms" : "") + '">' +
+          '<span class="dp-pill" aria-hidden="true" style="height:' + ht + 'px">' + ico(c) + (b.fix ? '<span class="dp-fixb">' + LOOP + "</span>" : "") + (canEdit ? '<span class="dp-grip" data-grip="' + esc(b.id) + '"></span>' : "") + "</span>" +
+          '<div class="dp-mid"><button type="button" class="dp-t" data-open="' + esc(b.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '"><b>' + esc(b.title) + "</b><small>" + lab(b.start) + " to " + lab(b.start + b.len) + fixNote + (b.done ? (onTimeToday(b) ? " · done on time" : " · done") : late ? " · <em>late</em>" : "") + "</small></button>" +
+          '<div class="dp-acts">' + (late ? '<button type="button" data-act="next">Move to next free hour</button>' : "") + '<button type="button" data-act="longer">Longer</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="back">' + (b.fix ? "Remove the time" : "Back to tray") + "</button>" + sw + "</div></div>" +
           '<button type="button" class="dp-tk" data-tick="' + esc(b.id) + '" aria-pressed="' + (b.done ? "true" : "false") + '" aria-label="' + (b.done ? "Done: " : "Mark done: ") + esc(b.title) + '"><span class="dp-tick">' + CHECK + "</span></button></div>";
       });
-      if(sel === today){ var m = n.getHours() * 60 + n.getMinutes(); if(m >= START * 60 && m < END * 60) layer += '<div class="dp-now" style="top:' + ((m - START * 60) / 60 * HR) + 'px"></div>'; }
+      if(isToday && nm >= START * 60 && nm < END * 60) layer += '<div class="dp-now" style="top:' + topOf(nm) + 'px"></div>';
+      var dn = bl.filter(function(b){ return b.done; }).length, off = 150.8 * (1 - (bl.length ? dn / bl.length : 0));
+      var nextLine = "";
+      if(isToday){
+        var cur = bl.filter(function(b){ return !b.done && b.start <= nm && nm < b.start + b.len; })[0], nx = bl.filter(function(b){ return !b.done && b.start > nm; })[0];
+        nextLine = cur ? "Now: <b>" + esc(cur.title) + "</b> · " + dur(cur.start + cur.len - nm) + " left" : nx ? "Next: <b>" + esc(nx.title) + "</b> at " + lab(nx.start) : (bl.length ? (dn === bl.length ? "Every block is done." : "Nothing else has a time today.") : "");
+      }
       var keep = root.querySelector(".dp-chips"), sx = keep ? keep.scrollLeft : 0;
-      root.innerHTML = '<div class="dp-top"><h2>Your day</h2><p class="dp-date">' + esc(dOf(sel).toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"})) + (sel === today ? " · today" : "") + '</p><div class="dp-wk" role="group" aria-label="Day">' + wk + "</div></div>" +
+      root.innerHTML = '<div class="dp-top"><div class="dp-row"><div><h2>Your day</h2><p class="dp-date">' + esc(dOf(sel).toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"})) + (isToday ? " · today" : "") + '</p></div>' +
+        '<div class="dp-ring" role="img" aria-label="' + dn + " of " + bl.length + ' blocks done"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24" stroke-dasharray="150.8" stroke-dashoffset="' + (lastRing == null ? off : lastRing) + '"/></svg><b>' + dn + "/" + bl.length + "</b></div></div>" +
+        '<div class="dp-wk" role="group" aria-label="Day">' + wk + "</div>" + (nextLine ? '<p class="dp-next">' + nextLine + "</p>" : "") + "</div>" +
         '<div class="dp-tray"><p class="dp-say" role="status">' + (note || idleLine()) + '</p><div class="dp-chips" role="group" aria-label="Tasks to place">' + chips + "</div></div>" +
         calLine() + '<div class="dp-grid' + (armed ? " armed" : "") + '">' + hours + layer + "</div>";
       var nk = root.querySelector(".dp-chips"); if(nk && sx) nk.scrollLeft = sx;
+      /* let the ring and the line travel from where they were */
+      var fg = root.querySelector(".dp-ring .fg"), sps = root.querySelectorAll(".dp-spine"), ringEl = root.querySelector(".dp-ring"), grew = lastRing != null && off < lastRing - 0.5;
+      requestAnimationFrame(function(){ if(fg) fg.setAttribute("stroke-dashoffset", String(off)); [].forEach.call(sps, function(e){ e.style.height = e.getAttribute("data-h") + "px"; }); if(grew && ringEl) ringEl.classList.add("bump"); });
+      lastRing = off; lastSegs = newSegs; fresh = null; ghost = null;
+    }
+
+    function place(t, s, len, D){
+      t.at = toAt(s); t.mins = len;
+      if(isRep(t)){ t.planDate = null; t.planDow = t.repeat === "weekly" ? dOf(D).getDay() : null; }
+      else { t.planDate = D; t.planDow = null; }
+      commit(t);
+    }
+    function nextFree(D, len, from, skip){ for(var s = Math.ceil(Math.max(from, START * 60) / 30) * 30; s + len <= END * 60; s += 30){ if(!clash(D, s, len, skip)) return s; } return null; }
+    function planDay(){
+      var today = todayISO(), from = sel === today ? nowMin() : 8 * 60, rank = {work: 0, errand: 1, move: 2, us: 3, home: 4, mind: 5}, n = 0, left = 0;
+      var list = trayFor(sel).filter(function(t){ return !isRep(t); }).sort(function(a, b){
+        var da = a.dueDate && a.dueDate <= sel ? 0 : 1, db = b.dueDate && b.dueDate <= sel ? 0 : 1;
+        return da - db || rank[catOf(a)] - rank[catOf(b)];
+      });
+      fresh = {};
+      list.forEach(function(t){
+        var c = catOf(t), pref = (c === "home" || c === "mind") ? Math.max(from, 17 * 60) : from, s = nextFree(sel, 60, pref);
+        if(s == null) s = nextFree(sel, 60, from);
+        if(s == null){ left++; return; }
+        place(t, s, 60, sel); fresh[t.id] = n * 90 + 1; n++;
+      });
+      armed = null; openId = null;
+      note = n ? "<b>Planned " + n + ".</b> Work first, home and reading for the evening, nothing on your busy hours." + (left ? " " + left + " did not fit today." : " Drag anything that is off.") : "There is no free hour left today.";
+      try{ if(typeof track === "function") track("day_plan", {n: n, left: left}); }catch(e){}
+      draw();
+    }
+    function finish(b, el){
+      var blkEl = el.closest(".dp-blk"), ringEl = root.querySelector(".dp-ring"), tickEl = blkEl && blkEl.querySelector(".dp-tick");
+      var onTime = nowMin() <= b.start + b.len, from = null; try{ from = originOf(el); }catch(e){}
+      try{ if(typeof haptic === "function") haptic(); }catch(e){}
+      armed = null; openId = null; animating = true;
+      if(blkEl) blkEl.classList.add("doing");
+      var tok = null;
+      if(onTime && tickEl && ringEl && !still()){
+        var tr = tickEl.getBoundingClientRect(), rr = ringEl.getBoundingClientRect();
+        tok = document.createElement("div"); tok.className = "dp-token"; tok.textContent = "On time";
+        tok.style.left = (tr.left - 26) + "px"; tok.style.top = (tr.top - 6) + "px"; document.body.appendChild(tok);
+        var dx = (rr.left + rr.width / 2) - (tr.left + tr.width / 2), dy = (rr.top + rr.height / 2) - (tr.top + tr.height / 2);
+        try{ tok.animate([{transform: "translate(0,0) scale(.6)", opacity: 0}, {transform: "translate(0,-26px) scale(1)", opacity: 1, offset: .25}, {transform: "translate(" + dx * .55 + "px," + (dy * .5 - 40) + "px) scale(1)", opacity: 1, offset: .7}, {transform: "translate(" + dx + "px," + dy + "px) scale(.3)", opacity: 0}], {duration: 850, easing: "cubic-bezier(.4,0,.2,1)"}); }catch(e){}
+      }
+      setTimeout(function(){
+        if(tok) tok.remove();
+        animating = false;
+        b.t.doneOnTime = onTime ? 1 : 0;
+        var run = 0; if(onTime){ blocksFor(sel).forEach(function(x){ if(x.id !== b.id && onTimeToday(x)) run++; }); run++; }
+        note = onTime ? "<b>" + esc(b.title) + "</b> done on time." + (run > 1 ? " That is " + run + " on time today." : "") : "<b>" + esc(b.title) + "</b> done, " + dur(nowMin() - (b.start + b.len)) + " after its block. Still counts.";
+        try{ completeTask(b.id, from); }catch(e){}
+        draw();
+      }, still() ? 20 : 820);
     }
 
     root.addEventListener("click", function(ev){
+      if(Date.now() - justDragged < 350) return;
       var x = ev.target, today = todayISO(), el;
-      if(!(x && x.closest)) return;
-      if((el = x.closest("[data-d]"))){ sel = el.getAttribute("data-d"); armed = null; openId = null; note = ""; draw(); maybeFetch(sel); return; }
+      if(!(x && x.closest) || animating) return;
+      if((el = x.closest("[data-d]"))){ sel = el.getAttribute("data-d"); armed = null; openId = null; note = ""; lastRing = null; lastSegs = {}; draw(); maybeFetch(sel); return; }
+      if(x.closest("[data-plan]")){ planDay(); return; }
       if((el = x.closest("[data-chip]"))){
         var id = el.getAttribute("data-chip"); armed = armed === id ? null : id; openId = null;
         var t0 = (state.tasks || []).filter(function(t){ return t.id === id; })[0];
@@ -38989,10 +39127,11 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var b = find(el.getAttribute("data-tick")); if(!b) return;
         if(b.done){ say("<b>" + esc(b.title) + "</b> is done. Untick it from List if you need to."); return; }
         if(sel !== today){ say("You can tick <b>" + esc(b.title) + "</b> on the day."); return; }
-        armed = null; openId = null; note = "<b>" + esc(b.title) + "</b> done.";
-        var from = null; try{ from = originOf(el); }catch(e){}
-        try{ if(typeof haptic === "function") haptic(); }catch(e){}
-        completeTask(b.id, from); draw(); return;
+        finish(b, el); return;
+      }
+      if((el = x.closest("[data-cat]"))){
+        var hb = el.closest("[data-b]"), bc = hb && find(hb.getAttribute("data-b")); if(!bc) return;
+        bc.t.cat = el.getAttribute("data-cat"); commit(bc.t); note = "<b>" + esc(bc.title) + "</b> is now " + CATS[bc.t.cat].n + "."; draw(); return;
       }
       if((el = x.closest("[data-open]"))){
         var b1 = find(el.getAttribute("data-open")); if(!b1) return;
@@ -39012,26 +39151,88 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           if(b2.len <= 30){ say("Half an hour is the shortest block."); return; }
           b2.t.mins = b2.len - 30; commit(b2.t); note = "<b>" + esc(b2.title) + "</b> now runs to " + lab(b2.start + b2.len - 30) + "."; draw(); return;
         }
+        if(a === "next"){
+          var s9 = nextFree(sel, b2.len, nowMin(), b2.id);
+          if(s9 == null){ say("No free hour is left today."); return; }
+          place(b2.t, s9, b2.len, sel); openId = null; note = "<b>" + esc(b2.title) + "</b> moved to " + lab(s9) + (b2.fix ? ", from now on." : "."); draw(); return;
+        }
         if(a === "back"){ b2.t.at = null; b2.t.mins = null; b2.t.planDate = null; b2.t.planDow = null; commit(b2.t); openId = null; note = ""; draw(); return; }
       }
       if((el = x.closest("[data-h]"))){
         var h = +el.getAttribute("data-h");
         if(sel < today){ say(); return; }
-        if(!armed){ openId = null; note = trayFor(sel).length ? "Pick a task from the row above, then tap an hour." : ""; draw(); return; }
+        if(!armed){ if(openId){ openId = null; draw(); } else say(trayFor(sel).length ? "Pick a task from the row above, then tap an hour. Or hold one and drag it here." : ""); return; }
         var t = (state.tasks || []).filter(function(q){ return q.id === armed; })[0]; if(!t){ armed = null; draw(); return; }
         var s = h * 60, len = !clash(sel, s, 60) ? 60 : !clash(sel, s, 30) ? 30 : 0;
         if(!len && !clash(sel, s + 30, 30)){ s += 30; len = 30; }
         if(!len){ say("<b>" + lab(h * 60) + " is taken</b> by " + esc(clash(sel, h * 60, 60)) + ". Pick another hour."); return; }
-        t.at = toAt(s); t.mins = len;
-        if(isRep(t)){ t.planDate = null; t.planDow = t.repeat === "weekly" ? dOf(sel).getDay() : null; }
-        else { t.planDate = sel; t.planDow = null; }
-        commit(t); armed = null; openId = t.id;
+        place(t, s, len, sel); armed = null; openId = null; fresh = {}; fresh[t.id] = 1;
         note = "<b>" + esc(t.title) + "</b> is set for " + lab(s) + (isRep(t) ? (t.repeat === "daily" ? ", every day." : ", every week.") : ".");
-        try{ if(typeof track === "function") track("day_place", {fixed: isRep(t)}); }catch(e){}
+        try{ if(typeof track === "function") track("day_place", {fixed: isRep(t), how: "tap"}); }catch(e){}
         draw(); return;
       }
     });
     function find(id){ return blocksFor(sel).filter(function(b){ return b.id === id; })[0]; }
+
+    /* ---------- hold and drag ---------- */
+    function gridEl(){ return root.querySelector(".dp-grid"); }
+    function y2m(clientY){ var g = gridEl(); return START * 60 + (clientY - g.getBoundingClientRect().top) / HR * 60; }
+    function snap15(m){ return Math.round(m / 15) * 15; }
+    function showGhost(start, len, label){
+      var g = gridEl(); if(!ghost){ ghost = document.createElement("div"); } if(ghost.parentNode !== g) g.appendChild(ghost);
+      var c = clash(sel, start, len, drag.id);
+      ghost.className = "dp-ghost" + (c ? " no" : ""); ghost.style.top = (topOf(start) + 3) + "px"; ghost.style.height = Math.max(26, len / 60 * HR - 6) + "px"; ghost.textContent = c ? "Taken by " + c : label;
+      return !c;
+    }
+    function dragBegin(kind, id, pt, el){
+      if(sel < todayISO() || animating) return;
+      openId = null; armed = null;
+      drag = {kind: kind, id: id, el: el, ok: false};
+      try{ if(typeof haptic === "function") haptic(); }catch(e){}
+      if(kind === "blk"){ var b = find(id); if(!b){ drag = null; return; } drag.off = y2m(pt.clientY) - b.start; drag.len = b.len; drag.t = b.t; el.classList.add("lift"); say("Drag <b>" + esc(b.title) + "</b> to a new time."); }
+      else if(kind === "grip"){ var g = find(id); if(!g){ drag = null; return; } drag.b = g; drag.t = g.t; say("Pull to stretch <b>" + esc(g.title) + "</b>."); }
+      else { var t = (state.tasks || []).filter(function(q){ return q.id === id; })[0]; if(!t){ drag = null; return; } drag.t = t; drag.len = 60; var c = catOf(t);
+        floatEl = document.createElement("div"); floatEl.className = "dp-float"; floatEl.style.setProperty("--c", CATS[c].c); floatEl.innerHTML = "<i>" + ico(c) + "</i>" + esc(t.title); document.body.appendChild(floatEl);
+        say("Drop <b>" + esc(t.title) + "</b> on an hour."); }
+      dragMove(pt); cancelAnimationFrame(raf);
+      (function step(){ if(!drag) return; var vh = window.innerHeight; if(lastY < 150) window.scrollBy(0, -7); else if(lastY > vh - 130) window.scrollBy(0, 7); raf = requestAnimationFrame(step); })();
+    }
+    function dragMove(pt){
+      if(!drag) return; lastY = pt.clientY; var m = y2m(pt.clientY);
+      if(drag.kind === "blk"){ var s = Math.max(START * 60, Math.min(END * 60 - drag.len, snap15(m - drag.off))); drag.start = s; drag.el.style.top = (topOf(m - drag.off) + 3) + "px"; drag.ok = showGhost(s, drag.len, lab(s) + " to " + lab(s + drag.len)); }
+      else if(drag.kind === "grip"){ var len = Math.max(30, Math.min(180, snap15(m - drag.b.start))); drag.len = len; drag.start = drag.b.start; drag.ok = showGhost(drag.b.start, len, lab(drag.b.start) + " to " + lab(drag.b.start + len) + " · " + dur(len)); }
+      else { floatEl.style.left = pt.clientX + "px"; floatEl.style.top = (pt.clientY - 34) + "px";
+        var gr = gridEl().getBoundingClientRect();
+        if(pt.clientY > gr.top + 4){ var s3 = Math.max(START * 60, Math.min(END * 60 - 60, snap15(m - 20))); drag.start = s3; drag.ok = showGhost(s3, 60, lab(s3) + " to " + lab(s3 + 60)); }
+        else { drag.ok = false; if(ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); } }
+    }
+    function dragEnd(cancel){
+      clearTimeout(hold); hold = null; if(!drag) return;
+      var d = drag; drag = null; cancelAnimationFrame(raf); justDragged = Date.now();
+      if(ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+      if(floatEl){ floatEl.remove(); floatEl = null; }
+      if(cancel || !d.ok){ note = cancel ? "" : "That spot is taken, so it went back."; draw(); return; }
+      if(d.kind === "blk"){ place(d.t, d.start, d.len, sel); note = "<b>" + esc(d.t.title) + "</b> moved to " + lab(d.start) + (isRep(d.t) ? ", from now on." : "."); }
+      else if(d.kind === "grip"){ d.t.mins = d.len; commit(d.t); note = "<b>" + esc(d.t.title) + "</b> now runs " + dur(d.len) + ", to " + lab(d.b.start + d.len) + "."; }
+      else { place(d.t, d.start, 60, sel); fresh = {}; fresh[d.t.id] = 1; note = "<b>" + esc(d.t.title) + "</b> is set for " + lab(d.start) + (isRep(d.t) ? (d.t.repeat === "daily" ? ", every day." : ", every week.") : "."); }
+      try{ if(typeof track === "function") track("day_place", {fixed: isRep(d.t), how: d.kind}); }catch(e){}
+      draw();
+    }
+    root.addEventListener("pointerdown", function(ev){
+      if(drag || animating || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      var x = ev.target, el, sx = ev.clientX, sy = ev.clientY; if(!(x && x.closest)) return;
+      if((el = x.closest("[data-grip]"))){ ev.preventDefault(); dragBegin("grip", el.getAttribute("data-grip"), ev, el.closest(".dp-blk")); return; }
+      if(x.closest(".dp-tk") || x.closest(".dp-acts")) return;
+      var blk = x.closest(".dp-blk"), chip = x.closest("[data-chip]"), wait = ev.pointerType === "mouse" ? 140 : 280;
+      if(blk && !blk.classList.contains("done")) hold = setTimeout(function(){ hold = null; dragBegin("blk", blk.getAttribute("data-b"), {clientX: sx, clientY: sy}, blk); }, wait);
+      else if(chip) hold = setTimeout(function(){ hold = null; dragBegin("chip", chip.getAttribute("data-chip"), {clientX: sx, clientY: sy}, chip); }, wait);
+      if(hold){ var moved = function(e){ if(Math.abs(e.clientX - sx) > 9 || Math.abs(e.clientY - sy) > 9){ clearTimeout(hold); hold = null; window.removeEventListener("pointermove", moved); } }; window.addEventListener("pointermove", moved); }
+    });
+    window.addEventListener("pointermove", function(ev){ if(drag){ ev.preventDefault(); dragMove(ev); } }, {passive: false});
+    window.addEventListener("pointerup", function(){ dragEnd(false); });
+    window.addEventListener("pointercancel", function(){ dragEnd(true); });
+    document.addEventListener("touchmove", function(ev){ if(drag) ev.preventDefault(); }, {passive: false});
+    root.addEventListener("contextmenu", function(ev){ ev.preventDefault(); });
 
     /* ---------- Google Calendar: busy times only ---------- */
     function calCache(){ try{ return JSON.parse(localStorage.getItem(CAL_KEY) || "{}") || {}; }catch(e){ return {}; } }
@@ -39051,7 +39252,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         btn = '<button type="button" class="go" data-cal="connect">Connect Google Calendar</button>';
         return '<div class="dp-cal">' + btn + "<span>" + txt + "</span></div>";
       }
-      var asof = c ? "Busy times as of " + new Date(c.at).toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}) + (allDay(sel) ? " · your calendar is busy all day" : "") : "No busy times read for this day yet";
+      var asof = c ? "Busy as of " + new Date(c.at).toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}) + (allDay(sel) ? " · your calendar is busy all day" : "") : "No busy times read for this day yet";
       if(calState === "fail") asof = "Couldn't read your calendar. " + (c ? asof : "");
       if(calState === "wait") asof = "Google is still loading. Tap again in a moment.";
       btn = has ? '<button type="button" data-cal="refresh">Refresh</button>' : '<button type="button" class="go" data-cal="connect">Reconnect calendar</button>';
