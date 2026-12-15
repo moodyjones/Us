@@ -363,6 +363,25 @@
       "source": "chat",
       "link": "https://claude.ai/artifact/YUekFKoJppJJBxFjiZxJdP",
       "doneWhen": "The engine can pull works, splits, master %, asset flags and audio from Backstage"
+    },
+    "chat-20261214-google-calendar-setup": {
+      "id": "chat-20261214-google-calendar-setup",
+      "title": "Set up Google sign-in for WeDO's calendar",
+      "assignedTo": "p1",
+      "difficulty": "medium",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1797309263720,
+      "mtime": 1797309263720,
+      "dueDate": "2026-12-15",
+      "source": "chat",
+      "link": "https://console.cloud.google.com/",
+      "doneWhen": "You have sent Claude the client ID that ends in apps.googleusercontent.com."
     }
   },
   "tombstones": {}
