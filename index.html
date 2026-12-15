@@ -16643,7 +16643,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 280;
+  var BUILD_NUM = 281;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34776,6 +34776,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 281, k: "ag281", ico: "check", t: "Your day, as an agenda", s: "The Day view now shows only what is on your day. What you are on now is the big card with Done and +15 min. Free stretches are one row with a +, and tasks without a time sit underneath. Open a card to move it earlier or later. The hour grid is still there under Hours.", go: null},
         {b: 280, k: "dm280", ico: "heart", t: "DO ME checks in", s: "If you haven’t used DO ME for two days, WeDO sends one quiet reminder at 9 pm. It never says what you wrote, and using DO ME that day cancels it. Turn DO ME off in Settings to stop them.", go: null},
         {b: 279, k: "ce279", ico: "spark", t: "New ways to win", s: "Three more celebrations take turns with the ones you know: a ripple for easy, a rising light for medium, and the slam for hard ones and the ones you do together. They use your words: the task as you typed it, and a line you wrote yourself.", go: null},
         {b: 279, k: "in279", ico: "spark", t: "Three new openings", s: "Seven openings now take turns. New: the line that becomes the tick, your day dropping into place with your next task up top, and two hearts finding each other.", go: null},
@@ -39119,7 +39120,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(compose && (sel < todayISO() || clash(sel, compose.s, compose.len))) compose = null;
       var today = todayISO(), w = who(), idx = 0, isToday = sel === today, nm = nowMin();
       (state.people || []).forEach(function(p, i){ if(p.id === w) idx = i; });
-      root.className = idx === 0 ? "p0" : "p1";
+      root.className = (idx === 0 ? "p0" : "p1") + (agOn() ? " ag" : "");
       if(armed && !trayFor(sel).some(function(t){ return t.id === armed; })) armed = null;
       var n = new Date(), mon = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7));
       var wk = "";
@@ -39177,11 +39178,12 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var cur = bl.filter(function(b){ return !b.done && b.start <= nm && nm < b.start + b.len; })[0], nx = bl.filter(function(b){ return !b.done && b.start > nm; })[0];
         nextLine = cur ? "Now: <b>" + esc(cur.title) + "</b> · " + dur(cur.start + cur.len - nm) + " left" : nx ? "Next: <b>" + esc(nx.title) + "</b> at " + lab(nx.start) : (bl.length ? (dn === bl.length ? "Every block is done." : "Nothing else has a time today.") : "");
       }
+      if(agOn()){ drawAgenda(bl, tray, wk, today, isToday, nm, dn); lastRing = null; lastSegs = {}; fresh = null; ghost = null; if(compose) sugFilter(); return; }
       var keep = root.querySelector(".dp-chips"), sx = keep ? keep.scrollLeft : 0;
       root.innerHTML = '<div class="dp-top"><div class="dp-row"><div><h2>Your day</h2><p class="dp-date">' + esc(dOf(sel).toLocaleDateString(undefined, {weekday: "long", month: "long", day: "numeric"})) + (isToday ? " · today" : "") + '</p></div>' +
         '<div class="dp-ring" role="img" aria-label="' + dn + " of " + bl.length + ' blocks done"><svg viewBox="0 0 58 58"><circle class="bg" cx="29" cy="29" r="24"/><circle class="fg" cx="29" cy="29" r="24" stroke-dasharray="150.8" stroke-dashoffset="' + (lastRing == null ? off : lastRing) + '"/></svg><b>' + dn + "/" + bl.length + "</b></div></div>" +
         '<div class="dp-wk" role="group" aria-label="Day">' + wk + "</div>" + (nextLine ? '<p class="dp-next">' + nextLine + "</p>" : "") + "</div>" +
-        '<div class="dp-tray"><p class="dp-say" role="status">' + (note || idleLine()) + '</p><div class="dp-chips" role="group" aria-label="Tasks to place">' + chips + "</div></div>" +
+        '<div class="dp-tray"><button type="button" class="ag-mode in" data-dpm="agenda">Back to the agenda</button><p class="dp-say" role="status">' + (note || idleLine()) + '</p><div class="dp-chips" role="group" aria-label="Tasks to place">' + chips + "</div></div>" +
         calLine() + '<div class="dp-grid' + (armed ? " armed" : "") + '">' + hours + layer + "</div>";
       var nk = root.querySelector(".dp-chips"); if(nk && sx) nk.scrollLeft = sx;
       /* let the ring and the line travel from where they were */
@@ -39359,8 +39361,38 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(b1.done || sel < today){ return; }
         openId = openId === b1.id ? null : b1.id; note = ""; draw(); return;
       }
+      if((el = x.closest("[data-dpm]"))){ setMode(el.getAttribute("data-dpm")); return; }
+      if((el = x.closest("[data-fill]"))){
+        var tf = (state.tasks || []).filter(function(q){ return q.id === el.getAttribute("data-fill"); })[0], fs0 = +el.getAttribute("data-s"), fl0 = +el.getAttribute("data-len");
+        if(tf && sel >= today && !clash(sel, fs0, fl0)){ place(tf, fs0, fl0, sel); armed = null; fresh = {}; fresh[tf.id] = 1; note = "<b>" + esc(tf.title) + "</b> is set for " + lab(fs0) + ".";
+          try{ if(typeof track === "function") track("day_place", {fixed: isRep(tf), how: "suggest"}); }catch(e){} draw(true); }
+        return;
+      }
+      if((el = x.closest("[data-free]"))){
+        var fs = +el.getAttribute("data-free"), fl = +el.getAttribute("data-len"), fn = fl >= 60 ? 60 : 30;
+        if(sel < today) return;
+        if(armed){
+          var ta = (state.tasks || []).filter(function(q){ return q.id === armed; })[0]; if(!ta){ armed = null; draw(); return; }
+          place(ta, fs, fn, sel); armed = null; openId = null; fresh = {}; fresh[ta.id] = 1; note = "<b>" + esc(ta.title) + "</b> is set for " + lab(fs) + ".";
+          try{ if(typeof track === "function") track("day_place", {fixed: isRep(ta), how: "free"}); }catch(e){} draw(true); return;
+        }
+        openCompose(fs, fn, "free"); return;
+      }
       if((el = x.closest("[data-act]"))){
         var host2 = el.closest("[data-b]"), b2 = host2 && find(host2.getAttribute("data-b")), a = el.getAttribute("data-act"); if(!b2) return;
+        if(a === "plus15"){
+          if(b2.len >= 180){ say("Three hours is the longest block."); return; }
+          var c15 = clash(sel, b2.start, b2.len + 15, b2.id);
+          if(c15){ note = "<b>" + lab(b2.start + b2.len) + " is taken</b> by " + esc(c15) + "."; draw(true); return; }
+          b2.t.mins = b2.len + 15; commit(b2.t); note = "<b>" + esc(b2.title) + "</b> now runs to " + lab(b2.start + b2.len + 15) + "."; draw(true); return;
+        }
+        if(a === "earlier" || a === "later"){
+          var ns = b2.start + (a === "later" ? 30 : -30);
+          if(ns < START * 60 || ns + b2.len > END * 60){ note = "That is outside the day."; draw(true); return; }
+          var cm = clash(sel, ns, b2.len, b2.id);
+          if(cm){ note = "<b>" + lab(ns) + " is taken</b> by " + esc(cm) + "."; draw(true); return; }
+          place(b2.t, ns, b2.len, sel); note = "<b>" + esc(b2.title) + "</b> moved to " + lab(ns) + (b2.fix ? ", from now on." : "."); draw(true); return;
+        }
         if(a === "longer"){
           if(b2.len >= 180){ say("Three hours is the longest block."); return; }
           var c1 = clash(sel, b2.start, b2.len + 30, b2.id);
@@ -39398,6 +39430,159 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }
     });
     function find(id){ return blocksFor(sel).filter(function(b){ return b.id === id; })[0]; }
+
+    /* =====================================================================
+       BUILD 281 - THE DAY AS AN AGENDA
+       Moody, 15 Dec, on the mock: "great yeah that's wayyy better", then "great let's build".
+       Only the hours that hold something are drawn. Empty stretches are one dashed row with a +
+       (and, on the first one, a one-tap suggestion from the waiting tasks). The task that is on
+       now is the big card: time left, a bar, Done, +15 min. Waiting tasks sit in a grid under
+       the day. The full hour grid is still there behind "Hours". No drag in the agenda: open a
+       card for Earlier, Later, Longer, Shorter. The tick is the WeDO tick.
+       ===================================================================== */
+    var MODE_KEY = "us-day-mode-v1", agFresh = true, AGT = "M12 50 C16 44 24 45 28 51 L40 67 C52 44 70 24 90 9 C95 6 99 11 94 16 C75 35 59 59 47 86 C45 91 37 92 34 87 L9 60 C6 56 8 52 12 50 Z";
+    function agOn(){ try{ return localStorage.getItem(MODE_KEY) !== "hours"; }catch(e){ return true; } }
+    function setMode(m){ try{ localStorage.setItem(MODE_KEY, m); }catch(e){} armed = null; openId = null; compose = null; note = ""; agFresh = true; draw(true); try{ if(typeof track === "function") track("day_mode", {m: m}); }catch(e){} }
+    function agTick(){ return '<svg viewBox="7 6 91 86" aria-hidden="true"><path class="agk" d="' + AGT + '"/></svg>'; }
+    function drawAgenda(bl, tray, wk, today, isToday, nm, dn){
+      var PTS = {easy: 5, medium: 10, hard: 30}, rows = "", from = isToday ? Math.max(START * 60, Math.ceil(nm / 15) * 15) : (sel > today ? Math.max(START, 8) * 60 : null);
+      var ents = bl.map(function(b){ return {k: "b", s: b.start, e: b.start + b.len, b: b}; }).concat(busyFor(sel).map(function(z){ return {k: "z", s: z[0], e: z[1]}; })).sort(function(a, b){ return a.s - b.s; });
+      var cur = isToday ? bl.filter(function(b){ return !b.done && b.start <= nm && nm < b.start + b.len; })[0] : null, nx = isToday ? bl.filter(function(b){ return !b.done && b.start > nm; })[0] : null;
+      var sugT = sel >= today ? tray.filter(function(t){ return !isRep(t); })[0] : null, sugUsed = false, k = 0;
+      function stag(){ return agFresh && !still() ? ' style="animation-delay:' + (k++ * 45) + 'ms"' : ""; }
+      function gap(gs, ge){
+        var len = ge - gs; if(len < 30) return;
+        if(compose && compose.s >= gs && compose.s < ge){
+          var sug = ""; tray.forEach(function(t){ var c = catOf(t); sug += '<button type="button" data-sug="' + esc(t.id) + '" style="--c:' + CATS[c].c + '"><i>' + ico(c) + "</i><span>" + esc(t.title) + "</span></button>"; });
+          rows += '<div class="ag-r f"><time>' + lab(compose.s) + '</time><form class="dp-new" novalidate><div class="dp-nrow"><span class="dp-npill" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="#1A120E" stroke-width="2.6" stroke-linecap="round"/></svg></span>' +
+            '<input type="text" maxlength="120" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="What’s at ' + lab(compose.s) + '?" aria-label="New task at ' + lab(compose.s) + '" value="' + esc(compose.v || "").replace(/"/g, "&quot;") + '">' +
+            '<button type="submit" class="dp-nok" aria-label="Add it at ' + lab(compose.s) + '">' + agTick() + '</button><button type="button" class="dp-nx" data-nx="1" aria-label="Cancel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#FFF3D1" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>' +
+            (sug ? '<div class="dp-sug" role="group" aria-label="Or put one from your list here"><p>Or put one of these here</p>' + sug + "</div>" : "") + "</form></div>";
+          return;
+        }
+        var label = (ge >= END * 60 && gs >= 17 * 60) ? "Evening free" : dur(len) + " free", fn = len >= 60 ? 60 : 30, extra;
+        if(armed) extra = '<span class="ag-here">Put it here</span>';
+        else if(sugT && !sugUsed){ sugUsed = true; extra = '<button type="button" class="ag-sug" data-fill="' + esc(sugT.id) + '" data-s="' + gs + '" data-len="' + fn + '" aria-label="Put ' + esc(sugT.title) + " at " + lab(gs) + '"><i>+</i><span>' + esc(sugT.title) + "</span><em>" + fn + " min</em></button>"; }
+        else extra = '<span class="ag-plus" aria-hidden="true">+</span>';
+        rows += '<div class="ag-r f"' + stag() + "><time>" + lab(gs) + '</time><div class="ag-free' + (armed ? " armed" : "") + '" role="button" tabindex="0" data-free="' + gs + '" data-len="' + len + '" aria-label="' + (armed ? "Put it at " : "Add a task at ") + lab(gs) + '"><span>' + label + "</span>" + extra + "</div></div>";
+      }
+      var cursor = from;
+      ents.forEach(function(en){
+        if(from != null && en.s > cursor) gap(Math.max(cursor, from), en.s);
+        if(en.k === "z"){ rows += '<div class="ag-r f"' + stag() + "><time>" + lab(en.s) + '</time><div class="dp-busy">Busy on your calendar · ' + lab(en.s) + " to " + lab(en.e) + "</div></div>"; }
+        else {
+          var b = en.b, c = catOf(b.t), isOpen = openId === b.id, isCur = cur && cur.id === b.id, late = isToday && !b.done && b.start + b.len <= nm, later = sel !== today && !b.done, canEdit = !b.done && sel >= today;
+          var fixNote = b.fix ? (b.t.repeat === "daily" ? " · every day" : " · every week") : "", isNew = fresh && fresh[b.id];
+          var sw = ""; if(isOpen) ORDER.forEach(function(q){ sw += '<button type="button" class="dp-sw" data-cat="' + q + '" style="--c:' + CATS[q].c + '" aria-pressed="' + (c === q ? "true" : "false") + '" aria-label="' + CATS[q].n + '">' + ico(q) + "</button>"; });
+          var acts = canEdit ? '<div class="dp-acts">' + (late ? '<button type="button" data-act="next">Move to next free hour</button>' : "") + '<button type="button" data-act="earlier">Earlier</button><button type="button" data-act="later">Later</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="back">' + (b.fix ? "Remove the time" : "Take it off the day") + "</button>" + sw + "</div>" : "";
+          var when = lab(b.start) + " to " + lab(b.start + b.len) + fixNote;
+          rows += '<div class="ag-r' + (isCur ? " cur" : "") + (late ? " late" : "") + (b.done ? " done" : "") + '"' + stag() + "><time>" + lab(b.start) + (isCur ? "<small>now</small>" : "") + "</time>";
+          if(isCur){
+            var left = b.start + b.len - nm, pct = Math.max(3, Math.min(100, Math.round((nm - b.start) / b.len * 100)));
+            rows += '<div class="dp-blk ag-c now' + (isOpen ? " open" : "") + (isNew ? " drop" : "") + '" data-b="' + esc(b.id) + '" style="--c:' + CATS[c].c + '"><div class="ag-l"><span>Now · ' + CATS[c].n + "</span><span>" + dur(left) + ' left</span></div>' +
+              '<button type="button" class="dp-t" data-open="' + esc(b.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '"><b>' + esc(b.title) + "</b><small>" + when + '</small></button><div class="ag-bar"><i style="width:' + pct + '%"></i></div>' +
+              '<div class="ag-act"><button type="button" class="dp-tk ag-done" data-tick="' + esc(b.id) + '" aria-label="Mark done: ' + esc(b.title) + '"><span class="dp-tick">' + agTick() + '</span>Done</button><button type="button" class="ag-gh" data-act="plus15">+15 min</button></div>' + acts + "</div>";
+          } else {
+            rows += '<div class="dp-blk ag-c' + (b.len >= 90 ? " tall" : "") + (b.fix ? " fix" : "") + (b.done ? " done" : "") + (later ? " later" : "") + (isOpen ? " open" : "") + (isNew ? " drop" : "") + '" data-b="' + esc(b.id) + '" style="--c:' + CATS[c].c + '"><span class="ag-ic" aria-hidden="true">' + ico(c) + '</span>' +
+              '<div class="dp-mid"><button type="button" class="dp-t" data-open="' + esc(b.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '"><b>' + esc(b.title) + "</b><small>" + when + (b.done ? (onTimeToday(b) ? " · done on time" : " · done") : late ? " · <em>missed its hour</em>" : "") + "</small>" +
+              (b.len >= 90 && !b.done ? '<span class="ag-dur">' + dur(b.len) + " · " + esc(b.t.difficulty || "medium") + " · +" + (PTS[b.t.difficulty] || 10) + "</span>" : "") + "</button>" + acts + "</div>" +
+              '<button type="button" class="dp-tk" data-tick="' + esc(b.id) + '" aria-pressed="' + (b.done ? "true" : "false") + '" aria-label="' + (b.done ? "Done: " : "Mark done: ") + esc(b.title) + '"><span class="dp-tick">' + agTick() + "</span></button></div>";
+          }
+          rows += "</div>";
+        }
+        if(from != null) cursor = Math.max(cursor, en.e);
+      });
+      if(from != null && END * 60 - cursor >= 30) gap(Math.max(cursor, from), END * 60);
+      if(!rows) rows = '<p class="ag-empty">' + (sel < today ? "Nothing was planned for this day." : "Nothing has a time yet.") + "</p>";
+      var status = bl.length ? dn + " of " + bl.length + " done" + (cur ? " · " + dur(cur.start + cur.len - nm) + " left on this one" : nx ? " · next at " + lab(nx.start) : (isToday && dn === bl.length ? " · every block is done" : "")) : (sel >= today ? "Tap + on a free stretch to add your first" : "");
+      var say2 = armed ? "Tap a free stretch for <b>" + esc(((state.tasks || []).filter(function(t){ return t.id === armed; })[0] || {}).title || "") + "</b>." : note;
+      var un = "";
+      if(sel >= today && tray.length){
+        var canPlan = tray.some(function(t){ return !isRep(t); }), cells = "";
+        tray.slice(0, 8).forEach(function(t){ var c = catOf(t); cells += '<button type="button" data-chip="' + esc(t.id) + '" style="--c:' + CATS[c].c + '" aria-pressed="' + (armed === t.id ? "true" : "false") + '"><i>' + ico(c) + "</i><span>" + esc(t.title) + "</span></button>"; });
+        un = '<div class="ag-sec"><h3>Not on the day yet · ' + tray.length + "</h3>" + (canPlan ? '<button type="button" class="dp-plan" data-plan="1">Plan my day</button>' : "") + '</div><div class="ag-un" role="group" aria-label="Tasks without a time">' + cells + "</div>" + (tray.length > 8 ? '<p class="ag-more">And ' + (tray.length - 8) + " more in List.</p>" : "");
+      }
+      root.innerHTML = '<div class="ag-top"><div><h2>' + esc(isToday ? dOf(sel).toLocaleDateString(undefined, {weekday: "long"}) : dOf(sel).toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"})) + '</h2><p class="dp-date">' + status + '</p></div><button type="button" class="ag-mode" data-dpm="hours">Hours</button></div>' +
+        '<div class="dp-wk" role="group" aria-label="Day">' + wk + "</div>" + (say2 ? '<p class="dp-say" role="status">' + say2 + "</p>" : "") +
+        '<div class="ag-tl' + (agFresh && !still() ? " in" : "") + '">' + rows + "</div>" + un + '<div class="ag-calw">' + calLine() + "</div>";
+      agFresh = false;
+    }
+    (function(){
+      var c = [
+        "#view-tasks.dp-on #dpRoot.ag{padding:20px 14px 22px;background:radial-gradient(90% 30% at 8% 0%,rgba(214,134,38,.5),transparent 70%),radial-gradient(70% 26% at 100% 42%,rgba(123,79,214,.34),transparent 70%),radial-gradient(70% 24% at 8% 92%,rgba(242,104,74,.26),transparent 70%),#1B110A;box-shadow:0 30px 50px -30px rgba(43,29,20,.7)}",
+        "#dpRoot .ag-mode{flex:none;min-height:36px;padding:0 14px;border-radius:18px;background:rgba(255,243,209,.13);font:700 12.5px/1 'WeUI',sans-serif;color:#FFF3D1}",
+        "#dpRoot .ag-mode.in{margin:0 0 10px}",
+        "#dpRoot.ag .ag-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 4px 14px}",
+        "#dpRoot.ag .ag-top h2{margin:0;font:800 28px/1 'WeDisplay','WeUI',sans-serif;letter-spacing:-.02em;color:#FFF3D1}",
+        "#dpRoot.ag .dp-date{margin:6px 0 0;font:600 12.5px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.74)}",
+        "#dpRoot.ag .dp-wk{margin:0 0 14px}",
+        "#dpRoot.ag .dp-say{margin:0 4px 12px;padding:10px 12px;border-radius:14px;background:rgba(255,243,209,.1);font:600 13px/1.35 'WeUI',sans-serif;color:#FFF3D1}",
+        "#dpRoot.ag .ag-tl{position:relative;padding-left:60px}",
+        "#dpRoot.ag .ag-tl::before{content:'';position:absolute;left:49px;top:10px;bottom:10px;width:2px;border-radius:1px;background:rgba(255,243,209,.16)}",
+        "#dpRoot.ag .ag-r{position:relative;margin-bottom:10px}",
+        "#dpRoot.ag .ag-tl.in .ag-r{animation:agIn .5s cubic-bezier(.2,1.2,.4,1) both}",
+        "@keyframes agIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}",
+        "#dpRoot.ag .ag-r>time{position:absolute;left:-60px;top:15px;width:42px;text-align:right;font:700 11px/1.15 'WeUI',sans-serif;color:rgba(255,243,209,.74)}",
+        "#dpRoot.ag .ag-r>time small{display:block;font:800 9.5px/1.2 'WeUI',sans-serif;letter-spacing:.08em;text-transform:uppercase}",
+        "#dpRoot.ag .ag-r::before{content:'';position:absolute;left:-16px;top:16px;width:10px;height:10px;border-radius:50%;background:#2A1A10;border:2px solid rgba(255,243,209,.36)}",
+        "#dpRoot.ag .ag-r.f::before{display:none}#dpRoot.ag .ag-r.f>time{top:13px;color:rgba(255,243,209,.5)}",
+        "#dpRoot.ag .ag-r.late::before{border-color:#FF8466}",
+        "#dpRoot.ag .ag-r.done::before{background:#7ED321;border-color:#7ED321}",
+        "#dpRoot.ag .ag-r.cur::before{left:-18px;top:14px;width:14px;height:14px;background:#8BE03A;border-color:#1B110A;box-shadow:0 0 0 4px rgba(139,224,58,.25),0 0 16px rgba(139,224,58,.8);animation:agPulse 2.2s ease-in-out infinite}",
+        "@keyframes agPulse{50%{box-shadow:0 0 0 8px rgba(139,224,58,.08),0 0 22px rgba(139,224,58,.9)}}",
+        "#dpRoot.ag .ag-r.cur>time{color:#8BE03A}",
+        "#dpRoot.ag .dp-blk.ag-c{position:relative;left:auto;right:auto;top:auto;height:auto;display:flex;align-items:center;gap:12px;padding:12px 8px 12px 14px;border-radius:22px;overflow:hidden;background:linear-gradient(150deg,rgba(120,72,30,.46),rgba(52,30,16,.52));border:1px solid rgba(255,236,200,.2);box-shadow:inset 0 1px 0 rgba(255,240,210,.38),0 22px 40px -22px rgba(0,0,0,.75)}",
+        "#dpRoot.ag .dp-blk.ag-c::before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 38%,rgba(255,236,200,.1) 50%,transparent 62%)}",
+        "#dpRoot.ag .ag-ic{flex:none;width:36px;height:36px;border-radius:12px;background:var(--c);display:grid;place-items:center}#dpRoot.ag .ag-ic svg{width:19px;height:19px}",
+        "#dpRoot.ag .dp-mid{flex:1;min-width:0}",
+        "#dpRoot.ag .dp-t{padding:0}#dpRoot.ag .dp-t b{display:block;font:800 15.5px/1.2 'WeDisplay','WeUI',sans-serif;letter-spacing:-.01em;white-space:normal}",
+        "#dpRoot.ag .dp-t small{display:block;margin-top:3px;font:600 12px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.74)}#dpRoot.ag .dp-t small em{font-style:normal;color:#FFB09B}",
+        "#dpRoot.ag .ag-c.tall{align-items:flex-start;min-height:104px}",
+        "#dpRoot.ag .ag-dur{display:block;margin-top:26px;font:700 10.5px/1 'WeUI',sans-serif;letter-spacing:.07em;text-transform:uppercase;color:rgba(255,243,209,.56)}",
+        "#dpRoot.ag .dp-tk{flex:none;width:46px;height:46px;margin:0;display:grid;place-items:center}",
+        "#dpRoot.ag .dp-tick{width:34px;height:34px;border:2px solid rgba(255,243,209,.4);background:rgba(0,0,0,.2);box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}",
+        "#dpRoot.ag .dp-tick svg{width:18px;height:17px}",
+        "#dpRoot.ag .dp-tick .agk{fill:#8BE03A;opacity:0;transform:scale(.4);transform-origin:50% 50%;transform-box:fill-box;transition:opacity .15s ease,transform .36s cubic-bezier(.34,1.56,.64,1)}",
+        "#dpRoot.ag .dp-blk.done .dp-tick,#dpRoot.ag .dp-blk.doing .dp-tick{border-color:rgba(139,224,58,.65);background:rgba(139,224,58,.12);box-shadow:0 0 14px rgba(139,224,58,.3)}",
+        "#dpRoot.ag .dp-blk.done .dp-tick .agk,#dpRoot.ag .dp-blk.doing .dp-tick .agk{opacity:1;transform:none}",
+        "#dpRoot.ag .dp-blk.done{opacity:.72}#dpRoot.ag .ag-r.late .dp-t b{color:rgba(255,243,209,.78)}",
+        "#dpRoot.ag .dp-blk.open{flex-wrap:wrap}#dpRoot.ag .dp-acts{margin-top:10px}",
+        "#dpRoot.ag .ag-c.now{display:block;padding:16px;background:linear-gradient(150deg,rgba(123,79,214,.66),rgba(74,44,120,.62));border-color:rgba(200,180,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 26px 46px -20px rgba(123,79,214,.75)}",
+        "#dpRoot.p1.ag .ag-c.now{background:linear-gradient(150deg,rgba(242,104,74,.66),rgba(140,52,34,.62));border-color:rgba(255,200,180,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 26px 46px -20px rgba(242,104,74,.7)}",
+        "#dpRoot.ag .ag-l{display:flex;justify-content:space-between;gap:10px;font:800 10.5px/1 'WeUI',sans-serif;letter-spacing:.09em;text-transform:uppercase;color:rgba(255,255,255,.8)}",
+        "#dpRoot.ag .ag-c.now .dp-t{margin-top:10px}#dpRoot.ag .ag-c.now .dp-t b{font-size:22px;line-height:1.1;letter-spacing:-.02em}#dpRoot.ag .ag-c.now .dp-t small{color:rgba(255,255,255,.82);font-size:12.5px}",
+        "#dpRoot.ag .ag-bar{height:6px;border-radius:3px;background:rgba(0,0,0,.3);margin:14px 0;overflow:hidden}#dpRoot.ag .ag-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#B9F27A,#8BE03A);transition:width .6s ease}",
+        "#dpRoot.ag .ag-act{display:flex;gap:8px}",
+        "#dpRoot.ag .ag-done{flex:1;width:auto;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;gap:8px;font:800 15px/1 'WeUI',sans-serif;color:#22170F;background:linear-gradient(#FFF7E6,#F3DFB8);box-shadow:inset 0 1px 0 #fff,0 10px 18px -8px rgba(0,0,0,.6)}",
+        "#dpRoot.ag .ag-done .dp-tick{width:auto;height:auto;border:0;background:none;box-shadow:none}#dpRoot.ag .ag-done .dp-tick .agk{opacity:1;transform:none;fill:#4FAE2E}",
+        "#dpRoot.ag .ag-gh{height:46px;padding:0 16px;border-radius:23px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);color:#fff;font:700 13.5px/1 'WeUI',sans-serif}",
+        "#dpRoot.ag .ag-free{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 9px 8px 14px;border-radius:18px;border:1.5px dashed rgba(255,243,209,.24);font:700 12.5px/1.2 'WeUI',sans-serif;color:rgba(255,243,209,.76);cursor:pointer}",
+        "#dpRoot.ag .ag-free:active{background:rgba(255,243,209,.07)}#dpRoot.ag .ag-free.armed{border-color:#8BE03A;color:#FFF3D1}",
+        "#dpRoot.ag .ag-free>span:first-child{flex:none}",
+        "#dpRoot.ag .ag-plus,#dpRoot.ag .ag-here{margin-left:auto}#dpRoot.ag .ag-plus{width:30px;height:30px;border-radius:50%;background:rgba(255,243,209,.13);display:grid;place-items:center;font:700 18px/1 'WeUI',sans-serif;color:#FFF3D1}",
+        "#dpRoot.ag .ag-here{font:800 12px/1 'WeUI',sans-serif;color:#8BE03A}",
+        "#dpRoot.ag .ag-free:has(.ag-sug){flex-wrap:wrap}#dpRoot.ag .ag-free:has(.ag-sug)>span:first-child{flex:1 1 100%}",
+        "#dpRoot.ag .ag-sug{min-width:0;max-width:100%;display:flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 6px;border-radius:16px;background:rgba(255,243,209,.13);font:700 12px/1 'WeUI',sans-serif;color:#FFF3D1}",
+        "#dpRoot.ag .ag-sug i{flex:none;width:20px;height:20px;border-radius:50%;background:#7CC6E8;display:grid;place-items:center;font:800 13px/1 'WeUI',sans-serif;font-style:normal;color:#0B2633}",
+        "#dpRoot.ag .ag-sug span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dpRoot.ag .ag-sug em{flex:none;font-style:normal;color:rgba(255,243,209,.7)}",
+        "#dpRoot.ag .dp-busy{position:static;padding:11px 14px;border-radius:18px;font:600 12.5px/1.3 'WeUI',sans-serif}",
+        "#dpRoot.ag .dp-new{position:static;animation:none}",
+        "#dpRoot.ag .dp-nok svg{width:20px;height:19px}#dpRoot.ag .dp-nok .agk{fill:#8BE03A}",
+        "#dpRoot.ag .ag-empty{margin:6px 0 4px;font:600 13.5px/1.4 'WeUI',sans-serif;color:rgba(255,243,209,.74)}",
+        "#dpRoot.ag .ag-sec{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:22px 4px 10px}#dpRoot.ag .ag-sec h3{margin:0;font:800 18px/1.1 'WeDisplay','WeUI',sans-serif;letter-spacing:-.01em;color:#FFF3D1}",
+        "#dpRoot.ag .dp-plan{flex:none;min-height:36px;padding:0 14px;border-radius:18px;font:800 12.5px/1 'WeUI',sans-serif;color:#22170F;background:linear-gradient(#FFE7A8,#E8A23A)}",
+        "#dpRoot.ag .ag-un{display:grid;grid-template-columns:1fr 1fr;gap:8px}",
+        "#dpRoot.ag .ag-un button{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 10px;border-radius:18px;text-align:left;background:linear-gradient(150deg,rgba(120,72,30,.4),rgba(52,30,16,.46));border:1px solid rgba(255,236,200,.18);font:700 13px/1.2 'WeUI',sans-serif;color:#FFF3D1}",
+        "#dpRoot.ag .ag-un button[aria-pressed='true']{border-color:#8BE03A;box-shadow:0 0 0 1px #8BE03A}",
+        "#dpRoot.ag .ag-un i{flex:none;width:30px;height:30px;border-radius:10px;background:var(--c);display:grid;place-items:center}#dpRoot.ag .ag-un i svg{width:17px;height:17px}",
+        "#dpRoot.ag .ag-un span{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
+        "#dpRoot.ag .ag-more{margin:8px 4px 0;font:600 12.5px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.7)}",
+        "#dpRoot.ag .ag-calw .dp-cal{margin:18px 4px 0;padding-top:14px;border-top:1px solid rgba(255,243,209,.12)}",
+        "@media (prefers-reduced-motion:reduce){#dpRoot.ag .ag-tl.in .ag-r,#dpRoot.ag .ag-r.cur::before{animation:none}#dpRoot.ag .dp-tick .agk,#dpRoot.ag .ag-bar i{transition:none}}"
+      ].join("\n");
+      var st = document.createElement("style"); st.id = "b281css"; st.textContent = c; document.head.appendChild(st);
+    })();
+    root.addEventListener("keydown", function(ev){ if((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.classList && ev.target.classList.contains("ag-free")){ ev.preventDefault(); ev.target.click(); } });
 
     /* ---------- hold and drag ---------- */
     function gridEl(){ return root.querySelector(".dp-grid"); }
@@ -39444,7 +39629,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       draw();
     }
     root.addEventListener("pointerdown", function(ev){
-      if(drag || animating || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      if(drag || animating || agOn() || (ev.pointerType === "mouse" && ev.button !== 0)) return;
       var x = ev.target, el, sx = ev.clientX, sy = ev.clientY; if(!(x && x.closest)) return;
       if((el = x.closest("[data-grip]"))){ ev.preventDefault(); dragBegin("grip", el.getAttribute("data-grip"), ev, el.closest(".dp-blk")); return; }
       if(x.closest(".dp-tk") || x.closest(".dp-acts")) return;
