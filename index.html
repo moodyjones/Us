@@ -34707,6 +34707,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var o = nm(otherPerson(me()));
       return [
         {b: 278, k: "dd278", ico: "check", t: "Three habits, not six", s: "December habits are down to Move daily, Learn 20 and Phone away for both of you. No fast food, the put-off task and Your three are off from today; the days before keep their ticks and your run.", go: null},
+        {b: 278, k: "ce278", ico: "spark", t: "Every win, celebrated", s: "Each task in Your three gets its full celebration again, bigger for medium, biggest for hard and for the ones you do together. Not only the third.", go: null},
         {b: 278, k: "dk278", ico: "spark", t: "The menu stays put", s: "The bar at the bottom could vanish after typing or a spin and not come back. It now only steps aside while you are actually typing or a sheet is open.", go: null},
         {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap it and hit Open, or tap its name in Your three. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
@@ -36873,7 +36874,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     celebrate = function(level, opts){
       if(!quiet) return _cel.apply(this, arguments);
       /* BUILD 272: a quiet tick still gets its sound, the points flying and a burst at the circle */
-      return _cel.call(this, (level === "hard" || level === "together" || level === "epic") ? "medium" : level, opts);
+      /* BUILD 278, Moody (15 Dec): "we had so many celebrations prior, and they changed depending on
+         how hard the task was." 261 cut hard, together and epic down to medium for the first two of
+         Your three. Every finished task gets its own tier again. */
+      return _cel.apply(this, arguments);
     };
 
     /* pushing each other: one push a day, the moment you pass your partner */
