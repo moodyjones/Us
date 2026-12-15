@@ -16643,7 +16643,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 281;
+  var BUILD_NUM = 282;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34776,6 +34776,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 282, k: "sw282", ico: "check", t: "Not today? Swipe it left", s: "In the Day view, swipe a task left and it is out of that day. Nothing is deleted and nothing counts as missed. A repeating one, like the gym, is back next time. Undo is right there, and Bring it back sits under the day.", go: null},
         {b: 281, k: "ag281", ico: "check", t: "Your day, as an agenda", s: "The Day view now shows only what is on your day. What you are on now is the big card with Done and +15 min. Free stretches are one row with a +, and tasks without a time sit underneath. Open a card to move it earlier or later. The hour grid is still there under Hours.", go: null},
         {b: 280, k: "dm280", ico: "heart", t: "DO ME checks in", s: "If you haven’t used DO ME for two days, WeDO sends one quiet reminder at 9 pm. It never says what you wrote, and using DO ME that day cancels it. Turn DO ME off in Settings to stop them.", go: null},
         {b: 279, k: "ce279", ico: "spark", t: "New ways to win", s: "Three more celebrations take turns with the ones you know: a ripple for easy, a rising light for medium, and the slam for hard ones and the ones you do together. They use your words: the task as you typed it, and a line you wrote yourself.", go: null},
@@ -38884,7 +38885,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     if(!host) return;
     var sel = todayISO(), armed = null, openId = null, note = "", calState = "", gisWanted = false, tokenClient = null, fetching = {};
     var compose = null; /* 277: {s, len, v} a new task being typed onto an hour */
-    var drag = null, hold = null, ghost = null, floatEl = null, raf = 0, lastY = 0, justDragged = 0, animating = false, lastRing = null, lastSegs = {}, fresh = null;
+    var drag = null, hold = null, ghost = null, floatEl = null, raf = 0, lastY = 0, justDragged = 0, animating = false, swipe = null, lastRing = null, lastSegs = {}, fresh = null;
     var CATS = {
       move: {n: "Move", c: "#FF8466", k: /gym|train|run|pilates|yoga|walk|workout|stretch|swim|ride/i, i: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" fill="none" stroke="#2A0F08" stroke-width="2.2" stroke-linecap="round"/>'},
       work: {n: "Work", c: "#A98BF2", k: /deck|review|email|send|brief|meeting|report|invoice|draft|launch|audit|plan/i, i: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" fill="none" stroke="#1B0F33" stroke-width="2" stroke-linejoin="round"/>'},
@@ -39062,10 +39063,12 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       return t.planDate === D;
     }
     function doneOn(t, D){ return t.status === "done" && (t.completedDate === D || String(t.completedAt || "").slice(0, 10) === D); }
+    /* 282: a task swiped "Not today" carries skipDay = that day. It is out of that day's view only. */
+    function skipped(t, D){ return !!t && t.skipDay === D && t.status === "open"; }
     function blocksFor(D){
       var today = todayISO();
       return (state.tasks || []).filter(function(t){
-        if(!mine(t) || !onDay(t, D)) return false;
+        if(!mine(t) || !onDay(t, D) || skipped(t, D)) return false;
         if(t.status === "open") return true;
         if(isRep(t)) return true;
         return doneOn(t, D);
@@ -39078,7 +39081,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function trayFor(D){
       var today = todayISO();
       return (state.tasks || []).filter(function(t){
-        if(!mine(t) || t.status !== "open") return false;
+        if(!mine(t) || t.status !== "open" || skipped(t, D)) return false;
         if(isRep(t)) return toMin(t.at) == null;
         if(toMin(t.at) != null && t.planDate === D) return false;
         if(toMin(t.at) != null && t.planDate && t.planDate > today && t.planDate !== D) return false;
@@ -39113,7 +39116,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function dur(m){ var h = Math.floor(m / 60), r = m % 60; return ((h ? h + " h " : "") + (r ? r + " min" : "")).trim() || "0 min"; }
     function onTimeToday(b){ return b.done && b.t.doneOnTime === 1; }
     function draw(force){
-      if(!dayOn() || drag || animating) return;
+      if(!dayOn() || drag || animating || swipe) return;
       /* 277: never redraw under the keyboard; a typed title is carried across redraws */
       var ci = root.querySelector(".dp-new input");
       if(compose && ci){ compose.v = ci.value; if(!force && document.activeElement === ci) return; }
@@ -39362,6 +39365,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         openId = openId === b1.id ? null : b1.id; note = ""; draw(); return;
       }
       if((el = x.closest("[data-dpm]"))){ setMode(el.getAttribute("data-dpm")); return; }
+      if(x.closest("[data-unskip]")){ unskipAll(); return; }
       if((el = x.closest("[data-fill]"))){
         var tf = (state.tasks || []).filter(function(q){ return q.id === el.getAttribute("data-fill"); })[0], fs0 = +el.getAttribute("data-s"), fl0 = +el.getAttribute("data-len");
         if(tf && sel >= today && !clash(sel, fs0, fl0)){ place(tf, fs0, fl0, sel); armed = null; fresh = {}; fresh[tf.id] = 1; note = "<b>" + esc(tf.title) + "</b> is set for " + lab(fs0) + ".";
@@ -39380,6 +39384,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }
       if((el = x.closest("[data-act]"))){
         var host2 = el.closest("[data-b]"), b2 = host2 && find(host2.getAttribute("data-b")), a = el.getAttribute("data-act"); if(!b2) return;
+        if(a === "skip"){ skipIt(b2.id, b2.fix ? "rep" : "blk", "button"); return; }
         if(a === "plus15"){
           if(b2.len >= 180){ say("Three hours is the longest block."); return; }
           var c15 = clash(sel, b2.start, b2.len + 15, b2.id);
@@ -39474,7 +39479,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           var b = en.b, c = catOf(b.t), isOpen = openId === b.id, isCur = cur && cur.id === b.id, late = isToday && !b.done && b.start + b.len <= nm, later = sel !== today && !b.done, canEdit = !b.done && sel >= today;
           var fixNote = b.fix ? (b.t.repeat === "daily" ? " · every day" : " · every week") : "", isNew = fresh && fresh[b.id];
           var sw = ""; if(isOpen) ORDER.forEach(function(q){ sw += '<button type="button" class="dp-sw" data-cat="' + q + '" style="--c:' + CATS[q].c + '" aria-pressed="' + (c === q ? "true" : "false") + '" aria-label="' + CATS[q].n + '">' + ico(q) + "</button>"; });
-          var acts = canEdit ? '<div class="dp-acts">' + (late ? '<button type="button" data-act="next">Move to next free hour</button>' : "") + '<button type="button" data-act="earlier">Earlier</button><button type="button" data-act="later">Later</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="back">' + (b.fix ? "Remove the time" : "Take it off the day") + "</button>" + sw + "</div>" : "";
+          var acts = canEdit ? '<div class="dp-acts">' + (late ? '<button type="button" data-act="next">Move to next free hour</button>' : "") + '<button type="button" data-act="earlier">Earlier</button><button type="button" data-act="later">Later</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="back">' + (b.fix ? "Remove the time" : "Take it off the day") + '</button><button type="button" data-act="skip">' + (b.fix ? "Skip " : "Not ") + dayWord() + "</button>" + sw + "</div>" : "";
           var when = lab(b.start) + " to " + lab(b.start + b.len) + fixNote;
           rows += '<div class="ag-r' + (isCur ? " cur" : "") + (late ? " late" : "") + (b.done ? " done" : "") + '"' + stag() + "><time>" + lab(b.start) + (isCur ? "<small>now</small>" : "") + "</time>";
           if(isCur){
@@ -39496,6 +39501,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(!rows) rows = '<p class="ag-empty">' + (sel < today ? "Nothing was planned for this day." : "Nothing has a time yet.") + "</p>";
       var status = bl.length ? dn + " of " + bl.length + " done" + (cur ? " · " + dur(cur.start + cur.len - nm) + " left on this one" : nx ? " · next at " + lab(nx.start) : (isToday && dn === bl.length ? " · every block is done" : "")) : (sel >= today ? "Tap + on a free stretch to add your first" : "");
       var say2 = armed ? "Tap a free stretch for <b>" + esc(((state.tasks || []).filter(function(t){ return t.id === armed; })[0] || {}).title || "") + "</b>." : note;
+      var skp = (state.tasks || []).filter(function(t){ return mine(t) && skipped(t, sel); });
+      if(!say2 && sel >= today && swHint() && (tray.length || bl.some(function(b){ return !b.done; }))) say2 = "Not for " + dayWord() + "? Swipe it left.";
       var un = "";
       if(sel >= today && tray.length){
         var canPlan = tray.some(function(t){ return !isRep(t); }), cells = "";
@@ -39504,7 +39511,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }
       root.innerHTML = '<div class="ag-top"><div><h2>' + esc(isToday ? dOf(sel).toLocaleDateString(undefined, {weekday: "long"}) : dOf(sel).toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"})) + '</h2><p class="dp-date">' + status + '</p></div><button type="button" class="ag-mode" data-dpm="hours">Hours</button></div>' +
         '<div class="dp-wk" role="group" aria-label="Day">' + wk + "</div>" + (say2 ? '<p class="dp-say" role="status">' + say2 + "</p>" : "") +
-        '<div class="ag-tl' + (agFresh && !still() ? " in" : "") + '">' + rows + "</div>" + un + '<div class="ag-calw">' + calLine() + "</div>";
+        '<div class="ag-tl' + (agFresh && !still() ? " in" : "") + '">' + rows + "</div>" + un + (skp.length && sel >= today ? '<p class="ag-skp"><span>' + skp.length + " set aside for " + dayWord() + '</span><button type="button" data-unskip="1">Bring ' + (skp.length > 1 ? "them" : "it") + " back</button></p>" : "") + '<div class="ag-calw">' + calLine() + "</div>";
       agFresh = false;
     }
     (function(){
@@ -39580,9 +39587,155 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         "#dpRoot.ag .ag-calw .dp-cal{margin:18px 4px 0;padding-top:14px;border-top:1px solid rgba(255,243,209,.12)}",
         "@media (prefers-reduced-motion:reduce){#dpRoot.ag .ag-tl.in .ag-r,#dpRoot.ag .ag-r.cur::before{animation:none}#dpRoot.ag .dp-tick .agk,#dpRoot.ag .ag-bar i{transition:none}}"
       ].join("\n");
+      c += "\n" + [
+        /* BUILD 282: swipe left = not today */
+        "#dpRoot.ag .dp-blk.ag-c,#dpRoot.ag .ag-un [data-chip]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
+        "#dpRoot.ag .ag-un{position:relative}",
+        "#dpRoot.ag .sw-on{position:relative;z-index:1;will-change:transform}",
+        "#dpRoot.ag .ag-nt{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;padding-right:14px;font:800 12.5px/1 'WeUI',sans-serif;color:rgba(255,243,209,.82);background:rgba(255,243,209,.06);border:1.5px dashed rgba(255,243,209,.22);opacity:0;pointer-events:none;transition:background .16s ease,color .16s ease,border-color .16s ease}",
+        "#dpRoot.ag .ag-nt.go{color:#22170F;background:linear-gradient(#FFE7A8,#E8A23A);border-color:transparent}",
+        "#dpRoot.ag .dp-blk.ag-c.open:not(.now) .dp-mid{display:contents}#dpRoot.ag .dp-blk.ag-c.open:not(.now) .dp-t{flex:1;min-width:0}#dpRoot.ag .dp-blk.ag-c.open:not(.now) .dp-acts{order:9;flex:1 1 100%;margin:4px 0 2px}",
+        "#dpRoot.ag .ag-skp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 4px 0;font:600 12.5px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.74)}",
+        "#dpRoot.ag .ag-skp button{flex:none;min-height:40px;padding:0 14px;border-radius:20px;background:rgba(255,243,209,.13);font:700 12.5px/1 'WeUI',sans-serif;color:#FFF3D1}",
+        "@media (prefers-reduced-motion:reduce){#dpRoot.ag .ag-nt{transition:none}}"
+      ].join("\n");
       var st = document.createElement("style"); st.id = "b281css"; st.textContent = c; document.head.appendChild(st);
     })();
     root.addEventListener("keydown", function(ev){ if((ev.key === "Enter" || ev.key === " ") && ev.target && ev.target.classList && ev.target.classList.contains("ag-free")){ ev.preventDefault(); ev.target.click(); } });
+
+    /* =====================================================================
+       BUILD 282 - SWIPE LEFT: NOT TODAY
+       Moody, 15 Dec: "I thought we had cards in a previous version so you can swipe things that
+       weren't needed for that day, feel like it can be used here", then "ok lets try it".
+       The Today stack (Build 236) puts a card away with a swipe and an Undo. Same idea here:
+       swipe a card or a waiting task left and it is out of that day. Nothing is deleted, nothing
+       is marked missed. A repeating task keeps its hour and is back the next time it is due. A
+       one-off loses its time and is back with the waiting tasks tomorrow. "Bring it back" under
+       the day reverses it after the Undo has gone. Agenda only; Hours keeps hold-and-drag.
+       ===================================================================== */
+    var SW_KEY = "us-day-swipe-v1";
+    function dayWord(){ return sel === todayISO() ? "today" : dOf(sel).toLocaleDateString(undefined, {weekday: "long"}); }
+    function swState(){ try{ return JSON.parse(localStorage.getItem(SW_KEY) || "{}") || {}; }catch(e){ return {}; } }
+    function swHint(){
+      var o = swState(), d = todayISO(); if(o.used) return false;
+      if(o.d !== d){ if((o.n || 0) >= 3) return false; o.n = (o.n || 0) + 1; o.d = d; try{ localStorage.setItem(SW_KEY, JSON.stringify(o)); }catch(e){} }
+      return true;
+    }
+    function taskOf(id){ return (state.tasks || []).filter(function(q){ return q.id === id; })[0]; }
+    function skipIt(id, kind, how){
+      var t = taskOf(id); if(!t || sel < todayISO()) return;
+      var D = sel, word = dayWord(), prev = {at: t.at, mins: t.mins, planDate: t.planDate, planDow: t.planDow, skipDay: t.skipDay};
+      if(kind === "blk"){ t.skipAt = t.at || null; t.skipMins = t.mins || null; t.at = null; t.mins = null; t.planDate = null; t.planDow = null; }
+      t.skipDay = D; commit(t);
+      if(armed === id) armed = null; if(openId === id) openId = null; note = "";
+      try{ var o = swState(); o.used = 1; localStorage.setItem(SW_KEY, JSON.stringify(o)); }catch(e){}
+      try{ if(typeof track === "function") track("day_skip", {kind: kind, how: how}); }catch(e){}
+      draw(true);
+      var msg = kind === "rep" ? t.title + " skipped for " + word : t.title + " is off " + word;
+      try{
+        showUndoToast(msg, function(){
+          var u = taskOf(id); if(!u) return;
+          ["at", "mins", "planDate", "planDow", "skipDay"].forEach(function(k){ if(prev[k] === undefined) delete u[k]; else u[k] = prev[k]; });
+          delete u.skipAt; delete u.skipMins;
+          commit(u); note = "<b>" + esc(u.title) + "</b> is back."; draw(true);
+          try{ if(typeof track === "function") track("day_skip_undo", {kind: kind}); }catch(e){}
+        });
+      }catch(e){ note = "<b>" + esc(t.title) + "</b> is off " + word + "."; draw(true); }
+    }
+    function unskipAll(){
+      var D = sel, n = 0, over = "";
+      (state.tasks || []).forEach(function(t){
+        if(!mine(t) || !skipped(t, D)) return;
+        t.skipDay = null;
+        /* a one-off goes back on its hour when that hour is still free; otherwise it waits */
+        var ws = toMin(t.skipAt), wl = Math.max(30, Math.min(180, +t.skipMins || 60));
+        if(ws != null && toMin(t.at) == null && !isRep(t) && !clash(D, ws, wl, t.id)){ t.at = t.skipAt; t.mins = wl; t.planDate = D; t.planDow = null; }
+        delete t.skipAt; delete t.skipMins;
+        commit(t); n++;
+        var s = toMin(t.at); if(s != null && onDay(t, D)){ var c = clash(D, s, Math.max(30, Math.min(180, +t.mins || 60)), t.id); if(c && !over) over = " <b>" + esc(t.title) + "</b> now overlaps " + esc(c) + "."; }
+      });
+      note = n ? (n > 1 ? n + " are" : "It is") + " back for " + dayWord() + "." + over : "";
+      try{ if(typeof track === "function") track("day_unskip", {n: n}); }catch(e){}
+      draw(true);
+    }
+    function swTarget(x){
+      if(!agOn() || sel < todayISO() || animating || drag) return null;
+      if(x.closest(".dp-acts,.dp-new,.dp-tk,.ag-act,input")) return null;
+      var c = x.closest(".dp-blk.ag-c");
+      if(c) return c.classList.contains("done") ? null : {el: c, id: c.getAttribute("data-b"), kind: c.classList.contains("fix") || (find(c.getAttribute("data-b")) || {}).fix ? "rep" : "blk"};
+      var ch = x.closest(".ag-un [data-chip]");
+      return ch ? {el: ch, id: ch.getAttribute("data-chip"), kind: "wait"} : null;
+    }
+    function swLabel(w){
+      var el = w.el, lb = document.createElement("div"); lb.className = "ag-nt"; lb.setAttribute("aria-hidden", "true");
+      lb.textContent = (w.kind === "rep" ? "Skip " : "Not ") + dayWord();
+      lb.style.left = el.offsetLeft + "px"; lb.style.top = el.offsetTop + "px"; lb.style.width = el.offsetWidth + "px"; lb.style.height = el.offsetHeight + "px";
+      w.W = el.offsetWidth; w.R = "22px"; try{ w.R = getComputedStyle(el).borderTopLeftRadius || w.R; }catch(e){}
+      lb.style.borderRadius = w.R;
+      el.parentNode.insertBefore(lb, el); return lb;
+    }
+    function swClear(w){ if(w.lb && w.lb.parentNode) w.lb.parentNode.removeChild(w.lb); w.el.classList.remove("sw-on"); w.el.style.transition = ""; w.el.style.transform = ""; w.el.style.opacity = ""; w.el.style.clipPath = ""; w.el.style.webkitClipPath = ""; }
+    /* the card slides under its own left edge, and the label only shows where the card has left */
+    function swPaint(w){
+      var x = w.x, cut = Math.max(0, -x), cp = "inset(0 0 0 " + cut.toFixed(1) + "px round " + w.R + ")", lp = "inset(0 0 0 " + Math.max(0, w.W - cut + 6).toFixed(1) + "px round " + w.R + ")";
+      w.el.style.transform = "translate3d(" + x.toFixed(1) + "px,0,0)"; w.el.style.clipPath = cp; w.el.style.webkitClipPath = cp;
+      w.lb.style.clipPath = lp; w.lb.style.webkitClipPath = lp;
+      w.lb.style.opacity = String(Math.max(0, Math.min(1, cut / 44)));
+    }
+    root.addEventListener("pointerdown", function(ev){
+      if(swipe || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      var x = ev.target; if(!(x && x.closest)) return;
+      var w = swTarget(x); if(!w) return;
+      w.x0 = ev.clientX; w.y0 = ev.clientY; w.pid = ev.pointerId; w.on = false; w.x = 0; w.past = false; w.t0 = Date.now();
+      swipe0 = w;
+    });
+    var swipe0 = null, SW_GO = 84;
+    window.addEventListener("pointermove", function(ev){
+      var w = swipe || swipe0; if(!w || ev.pointerId !== w.pid) return;
+      var dx = ev.clientX - w.x0, dy = ev.clientY - w.y0;
+      if(!w.on){
+        if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ swipe0 = null; return; }
+        if(!(Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3)) return;
+        w.on = true; swipe = w; swipe0 = null; w.lb = swLabel(w); w.el.classList.add("sw-on"); w.el.style.transition = "none";
+        try{ w.el.setPointerCapture(w.pid); }catch(e){}
+      }
+      ev.preventDefault();
+      w.x = dx < 0 ? dx : dx * .16;
+      swPaint(w);
+      var past = w.x <= -SW_GO;
+      if(past !== w.past){ w.past = past; w.lb.classList.toggle("go", past); if(past){ try{ if(typeof haptic === "function") haptic(); }catch(e){} } }
+    }, {passive: false});
+    function swEnd(ev, cancel){
+      if(swipe0 && (!ev || ev.pointerId === swipe0.pid)) swipe0 = null;
+      var w = swipe; if(!w || (ev && ev.pointerId !== w.pid)) return;
+      justDragged = Date.now();
+      var quick = Date.now() - w.t0 < 260 && w.x < -36, go = !cancel && (w.past || quick), calm = still();
+      if(!go){
+        if(calm){ swClear(w); swipe = null; return; }
+        w.el.style.transition = "transform .34s cubic-bezier(.2,.9,.3,1),clip-path .34s cubic-bezier(.2,.9,.3,1),-webkit-clip-path .34s cubic-bezier(.2,.9,.3,1)"; w.lb.style.transition = "opacity .16s ease"; w.x = 0; swPaint(w); w.lb.style.opacity = "0";
+        setTimeout(function(){ swClear(w); if(swipe === w) swipe = null; }, 390); return;
+      }
+      if(calm){ swClear(w); swipe = null; skipIt(w.id, w.kind, "swipe"); return; }
+      w.lb.classList.add("go");
+      w.el.style.transition = "transform .24s cubic-bezier(.4,0,1,1),clip-path .24s cubic-bezier(.4,0,1,1),-webkit-clip-path .24s cubic-bezier(.4,0,1,1)"; w.lb.style.transition = "clip-path .24s cubic-bezier(.4,0,1,1),-webkit-clip-path .24s cubic-bezier(.4,0,1,1)"; w.x = -w.W; swPaint(w);
+      setTimeout(function(){
+        var row = w.kind === "wait" ? null : w.el.closest(".ag-r");
+        if(row){
+          var h = row.offsetHeight; row.style.overflow = "hidden"; row.style.height = h + "px"; void row.offsetHeight;
+          row.style.transition = "height .22s cubic-bezier(.4,0,.2,1),margin .22s cubic-bezier(.4,0,.2,1),opacity .18s ease"; row.style.height = "0px"; row.style.marginBottom = "0px"; row.style.opacity = "0";
+        } else { w.lb.style.transition = "opacity .2s ease"; w.lb.style.opacity = "0"; }
+        setTimeout(function(){ if(swipe === w) swipe = null; skipIt(w.id, w.kind, "swipe"); }, 230);
+      }, 240);
+    }
+    window.addEventListener("pointerup", function(ev){ swEnd(ev, false); });
+    window.addEventListener("pointercancel", function(ev){ swEnd(ev, true); });
+    root.addEventListener("dragstart", function(ev){ if(agOn()) ev.preventDefault(); });
+    root.addEventListener("keydown", function(ev){
+      if(ev.key !== "Delete" && ev.key !== "Backspace") return;
+      var x = ev.target; if(!(x && x.closest) || x.closest("input,textarea")) return;
+      var w = swTarget(x); if(!w) return;
+      ev.preventDefault(); skipIt(w.id, w.kind, "key");
+    });
 
     /* ---------- hold and drag ---------- */
     function gridEl(){ return root.querySelector(".dp-grid"); }
