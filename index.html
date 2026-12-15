@@ -16573,7 +16573,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 276;
+  var BUILD_NUM = 277;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34709,6 +34709,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap it and hit Open, or tap its name in Your three. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
+        {b: 277, k: "sc277", ico: "music", t: "The song, in one card", s: "Song of the day is one card now: the cover, the hearts and the player together, nothing shown twice. Tap play and the player opens right in the card."},
         {b: 276, k: "dp276", ico: "check", t: "Plan your day by the hour", s: "Tasks has a new Day view. Hold a task and drag it onto an hour, or tap it and tap the hour. A repeating task keeps its time every day. Each task gets a colour and icon by type, and finishing one on time lights up the line through your day. Connect Google Calendar to block the hours you are already busy; it reads busy times only.", go: null},
         {b: 275, k: "ls275", ico: "check", t: "Your list comes first", s: "Tasks, Us and Keep now open straight onto their own content. The recap invite lives on Today only, and you can read it in the cream look. Today’s score card shows today; the month race is labelled as the month.", go: null},
         {b: 274, k: "mu274", ico: "check", t: "Your music keeps playing", s: "Ticking things off no longer stops Spotify or Music. On silent you feel the buzz; Settings has Sound on silent if you want the sound back, but it stops music.", go: null},
@@ -39315,6 +39316,209 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     setInterval(function(){ try{ if(dayOn() && document.visibilityState === "visible" && !openId && !armed) draw(); }catch(e){} }, 5 * 60000);
     window.__wedoDay = {draw: draw, set: setView};
     apply();
+  })();
+
+
+
+
+
+
+
+  /* =====================================================================
+     BUILD 277 - THE SONG, ONE CARD
+     Moody, 14 Dec 22:00 PT, on a screenshot of the song section: "Do we need all this for music?"
+     22:02: "Just build / and see if anything else can be improved or look sexier and more modern and cool".
+     Before: a ticket (art + title), a row of five big hearts, "You gave it 2 / 5", then the Spotify
+     player (art + title again), then the day line. Four blocks, the cover and title shown twice.
+     Now: one card. The cover's own colours glow behind it; a record peeks out from behind the
+     cover and spins while the player is open. The hearts sit under the title (tap or slide, same
+     rateSongOn as before), the day line is the card's footer. Play opens the Spotify player IN
+     the card and folds the cover and title away, so nothing is shown twice. The catch-up ticket
+     and the "Yesterday: ... missed" line are unchanged.
+     ===================================================================== */
+  (function(){
+    var pop = 0;
+    function still(){ try{ return matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(e){ return false; } }
+    function heartsHTML(n, live, label){
+      var h = "";
+      for(var i = 1; i <= 5; i++) h += '<span data-n="' + i + '"' + (i <= n ? ' class="on"' : "") + ' style="--i:' + i + '">' + icon("heart", 22) + "</span>";
+      return '<div class="sc-hearts' + (live ? " live" : "") + '"' +
+        (live ? ' role="slider" tabindex="0" aria-label="Rate the song" aria-valuemin="1" aria-valuemax="5" aria-valuenow="' + n + '"'
+              : ' role="img" aria-label="' + escapeHtml(label) + '"') + ">" + h + "</div>";
+    }
+    function bindHearts(row, iso, cur){
+      var drag = false, pend = cur;
+      function paint(n, big){ [].forEach.call(row.children, function(sp){ var k = +sp.getAttribute("data-n"); sp.classList.toggle("on", k <= n); sp.classList.toggle("big", !!big && k === n); }); row.setAttribute("aria-valuenow", String(n || 0)); }
+      function at(ev){ var r = row.getBoundingClientRect(); return Math.max(1, Math.min(5, Math.ceil((ev.clientX - r.left) / (r.width / 5)))); }
+      function commit(n){ if(n === cur) return; pop = n; try{ rateSongOn(iso, n); }catch(e){} try{ track("song_rated_hearts", {n: n, b: 277}); }catch(e){} }
+      row.addEventListener("pointerdown", function(ev){ ev.stopPropagation(); drag = true; try{ row.setPointerCapture(ev.pointerId); }catch(e){} pend = at(ev); paint(pend, true); try{ buzz(6); }catch(e){} });
+      row.addEventListener("pointermove", function(ev){ if(!drag) return; var n = at(ev); if(n !== pend){ pend = n; paint(n, true); try{ buzz(5); }catch(e){} } });
+      row.addEventListener("pointerup", function(){ if(!drag) return; drag = false; paint(pend); commit(pend); });
+      row.addEventListener("pointercancel", function(){ drag = false; paint(cur); });
+      row.addEventListener("click", function(ev){ ev.stopPropagation(); });
+      row.addEventListener("keydown", function(ev){
+        var n = cur;
+        if(ev.key === "ArrowRight" || ev.key === "ArrowUp") n = Math.min(5, (cur || 0) + 1);
+        else if(ev.key === "ArrowLeft" || ev.key === "ArrowDown") n = Math.max(1, (cur || 1) - 1);
+        else return;
+        ev.preventDefault(); commit(n);
+        setTimeout(function(){ var r = document.querySelector("#tkBody .sc-hearts.live"); if(r) r.focus(); }, 0);
+      });
+    }
+    var playSvg = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+    var hideSvg = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    var _r277 = renderSongTicket;
+    renderSongTicket = function(){
+      var r = _r277.apply(this, arguments);
+      try{
+        var wrap = document.getElementById("songTicket"), e = todaysSong();
+        if(!wrap || !e || wrap.style.display === "none") return r;
+        var today = todayISO(), me = deviceOwner() || state.currentUser, rater = me !== e.picker;
+        var open = !!sgEmbedOpen, n = e.rating || 0;
+        /* the day line: the first line becomes the footer, "Yesterday" stays under the card */
+        var tmp = document.createElement("div"); try{ tmp.innerHTML = songDayLine(); }catch(e1){}
+        var main = tmp.querySelector(".sd271:not(.miss)"), miss = tmp.querySelector(".sd271.miss");
+        var foot = "";
+        if(main){
+          var ok = main.classList.contains("ok"), sp = main.querySelector("span"), run = main.querySelector("b");
+          var txt = sp ? sp.textContent : "";
+          if(ok) txt = txt.replace(/^Song day done/, "Done");
+          foot = '<div class="sc-foot' + (ok ? " ok" : "") + '"><span>' + (ok ? '<i class="sc-tick" aria-hidden="true"></i>' : "") + "<em>" + escapeHtml(txt) + "</em></span>" +
+            (run ? '<b class="sc-run">' + icon("flame", 14) + escapeHtml(run.textContent) + "</b>" : "") + "</div>";
+        }
+        var from = rater ? "From " + personName(e.picker) : "Your pick";
+        var hearts;
+        if(rater) hearts = heartsHTML(n, true);
+        else if(n) hearts = heartsHTML(n, false, personName(e.ratedBy || otherPerson(e.picker)) + " gave it " + n + " of 5");
+        else hearts = '<div class="sc-wait">' + escapeHtml(personName(otherPerson(e.picker))) + " hasn’t rated it yet</div>";
+        var artUrl = e.art ? escapeHtml(e.art) : "";
+        var h = '<div class="ticket sc277' + (open ? " is-open" : "") + (artUrl ? "" : " no-art") + '" id="tkBody" data-rate-date="' + today + '" role="button" tabindex="0" ' +
+          'aria-expanded="' + (open ? "true" : "false") + '" aria-label="' + (open ? "Hide the player" : "Play " + escapeHtml(e.title || "the song")) + '">' +
+          (artUrl ? '<div class="sc-glow" aria-hidden="true" style="background-image:url(\'' + artUrl + '\')"></div><div class="sc-scrim" aria-hidden="true"></div>' : "") +
+          '<div class="sc-row">' +
+            '<div class="sc-disc"><span class="sc-vinyl" aria-hidden="true"></span>' + (artUrl ? '<img class="sc-art" src="' + artUrl + '" alt="">' : '<span class="sc-art sc-note" aria-hidden="true">\u266A</span>') +
+              (open ? "" : '<button type="button" class="sc-play" id="scPlay" aria-label="Play">' + playSvg + "</button>") + "</div>" +
+            '<div class="sc-meta"><div class="sc-from">' + (open ? '<i class="sc-eq" aria-hidden="true"><b></b><b></b><b></b></i>' : "") + "<em>" + escapeHtml(from) + "</em></div>" +
+              (open ? "" : '<div class="sc-title">' + escapeHtml(e.title || "Open in Spotify") + "</div>" + hearts) + "</div>" +
+            (open ? '<button type="button" class="sc-hide" id="scPlay" aria-label="Hide the player">' + hideSvg + "</button>" : "") +
+          "</div>" +
+          (open ? '<div class="sc-player"><iframe src="https://open.spotify.com/embed/track/' + encodeURIComponent(e.id) + '?utm_source=generator" loading="lazy" allow="autoplay; clipboard-write; encrypted-media" title="Spotify player"></iframe></div><div class="sc-under">' + hearts + "</div>" : "") +
+          foot + "</div>";
+        if(miss) h += miss.outerHTML;
+        /* the catch-up: yesterday's unrated song, same hearts, smaller card */
+        var owe = null; try{ owe = unratedSongForMe(); }catch(e2){}
+        if(owe){
+          var oe = owe.e, dw = owe.d === shiftISO(today, -1) ? "Yesterday" : friendlyPhotoDate(owe.d);
+          h += '<div class="ticket sc277 sc-catch" id="tkCatch" data-rate-date="' + owe.d + '">' +
+            (oe.art ? '<div class="sc-glow" aria-hidden="true" style="background-image:url(\'' + escapeHtml(oe.art) + '\')"></div><div class="sc-scrim" aria-hidden="true"></div>' : "") +
+            '<div class="sc-row">' + (oe.art ? '<img class="sc-art" src="' + escapeHtml(oe.art) + '" alt="">' : '<span class="sc-art sc-note" aria-hidden="true">\u266A</span>') +
+            '<div class="sc-meta"><div class="sc-from">' + escapeHtml(dw) + " \u00b7 " + escapeHtml(personName(oe.picker)) + "</div>" +
+            '<div class="sc-title">' + escapeHtml(oe.title || "Open in Spotify") + "</div>" + heartsHTML(0, true) + "</div>" +
+            '<a class="sc-out" href="' + escapeHtml(oe.url) + '" target="_blank" rel="noopener" aria-label="Play it in Spotify">' + playSvg + "</a></div>" +
+            '<div class="sc-foot"><span><em>' + (owe.d >= SONG_DAY_FROM ? "For the record \u00b7 no points back" : "Rate it when you\u2019ve heard it") + "</em></span></div></div>";
+        }
+        wrap.innerHTML = h;
+        if(owe){ var cr = document.querySelector("#tkCatch .sc-hearts.live"); if(cr){ cr.setAttribute("aria-label", "Rate " + (owe.d === shiftISO(today, -1) ? "yesterday" : friendlyPhotoDate(owe.d)) + "\u2019s song"); bindHearts(cr, owe.d, 0); } }
+        var body = document.getElementById("tkBody");
+        function toggle(){ sgEmbedOpen = !sgEmbedOpen; try{ track("song_player", {open: sgEmbedOpen ? 1 : 0}); }catch(e3){} renderSongTicket(); var b = document.getElementById("scPlay"); if(b) b.focus({preventScroll: true}); }
+        body.onclick = toggle;
+        body.onkeydown = function(ev){ if(ev.target === body && (ev.key === "Enter" || ev.key === " ")){ ev.preventDefault(); toggle(); } };
+        document.getElementById("scPlay").onclick = function(ev){ ev.stopPropagation(); toggle(); };
+        var row = body.querySelector(".sc-hearts.live");
+        if(row) bindHearts(row, today, n);
+        if(pop && row && !still()){ row.classList.add("pop"); row.style.setProperty("--to", pop); setTimeout(function(){ row.classList.remove("pop"); }, 900); }
+        pop = 0;
+      }catch(err){ try{ console.warn("b277 song", err); }catch(_){} }
+      return r;
+    };
+
+    var css = [
+      /* the card: the cover's colours behind smoked glass */
+      "#songTicket .sc277{display:block;position:relative;overflow:hidden;isolation:isolate;padding:14px 14px 0 14px;border-radius:24px;cursor:pointer;-webkit-tap-highlight-color:transparent}",
+      "#songTicket .sc277::before,#songTicket .sc277::after{display:none!important}",
+      ".sc277 .sc-glow{position:absolute;inset:-40%;z-index:-2;background-size:cover;background-position:center;filter:blur(42px) saturate(1.5);opacity:.62;transform:scale(1.05);pointer-events:none}",
+      ".sc277::selection{background:none}",
+      ".sc277 .sc-row,.sc277 .sc-player,.sc277 .sc-foot,.sc277 .sc-under{position:relative;z-index:1}",
+      ".sc277 .sc-scrim{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(100deg,rgba(18,12,9,.30) 0%,rgba(18,12,9,.62) 55%,rgba(18,12,9,.74) 100%)}",
+      "html[data-mode=\"light\"] .sc277 .sc-scrim{background:linear-gradient(100deg,rgba(255,250,242,.40) 0%,rgba(255,250,242,.74) 55%,rgba(255,250,242,.84) 100%)}",
+      "html[data-mode=\"light\"] .sc277 .sc-glow{opacity:.5}",
+      ".sc277 .sc-row{display:flex;align-items:center;gap:14px;min-height:76px}",
+      /* the cover, with a record behind it */
+      ".sc277 .sc-disc{position:relative;flex:none;width:88px;height:76px}",
+      ".sc277 .sc-art{position:absolute;left:0;top:0;width:76px;height:76px;border-radius:14px;object-fit:cover;z-index:1;box-shadow:0 10px 24px -8px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08) inset;background:var(--s3)}",
+      ".sc277 .sc-note{display:grid;place-items:center;color:var(--muted);font-size:1.6rem}",
+      ".sc277 .sc-vinyl{position:absolute;left:18px;top:4px;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle,#d9d2c6 0 9%,#111 10% 13%,transparent 14%),repeating-radial-gradient(circle,#171310 0 1.5px,#221c18 1.5px 3px);box-shadow:0 6px 16px -6px rgba(0,0,0,.7);transition:left .5s cubic-bezier(.22,1,.36,1)}",
+      ".sc277 .sc-vinyl::after{content:\"\";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 12%,rgba(255,255,255,.12) 16%,transparent 22% 62%,rgba(255,255,255,.08) 66%,transparent 72%)}",
+      /* words */
+      ".sc277 .sc-meta{flex:1;min-width:0}",
+      ".sc277 .sc-from{display:flex;align-items:center;gap:7px;font:600 .75rem/1.2 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--text) 72%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".sc277 .sc-title{margin-top:4px;font:700 1.125rem/1.2 var(--display);letter-spacing:-.01em;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      ".sc277 .sc-wait{margin-top:8px;font:500 .8125rem/1.3 var(--ui);color:var(--muted)}",
+      /* the hearts: under the title, tap or slide */
+      ".sc277 .sc-hearts{display:flex;margin:6px 0 0 -4px;width:max-content;touch-action:none;-webkit-user-select:none;user-select:none;outline:none;border-radius:10px}",
+      ".sc277 .sc-hearts:focus-visible{box-shadow:0 0 0 2px var(--text)}",
+      ".sc277 .sc-hearts span{display:grid;place-items:center;width:30px;height:32px;color:color-mix(in srgb,var(--text) 34%,transparent);transition:transform .18s cubic-bezier(.2,1.6,.4,1),color .15s ease}",
+      ".sc277 .sc-hearts:not(.live) span{width:22px;height:26px}",
+      ".sc277 .sc-hearts:not(.live) svg{width:17px;height:17px}",
+      ".sc277 .sc-hearts span.on svg path{opacity:1!important}",
+      ".sc277 .sc-hearts span.on:nth-child(1){color:#A98BF2}.sc277 .sc-hearts span.on:nth-child(2){color:#BE90DA}.sc277 .sc-hearts span.on:nth-child(3){color:#D392C2}.sc277 .sc-hearts span.on:nth-child(4){color:#E890A6}.sc277 .sc-hearts span.on:nth-child(5){color:#FF8466}",
+      ".sc277 .sc-hearts span.big{transform:scale(1.32)}",
+      ".sc277 .sc-hearts.pop span.on{animation:sc277pop .5s cubic-bezier(.2,1.6,.4,1) both;animation-delay:calc(var(--i) * 45ms)}",
+      "@keyframes sc277pop{0%{transform:scale(.6)}55%{transform:scale(1.28)}100%{transform:scale(1)}}",
+      /* play: on the cover, like a record sleeve you press */
+      ".sc277 .sc-play{position:absolute;z-index:2;left:22px;top:22px;width:32px;height:32px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,246,232,.94);color:#1A120D;box-shadow:0 6px 16px -4px rgba(0,0,0,.55);transition:transform .15s ease}",
+      ".sc277 .sc-play svg{width:16px;height:16px;margin-left:2px}",
+      ".sc277 .sc-play::after{content:\"\";position:absolute;inset:-22px}",
+      ".sc277 .sc-play:active{transform:scale(.9)}",
+      ".sc277 .sc-play:focus-visible,.sc277 .sc-hide:focus-visible{outline:2px solid var(--text);outline-offset:3px}",
+      ".sc277 .sc-title{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}",
+      /* open: the player takes the cover's place; the record slides out and spins */
+      ".sc277.is-open .sc-row{min-height:40px;gap:12px}",
+      ".sc277.is-open .sc-disc{width:40px;height:40px}",
+      ".sc277.is-open .sc-art{display:none}",
+      ".sc277.is-open .sc-vinyl{left:0;top:0;width:40px;height:40px;animation:sc277spin 2.4s linear infinite}",
+      ".sc277 .sc-hide{flex:none;width:40px;height:40px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text)}",
+      ".sc277 .sc-under{position:relative;z-index:1;margin-top:8px}",
+      ".sc277 .sc-under .sc-hearts{margin-top:0}",
+      "@keyframes sc277spin{to{transform:rotate(360deg)}}",
+      ".sc277 .sc-eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px;flex:none}",
+      ".sc277 .sc-eq b{display:block;width:3px;height:100%;border-radius:2px;background:#9BE15D;transform-origin:bottom;animation:sc277eq .9s ease-in-out infinite}",
+      ".sc277 .sc-eq b:nth-child(2){animation-delay:-.3s}.sc277 .sc-eq b:nth-child(3){animation-delay:-.6s}",
+      "@keyframes sc277eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}",
+      ".sc277 .sc-player{margin-top:12px;border-radius:14px;overflow:hidden;animation:sc277in .35s cubic-bezier(.22,1,.36,1) both}",
+      ".sc277 .sc-player iframe{display:block;width:100%;height:80px;border:0;border-radius:14px}",
+      "@keyframes sc277in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}",
+      /* the footer: what today asks, and the run */
+      ".sc277 .sc-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px -14px 0;padding:10px 14px 12px;border-top:1px solid color-mix(in srgb,var(--text) 10%,transparent);font:500 .8125rem/1.35 var(--ui);color:var(--text)}",
+      ".sc277 .sc-foot span{display:flex;align-items:center;gap:7px;min-width:0}",
+      ".sc277 em{font-style:normal}",
+      "html[data-mode=\"light\"] .sc-catch .sc-scrim{background:linear-gradient(100deg,rgba(255,250,242,.55),rgba(255,250,242,.86))}",
+      ".sc277 .sc-foot.ok span{color:var(--text);font-weight:600}",
+      ".sc277 .sc-tick{flex:none;width:16px;height:16px;border-radius:50%;background:#2E9E5B;position:relative}",
+      ".sc277 .sc-tick::after{content:\"\";position:absolute;left:5px;top:3px;width:4px;height:7px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}",
+      ".sc277 .sc-run{flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 7px;border-radius:999px;font:600 .75rem/1.3 var(--ui);color:#FFD9A8;background:color-mix(in srgb,#E9A545 22%,transparent)}",
+      "html[data-mode=\"light\"] .sc277 .sc-run{color:#7A4A0C;background:color-mix(in srgb,#E9A545 28%,transparent)}",
+      ".sc277 .sc-run svg{width:14px;height:14px}",
+      "#songTicket .sc277 + .sd271.miss{margin-top:8px}",
+      /* the catch-up card */
+      "#songTicket .sc-catch{margin-top:10px;cursor:default}",
+      ".sc-catch .sc-row{min-height:56px}",
+      ".sc-catch .sc-art{position:static;flex:none;width:56px;height:56px;border-radius:12px}",
+      ".sc-catch .sc-title{font-size:1rem}",
+      ".sc-catch .sc-from{white-space:normal}",
+      ".sc-catch .sc-out{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--text) 14%,transparent);color:var(--text);text-decoration:none}",
+      ".sc-catch .sc-out svg{margin-left:2px}",
+      ".sc-catch .sc-out:focus-visible{outline:2px solid var(--text);outline-offset:3px}",
+      /* nothing picked yet: the same shape, a record waiting for its sleeve */
+      "#songTicket .ticket.stub{border-radius:24px;padding:14px;gap:14px}",
+      "#songTicket .ticket.stub::before,#songTicket .ticket.stub::after{display:none!important}",
+      "#songTicket .ticket.stub .tk-art{width:56px;height:56px;border-radius:50%;color:#d9d2c6;font-size:1.1rem;background:radial-gradient(circle,#2a231e 0 22%,transparent 23%),repeating-radial-gradient(circle,#171310 0 1.5px,#221c18 1.5px 3px);box-shadow:0 6px 16px -6px rgba(0,0,0,.6)}",
+      "#songTicket .ticket.stub .tk-title{font:600 1rem/1.25 var(--display)}",
+      "@media (prefers-reduced-motion:reduce){.sc277 .sc-vinyl,.sc277 .sc-eq b,.sc277 .sc-player,.sc277 .sc-hearts span{animation:none!important;transition:none!important}}"
+    ].join("\n");
+    var st = document.createElement("style"); st.id = "b277css"; st.textContent = css; document.head.appendChild(st);
+    try{ renderSongTicket(); }catch(e){}
   })();
 
 })();
