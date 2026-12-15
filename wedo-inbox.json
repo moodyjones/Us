@@ -401,6 +401,25 @@
       "source": "chat",
       "link": "https://claude.ai/project/01a17ee2-7645-7744-b5f0-8d78c5ce3332",
       "doneWhen": "Terminal prints 'UNBOUND is deployed.' and the app opens from your iPhone Home Screen"
+    },
+    "chat-20261214-test-build-276": {
+      "id": "chat-20261214-test-build-276",
+      "title": "Test the new Day view in WeDO (Build 276)",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1797314006477,
+      "mtime": 1797314006477,
+      "dueDate": "2026-12-15",
+      "source": "chat",
+      "link": "https://moodyjones.github.io/Us/",
+      "doneWhen": "You have dragged a task onto an hour with your finger, connected Google Calendar, and told Claude what happened."
     }
   },
   "tombstones": {}
