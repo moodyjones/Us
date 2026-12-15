@@ -16573,7 +16573,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 277;
+  var BUILD_NUM = 278;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34706,6 +34706,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 278, k: "dd278", ico: "check", t: "Three habits, not six", s: "December habits are down to Move daily, Learn 20 and Phone away for both of you. No fast food, the put-off task and Your three are off from today; the days before keep their ticks and your run.", go: null},
+        {b: 278, k: "dk278", ico: "spark", t: "The menu stays put", s: "The bar at the bottom could vanish after typing or a spin and not come back. It now only steps aside while you are actually typing or a sheet is open.", go: null},
         {b: 273, k: "op273", ico: "check", t: "Tasks that open", s: "When a task comes with a link, tap it and hit Open, or tap its name in Your three. Unfollow five accounts opens your Unfollow list.", go: null},
         {b: 273, k: "px273", ico: "spark", t: "Your photo, moving", s: "Today's photo sits clear across the top and slides slower than the page as you scroll, with the glass passing over it. When there are two, the one with more to look at leads.", go: null},
         {b: 272, k: "gl272", ico: "spark", t: "Today, back to glass", s: "The score, Your three and December habits are amber glass again in both themes, sitting inside your photo as one piece. No more grey cards or a dark edge under them.", go: null},
@@ -35232,7 +35234,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       function add(i2, dn, du){ var gg = r.g[DD_ALL[i2][0]]; gg[0] += dn; gg[1] += du; r.done += dn; r.due += du; }
       for(d = from; d <= to; d = shiftISO(d, 1)){
         for(i = 0; i < DD_ALL.length; i++){
-          if(!ddOnI(p, i)) continue; var rh = DD_ALL[i][3], t = ddAT(p, d, i) ? 1 : 0;
+          if(!ddOnI(p, i, d)) continue; var rh = DD_ALL[i][3], t = ddAT(p, d, i) ? 1 : 0;
           if(rh === "d") add(i, t, 1);
           else if(rh === "sun"){ if(new Date(d + "T12:00:00").getDay() === 0) add(i, t, 1); }
           else if(rh === "w1" || rh === "w3"){ var key = i + "|" + ddWk(d); if(!wk[key]) wk[key] = {i: i, n: 0, tg: rh === "w3" ? 3 : 1}; wk[key].n += t; }
@@ -35981,6 +35983,12 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     /* a full day is the daily ticks; weekly, once and always-on things never block it */
     /* 271: days before DD_CUT are judged by the list as it was then, so no past day changes */
     ddDayAll = function(p, iso){ var x = {due: 0, done: 0, list: []}; DD_ALL.forEach(function(it, i){ if(it[3] !== "d" || !ddOnI(p, i)) return; if(DD_NEWD[i] && iso < DD_CUT) return; x.due++; if(ddAT(p, iso, i)) x.done++; x.list.push(i); }); return x; };
+    /* BUILD 278, Moody (15 Dec): "let's forget about put off task, your three and no fast food."
+       2, 8 and 9 are gone from DD_CUT278 on, for both phones. Days before it are judged by the
+       list as it was, so no past day, streak or month total changes. */
+    var DD_GONE278 = {2: 1, 8: 1, 9: 1}, DD_CUT278 = "2026-12-15", ddOnI271 = ddOnI;
+    ddOnI = function(p, i, iso){ if(DD_GONE278[i] && !(iso && iso < DD_CUT278)) return false; return ddOnI271(p, i); };
+    ddDayAll = function(p, iso){ var x = {due: 0, done: 0, list: []}; DD_ALL.forEach(function(it, i){ if(it[3] !== "d" || !ddOnI(p, i, iso)) return; if(DD_NEWD[i] && iso < DD_CUT) return; x.due++; if(ddAT(p, iso, i)) x.done++; x.list.push(i); }); return x; };
     /* 271, Moody: "maybe you should cross this off if you realize I've crossed off 5 things."
        Two rows tick themselves from real work, on the owner's phone, for today only:
        8 when a task you typed yourself, that was already late, gets finished today;
@@ -39647,6 +39655,63 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     ].join("\n");
     var st = document.createElement("style"); st.id = "b277css"; st.textContent = css; document.head.appendChild(st);
     try{ renderSongTicket(); }catch(e){}
+  })();
+
+  /* =====================================================================
+     BUILD 278 - THE DOCK NEVER GOES MISSING
+     Moody, 15 Dec: "The menu disappeared for a while today."
+     The dock hid itself through CSS whenever any field had focus or any sheet
+     carried .show, and the spin wheel through body.w2-draw-open. Each of those can
+     outlive what it stood for: a field focused by code (the Day view's hour field,
+     the song link) keeps :focus after its panel is hidden or without a keyboard on
+     iPhone, and a sheet or the wheel can keep its class after it is gone. The dock
+     then stayed hidden until something cleared it. Now one check decides, and it
+     only counts what can be seen: a visible field being typed in, or a visible
+     sheet. A stale focus is let go and a stale wheel class is cleared.
+     ===================================================================== */
+  (function(){
+    var B = document.body; if(!B) return;
+    var OV = ".sheet-bg.show, .modal-bg.show, .album-bg.show, .tmorph.open, .w2-book.show, .confirm-bg.show";
+    var DRAW = ".w2-draw.show, .w2-reset.show";
+    function seen(el){
+      if(!el || !el.isConnected || !el.getClientRects().length) return false;
+      for(var n = el; n && n.nodeType === 1; n = n.parentElement){ var cs = getComputedStyle(n); if(cs.visibility === "hidden" || parseFloat(cs.opacity) < .05) return false; }
+      var r = el.getBoundingClientRect(); return r.width > 1 && r.height > 1 && r.bottom > 0 && r.top < innerHeight;
+    }
+    function typing(){
+      var a = document.activeElement; if(!a || a === B || a === document.documentElement) return false;
+      var tg = a.tagName, ty = String(a.type || "").toLowerCase();
+      var txt = tg === "TEXTAREA" || tg === "SELECT" || a.isContentEditable || (tg === "INPUT" && !/^(checkbox|radio|button|submit|reset|range|color|file|hidden|image)$/.test(ty));
+      if(!txt) return false;
+      if(seen(a)) return true;
+      try{ a.blur(); track("dock_unstuck", {b: 278, why: "focus"}); }catch(e){}
+      return false;
+    }
+    function sheet(){ return [].some.call(document.querySelectorAll(OV), seen); }
+    function wheel(){
+      if(!B.classList.contains("w2-draw-open")) return false;
+      if([].some.call(document.querySelectorAll(DRAW), seen)) return true;
+      B.classList.remove("w2-draw-open"); try{ track("dock_unstuck", {b: 278, why: "draw"}); }catch(e){}
+      return false;
+    }
+    var q = 0;
+    function check(){ q = 0; try{ B.classList.toggle("dk278-hide", typing() || sheet() || wheel()); }catch(e){ B.classList.remove("dk278-hide"); } }
+    function soon(){ if(!q) q = requestAnimationFrame(check); }
+    var css = [
+      "html body.dk278:not(.dk278-hide) #w2Dock{opacity:1!important;pointer-events:auto!important;translate:none!important}",
+      "html body.dk278.dk278-hide #w2Dock{opacity:0!important;pointer-events:none!important;translate:0 16px!important}",
+      /* three habits fill the row instead of sitting in four columns with a hole on the right */
+      "#dh2 .dh2-r:has(> :nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}",
+      "#dh2 .dh2-r:has(> :nth-child(2):last-child){grid-template-columns:repeat(2,1fr)}"
+    ].join("\n");
+    var st = document.createElement("style"); st.id = "b278css"; st.textContent = css; document.head.appendChild(st);
+    B.classList.add("dk278");
+    ["focusin", "focusout", "click", "touchend", "keyup", "visibilitychange", "pageshow", "transitionend", "animationend"].forEach(function(e){ (e === "visibilitychange" ? document : window).addEventListener(e, function(){ setTimeout(soon, 30); }, true); });
+    try{ new MutationObserver(soon).observe(B, {subtree: true, attributes: true, attributeFilter: ["class", "hidden"]}); }catch(e){}
+    /* a tab change never carries a field's focus along */
+    document.addEventListener("click", function(ev){ if(ev.target.closest && ev.target.closest("#w2Dock button[data-place]")){ var a = document.activeElement; if(a && a !== B && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){ try{ a.blur(); }catch(e){} } } }, true);
+    setInterval(check, 1500);
+    check();
   })();
 
 })();
