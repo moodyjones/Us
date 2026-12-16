@@ -1,4 +1,8 @@
 {
+  "for": [
+    "n750fed1f",
+    "n36013b80"
+  ],
   "tasks": {
     "chat-20261209-team-photos": {
       "id": "chat-20261209-team-photos",
@@ -477,26 +481,9 @@
       "source": "chat",
       "link": "https://rasa.fyi",
       "doneWhen": "Midnight set played on Fri Dec 18"
-    },
-    "chat-20261216-astro-trial-key": {
-      "id": "chat-20261216-astro-trial-key",
-      "title": "Get the 14-day astrology trial key for WeDO",
-      "assignedTo": "p1",
-      "difficulty": "easy",
-      "status": "open",
-      "createdMonth": "2026-12",
-      "completedBy": null,
-      "completedAt": null,
-      "repeat": "none",
-      "listId": "list-todo",
-      "addedBy": "p1",
-      "createdAt": 1797459785913,
-      "mtime": 1797459785913,
-      "dueDate": "2026-12-17",
-      "source": "chat",
-      "link": "https://roxyapi.com/pricing",
-      "doneWhen": "You have a trial key and have told Claude in the WEDO chat (do not paste the key itself)."
     }
   },
-  "tombstones": {}
+  "tombstones": {
+    "chat-20261216-astro-trial-key": 1797460064893
+  }
 }

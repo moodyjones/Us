@@ -14713,6 +14713,27 @@ function buildLiquidLensLogo(root, config) {
       .then(function(r){ return r.ok ? r.text() : ""; })
       .then(function(t){ return t || ""; }, function(){ return ""; });
   }
+  /* BUILD 287 - THE REPOSITORY INBOX IS FOR ONE COUPLE.
+     That file sits beside index.html, so every couple who opens this app (the test couple
+     on THEYdo included) was reading it and getting Moody's chat tasks on their own list.
+     The file now says who it is for: "for" holds a short fingerprint of each first name.
+     A phone folds it in only when both people on it match. No "for", or no match: the file
+     is treated as empty. Their own gist inbox (Build 210) is not touched by this. */
+  function inboxNameKey(n){
+    var w = String(n || "").trim().toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, "");
+    var h = 2166136261; for(var i = 0; i < w.length; i++){ h ^= w.charCodeAt(i); h = (h * 16777619) >>> 0; }
+    return w ? "n" + h.toString(16) : "";
+  }
+  function inboxForUs(txt){
+    if(!txt) return "";
+    try{
+      var ib = JSON.parse(txt), f = ib && ib["for"];
+      if(!f || !f.length) return "";
+      var ks = (state.people || []).map(function(p){ return inboxNameKey(p.name); });
+      if(ks.length < 2 || !ks[0] || !ks[1] || ks[0] === ks[1]) return "";
+      return ks.every(function(k){ return f.indexOf(k) >= 0; }) ? txt : "";
+    }catch(e){ return ""; }
+  }
   var STARTERS = {
     "list-todo":  ["Plan a date night", "Cook dinner together", "20-minute tidy, both of us", "Book that appointment"],
     "list-exp":   ["Watch the sunrise somewhere", "Take a class together", "Cook a dish from a place we want to visit"],
@@ -15986,7 +16007,7 @@ function buildLiquidLensLogo(root, config) {
       })
       .then(function(remote){
         remote = foldInbox(remote, inboxTxt);
-        remote = foldInbox(remote, repoInboxTxt);   // 270: what chats wrote to the repository
+        remote = foldInbox(remote, inboxForUs(repoInboxTxt));   // 270: what chats wrote to the repository; 287: only for the couple it names
         var merged = mergeStates(state, remote);
         var mergedJson = JSON.stringify(stripLocal(merged));
         var changedLocally = mergedJson !== JSON.stringify(stripLocal(state));
@@ -16655,7 +16676,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 286;
+  var BUILD_NUM = 287;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";

@@ -41,6 +41,7 @@ Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the
 - `createdAt` and `mtime` are numbers (milliseconds), not date strings. `p1` is Moody, `p2` is Rae.
 - The newer `mtime` wins, so once a phone completes, edits or deletes the task, the phone's version stands. Entries can be removed from the file once the phones have them.
 - Because the file is public, keep titles free of private detail.
+- Build 287 and later: the top-level `"for"` list names the one couple this inbox belongs to (a short fingerprint of each first name). Keep it exactly as it is when you edit the file. Without it, or on any other couple's phone, the app treats the file as empty.
 - A task is not "in WeDO" until a phone has synced. Say "in the inbox, arrives on next sync".
 
 ## Every chat task needs a link and a finish line (Moody, 10 Dec 2026)
