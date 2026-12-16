@@ -10634,10 +10634,10 @@ function buildLiquidLensLogo(root, config) {
     <button class="ghost" id="importBtn" style="width:100%;margin-top:6px;">Import (merges, never wipes)</button>
     <button class="ghost" id="backupBtn" style="width:100%;margin-top:6px;">Download backup file</button>
     <hr>
-    <p style="font-size:0.75rem;color:var(--muted);"><strong>Apple Health sync.</strong> Paste the link of your shared health Gist once (the setup guide explains how to create it and the iPhone Shortcuts that feed it). Steps, calories and sleep then show for both of you on the Health card.</p>
+    <p style="font-size:0.75rem;color:var(--muted);"><strong>Shared link.</strong> The link of the private file your two phones share. Auto-sync below uses it.</p>
     <input type="url" id="healthGistInput" placeholder="https://gist.github.com/you/abc123…">
     <div class="row2" style="margin-top:6px;">
-      <button class="ghost" id="healthGistSaveBtn">Save Health link</button>
+      <button class="ghost" id="healthGistSaveBtn">Save link</button>
       <button class="ghost" id="copySetupLinkBtn">Copy setup link</button>
     </div>
     <hr>
@@ -17478,6 +17478,9 @@ function buildLiquidLensLogo(root, config) {
   }
 
   function fetchHealth(cb){
+    /* BUILD 282: Health is off (Moody, 15 Dec: "the health barely works, let's remove it"). Nothing is
+       fetched and nothing is drawn. The stored numbers and all of this code stay, so it can come back. */
+    if(HEALTH_OFF_282()){ if(cb) cb(false); return; }
     if(typeof fetch !== "function"){ if(cb) cb(false); return; }
     var base = parseGistBase(state.healthGistUrl);
     // Count every job BEFORE starting any of them. A source that fails synchronously would
@@ -17565,7 +17568,9 @@ function buildLiquidLensLogo(root, config) {
         }, "Keep today\u2019s numbers");
     });
   }
+  function HEALTH_OFF_282(){ return true; }
   function renderHealth(){
+    if(HEALTH_OFF_282()){ var hc282 = document.getElementById("healthCard"); if(hc282) hc282.style.display = "none"; return; }
     wireSimpleCollapse("health", true);
     var body = document.getElementById("healthBody");
     if(!body) return;
@@ -18060,8 +18065,8 @@ function buildLiquidLensLogo(root, config) {
     save();
     renderHealth();
     renderBackupNag();
-    if(v){ toast("Health link saved ✅"); fetchHealth(); }
-    else { toast("Health link removed"); }
+    if(v){ toast("Link saved"); fetchHealth(); }
+    else { toast("Link removed"); }
   });
 
   // ---------- trips ----------
@@ -23446,7 +23451,7 @@ function buildLiquidLensLogo(root, config) {
       // today's Health numbers right under this person's photo (only if there are any)
       /* BUILD 214: Moody, "remove the old health data, it's pointless if it's dated".
          Yesterday's steps under today's photo are wrong, dimmed or not. Today's only. */
-      var hc = (state.healthCache || {})[p.id];
+      var hc = HEALTH_OFF_282() ? null : (state.healthCache || {})[p.id];
       if(hc && hc.date === today && (hc.steps != null || hc.sleepHours != null)){
         var hrow = document.createElement("div");
         hrow.className = "duo-health" + (hc.date === today ? "" : " stale-health");
@@ -27204,7 +27209,7 @@ function buildLiquidLensLogo(root, config) {
        pixels - the distance between two hearts - with the words confined to a tooltip
        nobody on a touchscreen can reach.
        =========================================================================== */
-    var h = (state.healthCache || {})[me];
+    var h = HEALTH_OFF_282() ? null : (state.healthCache || {})[me];
     if(h && h.date === todayISO() && h.steps > 0){
       out.push(["steps", Number(h.steps).toLocaleString()]);
     }
@@ -28041,6 +28046,7 @@ function buildLiquidLensLogo(root, config) {
   // Once the numbers are in state, normal auto-sync carries them to the other phone, so we
   // reuse a path that already works instead of maintaining a second one.
   function ingestHealthFromUrl(){
+    if(HEALTH_OFF_282()) return;
     var q = new URLSearchParams(location.search);
     if(!q.has("hsteps") && !q.has("hcal") && !q.has("hsleep")) return;
     // ?hp=p1|p2 lets the Shortcut name the person explicitly. That matters because
@@ -28799,10 +28805,7 @@ function buildLiquidLensLogo(root, config) {
       {key:"push", label:"Notifications", done: pushEnabledHere(), skippable:true,
        why:"Hear about it the moment the other one adds or finishes something.",
        build: suBuildPush},
-      {key:"health", label:"Steps, calories and sleep", done: !!((hc && (hc.steps != null || hc.calories != null || hc.sleepHours != null)) || (sm && sm.hours != null)),
-       optional:true, skippable:true,
-       why:"An iPhone Shortcut hands your Apple Health numbers to WeDO once a day. About ten minutes, once.",
-       build: suBuildHealth},
+      /* BUILD 282: the Health step is gone with Health */
       by.calendar
     ];
   }
@@ -33987,6 +33990,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(n) n.addEventListener("click", function(){ hpSet(false, "card"); try{ toast("Health hidden for you. Turn it back on in Settings."); }catch(e){} });
     };
     function hpSettings(){
+      if(HEALTH_OFF_282()){ var a282 = document.getElementById("healthLinkBtn"), r282 = document.getElementById("hxPrefRow"); if(a282) a282.style.display = "none"; if(r282) r282.style.display = "none"; return; }
       var anchor = document.getElementById("healthLinkBtn"); if(!anchor || !anchor.parentNode) return;
       var row = document.getElementById("hxPrefRow");
       if(!row){
@@ -34776,6 +34780,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 282, k: "he282", ico: "check", t: "Health is gone", s: "Steps, calories and sleep never worked well enough, so they are off: the card, the strip at the top and the setup step. Nothing else changes.", go: null},
+        {b: 282, k: "dh282", ico: "check", t: "Habits step aside", s: "When all of today’s December habits are ticked, the card folds to two lines. Tap it to open it again, or swipe it away till tomorrow.", go: null},
         {b: 282, k: "sw282", ico: "check", t: "Not today? Swipe it left", s: "In the Day view, swipe a task left and it is out of that day. Nothing is deleted and nothing counts as missed. A repeating one, like the gym, is back next time. Undo is right there, and Bring it back sits under the day.", go: null},
         {b: 281, k: "ag281", ico: "check", t: "Your day, as an agenda", s: "The Day view now shows only what is on your day. What you are on now is the big card with Done and +15 min. Free stretches are one row with a +, and tasks without a time sit underneath. Open a card to move it earlier or later. The hour grid is still there under Hours.", go: null},
         {b: 280, k: "dm280", ico: "heart", t: "DO ME checks in", s: "If you haven’t used DO ME for two days, WeDO sends one quiet reminder at 9 pm. It never says what you wrote, and using DO ME that day cancels it. Turn DO ME off in Settings to stop them.", go: null},
@@ -37528,7 +37534,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           '<div class="fr-stage"><div class="fr-glow"></div><div class="fr-lw" style="' + v + '">' + LOGO + '</div></div>' +
           '<div class="fr-slog"><b>Plan.</b> <b>Do.</b> <b>Grow.</b></div><div class="fr-tagl">Together, to get there.</div>' +
           '<p class="fr-sun"><span class="fr-sun-i"></span>Every Sunday: 5 minutes to lock in your week.</p>' +
-          (window.__w245 ? window.__w245.healthAsk() : "") +
+          "" + /* BUILD 282: no Health question, Health is off */
           '<div class="fr-foot"><button type="button" class="fr-btn">Go to Today<span class="arr">' + ARROW + '</span></button>' +
           '<p class="fr-note">' + (linked ? esc(o) + " sees all of it on their phone." : "Next: connect " + esc(o) + "’s phone in Settings.") + '</p></div>';
         fr.querySelector(".fr-btn").addEventListener("click", function(){ try{ sfx("epic"); }catch(e){} finishFR(); });
@@ -39886,6 +39892,96 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
 
 
 
+
+  /* =====================================================================
+     BUILD 282 - HEALTH OFF, AND DECEMBER HABITS STEP ASIDE WHEN THE DAY IS FULL
+     Moody, 15 Dec 4:11 pm, on two screenshots: "Does steps have to be on the top? And the health
+     barely works, let's remove it" and "for the 3 habits why is it still there even though all
+     three were already selected. And u can't swipe it either."
+     Health: the card, the STEPS / SLEPT strip, the numbers under the photos, the setup step, the
+     first-run question and the Settings links are not drawn (see HEALTH_OFF_282). Stored numbers stay.
+     Habits: once every habit for today is ticked the card folds to two lines (tap to open it
+     again), and a sideways swipe puts it away till tomorrow, with Undo.
+     ===================================================================== */
+  (function(){
+    var st = document.createElement("style"); st.id = "b282css";
+    st.textContent = [
+      "#healthCard,#healthLinkBtn,#healthLinkOtherBtn,#hxPrefRow,#healthDiag,.duo-health{display:none!important}",
+      "#dh2{touch-action:pan-y}",
+      "#dh2.dh2-away{display:none!important}",
+      "#dh2.dh2-full:not(.dh2-exp) .dh2-r{display:none!important}",
+      "#dh2.dh2-full .dh2-h{cursor:pointer;-webkit-tap-highlight-color:transparent}",
+      "#dh2.dh2-full .dh2-h b{white-space:nowrap}#dh2.dh2-full .dh2-h span{flex:none;white-space:nowrap;color:#8BE03A}",
+      "#dh2.dh2-full .dh2-h span::after{content:'';display:inline-block;width:7px;height:7px;margin-left:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-3px) rotate(45deg);transition:transform .22s ease}",
+      "#dh2.dh2-full.dh2-exp .dh2-h span::after{transform:translateY(1px) rotate(225deg)}",
+      "#dh2.dh2-full .dh2-h:focus-visible{outline:2px solid #8BE03A;outline-offset:4px;border-radius:8px}",
+      "@media (prefers-reduced-motion:reduce){#dh2.dh2-full .dh2-h span::after{transition:none}}"
+    ].join("\n");
+    document.head.appendChild(st);
+
+    var KEY = "us-dh2-away-v1", was = null, tmr = 0, mo = null;
+    function calm(){ try{ return matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(e){ return false; } }
+    function isAway(){ try{ return localStorage.getItem(KEY) === todayISO(); }catch(e){ return false; } }
+    function fold(r, on){
+      var h0 = r.offsetHeight; r.classList.toggle("dh2-full", on); if(!on) r.classList.remove("dh2-exp");
+      var h1 = r.offsetHeight;
+      if(h0 && h1 && h0 !== h1 && !calm() && r.animate){ try{ var a = r.animate([{height: h0 + "px"}, {height: h1 + "px"}], {duration: 340, easing: "cubic-bezier(.2,.9,.3,1)"}); r.style.overflow = "hidden"; a.onfinish = a.oncancel = function(){ r.style.overflow = ""; }; }catch(e){} }
+    }
+    function sync(){
+      var r = document.getElementById("dh2"); if(!r) return;
+      if(!mo && r.parentNode){ try{ mo = new MutationObserver(function(){ setTimeout(sync, 0); }); mo.observe(r, {childList: true}); }catch(e){} }
+      var bs = r.querySelectorAll(".dh2-b"), on = r.querySelectorAll(".dh2-b.on").length, full = bs.length > 0 && on === bs.length;
+      r.classList.toggle("dh2-away", full && isAway());
+      var h = r.querySelector(".dh2-h");
+      if(h){ if(full){ h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", r.classList.contains("dh2-exp") ? "true" : "false"); h.setAttribute("aria-label", "December habits, all done for today. Show or hide the ticks."); } else { h.removeAttribute("role"); h.removeAttribute("tabindex"); h.removeAttribute("aria-expanded"); h.removeAttribute("aria-label"); } }
+      if(!full){ clearTimeout(tmr); tmr = 0; if(r.classList.contains("dh2-full")) fold(r, false); was = false; return; }
+      if(r.classList.contains("dh2-full")){ was = true; return; }
+      if(was === false){ if(!tmr) tmr = setTimeout(function(){ tmr = 0; was = true; var q = document.getElementById("dh2"); if(q && q.querySelectorAll(".dh2-b").length === q.querySelectorAll(".dh2-b.on").length) fold(q, true); sync(); }, 2600); return; }  /* the last tick just landed: let the win play first */
+      was = true; r.classList.add("dh2-full");
+    }
+    function toggle(){ var r = document.getElementById("dh2"); if(!r || !r.classList.contains("dh2-full")) return; var h0 = r.offsetHeight; r.classList.toggle("dh2-exp"); var h1 = r.offsetHeight;
+      if(!calm() && r.animate && h0 !== h1){ try{ var a = r.animate([{height: h0 + "px"}, {height: h1 + "px"}], {duration: 300, easing: "cubic-bezier(.2,.9,.3,1)"}); r.style.overflow = "hidden"; a.onfinish = a.oncancel = function(){ r.style.overflow = ""; }; }catch(e){} }
+      sync(); try{ track("dd_fold", {open: r.classList.contains("dh2-exp")}); }catch(e){} }
+    var swiped = 0;
+    document.addEventListener("click", function(ev){ var x = ev.target; if(!(x && x.closest)) return; var h = x.closest("#dh2.dh2-full .dh2-h"); if(!h) return; if(Date.now() - swiped < 400) return; toggle(); });
+    document.addEventListener("keydown", function(ev){ if(ev.key !== "Enter" && ev.key !== " ") return; var x = ev.target; if(x && x.closest && x.matches && x.matches("#dh2.dh2-full .dh2-h")){ ev.preventDefault(); toggle(); } });
+    function putAway(r){
+      try{ localStorage.setItem(KEY, todayISO()); }catch(e){}
+      r.classList.add("dh2-away"); r.style.transform = ""; r.style.opacity = ""; r.style.transition = "";
+      try{ track("dd_put_away", {}); }catch(e){}
+      try{ showUndoToast("December habits put away till tomorrow", function(){ try{ localStorage.removeItem(KEY); }catch(e){} sync(); }); }catch(e){}
+    }
+    var g = null;
+    document.addEventListener("pointerdown", function(ev){
+      if(g || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      var x = ev.target, r = x && x.closest && x.closest("#dh2.dh2-full"); if(!r) return;
+      g = {r: r, x0: ev.clientX, y0: ev.clientY, pid: ev.pointerId, on: false, dx: 0, t0: Date.now()};
+    });
+    window.addEventListener("pointermove", function(ev){
+      if(!g || ev.pointerId !== g.pid) return;
+      var dx = ev.clientX - g.x0, dy = ev.clientY - g.y0;
+      if(!g.on){ if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ g = null; return; } if(!(Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3)) return; g.on = true; g.r.style.transition = "none"; try{ g.r.setPointerCapture(g.pid); }catch(e){} }
+      ev.preventDefault(); g.dx = dx;
+      g.r.style.transform = "translate3d(" + dx.toFixed(1) + "px,0,0) rotate(" + (dx / 60).toFixed(2) + "deg)"; g.r.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 420));
+    }, {passive: false});
+    function end(ev, cancel){
+      if(!g || (ev && ev.pointerId !== g.pid)) return; var d = g; g = null; if(!d.on) return;
+      swiped = Date.now();
+      var go = !cancel && (Math.abs(d.dx) > 90 || (Date.now() - d.t0 < 260 && Math.abs(d.dx) > 40));
+      if(calm()){ d.r.style.transform = ""; d.r.style.opacity = ""; d.r.style.transition = ""; if(go) putAway(d.r); return; }
+      if(!go){ d.r.style.transition = "transform .34s cubic-bezier(.2,.9,.3,1),opacity .3s ease"; d.r.style.transform = ""; d.r.style.opacity = ""; setTimeout(function(){ d.r.style.transition = ""; }, 350); return; }
+      d.r.style.transition = "transform .28s cubic-bezier(.4,0,1,1),opacity .26s ease"; d.r.style.transform = "translate3d(" + (d.dx > 0 ? 460 : -460) + "px,0,0) rotate(" + (d.dx > 0 ? 8 : -8) + "deg)"; d.r.style.opacity = "0";
+      setTimeout(function(){ putAway(d.r); }, 280);
+    }
+    window.addEventListener("pointerup", function(ev){ end(ev, false); });
+    window.addEventListener("pointercancel", function(ev){ end(ev, true); });
+    var ra282 = renderAll;
+    renderAll = function(){ var r = ra282.apply(this, arguments); try{ setTimeout(sync, 0); setTimeout(sync, 400); }catch(e){} return r; };
+    setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible") sync(); }, 1500);
+    document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") setTimeout(sync, 50); });
+    try{ renderHealth(); }catch(e){}
+  })();
+
   /* =====================================================================
      BUILD 277 - THE SONG, ONE CARD
      Moody, 14 Dec 22:00 PT, on a screenshot of the song section: "Do we need all this for music?"
@@ -40274,7 +40370,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       ["look",   "Look and sound",       "Theme, type, completion sound",          "sun"],
       ["pair",   "Connect two phones",   "Shared file, token, sync now",           "users"],
       ["notif",  "Notifications",        "Keys, this phone, test pushes",          "phone"],
-      ["health", "Health and calendar",  "Health links, due dates in Calendar",    "pulse"],
+      ["health", "Calendar",             "Due dates in your Calendar",             "pulse"],
       ["data",   "Backup and storage",   "Copy, import, backup file, photos",      "save"],
       ["us",     "The two of you",       "Living together, whose phone this is",   "heart"],
       ["priv",   "Privacy and PIN",      "What’s counted, lock this phone",   "lock"],
@@ -40310,7 +40406,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       [].forEach.call(panel.querySelectorAll(".set-g[open]"), function(o){ if(o !== t) o.open = false; });
     }, true);
     // the guided versions live on Today; point at them from here
-    [["pair","sync","Open the guided setup"],["notif","push","Open the guided setup"],["health","health","Open the guided Health setup"]].forEach(function(x){
+    [["pair","sync","Open the guided setup"],["notif","push","Open the guided setup"]].forEach(function(x){
       var b = document.createElement("button"); b.type = "button"; b.className = "hx-link set-guide"; b.textContent = x[2];
       b.addEventListener("click", function(){ if(window.__wedoOpenSetup) window.__wedoOpenSetup(x[1]); });
       bodies[x[0]].insertBefore(b, bodies[x[0]].firstChild);
