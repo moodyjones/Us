@@ -16655,7 +16655,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 285;
+  var BUILD_NUM = 286;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34795,6 +34795,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 286, k: "hs286", ico: "spark", t: "Your daily reading is back", s: "Your sign\u2019s reading for today sits under the score, with your partner\u2019s one tap away. Switch it off any time in Settings.", go: null},
         {b: 285, k: "ob285", ico: "check", t: "A new welcome for new couples", s: "Anyone you invite now starts with five steps that draw the logo: who you are, the invite, plan, DO, grow. Nothing changes for the two of you.", go: null},
         {b: 284, k: "t3284", ico: "check", t: "A new Today", s: "The day’s photo runs edge to edge, your list for today comes first as glass tiles, and the score sits beside your day run. Your three is gone: your own list does that job now.", go: null},
         {b: 283, k: "td283", ico: "check", t: "Your list is back on Today", s: "Your tasks for today, the Together switch and the running-late row are back under the photos, and Us, Mine and Work filter them again. Using a reward works again too.", go: null},
@@ -37915,6 +37916,68 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     setInterval(function(){ if(o5g(O5K) === "done" && document.visibilityState === "visible"){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} } }, 1500);
     try{ var _ra5 = renderAll; renderAll = function(){ var r = _ra5.apply(this, arguments); if(o5g(O5K) === "done"){ setTimeout(function(){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} }, 0); } return r; }; }catch(e){}
     window.__o5 = {open: o5Open, close: o5Close};
+
+    /* =====================================================================
+       BUILD 286 - THE DAILY READING IS BACK (Moody, 16 Dec: "why would we ask for date of birth
+       and then not have horoscopes?"). Nothing had called fetchHoroscopes() for a while and the
+       box it drew into was gone, so a birthday bought nothing. Now: one card on Today, under the
+       score, with your sign's reading for the day and your partner's one tap away. It can be
+       switched off in Settings (per phone), and if it goes unread for a week it asks once
+       whether to hide itself.
+       ===================================================================== */
+    var HS_ON = "us-horo-v1", HS_USE = "us-horo-use-v1", hsWho = "", hsOpen = false;
+    function hsOn(){ return o5g(HS_ON) !== "0"; }
+    function hsUse(){ var u = {}; try{ u = JSON.parse(o5g(HS_USE) || "{}") || {}; }catch(e){} if(!u.days) u.days = []; return u; }
+    function hsPut(u){ o5p(HS_USE, JSON.stringify(u)); }
+    function hsSign(p){ return (state.signs || {})[p] || ""; }
+    function hsText(p){ var s = hsSign(p); if(!s) return ""; try{ var h = horoscopeFor(s); return h && h.text ? String(h.text) : ""; }catch(e){ return ""; } }
+    function hsTap(){ var u = hsUse(); u.tap = todayISO(); u.asked = ""; hsPut(u); }
+    function hsCard(){
+      var g = $("gd1"), el = $("hs6"), m = me(), o = otherPerson(m);
+      if(!g || o5 || !hsOn() || !hsSign(m)){ if(el) el.remove(); return; }
+      var mine = hsText(m), theirs = hsText(o);
+      if(!mine){ if(el) el.remove(); try{ fetchHoroscopes(); }catch(e){} return; }
+      if(hsWho !== o || !theirs) hsWho = m;
+      var txt = hsWho === m ? mine : theirs, sign = hsSign(hsWho), u = hsUse(), t = todayISO();
+      if(u.days.indexOf(t) < 0){ u.days.push(t); u.days = u.days.slice(-14); hsPut(u); try{ track("horoscope_seen"); }catch(e){} }
+      var unread = u.days.filter(function(d){ return !u.tap || d > u.tap; }).length;
+      var ask = unread >= 7 && u.asked !== "kept-" + (u.tap || "") && !hsOpen;
+      var long = txt.length > 190;
+      var sig = [t, hsWho, hsOpen, ask, txt.length, !!theirs].join("|");
+      if(el && el.getAttribute("data-sig") === sig){ if(el.parentNode !== g) g.insertBefore(el, $("o5Later") || $("dh2")); return; }
+      if(el) el.remove();
+      el = mk("div", "hs6 t3g"); el.id = "hs6"; el.setAttribute("data-sig", sig);
+      el.innerHTML = '<div class="hs6-h"><span class="hs6-ey">' + esc(sign) + ' today</span>' +
+        (theirs ? '<div class="hs6-seg" role="group" aria-label="Whose reading"><button type="button" data-who="' + m + '" aria-pressed="' + (hsWho === m) + '">You</button><button type="button" data-who="' + o + '" aria-pressed="' + (hsWho === o) + '">' + esc(nm(o)) + '</button></div>' : "") + '</div>' +
+        '<p class="hs6-t' + (long && !hsOpen ? " clamp" : "") + '">' + esc(txt) + '</p>' +
+        (long ? '<button type="button" class="hs6-more" aria-expanded="' + hsOpen + '">' + (hsOpen ? "Show less" : "Read more") + '</button>' : "") +
+        (ask ? '<div class="hs6-ask"><span>Not reading these?</span><button type="button" data-ask="hide">Hide it</button><button type="button" data-ask="keep">Keep it</button></div>' : "");
+      g.insertBefore(el, $("o5Later") || $("dh2"));
+      el.addEventListener("click", function(ev){
+        var b = ev.target.closest ? ev.target.closest("button") : null; if(!b) return;
+        var who = b.getAttribute("data-who"), a = b.getAttribute("data-ask");
+        if(who){ hsWho = who; hsOpen = false; hsTap(); try{ track("horoscope_open", {whose: who === me() ? "mine" : "partner"}); }catch(e){} hsCard(); }
+        else if(b.classList.contains("hs6-more")){ hsOpen = !hsOpen; hsTap(); if(hsOpen) try{ track("horoscope_open", {whose: hsWho === me() ? "mine" : "partner"}); }catch(e){} hsCard(); }
+        else if(a === "hide"){ o5p(HS_ON, "0"); try{ track("horoscope_hide", {how: "asked"}); }catch(e){} hsCard(); hsSet(); toast("Hidden. Turn it back on in Settings."); }
+        else if(a === "keep"){ var u2 = hsUse(); u2.asked = "kept-" + (u2.tap || ""); u2.days = []; hsPut(u2); hsCard(); }
+      });
+    }
+    /* Settings: one switch, on this phone only */
+    function hsSet(){
+      var anchor = $("liveTogetherPick"); if(!anchor) return;
+      var box = $("hsPick");
+      if(!box){
+        var hr = document.createElement("hr"), p = mk("p", null, "<strong>Daily horoscope.</strong> Your sign\u2019s reading for the day, on Today under the score. It comes from your birthday. This switch is for this phone only.");
+        p.style.cssText = "font-size:0.75rem;color:var(--muted);";
+        box = mk("div", "ob-pick", '<button type="button" data-hs="1">Show it</button><button type="button" data-hs="0">Hide it</button>'); box.id = "hsPick"; box.style.marginTop = "0";
+        anchor.parentNode.insertBefore(box, anchor.nextSibling); anchor.parentNode.insertBefore(p, box); anchor.parentNode.insertBefore(hr, p);
+        box.addEventListener("click", function(ev){ var b = ev.target.closest ? ev.target.closest("button[data-hs]") : null; if(!b) return; var on = b.getAttribute("data-hs") === "1"; o5p(HS_ON, on ? "" : "0"); if(on){ var u = hsUse(); u.days = []; u.asked = ""; hsPut(u); } try{ track(on ? "horoscope_show" : "horoscope_hide", {how: "settings"}); }catch(e){} hsSet(); hsCard(); });
+      }
+      [].forEach.call(box.querySelectorAll("button"), function(b){ var on = (b.getAttribute("data-hs") === "1") === hsOn(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+    }
+    try{ var _ra6 = renderAll; renderAll = function(){ var r = _ra6.apply(this, arguments); setTimeout(function(){ try{ hsCard(); }catch(e){} }, 0); return r; }; }catch(e){}
+    setTimeout(function(){ try{ hsSet(); if(hsOn()) fetchHoroscopes(); hsCard(); }catch(e){} }, 2500);
+    setInterval(function(){ if(document.visibilityState !== "visible") return; var a = document.activeElement, el = $("hs6"); if(el && a && el.contains(a)) return; try{ hsCard(); }catch(e){} }, 1600);
 
     function checkFR(){
       if(!frActive()){ if(fr){ fr.remove(); fr = null; } if(pill){ pill.remove(); pill = null; } return; }
@@ -42188,6 +42251,21 @@ html[data-w2] #w2Dock .w2-bar.lensing button.lens-over{ color:#7B4FD6 !important
 html[data-w2]:not([data-mode="light"]) #w2Dock .w2-bar.lensing button.lens-over{ color:#B89AF7 !important; }
 @media (prefers-reduced-motion:reduce){ html:root[data-w2][data-w2][data-w2] #w2Dock .w2-bar.press .w2-ind, html:root[data-w2][data-w2][data-w2] #w2Dock .w2-bar.tap .w2-ind{ scale:1; } }
 /* first run */
+/* BUILD 286 - the daily reading */
+#hs6{ grid-column:1/-1; padding:16px 16px 14px; color:#FFF3DC; border-radius:30px; background:linear-gradient(126deg,rgba(169,139,242,.2),rgba(80,50,120,.2) 34%,rgba(40,24,14,.5) 72%),rgba(34,22,14,.6); border:1px solid rgba(214,196,255,.22); box-shadow:0 1px 0 rgba(240,232,255,.2) inset,0 26px 44px -26px rgba(12,6,2,.9); }
+#hs6 .hs6-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:36px; }
+#hs6 .hs6-ey{ font:700 .75rem/1 var(--ui,'WeUI'); letter-spacing:.14em; text-transform:uppercase; color:#D9CCFF; }
+#hs6 .hs6-seg{ display:flex; gap:4px; padding:3px; border-radius:18px; background:rgba(20,12,7,.5); border:1px solid rgba(255,226,180,.14); }
+#hs6 .hs6-seg button{ position:relative; min-height:30px; padding:0 12px; border-radius:15px; border:0; background:none; font:700 .78125rem/1 var(--ui,'WeUI'); color:rgba(255,243,220,.8); max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#hs6 .hs6-seg button::before{ content:''; position:absolute; inset:-8px 0; }
+#hs6 .hs6-seg button[aria-pressed="true"]{ background:#FFF3DC; color:#1B120C; }
+#hs6 .hs6-t{ margin:10px 0 0; font:500 1rem/1.45 var(--ui,'WeUI'); color:rgba(255,243,220,.94); }
+#hs6 .hs6-t.clamp{ display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+#hs6 .hs6-more{ margin:2px 0 0 -4px; min-height:44px; padding:0 4px; border:0; background:none; font:700 .875rem/1 var(--ui,'WeUI'); color:#D9CCFF; text-decoration:underline; text-underline-offset:3px; }
+#hs6 .hs6-ask{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:10px; padding-top:12px; border-top:1px solid rgba(255,226,180,.12); font:600 .875rem/1.2 var(--ui,'WeUI'); color:rgba(255,243,220,.86); }
+#hs6 .hs6-ask span{ margin-right:auto; }
+#hs6 .hs6-ask button{ min-height:44px; padding:0 16px; border-radius:22px; font:700 .875rem/1 var(--ui,'WeUI'); border:1px solid rgba(255,236,200,.22); background:rgba(255,243,220,.08); color:#FFF3DC; }
+#hs6 button:focus-visible{ outline:2px solid #FFE7A8; outline-offset:2px; }
 /* BUILD 285 - THE WELCOME */
 html.o5-on{ --z-toast:9900; --z-burst:9905; --z-cel:9910; }
 html.o5-on .modal-bg.show, html.o5-on .toast{ z-index:9890; }
