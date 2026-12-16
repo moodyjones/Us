@@ -34782,7 +34782,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       return [
         {b: 282, k: "he282", ico: "check", t: "Health is gone", s: "Steps, calories and sleep never worked well enough, so they are off: the card, the strip at the top and the setup step. Nothing else changes.", go: null},
         {b: 282, k: "dh282", ico: "check", t: "Habits step aside", s: "When all of today’s December habits are ticked, the card folds to two lines. Tap it to open it again, or swipe it away till tomorrow.", go: null},
-        {b: 282, k: "sw282", ico: "check", t: "Not today? Swipe it left", s: "In the Day view, swipe a task left and it is out of that day. Nothing is deleted and nothing counts as missed. A repeating one, like the gym, is back next time. Undo is right there, and Bring it back sits under the day.", go: null},
+        {b: 282, k: "sw282", ico: "check", t: "Swipe left, or hold and drag", s: "In the Day view, hold a task and drop it on a free stretch to plan or move it. Swipe a task left and it is out of that day. Nothing is deleted and nothing counts as missed. A repeating one, like the gym, is back next time. Undo is right there, and Bring it back sits under the day.", go: null},
         {b: 281, k: "ag281", ico: "check", t: "Your day, as an agenda", s: "The Day view now shows only what is on your day. What you are on now is the big card with Done and +15 min. Free stretches are one row with a +, and tasks without a time sit underneath. Open a card to move it earlier or later. The hour grid is still there under Hours.", go: null},
         {b: 280, k: "dm280", ico: "heart", t: "DO ME checks in", s: "If you haven’t used DO ME for two days, WeDO sends one quiet reminder at 9 pm. It never says what you wrote, and using DO ME that day cancels it. Turn DO ME off in Settings to stop them.", go: null},
         {b: 279, k: "ce279", ico: "spark", t: "New ways to win", s: "Three more celebrations take turns with the ones you know: a ripple for easy, a rising light for medium, and the slam for hard ones and the ones you do together. They use your words: the task as you typed it, and a line you wrote yourself.", go: null},
@@ -38891,7 +38891,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     if(!host) return;
     var sel = todayISO(), armed = null, openId = null, note = "", calState = "", gisWanted = false, tokenClient = null, fetching = {};
     var compose = null; /* 277: {s, len, v} a new task being typed onto an hour */
-    var drag = null, hold = null, ghost = null, floatEl = null, raf = 0, lastY = 0, justDragged = 0, animating = false, swipe = null, lastRing = null, lastSegs = {}, fresh = null;
+    var drag = null, hold = null, ghost = null, floatEl = null, raf = 0, lastY = 0, justDragged = 0, animating = false, swipe = null, agd = null, lastRing = null, lastSegs = {}, fresh = null;
     var CATS = {
       move: {n: "Move", c: "#FF8466", k: /gym|train|run|pilates|yoga|walk|workout|stretch|swim|ride/i, i: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" fill="none" stroke="#2A0F08" stroke-width="2.2" stroke-linecap="round"/>'},
       work: {n: "Work", c: "#A98BF2", k: /deck|review|email|send|brief|meeting|report|invoice|draft|launch|audit|plan/i, i: '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16" fill="none" stroke="#1B0F33" stroke-width="2" stroke-linejoin="round"/>'},
@@ -39122,7 +39122,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function dur(m){ var h = Math.floor(m / 60), r = m % 60; return ((h ? h + " h " : "") + (r ? r + " min" : "")).trim() || "0 min"; }
     function onTimeToday(b){ return b.done && b.t.doneOnTime === 1; }
     function draw(force){
-      if(!dayOn() || drag || animating || swipe) return;
+      if(!dayOn() || drag || animating || swipe || agd) return;
       /* 277: never redraw under the keyboard; a typed title is carried across redraws */
       var ci = root.querySelector(".dp-new input");
       if(compose && ci){ compose.v = ci.value; if(!force && document.activeElement === ci) return; }
@@ -39597,6 +39597,11 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         /* BUILD 282: swipe left = not today */
         "#dpRoot.ag .dp-blk.ag-c,#dpRoot.ag .ag-un [data-chip]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
         "#dpRoot.ag .ag-un{position:relative}",
+        "#dpRoot.ag .ag-lift{opacity:.32;transform:scale(.98);transition:opacity .15s ease,transform .15s ease}",
+        "#dpRoot.ag.ag-dragging .ag-free[data-free]{border-color:rgba(255,231,168,.6);background:rgba(255,231,168,.06);transition:background .15s ease,border-color .15s ease,transform .18s cubic-bezier(.2,.9,.3,1)}",
+        "#dpRoot.ag.ag-dragging .ag-free.ag-over{border-style:solid;border-color:#FFE7A8;background:rgba(255,231,168,.2);transform:scale(1.02)}",
+        ".dp-float.ag-float{transition:background .12s ease,color .12s ease}.dp-float.ag-float span{overflow:hidden;text-overflow:ellipsis}.dp-float.ag-float.ok{background:linear-gradient(#FFE7A8,#E8A23A);color:#22170F;border-color:transparent}",
+        "@media (prefers-reduced-motion:reduce){#dpRoot.ag .ag-lift,#dpRoot.ag.ag-dragging .ag-free[data-free]{transition:none}#dpRoot.ag.ag-dragging .ag-free.ag-over{transform:none}}",
         "#dpRoot.ag .sw-on{position:relative;z-index:1;will-change:transform}",
         "#dpRoot.ag .ag-nt{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;padding-right:14px;font:800 12.5px/1 'WeUI',sans-serif;color:rgba(255,243,209,.82);background:rgba(255,243,209,.06);border:1.5px dashed rgba(255,243,209,.22);opacity:0;pointer-events:none;transition:background .16s ease,color .16s ease,border-color .16s ease}",
         "#dpRoot.ag .ag-nt.go{color:#22170F;background:linear-gradient(#FFE7A8,#E8A23A);border-color:transparent}",
@@ -39694,14 +39699,53 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var w = swTarget(x); if(!w) return;
       w.x0 = ev.clientX; w.y0 = ev.clientY; w.pid = ev.pointerId; w.on = false; w.x = 0; w.past = false; w.t0 = Date.now();
       swipe0 = w;
+      /* held still: pick it up instead (hold-and-drag, back in the agenda) */
+      clearTimeout(agHold); agHold = setTimeout(function(){ agHold = 0; if(swipe0 === w && !swipe && !agd){ swipe0 = null; agBegin(w); } }, ev.pointerType === "mouse" ? 170 : 300);
     });
-    var swipe0 = null, SW_GO = 84;
+    var swipe0 = null, SW_GO = 84, agHold = 0, agRaf = 0, agY = 0;
+    /* ---- hold and drag in the agenda: pick up a waiting task or a card, drop it on a free stretch ---- */
+    function agBegin(w){
+      var t = taskOf(w.id); if(!t) return;
+      openId = null; armed = null;
+      var c = catOf(t), f = document.createElement("div"); f.className = "dp-float ag-float"; f.style.setProperty("--c", CATS[c].c); f.innerHTML = "<i>" + ico(c) + "</i><span></span>"; document.body.appendChild(f);
+      agd = {w: w, t: t, f: f, over: null, pid: w.pid, len: w.kind === "wait" ? 60 : ((find(w.id) || {}).len || 60)};
+      w.el.classList.add("ag-lift"); root.classList.add("ag-dragging");
+      try{ w.el.setPointerCapture(w.pid); }catch(e){}
+      try{ if(typeof haptic === "function") haptic(); }catch(e){}
+      say(root.querySelector(".ag-free[data-free]") ? "Drop <b>" + esc(t.title) + "</b> on a free stretch." : "No free stretch left on this day.");
+      agMove({clientX: w.x0, clientY: w.y0});
+      cancelAnimationFrame(agRaf);
+      (function step(){ if(!agd) return; var vh = window.innerHeight; if(agY < 150) window.scrollBy(0, -7); else if(agY > vh - 130) window.scrollBy(0, 7); agRaf = requestAnimationFrame(step); })();
+    }
+    function agMove(pt){
+      if(!agd) return; agY = pt.clientY;
+      agd.f.style.left = pt.clientX + "px"; agd.f.style.top = (pt.clientY - 38) + "px";
+      var hit = null; try{ var e = document.elementFromPoint(pt.clientX, pt.clientY); hit = e && e.closest ? e.closest("#dpRoot .ag-free[data-free]") : null; }catch(e2){}
+      if(hit !== agd.over){ if(agd.over) agd.over.classList.remove("ag-over"); agd.over = hit; if(hit){ hit.classList.add("ag-over"); try{ if(typeof haptic === "function") haptic(); }catch(e3){} } }
+      agd.f.querySelector("span").textContent = hit ? agd.t.title + " · " + lab(+hit.getAttribute("data-free")) : agd.t.title;
+      agd.f.classList.toggle("ok", !!hit);
+    }
+    function agEnd(cancel){
+      clearTimeout(agHold); agHold = 0; if(!agd) return;
+      var d = agd; agd = null; cancelAnimationFrame(agRaf); justDragged = Date.now();
+      d.f.remove(); d.w.el.classList.remove("ag-lift"); root.classList.remove("ag-dragging"); if(d.over) d.over.classList.remove("ag-over");
+      if(cancel){ note = ""; draw(true); return; }
+      if(!d.over){ note = "Drop it on a free stretch. <b>" + esc(d.t.title) + "</b> went back."; draw(true); return; }
+      var s = +d.over.getAttribute("data-free"), room = +d.over.getAttribute("data-len"), len = Math.max(30, Math.min(d.len, Math.floor(room / 15) * 15));
+      place(d.t, s, len, sel); fresh = {}; fresh[d.t.id] = 1;
+      note = "<b>" + esc(d.t.title) + "</b> " + (d.w.kind === "wait" ? "is set for " : "moved to ") + lab(s) + (isRep(d.t) ? (d.w.kind === "wait" ? (d.t.repeat === "daily" ? ", every day." : ", every week.") : ", from now on.") : ".") + (len < d.len ? " It runs " + dur(len) + " to fit." : "");
+      try{ if(typeof track === "function") track("day_place", {fixed: isRep(d.t), how: d.w.kind === "wait" ? "ag_drag" : "ag_move"}); }catch(e){}
+      draw(true);
+    }
+    document.addEventListener("touchmove", function(ev){ if(agd) ev.preventDefault(); }, {passive: false});
     window.addEventListener("pointermove", function(ev){
+      if(agd){ if(ev.pointerId === agd.pid){ ev.preventDefault(); agMove(ev); } return; }
       var w = swipe || swipe0; if(!w || ev.pointerId !== w.pid) return;
       var dx = ev.clientX - w.x0, dy = ev.clientY - w.y0;
       if(!w.on){
-        if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ swipe0 = null; return; }
+        if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ swipe0 = null; clearTimeout(agHold); agHold = 0; return; }
         if(!(Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3)) return;
+        clearTimeout(agHold); agHold = 0;
         w.on = true; swipe = w; swipe0 = null; w.lb = swLabel(w); w.el.classList.add("sw-on"); w.el.style.transition = "none";
         try{ w.el.setPointerCapture(w.pid); }catch(e){}
       }
@@ -39712,6 +39756,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(past !== w.past){ w.past = past; w.lb.classList.toggle("go", past); if(past){ try{ if(typeof haptic === "function") haptic(); }catch(e){} } }
     }, {passive: false});
     function swEnd(ev, cancel){
+      if(agd){ if(!ev || ev.pointerId === agd.pid) agEnd(cancel); return; }
+      clearTimeout(agHold); agHold = 0;
       if(swipe0 && (!ev || ev.pointerId === swipe0.pid)) swipe0 = null;
       var w = swipe; if(!w || (ev && ev.pointerId !== w.pid)) return;
       justDragged = Date.now();
