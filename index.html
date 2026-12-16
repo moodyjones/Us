@@ -16655,7 +16655,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 284;
+  var BUILD_NUM = 285;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34795,6 +34795,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 285, k: "ob285", ico: "check", t: "A new welcome for new couples", s: "Anyone you invite now starts with five steps that draw the logo: who you are, the invite, plan, DO, grow. Nothing changes for the two of you.", go: null},
         {b: 284, k: "t3284", ico: "check", t: "A new Today", s: "The day’s photo runs edge to edge, your list for today comes first as glass tiles, and the score sits beside your day run. Your three is gone: your own list does that job now.", go: null},
         {b: 283, k: "td283", ico: "check", t: "Your list is back on Today", s: "Your tasks for today, the Together switch and the running-late row are back under the photos, and Us, Mine and Work filter them again. Using a reward works again too.", go: null},
         {b: 282, k: "ln282", ico: "check", t: "Tidier lists", s: "In Tasks, when one of you has nothing open, your side gets the room so titles stop wrapping. In the Day view, times and details stay on one line.", go: null},
@@ -37542,10 +37543,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
                  ["PLAN", "Hand one to {o}", "Add one for {o}, or slide one across the line. Draws theirs."],
                  ["DO", "Check one off", "Tap the circle on any task. The tick that joins them."],
                  ["GROW", "Post your first photo", "One a day. That’s how the two of you grow."]];
-    var HEAD = [["Let’s build it together.", "Four small steps, and each one draws a piece of the logo."],
+    var HEAD = [["Let’s plan together.", "Four small steps, and each one draws a piece of the logo."],
                 ["Now hand one over.", "Your heart is in. Give {o} something and theirs draws in."],
-                ["Check one off.", "This is the whole app: two hearts, one tick."],
-                ["Last one.", "A photo a day. Your days start adding up."]];
+                ["Let’s DO together.", "This is the whole app: two hearts, one tick."],
+                ["Let’s grow together.", "A photo a day. Your days start adding up."]];
     function sub(t){ return String(t).replace(/\{o\}/g, esc(nm(otherPerson(me())))); }
     function logoVars(d){ return "--a:" + (d >= 1 ? 0 : 1) + ";--b:" + (d >= 2 ? 0 : 1) + ";--c:" + (d >= 3 ? 0 : 1) + ";--ink:" + (d >= 4 ? 1 : .2); }
     function renderFR(d, animateFrom){
@@ -37619,6 +37620,302 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       else if(d === 2){ minimize("Tap the circle on any task"); try{ var tb = document.querySelector('.tabs button[data-tab="tasks"]'); if(tb) tb.click(); window.scrollTo({top: 0, behavior: "smooth"}); }catch(e){} }
       else if(d === 3){ minimize("Post your first photo"); try{ pickDailyPhoto(me()); }catch(e){} }
     }
+    /* =====================================================================
+       BUILD 285 - THE WELCOME, REBUILT (Moody, 16 Dec: "i like the combo of 1 and 2",
+       then "lets DO together / lets plan together, thats when you put in your first task /
+       let's grow together, thats when you post the photo", then "yes go build").
+       One full-screen flow replaces the five form cards and the four-step checklist for a
+       NEW couple. Five steps, each drawing a piece of the logo:
+         1 WE    who are you two          your heart
+         2 WE    bring them in (invite)   theirs, half drawn until they open the link
+         3 PLAN  let's plan together      the first task
+         4 DO    let's DO together        tick it: the tick
+         5 GROW  let's grow together      today's photo: the letters fill
+       Out of the welcome, asked later as one small card on Today: birthday, three things
+       to do together, a place to go. The phone that JOINS still says which one it is on
+       the old card, then comes in here at step 3. Existing couples never see any of it.
+       ===================================================================== */
+    var O5K = "us-o5-v1", O5T = "us-o5-task", O5M = "us-o5-mode", O5L = "us-o5-later", o5 = null, o5s = 0, o5Timer = null, o5Busy = false, o5Note = "";
+    function o5g(k){ try{ return localStorage.getItem(k) || ""; }catch(e){ return ""; } }
+    function o5p(k, v){ try{ if(v === "" || v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); }catch(e){} }
+    function o5Calm(){ try{ return matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(e){ return false; } }
+    function o5Linked(){ try{ return autoSyncOn(); }catch(e){ return false; } }
+    function o5Room(){ try{ return !!(roomMode && roomMode()); }catch(e){ return false; } }
+    function o5Sent(){ return !!state.paired || o5g("us-w2-fr-invited") === "1"; }
+    function o5Together(){ return o5g(O5M) === "join" || (o5Linked() && (!o5Room() || !!state.paired)); }
+    function o5Task(){ var id = o5g(O5T); if(!id) return null; return (state.tasks || []).filter(function(t){ return t.id === id; })[0] || null; }
+    function o5Photo(p){ var d = (state.dailyPhotos || {})[p]; return d && d.date === todayISO() && d.photo ? d.photo : ""; }
+    function o5Vars(){
+      var t = o5Task(), a = o5s >= 2 || o5g(O5M) === "join" ? 0 : 1;
+      var b = o5Together() || o5s >= 6 ? 0 : (o5Sent() ? .5 : 1);
+      var c = t && t.status !== "open" ? 0 : 1;
+      var ink = o5s >= 6 || (o5s === 5 && o5Photo(me())) ? 1 : .2;
+      return "--a:" + a + ";--b:" + b + ";--c:" + c + ";--ink:" + ink;
+    }
+    function o5Pill(){
+      var o = esc(nm(otherPerson(me())));
+      if(o5Together()) return state.paired ? '<span class="o5-pill g"><b></b>' + o + ' is in</span>' : "";
+      if(o5Sent()) return '<span class="o5-pill"><b></b>Invite sent \u00b7 waiting for ' + o + '</span>';
+      return '<button type="button" class="o5-pill q" data-go="2"><b></b>' + o + ' isn\u2019t here yet \u00b7 Invite</button>';
+    }
+    var O5ARR = '<i aria-hidden="true">\u2192</i>';
+    var O5CAM = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.6"/></svg>';
+    var O5SHARE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg>';
+    var O5TICK = '<svg viewBox="62 46 96 88" aria-hidden="true"><path fill="#8BE03A" d="M 72.5 89.9 C 76.2 84.5 83.3 85.4 87.0 90.8 L 97.8 105.2 C 108.6 84.5 124.8 66.5 142.8 53.0 C 147.2 50.3 150.9 54.8 146.4 59.3 C 129.2 76.4 114.8 98.0 104.1 122.3 C 102.2 126.8 95.1 127.7 92.3 123.2 L 69.8 98.9 C 67.2 95.3 69.0 91.7 72.5 89.9 Z"/></svg>';
+    function o5Chap(cur){
+      var cs = ["WE", "PLAN", "DO", "GROW"], ci = cs.indexOf(cur);
+      return '<div class="o5-ch" aria-hidden="true">' + cs.map(function(c, i){ return '<span class="' + (i === ci ? "on" : (i < ci ? "ok" : "")) + '">' + c + '</span>'; }).join("") + '</div>';
+    }
+    function o5Body(){
+      var m = me(), o = otherPerson(m), on = esc(nm(o)), join = o5g(O5M) === "join", h = "", f = "", t;
+      if(o5s === 1){
+        var n1 = "", n2 = ""; try{ if(deviceOwner()){ n1 = personName("p1"); n2 = personName("p2"); } }catch(e){}
+        var who = deviceOwner() || "";
+        h = o5Chap("WE") + '<h2>Who are you two?</h2><p class="o5-lead">Five small steps. Each one draws a piece of the logo.</p>' +
+          '<div class="o5-card"><div class="o5-two"><div><label for="o5N1">One of you</label><input id="o5N1" type="text" maxlength="18" autocomplete="off" autocapitalize="words" value="' + escapeAttr(n1) + '"></div>' +
+          '<div><label for="o5N2">The other</label><input id="o5N2" type="text" maxlength="18" autocomplete="off" autocapitalize="words" value="' + escapeAttr(n2) + '"></div></div>' +
+          '<span class="o5-lab" id="o5WhoL">Whose phone is this?</span><div class="o5-seg" role="group" aria-labelledby="o5WhoL"><button type="button" data-pid="p1" aria-pressed="' + (who === "p1") + '">' + esc(n1 || "The first") + '</button><button type="button" data-pid="p2" aria-pressed="' + (who === "p2") + '">' + esc(n2 || "The second") + '</button></div>' +
+          '<div class="o5-row"><span id="o5CntL">Count which features you use, never what you write or photograph. Change it any time in Settings.</span><button type="button" class="o5-tg" role="switch" aria-labelledby="o5CntL" aria-checked="' + (analyticsOn() ? "true" : "false") + '"></button></div></div>';
+        f = '<button type="button" class="o5-cta" data-act="names">That\u2019s us ' + O5ARR + '</button><button type="button" class="o5-lnk" data-act="joined">My partner already set this up</button>';
+      } else if(o5s === 2){
+        var done = o5Together();
+        h = o5Chap("WE") + '<h2>Now bring ' + on + ' in.</h2><p class="o5-lead">' + (done ? "You two are connected. Both hearts are in." : "Your heart is in. " + on + "\u2019s draws the moment they open your link.") + '</p>' +
+          '<div class="o5-card"><div class="o5-inv"><div class="o5-th">' + LOGO.replace(/ob-dr-/g, "o5i-dr-").replace('class="fr-logo"', 'class="o5-mini"') + '</div><div><b>' + esc(nm(m)) + ' invited you to WeDO</b><small>A private space for the two of you. It opens with everything already set up.</small></div></div></div>' +
+          '<p class="o5-say" role="status">' + esc(o5Note) + '</p>';
+        f = done ? '<button type="button" class="o5-cta" data-go="3">Next ' + O5ARR + '</button>'
+          : '<button type="button" class="o5-cta" data-act="invite"' + (o5Busy ? " disabled" : "") + '>' + O5SHARE + ' ' + (o5Busy ? "Making your private space\u2026" : (o5Sent() ? "Send it again" : "Send " + on + " the invite")) + '</button>' +
+            '<button type="button" class="o5-sec" data-act="copy"' + (o5Busy ? " disabled" : "") + '>Copy the link</button>' +
+            '<button type="button" class="o5-lnk" data-go="3">' + (o5Sent() ? "Next" : "I\u2019ll do this later") + '</button>';
+      } else if(o5s === 3){
+        var sug = ["Plan a date night", "Cook dinner together", "20-minute tidy"];
+        h = o5Chap("PLAN") + '<h2>Let\u2019s plan together.</h2><p class="o5-lead">Put in your first thing to do.' + (o5Together() ? "" : " No need to wait for " + on + ".") + '</p>' + o5Pill() +
+          '<div class="o5-card"><label for="o5T" class="o5-vh">Your first thing to do</label><input id="o5T" type="text" maxlength="80" autocomplete="off" placeholder="Add one thing to do">' +
+          '<div class="o5-chips">' + sug.map(function(x){ return '<button type="button" data-sug="' + escapeAttr(x) + '">' + esc(x) + '</button>'; }).join("") + '</div></div><p class="o5-say" role="status">' + esc(o5Note) + '</p>';
+        f = '<button type="button" class="o5-cta" data-act="add">Add it ' + O5ARR + '</button>';
+      } else if(o5s === 4){
+        t = o5Task(); var dn = t && t.status !== "open", pts = t ? (t.awardedPoints || (typeof DIFF_POINTS !== "undefined" && DIFF_POINTS[t.difficulty]) || 5) : 5;
+        h = o5Chap("DO") + '<h2>Let\u2019s DO together.</h2><p class="o5-lead">' + (dn ? "Two hearts, one tick. Every tick is points for you two." : "Tap the circle when it\u2019s done. Two hearts, one tick.") + '</p>' + o5Pill() +
+          '<div class="o5-card o5-rel">' + (dn ? '<span class="o5-fly" aria-hidden="true">+' + pts + '</span>' : "") +
+          (t ? '<div class="o5-task' + (dn ? " done" : "") + '"><span class="o5-pt">+' + pts + '</span><span class="o5-tt">' + esc(t.title) + '</span><button type="button" class="o5-ring" data-act="tick" aria-label="' + (dn ? "Done" : "Mark done") + '"' + (dn ? " disabled" : "") + '>' + (dn ? O5TICK : "") + '</button></div>'
+             : '<p class="o5-none">Nothing to tick yet. You can add one on Today.</p>') + '</div>';
+        f = dn || !t ? '<button type="button" class="o5-cta" data-go="5">Next: today\u2019s photo ' + O5ARR + '</button>' : "";
+      } else if(o5s === 5){
+        var mp = o5Photo(m), op = o5Photo(o);
+        h = o5Chap("GROW") + '<h2>Let\u2019s grow together.</h2><p class="o5-lead">One photo a day, yours beside ' + on + '\u2019s. Your days start adding up.</p>' + o5Pill() +
+          '<div class="o5-card"><div class="o5-slots"><button type="button" class="o5-slot me' + (mp ? " has" : "") + '" data-act="photo">' + (mp ? '<img alt="Your photo today" src="' + mp + '">' : O5CAM) + '<b>' + esc(nm(m)) + '</b><small>' + (mp ? "Posted" : "Tap to take it") + '</small></button>' +
+          '<div class="o5-slot' + (op ? " has" : "") + '">' + (op ? '<img alt="" src="' + op + '">' : "") + '<b>' + on + '</b><small>' + (op ? "Posted" : "Not yet today") + '</small></div></div></div>';
+        f = mp ? '<button type="button" class="o5-cta" data-go="6">Finish ' + O5ARR + '</button>' : '<button type="button" class="o5-cta" data-act="photo">' + O5CAM + ' Take today\u2019s photo</button>';
+      } else {
+        h = '<div class="o5-slog"><b>Plan.</b> <b>Do.</b> <b>Grow.</b></div><div class="o5-tagl">Together, to get there.</div>' +
+          '<div class="o5-card o5-later"><b>Later, on Today</b>' + (join ? "Your birthday and three things you want to do together." : "Your birthday, three things you want to do together, and a place to go this year.") + ' One small card at a time, when you have a minute.</div>';
+        f = '<button type="button" class="o5-cta" data-act="done">Go to Today ' + O5ARR + '</button><span class="o5-sun">Every Sunday: 5 minutes to lock in your week.</span>';
+      }
+      return [h, f];
+    }
+    function o5Draw(keepLogo){
+      if(!o5) return;
+      var join = o5g(O5M) === "join", first = join ? 3 : 1, n = join ? 3 : 5, at = o5s - first + 1, bf = o5Body();
+      var top = '<div class="o5-top"><span>' + (o5s >= 6 ? "DONE" : "STEP " + at + " OF " + n) + '</span>' + (o5s >= 2 && o5s <= 5 ? '<button type="button" class="o5-skip" data-act="skip">Skip</button>' : "<span></span>") + '</div>';
+      var lw = o5.querySelector(".o5-lw");
+      if(keepLogo && lw){
+        o5.querySelector(".o5-top").outerHTML = top;
+        o5.querySelector(".o5-main").innerHTML = bf[0]; o5.querySelector(".o5-foot").innerHTML = bf[1];
+        lw.setAttribute("style", o5Vars());
+      } else {
+        o5.innerHTML = top + '<div class="o5-lw" style="' + o5Vars() + '" aria-hidden="true">' + LOGO.replace(/ob-dr-/g, "o5-dr-") + '</div><div class="o5-main">' + bf[0] + '</div><div class="o5-foot">' + bf[1] + '</div>';
+      }
+      o5.classList.toggle("end", o5s >= 6);
+      o5.setAttribute("data-s", o5s);
+    }
+    function o5Go(s){
+      o5s = s; o5Note = ""; o5Busy = false; if(s >= 1 && s <= 5) o5p(O5K, String(s));
+      var main = o5 && o5.querySelector(".o5-main");
+      if(main && !o5Calm()){ o5.classList.add("out"); setTimeout(function(){ if(!o5) return; o5Draw(true); o5.classList.remove("out"); o5.scrollTop = 0; o5Focus(); }, 170); }
+      else { o5Draw(true); if(o5){ o5.scrollTop = 0; o5Focus(); } }
+      try{ track("welcome_step", {step: s}); }catch(e){}
+    }
+    function o5Focus(){ try{ var h = o5.querySelector("h2, .o5-tagl"); if(h){ h.setAttribute("tabindex", "-1"); h.focus({preventScroll: true}); } }catch(e){} }
+    function o5Open(s){
+      if(o5){ o5Go(s); return; }
+      o5 = mk("div", "o5"); o5.setAttribute("role", "dialog"); o5.setAttribute("aria-modal", "true"); o5.setAttribute("aria-label", "Welcome to WeDO");
+      document.body.appendChild(o5); R.classList.add("o5-on");
+      o5s = s; if(s >= 1 && s <= 5) o5p(O5K, String(s)); o5Draw(false);
+      o5.addEventListener("click", o5Click);
+      o5.addEventListener("keydown", function(e){ if(e.key === "Enter" && e.target && e.target.tagName === "INPUT"){ e.preventDefault(); var c = o5.querySelector(".o5-cta"); if(c) c.click(); } });
+      clearInterval(o5Timer); o5Timer = setInterval(o5Tick, 1200);
+      try{ track("welcome_step", {step: s}); }catch(e){}
+    }
+    function o5Close(){ clearInterval(o5Timer); o5Timer = null; R.classList.remove("o5-on"); if(o5){ var el = o5; o5 = null; el.classList.add("bye"); setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 320); } }
+    var o5Sig = "";
+    function o5Tick(){
+      if(!o5) return;
+      var t = o5Task(), sig = [o5s, o5Together(), o5Sent(), t ? t.status : "", o5Photo(me()) ? 1 : 0, o5Photo(otherPerson(me())) ? 1 : 0].join("|");
+      if(sig === o5Sig) return; var was = o5Sig; o5Sig = sig;
+      if(!was) return;
+      var a = document.activeElement; if(a && a.tagName === "INPUT" && o5.contains(a)){ var lw = o5.querySelector(".o5-lw"); if(lw) lw.setAttribute("style", o5Vars()); return; }
+      o5Draw(true);
+    }
+    function o5Say(msg){ o5Note = msg || ""; var p = o5 && o5.querySelector(".o5-say"); if(p) p.textContent = o5Note; }
+    function o5Share(copyOnly){
+      var link = ""; try{ link = roomInviteLink(); }catch(e){}
+      var o = nm(otherPerson(me()));
+      if(!link){ o5Say("The link isn\u2019t ready. Try again in a moment."); return; }
+      var sent = function(msg){ o5p("us-w2-fr-invited", "1"); o5Say(msg); o5Draw(true); try{ sfx("tick"); }catch(e){} try{ track("welcome_invite", {how: copyOnly ? "copy" : "share"}); }catch(e){} };
+      var copy = function(){
+        try{ navigator.clipboard.writeText(link).then(function(){ sent("Link copied. Paste it to " + o + " in Messages."); }, function(){ o5Say("Couldn\u2019t copy. Hold the link to copy it: " + link); }); }
+        catch(e){ o5Say("Hold to copy: " + link); }
+      };
+      if(copyOnly || !navigator.share){ copy(); return; }
+      try{
+        navigator.share({title: "WeDO", text: "Join me on WeDO \u2014 open this on your iPhone, then Share \u2192 Add to Home Screen.", url: link})
+          .then(function(){ sent("Sent. When " + o + " opens it, you\u2019re connected."); },
+                function(err){ if(err && err.name === "AbortError") return; o5Say("Your space is ready. Tap Send once more."); });
+      }catch(e){ copy(); }
+    }
+    function o5Invite(copyOnly){
+      if(o5Busy) return;
+      if(o5Linked() && o5Room()){ o5Share(copyOnly); return; }
+      if(o5Linked() && !o5Room()){ o5Say("These phones sync a different way. Share your link from Settings."); return; }
+      o5Busy = true; o5Say(""); o5Draw(true);
+      try{
+        createRoom(function(m, bad){
+          if(bad){ o5Busy = false; o5Draw(true); o5Say(m); return; }
+          if(/^Done/.test(m)){ o5Busy = false; o5Draw(true); o5Share(copyOnly); }
+        });
+      }catch(e){ o5Busy = false; o5Draw(true); o5Say("Couldn\u2019t make your space. Try again."); }
+    }
+    function o5Names(){
+      var a = (o5.querySelector("#o5N1").value || "").trim(), b = (o5.querySelector("#o5N2").value || "").trim();
+      var pk = o5.querySelector('.o5-seg [aria-pressed="true"]'), who = pk ? pk.getAttribute("data-pid") : "";
+      if(!a || !b){ toast("Both names, so the app knows who did what"); (a ? o5.querySelector("#o5N2") : o5.querySelector("#o5N1")).focus(); return; }
+      if(!who){ toast("Which of you is holding this phone?"); return; }
+      setDeviceOwner(who); state.currentUser = who;
+      (state.people || []).forEach(function(pn){ var v = pn.id === "p1" ? a : (pn.id === "p2" ? b : ""); if(v && pn.name !== v){ pn.name = v; pn.mtime = Date.now(); } });
+      if(!state.firstRun) state.firstRun = {};
+      if(!state.firstRun[who]) state.firstRun[who] = new Date().toISOString();
+      try{ markOnboarded(); localStorage.setItem("us-tour-done-v1", "1"); }catch(e){}
+      if(!o5g(O5M)) o5p(O5M, "new");
+      persist(); try{ renderAll(); }catch(e){}
+      o5Go(2);
+    }
+    function o5Click(ev){
+      var b = ev.target.closest ? ev.target.closest("button") : null; if(!b || b.disabled) return;
+      var go = b.getAttribute("data-go"), act = b.getAttribute("data-act"), sug = b.getAttribute("data-sug"), pid = b.getAttribute("data-pid");
+      if(pid){ [].forEach.call(o5.querySelectorAll(".o5-seg button"), function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); return; }
+      if(sug){ var i = o5.querySelector("#o5T"); if(i){ i.value = sug; i.focus(); } return; }
+      if(b.classList.contains("o5-tg")){ var on = b.getAttribute("aria-checked") !== "true"; b.setAttribute("aria-checked", on ? "true" : "false"); try{ setAnalyticsOn(on); }catch(e){} return; }
+      if(go){ o5Go(+go); return; }
+      if(act === "names") o5Names();
+      else if(act === "joined"){
+        o5Close(); o5p(O5K, "");
+        try{ var panel = $("syncPanel"); if(panel){ panel.open = true; setTimeout(function(){ panel.scrollIntoView({behavior: "smooth", block: "start"}); }, 200); } var sg = $("syncBox").closest(".set-g"); if(sg) sg.open = true; }catch(e){}
+        toast("Open the invite link they sent you \u2014 or paste their code into Import");
+      }
+      else if(act === "invite") o5Invite(false);
+      else if(act === "copy") o5Invite(true);
+      else if(act === "skip") o5Go(o5s === 3 ? 5 : o5s + 1);
+      else if(act === "add"){
+        var inp = o5.querySelector("#o5T"), title = (inp.value || "").trim();
+        if(!title){ o5Say("Type one thing, or tap a suggestion."); inp.focus(); return; }
+        var m = me(), now = Date.now(), id = uid();
+        state.tasks.push({id: id, title: title, assignedTo: m, difficulty: "easy", status: "open", createdMonth: todayISO().slice(0, 7), completedBy: null, completedAt: null, repeat: "none", listId: "list-todo", addedBy: m, createdAt: now, mtime: now, dueDate: todayISO()});
+        o5p(O5T, id); persist(); try{ renderAll(); }catch(e){} try{ sfx("tick"); }catch(e){}
+        o5Go(4);
+      }
+      else if(act === "tick"){
+        var t = o5Task(); if(!t || t.status !== "open") return;
+        var from = null; try{ from = originOf(b); }catch(e){}
+        try{ completeTask(t.id, from); }catch(e){}
+        o5Sig = ""; o5Draw(true); o5Sig = "x";
+        setTimeout(function(){ var c = o5 && o5.querySelector(".o5-cta"); if(c) try{ c.focus({preventScroll: true}); }catch(e){} }, 400);
+      }
+      else if(act === "photo"){ try{ pickDailyPhoto(me()); }catch(e){} }
+      else if(act === "done"){ o5p(O5K, "done"); try{ sfx("epic"); }catch(e){} try{ track("onboarding_done", {mode: "welcome-" + (o5g(O5M) || "new")}); }catch(e){} o5Close(); try{ window.scrollTo(0, 0); renderAll(); }catch(e){} }
+    }
+    /* the doors in */
+    try{
+      var _oo5 = obOpen;
+      obOpen = function(mode){
+        if(mode === "join") return _oo5.apply(this, arguments);
+        try{ $("obBg").classList.remove("show"); }catch(e){}
+        /* the opener plays first; the welcome comes in after it, as the old card did */
+        (function wait(n){ if(document.getElementById("splash") && n < 40){ setTimeout(function(){ wait(n + 1); }, 250); return; } o5Open(1); })(0);
+      };
+      /* the phone that joins: only what the old card must ask (which one are you, what is counted).
+         Birthday and the three things come later on Today, like everyone else's. */
+      var _os5 = obSteps;
+      obSteps = function(){ var a = _os5.apply(this, arguments); var j = false; try{ j = ob.mode === "join" && !onboarded(); }catch(e){} return j ? a.filter(function(st){ return st.id === "who" || st.id === "counted"; }) : a; };
+      var _of5 = obFinish;
+      obFinish = function(){
+        var join = false; try{ join = ob.mode === "join"; }catch(e){}
+        var fresh = false; try{ fresh = join && !onboarded(); }catch(e){}
+        if(fresh){ o5p(O5M, "join"); o5p(O5K, "3"); }
+        var r = _of5.apply(this, arguments);
+        if(fresh){
+          try{ var w = deviceOwner(); if(w){ if(!state.firstRun) state.firstRun = {}; if(!state.firstRun[w]){ state.firstRun[w] = new Date().toISOString(); persist(); } } localStorage.setItem("us-tour-done-v1", "1"); }catch(e){}
+          setTimeout(function(){ o5Open(3); }, 350);
+        }
+        return r;
+      };
+      /* one tick in an empty month would crown a brand-new couple "Power Couple" in the middle of
+         the welcome. It waits: the check runs again on their next tick, on Today. */
+      var _pc5 = checkPowerCouple;
+      checkPowerCouple = function(){ if(o5) return; return _pc5.apply(this, arguments); };
+      var _ot5 = openTour;
+      openTour = function(){ if(o5 || /^[1-5]$/.test(o5g(O5K))){ try{ localStorage.setItem("us-tour-done-v1", "1"); $("tourBg").classList.remove("show"); }catch(e){} return; } return _ot5.apply(this, arguments); };
+    }catch(e){}
+    /* a welcome left half way picks up where it stopped */
+    setTimeout(function o5Boot(){
+      var s = o5g(O5K); if(!/^[1-5]$/.test(s) || o5) return;
+      if(document.getElementById("splash")){ setTimeout(o5Boot, 500); return; }
+      if(!deviceOwner()){ o5p(O5K, ""); return; }
+      o5Open(+s);
+    }, 900);
+
+    /* LATER, ON TODAY: what the welcome no longer asks, one small card at a time */
+    function o5LaterDone(){ var d = {}; try{ d = JSON.parse(o5g(O5L) || "{}") || {}; }catch(e){} return d; }
+    function o5LaterNext(){
+      if(o5g(O5K) !== "done" || o5) return "";
+      var d = o5LaterDone(), m = me();
+      if(!d.born && !(state.birthdays || {})[m]) return "born";
+      if(!d.wish && !(state.tasks || []).some(function(t){ return t.listId === "list-exp" && t.addedBy === m; })) return "wish";
+      if(!d.place && o5g(O5M) !== "join" && !(state.tasks || []).some(function(t){ return t.trip || t.listId === "list-trips"; })) return "place";
+      return "";
+    }
+    function o5LaterSet(k){ var d = o5LaterDone(); d[k] = 1; o5p(O5L, JSON.stringify(d)); }
+    function o5Later(){
+      var g = $("gd1"), k = o5LaterNext(), el = $("o5Later");
+      if(!g || !k){ if(el) el.remove(); return; }
+      if(el && el.getAttribute("data-k") === k){ if(el.parentNode !== g) g.insertBefore(el, $("dh2")); return; }
+      if(el) el.remove();
+      el = mk("div", "o5-lt t3g"); el.id = "o5Later"; el.setAttribute("data-k", k);
+      var o = esc(nm(otherPerson(me())));
+      var Q = {born: ["When\u2019s your birthday?", "WeDO uses your star sign for the daily greeting. Nothing is sent anywhere.", '<label class="o5-vh" for="o5LB">Your birthday</label><input id="o5LB" type="date">'],
+               wish: ["Three things you want to do together", "Small or ridiculous. They go on your Experiences list, and " + o + " adds three too.", [0, 1, 2].map(function(i){ return '<label class="o5-vh" for="o5LW' + i + '">Thing ' + (i + 1) + '</label><input id="o5LW' + i + '" type="text" maxlength="60" placeholder="' + ["Learn to make pasta", "See the northern lights", "Finally do that hike"][i] + '">'; }).join("")],
+               place: ["A place you want to go this year", "It becomes a trip card with its own checklist and photo.", '<label class="o5-vh" for="o5LP">Where?</label><input id="o5LP" type="text" maxlength="40" placeholder="Lisbon">']}[k];
+      el.innerHTML = '<span class="o5-lt-ey">One quick thing</span><b>' + Q[0] + '</b><p>' + Q[1] + '</p><div class="o5-lt-in">' + Q[2] + '</div><div class="o5-lt-f"><button type="button" class="o5-lt-no">Not now</button><button type="button" class="o5-lt-ok">Save</button></div>';
+      g.insertBefore(el, $("dh2"));
+      el.querySelector(".o5-lt-no").addEventListener("click", function(){ o5LaterSet(k); try{ track("welcome_later", {q: k, saved: false}); }catch(e){} o5Later(); });
+      el.querySelector(".o5-lt-ok").addEventListener("click", function(){
+        var m = me(), now = Date.now(), mkk = todayISO().slice(0, 7), any = false;
+        if(k === "born"){
+          var v = el.querySelector("#o5LB").value || ""; if(!v){ toast("Pick a date, or tap Not now"); return; }
+          state.birthdays = state.birthdays || {}; state.birthdays[m] = v; var sg = null; try{ sg = signFor(v); }catch(e){} if(sg){ state.signs = state.signs || {}; state.signs[m] = sg; } any = true;
+        } else if(k === "wish"){
+          [0, 1, 2].forEach(function(i){ var ti = (el.querySelector("#o5LW" + i).value || "").trim(); if(!ti) return; any = true;
+            state.tasks.push({id: "ob-" + m + "-w" + i + "-" + now.toString(36), title: ti, assignedTo: "both", difficulty: "hard", status: "open", createdMonth: mkk, completedBy: null, completedAt: null, repeat: "none", lastCompletedAt: null, listId: "list-exp", link: null, unitPrice: 0, currency: "USD", quantity: 1, alternatives: [], emoji: "\uD83C\uDF9F\uFE0F", venue: null, speakerId: null, photo: null, addedBy: m, createdAt: now + i, mtime: now + i}); });
+          if(!any){ toast("Type at least one, or tap Not now"); return; }
+        } else {
+          var pl = (el.querySelector("#o5LP").value || "").trim(); if(!pl){ toast("Type a place, or tap Not now"); return; }
+          state.tasks.push({id: "ob-trip-" + now.toString(36), title: pl, listId: "list-trips", trip: true, difficulty: "medium", status: "open", assignedTo: "both", createdMonth: mkk, repeat: "none", link: null, unitPrice: 0, currency: "USD", quantity: 1, alternatives: [], createdAt: now, mtime: now}); any = true;
+        }
+        o5LaterSet(k); persist(); try{ sfx("tick"); }catch(e){} try{ track("welcome_later", {q: k, saved: true}); }catch(e){} toast("Saved"); try{ renderAll(); }catch(e){} o5Later();
+      });
+    }
+    setInterval(function(){ if(o5g(O5K) === "done" && document.visibilityState === "visible"){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} } }, 1500);
+    try{ var _ra5 = renderAll; renderAll = function(){ var r = _ra5.apply(this, arguments); if(o5g(O5K) === "done"){ setTimeout(function(){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} }, 0); } return r; }; }catch(e){}
+    window.__o5 = {open: o5Open, close: o5Close};
+
     function checkFR(){
       if(!frActive()){ if(fr){ fr.remove(); fr = null; } if(pill){ pill.remove(); pill = null; } return; }
       try{ if(autoSyncOn() && hoursSinceSyncOk() == null) return; }catch(e){}
@@ -41891,6 +42188,108 @@ html[data-w2] #w2Dock .w2-bar.lensing button.lens-over{ color:#7B4FD6 !important
 html[data-w2]:not([data-mode="light"]) #w2Dock .w2-bar.lensing button.lens-over{ color:#B89AF7 !important; }
 @media (prefers-reduced-motion:reduce){ html:root[data-w2][data-w2][data-w2] #w2Dock .w2-bar.press .w2-ind, html:root[data-w2][data-w2][data-w2] #w2Dock .w2-bar.tap .w2-ind{ scale:1; } }
 /* first run */
+/* BUILD 285 - THE WELCOME */
+html.o5-on{ --z-toast:9900; --z-burst:9905; --z-cel:9910; }
+html.o5-on .modal-bg.show, html.o5-on .toast{ z-index:9890; }
+html.o5-on, html.o5-on body{ overflow:hidden; }
+.o5{ position:fixed; inset:0; z-index:9800; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 22px); color:#FFF3DC; font-family:var(--ui,'WeUI',sans-serif);
+  background:radial-gradient(520px 420px at 12% 6%,rgba(196,110,30,.5),transparent 70%),radial-gradient(460px 420px at 100% 38%,rgba(122,82,190,.34),transparent 70%),radial-gradient(520px 460px at 0% 100%,rgba(255,132,102,.22),transparent 70%),#150E0A;
+  transition:opacity .3s ease, transform .3s ease; animation:o5in .5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes o5in{ from{ opacity:0; } to{ opacity:1; } }
+.o5.bye{ opacity:0; transform:scale(1.03); pointer-events:none; }
+.o5 *{ box-sizing:border-box; }
+.o5-top{ display:flex; justify-content:space-between; align-items:center; min-height:44px; font:700 .75rem/1 var(--ui,'WeUI'); letter-spacing:.16em; color:rgba(255,243,220,.72); }
+.o5-skip{ background:none; border:0; color:rgba(255,243,220,.78); font:600 .9375rem/1 var(--ui,'WeUI'); letter-spacing:0; min-height:44px; min-width:44px; padding:0 4px; text-align:right; }
+.o5-lw{ display:flex; justify-content:center; margin:2px 0 0; transition:margin .5s cubic-bezier(.2,.8,.2,1); }
+.o5-lw .fr-logo{ width:auto; height:150px; overflow:visible; filter:drop-shadow(0 16px 34px rgba(0,0,0,.5)); transition:height .6s cubic-bezier(.2,.8,.2,1); }
+.o5 .fr-logo .wm-i{ fill:#FFF3DC; opacity:var(--ink,.2); transition:opacity .9s ease; }
+.o5 .fr-logo .wm-u{ fill:#FFF3DC; opacity:.1; }
+.o5 .fr-logo .wm-a{ fill:#A98BF2; } .o5 .fr-logo .wm-b{ fill:#FF8466; } .o5 .fr-logo .wm-c{ fill:#8BE03A; }
+.o5.end .o5-lw{ margin:56px 0 22px; } .o5.end .o5-lw .fr-logo{ height:230px; }
+.o5-main, .o5-foot{ transition:opacity .17s ease, transform .17s ease; }
+.o5.out .o5-main, .o5.out .o5-foot{ opacity:0; transform:translateY(8px); }
+.o5-main{ display:flex; flex-direction:column; }
+.o5-ch{ display:flex; gap:4px; margin:12px 0 14px; }
+.o5-ch span{ font:800 .75rem/26px var(--ui,'WeUI'); letter-spacing:.14em; padding:0 11px; border-radius:13px; color:rgba(255,243,220,.62); }
+.o5-ch .on{ background:#FFF3DC; color:#1B120C; } .o5-ch .ok{ color:#A6F25C; }
+.o5 h2{ font:800 2.25rem/1.02 var(--display,'WeDisplay','WeUI'); letter-spacing:-.02em; margin:0 0 10px; color:#FFF3DC; outline:none; text-wrap:balance; }
+.o5-lead{ font:500 1rem/1.4 var(--ui,'WeUI'); color:rgba(255,243,220,.84); margin:0 0 16px; max-width:330px; }
+.o5-card{ background:linear-gradient(126deg,rgba(255,214,150,.16),rgba(120,70,30,.2) 34%,rgba(40,24,14,.5) 72%),rgba(34,22,14,.5); border:1px solid rgba(255,226,180,.2); border-radius:28px; padding:16px; box-shadow:0 1px 0 rgba(255,240,214,.22) inset,0 26px 44px -26px rgba(12,6,2,.9); -webkit-backdrop-filter:blur(22px) saturate(1.35); backdrop-filter:blur(22px) saturate(1.35); }
+.o5-rel{ position:relative; }
+.o5 label, .o5-lab{ display:block; font:700 .75rem/1 var(--ui,'WeUI'); letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.7); margin:0 0 8px; }
+.o5-lab{ margin-top:16px; }
+.o5-vh{ position:absolute!important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); margin:0!important; }
+.o5-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.o5 input[type=text]{ width:100%; height:52px; border-radius:16px; background:rgba(20,12,7,.55)!important; border:1px solid rgba(255,226,180,.22)!important; padding:0 14px; font:700 1.0625rem/1 var(--ui,'WeUI'); color:#FFF3DC!important; -webkit-text-fill-color:#FFF3DC; caret-color:#FFE7A8; box-shadow:none!important; -webkit-appearance:none; appearance:none; }
+.o5 input::placeholder{ color:rgba(255,243,220,.56); font-weight:500; }
+.o5 input:focus-visible, .o5 button:focus-visible{ outline:2px solid #FFE7A8; outline-offset:2px; }
+.o5-seg{ display:grid; grid-template-columns:1fr 1fr; gap:6px; padding:5px; border-radius:18px; background:rgba(20,12,7,.5); border:1px solid rgba(255,226,180,.14); }
+.o5-seg button{ height:44px; border-radius:13px; border:0; background:none; font:700 .9375rem/1 var(--ui,'WeUI'); color:rgba(255,243,220,.78); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 8px; }
+.o5-seg button[aria-pressed="true"]{ background:#A98BF2; color:#1B120C; }
+.o5-row{ display:flex; align-items:center; gap:12px; margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,226,180,.12); font:500 .84375rem/1.35 var(--ui,'WeUI'); color:rgba(255,243,220,.82); }
+.o5-tg{ flex:none; width:52px; height:32px; border-radius:16px; border:0; background:rgba(255,243,220,.22); position:relative; transition:background .2s ease; }
+.o5-tg::before{ content:''; position:absolute; inset:-6px 0; }
+.o5-tg::after{ content:''; position:absolute; left:4px; top:4px; width:24px; height:24px; border-radius:50%; background:#FFF3DC; transition:transform .2s cubic-bezier(.3,1.4,.5,1); }
+.o5-tg[aria-checked="true"]{ background:#8BE03A; } .o5-tg[aria-checked="true"]::after{ transform:translateX(20px); background:#1B120C; }
+.o5-foot{ margin-top:auto; padding-top:18px; display:flex; flex-direction:column; gap:6px; align-items:center; position:sticky; bottom:0; z-index:2; }
+.o5-foot::before{ content:''; position:absolute; inset:0 -20px calc(-1 * (env(safe-area-inset-bottom,0px) + 22px)) -20px; z-index:-1; background:linear-gradient(rgba(21,14,10,0),rgba(21,14,10,.92) 34%); pointer-events:none; }
+.o5-cta{ width:100%; min-height:60px; border-radius:30px; border:0; background:linear-gradient(95deg,#7A4BDB,#A44FBE 55%,#D8452F); color:#fff; font:800 1.0625rem/1.1 var(--ui,'WeUI'); display:flex; align-items:center; justify-content:center; gap:10px; padding:0 20px; box-shadow:0 18px 34px -14px rgba(232,85,61,.7),0 1px 0 rgba(255,255,255,.3) inset; transition:transform .14s ease, opacity .2s ease; }
+.o5-cta:active{ transform:scale(.98); } .o5-cta:disabled{ opacity:.7; }
+.o5-cta i{ width:26px; height:26px; border-radius:50%; background:rgba(255,255,255,.22); display:grid; place-items:center; font-style:normal; }
+.o5-sec{ min-height:48px; border-radius:24px; width:100%; background:rgba(255,243,220,.08); border:1px solid rgba(255,236,200,.22); color:#FFF3DC; font:700 .9375rem/1 var(--ui,'WeUI'); }
+.o5-lnk{ background:none; border:0; color:rgba(255,243,220,.82); font:600 .875rem/44px var(--ui,'WeUI'); min-height:44px; padding:0 10px; text-decoration:underline; text-underline-offset:3px; }
+.o5-say{ min-height:20px; margin:12px 2px 0; font:600 .84375rem/1.4 var(--ui,'WeUI'); color:#FFD9A0; overflow-wrap:anywhere; }
+.o5-pill{ display:inline-flex; align-items:center; gap:8px; min-height:30px; padding:0 12px; border-radius:15px; border:0; font:700 .78125rem/1 var(--ui,'WeUI'); background:rgba(255,132,102,.14); color:#FFB7A3; box-shadow:0 0 0 1px rgba(255,132,102,.45) inset; margin:0 0 12px; align-self:flex-start; }
+.o5-pill.g{ background:rgba(139,224,58,.12); color:#A6F25C; box-shadow:0 0 0 1px rgba(139,224,58,.5) inset; }
+.o5-pill.q{ min-height:44px; border-radius:22px; background:rgba(255,243,220,.08); color:#FFF3DC; box-shadow:0 0 0 1px rgba(255,236,200,.22) inset; }
+.o5-pill b{ width:8px; height:8px; border-radius:50%; background:currentColor; }
+.o5-inv{ display:flex; gap:12px; align-items:center; }
+.o5-th{ flex:none; width:64px; height:64px; border-radius:16px; background:#FFF1D0; display:grid; place-items:center; }
+.o5-th .o5-mini{ width:44px; height:auto; } .o5-th .dr{ stroke-dasharray:none; stroke-dashoffset:0; }
+.o5-th .wm-i{ fill:#2A1B12; } .o5-th .wm-a{ fill:#7B4FD6; } .o5-th .wm-b{ fill:#F2684A; } .o5-th .wm-c{ fill:#5FA81C; } .o5-th .wm-u{ display:none; }
+.o5-inv b{ display:block; font:800 1rem/1.2 var(--ui,'WeUI'); color:#FFF3DC; } .o5-inv small{ display:block; margin-top:3px; font:500 .8125rem/1.3 var(--ui,'WeUI'); color:rgba(255,243,220,.76); }
+.o5-chips{ display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+.o5-chips button{ min-height:44px; padding:0 14px; border-radius:22px; font:600 .84375rem/1 var(--ui,'WeUI'); color:#FFF3DC; background:rgba(255,243,220,.1); border:1px solid rgba(255,236,200,.2); }
+.o5-task{ display:flex; align-items:center; gap:12px; min-height:68px; padding:8px 10px 8px 14px; border-radius:20px; background:linear-gradient(140deg,rgba(255,226,180,.13),rgba(255,226,180,.04) 60%); border:1px solid rgba(255,226,180,.16); }
+.o5-tt{ font:800 1.03rem/1.2 var(--display,'WeDisplay','WeUI'); color:#FFF3DC; overflow-wrap:anywhere; }
+.o5-pt{ flex:none; font:800 .75rem/24px var(--ui,'WeUI'); padding:0 9px; border-radius:12px; background:linear-gradient(#FFE7A8,#E8A23A); color:#22170F; }
+.o5-ring{ margin-left:auto; flex:none; width:48px; height:48px; border-radius:50%; border:0; background:none; position:relative; display:grid; place-items:center; }
+.o5-ring::before{ content:''; width:34px; height:34px; border-radius:50%; border:2.5px solid rgba(255,243,220,.7); animation:o5pulse 1.8s ease-in-out infinite; }
+.o5-task.done .o5-ring::before{ display:none; } .o5-ring svg{ width:38px; height:38px; animation:o5pop .45s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes o5pulse{ 50%{ box-shadow:0 0 0 7px rgba(255,243,220,.12); } }
+@keyframes o5pop{ from{ transform:scale(.3) rotate(-12deg); opacity:0; } to{ transform:none; opacity:1; } }
+.o5-fly{ position:absolute; right:56px; top:-18px; font:800 1.875rem/1 var(--display,'WeDisplay'); color:#A6F25C; text-shadow:0 8px 24px rgba(139,224,58,.6); animation:o5fly .7s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes o5fly{ from{ transform:translateY(26px); opacity:0; } to{ transform:none; opacity:1; } }
+.o5-none{ margin:6px 2px; font:500 .9375rem/1.4 var(--ui,'WeUI'); color:rgba(255,243,220,.82); }
+.o5-slots{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.o5-slot{ position:relative; overflow:hidden; aspect-ratio:1/1.02; border-radius:24px; border:1.5px dashed rgba(255,226,180,.36); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:rgba(20,12,7,.4); color:#FFF3DC; padding:8px; }
+.o5-slot b{ font:800 1.0625rem/1 var(--display,'WeDisplay','WeUI'); position:relative; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .o5-slot small{ font:500 .78125rem/1 var(--ui,'WeUI'); color:rgba(255,243,220,.78); position:relative; }
+.o5-slot.me{ border:1.5px solid #A98BF2; background:rgba(169,139,242,.12); }
+.o5-slot svg{ width:30px; height:30px; }
+.o5-slot img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.o5-slot.has{ justify-content:flex-end; align-items:flex-start; padding:14px; border-style:solid; } .o5-slot.has::after{ content:''; position:absolute; inset:45% 0 0 0; background:linear-gradient(rgba(21,14,10,0),rgba(21,14,10,.84)); }
+.o5-slot.has b, .o5-slot.has small{ z-index:1; }
+.o5-slog{ font:800 1.375rem/1 var(--display,'WeDisplay'); text-align:center; margin:0 0 6px; }
+.o5-slog b:nth-child(1){ color:#A98BF2; } .o5-slog b:nth-child(2){ color:#8BE03A; } .o5-slog b:nth-child(3){ color:#FF8466; }
+.o5-tagl{ text-align:center; font:800 1.625rem/1.1 var(--display,'WeDisplay'); margin-bottom:18px; outline:none; }
+.o5-later{ font:500 .84375rem/1.4 var(--ui,'WeUI'); color:rgba(255,243,220,.82); }
+.o5-later b{ display:block; font:700 .75rem/1 var(--ui,'WeUI'); letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.7); margin-bottom:8px; }
+.o5-sun{ font:500 .8125rem/1.4 var(--ui,'WeUI'); color:rgba(255,243,220,.76); padding-top:6px; text-align:center; }
+@media (max-height:700px){ .o5-lw .fr-logo{ height:104px; } .o5 h2{ font-size:1.875rem; } .o5.end .o5-lw{ margin:20px 0 14px; } .o5.end .o5-lw .fr-logo{ height:170px; } }
+@media (min-width:700px){ .o5{ align-items:center; } .o5 > *{ width:100%; max-width:440px; } }
+@media (prefers-reduced-motion:reduce){ .o5, .o5 *{ animation:none!important; transition:none!important; } }
+@media (prefers-reduced-transparency:reduce){ .o5-card{ -webkit-backdrop-filter:none; backdrop-filter:none; background:#241710; } }
+/* later, on Today */
+#o5Later{ grid-column:1/-1; padding:18px 16px 14px; color:#FFF3DC; border-radius:30px; background:linear-gradient(126deg,rgba(255,214,150,.16),rgba(120,70,30,.2) 34%,rgba(40,24,14,.5) 72%),rgba(34,22,14,.6); border:1px solid rgba(255,226,180,.2); }
+#o5Later .o5-lt-ey{ display:block; font:700 .75rem/1 var(--ui,'WeUI'); letter-spacing:.14em; text-transform:uppercase; color:rgba(255,243,220,.7); margin-bottom:8px; }
+#o5Later > b{ display:block; font:800 1.25rem/1.15 var(--display,'WeDisplay','WeUI'); }
+#o5Later p{ margin:6px 0 12px; font:500 .875rem/1.4 var(--ui,'WeUI'); color:rgba(255,243,220,.82); }
+#o5Later .o5-lt-in{ display:grid; gap:8px; }
+#o5Later input{ width:100%; height:48px; border-radius:14px; background:rgba(20,12,7,.55)!important; border:1px solid rgba(255,226,180,.22)!important; padding:0 14px; font:600 1rem/1 var(--ui,'WeUI'); color:#FFF3DC!important; -webkit-text-fill-color:#FFF3DC; color-scheme:dark; -webkit-appearance:none; appearance:none; box-sizing:border-box; }
+#o5Later input::placeholder{ color:rgba(255,243,220,.56); }
+#o5Later .o5-lt-f{ display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+#o5Later .o5-lt-f button{ min-height:44px; padding:0 18px; border-radius:22px; font:700 .9375rem/1 var(--ui,'WeUI'); border:1px solid rgba(255,236,200,.22); background:rgba(255,243,220,.08); color:#FFF3DC; }
+#o5Later .o5-lt-f .o5-lt-ok{ border:0; background:#FFF3DC; color:#1B120C; }
 .fr{ position:fixed; inset:0; z-index:9800; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top) + 22px) 20px 0; background:var(--bg); color:var(--text); overflow-y:auto; transition:opacity .3s, transform .3s; }
 .fr::before{ content:""; position:fixed; inset:-20% -30% auto; height:60%; background:radial-gradient(50% 50% at 30% 40%, rgba(123,79,214,.16), transparent 70%), radial-gradient(45% 45% at 75% 55%, rgba(242,104,74,.14), transparent 70%); pointer-events:none; }
 .fr.min, .fr.bye{ opacity:0; transform:translateY(24px); pointer-events:none; }
