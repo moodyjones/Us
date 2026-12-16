@@ -16655,7 +16655,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 282;
+  var BUILD_NUM = 283;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -31169,10 +31169,13 @@ function buildLiquidLensLogo(root, config) {
       }catch(e){ warn("wonList", e); }
       return r;
     };
-    var _rr213 = redeemReward;
+    /* BUILD 283: this was "_rr213", the same name the recap wrapper further down uses, in the same
+       scope. The later one won, so using a reward called the month recap with the reward's id:
+       a sheet titled with a code, all zeros, and the reward never used. Since Build 213. */
+    var _rd213 = redeemReward;
     redeemReward = function(id){
       try{ var w = findWin(id); if(w && rewardState(w) === "expired"){ toast("That one ran out."); renderAll(); return false; } }catch(e){}
-      return _rr213.apply(this, arguments);
+      return _rd213.apply(this, arguments);
     };
     function myLiveWins(){
       var m = me();
@@ -34792,6 +34795,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 283, k: "td283", ico: "check", t: "Your list is back on Today", s: "Your tasks for today, the Together switch and the running-late row are back under the photos, and Us, Mine and Work filter them again. Using a reward works again too.", go: null},
         {b: 282, k: "ln282", ico: "check", t: "Tidier lists", s: "In Tasks, when one of you has nothing open, your side gets the room so titles stop wrapping. In the Day view, times and details stay on one line.", go: null},
         {b: 282, k: "he282", ico: "check", t: "Health is gone", s: "Steps, calories and sleep never worked well enough, so they are off: the card, the strip at the top and the setup step. Nothing else changes.", go: null},
         {b: 282, k: "dh282", ico: "check", t: "Habits step aside", s: "When all of today’s December habits are ticked, the card folds to two lines. Tap it to open it again, or swipe it away till tomorrow.", go: null},
@@ -36837,6 +36841,13 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
          and the task list vanished. Hiding is now only ever done inside #w2Over. */
       var in266 = duo.parentNode === ov;
       [].forEach.call(document.querySelectorAll(".gd1-hid"), function(x){ if(x.parentNode !== ov) x.classList.remove("gd1-hid"); });
+      /* BUILD 283 (Moody, 16 Dec: "Me us and work doesn't do anything", "no personal tasks for me
+         on the today screen", "We're together option is completely missing too"). Build 261 hid the
+         whole list panel so each task had "one place". That took away his own list for today, the
+         Together switch, the running-late row and the open count, and left the Us / Mine / Work
+         switch filtering a list nobody could see. The panel is kept again, straight under the photos. */
+      var gl283 = ov.querySelector(":scope > .w2-glass");
+      if(gl283){ gl283.classList.add("gd1-keep"); gl283.classList.remove("gd1-hid"); if(in266 && c.parentNode === ov && gl283.nextElementSibling !== c) ov.insertBefore(gl283, c); }
       if(!in266){ [].forEach.call(ov.children, function(x){ if(!/(^|\s)w2-(shot|scrim|otop)(\s|$)/.test(x.className) && !x.classList.contains("gd1-keep")) x.classList.add("gd1-hid"); }); }
       [].forEach.call(document.querySelectorAll("#duoRow .duo-when"), function(x){ if(/tap to post/i.test(x.textContent)) x.textContent = ""; });
       /* one place per task: the old Today list and its Together switch step aside for Your three */
