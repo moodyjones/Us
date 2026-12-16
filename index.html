@@ -11539,79 +11539,186 @@ function buildLiquidLensLogo(root, config) {
   // Entries with no `a` render with no attribution rather than inventing one — the pool
   // used to be 10 long, which is why the same quote kept coming round.
   var QUOTES = [
-    {q:"Love does not consist in gazing at each other, but in looking outward together in the same direction.", a:"Antoine de Saint-Exupéry"},
-    {q:"A successful marriage requires falling in love many times, always with the same person.", a:"Mignon McLaughlin"},
-    {q:"Love doesn't just sit there, like a stone; it has to be made, like bread; remade all the time, made new.", a:"Ursula K. Le Guin"},
-    {q:"The meeting of two personalities is like the contact of two chemical substances: if there is any reaction, both are transformed.", a:"Carl Jung"},
-    {q:"Love is as love does. Love is an act of will.", a:"bell hooks"},
-    {q:"Love is not primarily a relationship to a specific person; it is an attitude.", a:"Erich Fromm"},
-    {q:"The best thing to hold onto in life is each other.", a:"Audrey Hepburn"},
-    {q:"Assumptions are the termites of relationships.", a:"Henry Winkler"},
-    {q:"Once the realization is accepted that even between the closest people infinite distances exist, a wonderful living side by side can grow up.", a:"Rainer Maria Rilke"},
-    {q:"There is no remedy for love but to love more.", a:"Henry David Thoreau"},
-    {q:"We are most alive when we're in love.", a:"John Updike"},
-    {q:"Love is friendship that has caught fire.", a:"Ann Landers"},
-    {q:"Being deeply loved by someone gives you strength, while loving someone deeply gives you courage.", a:"Lao Tzu"},
-    {q:"To love and be loved is to feel the sun from both sides.", a:"David Viscott"},
-    {q:"Love recognizes no barriers.", a:"Maya Angelou"},
-    {q:"Nobody has ever measured, not even poets, how much the heart can hold.", a:"Zelda Fitzgerald"},
-    {q:"Attention is the rarest form of generosity."},
-    {q:"The small thing done today beats the grand thing planned forever."},
-    {q:"You don't drift into a good life together. You choose it, repeatedly."},
-    {q:"Being right is cheap. Being kind costs something."},
-    {q:"Ask before you assume. It takes four seconds."},
-    {q:"The relationship is the third thing in the room. Feed it."},
-    {q:"Notice the effort, not just the outcome."},
-    {q:"Say the nice thing out loud. They can't hear you thinking it."},
-    {q:"A shared calendar is a love language."},
-    {q:"Repair beats perfection. Everyone gets it wrong sometimes."},
-    {q:"Listen for what's underneath the complaint."},
-    {q:"Do the thing they'd never ask you to do."},
-    {q:"Half the argument is about how tired you both are."},
-    {q:"The dishes are never about the dishes."},
-    {q:"Curiosity outlasts chemistry."},
-    {q:"Plans you actually keep are worth more than plans that impress."},
-    {q:"Tell them the good news first."},
-    {q:"Softening the start changes the whole conversation."},
-    {q:"You can be a team or a jury. Not both."},
-    {q:"Turn toward the small stuff. It's mostly small stuff."},
-    {q:"Momentum is built from unremarkable days."},
-    {q:"Gratitude said aloud compounds."},
-    {q:"Don't keep score. Nobody wins that game."},
-    {q:"Presence beats presents, most weeks."},
-    {q:"Ask how, not why. Why sounds like an accusation."},
-    {q:"Protect their time the way you'd want yours protected."},
-    {q:"The best apology is changed behaviour."},
-    {q:"Make it easy for them to tell you the hard thing."},
-    {q:"Boredom together is underrated."},
-    {q:"Choose the version of the story that's generous."},
-    {q:"Hard conversations get harder the longer they wait."},
-    {q:"Celebrate their wins louder than your own."},
-    {q:"The strongest couples are the least defensive ones."},
-    {q:"Rest is a joint project."},
-    {q:"Do it badly together rather than perfectly alone."},
-    {q:"Leave the last word on the table sometimes."},
-    {q:"What you tolerate, you teach."},
-    {q:"Ambition is easier to carry with two hands."},
-    {q:"Ask what they need before offering what you'd want."},
-    {q:"A quick check-in prevents a long repair."},
-    {q:"Say thank you for the invisible work."},
-    {q:"Habits outlive intentions."},
-    {q:"You're allowed to change your mind together."},
-    {q:"Small rituals hold more weight than big gestures."},
-    {q:"Being known is the whole point."},
-    {q:"Disagree about the thing, not about each other."},
-    {q:"The future is built out of ordinary Tuesdays."},
-    {q:"Give them the benefit of the doubt you'd want."},
-    {q:"Interest is a decision, not a feeling."},
-    {q:"Don't make them guess where they stand."},
-    {q:"Ease is something you build, not something you find."},
-    {q:"Show up before you're asked."},
-    {q:"Kindness in private counts double."},
-    {q:"Everything worth having takes maintenance."},
-    {q:"Follow through is a form of affection."},
-    {q:"Two people paying attention can solve most things."},
+    /* BUILD 288: every line carries the moment it belongs to (m). Lines with no author are WeDO's own. */
+    {q:"Love does not consist in gazing at each other, but in looking outward together in the same direction.", a:"Antoine de Saint-Exupéry", m:"morning"},
+    {q:"A successful marriage requires falling in love many times, always with the same person.", a:"Mignon McLaughlin", m:"morning"},
+    {q:"Love doesn't just sit there, like a stone; it has to be made, like bread; remade all the time, made new.", a:"Ursula K. Le Guin", m:"morning"},
+    {q:"The meeting of two personalities is like the contact of two chemical substances: if there is any reaction, both are transformed.", a:"Carl Jung", m:"morning"},
+    {q:"Love is not primarily a relationship to a specific person; it is an attitude.", a:"Erich Fromm", m:"morning"},
+    {q:"Assumptions are the termites of relationships.", a:"Henry Winkler", m:"morning"},
+    {q:"Once the realization is accepted that even between the closest people infinite distances exist, a wonderful living side by side can grow up.", a:"Rainer Maria Rilke", m:"morning"},
+    {q:"There is no remedy for love but to love more.", a:"Henry David Thoreau", m:"morning"},
+    {q:"We are most alive when we're in love.", a:"John Updike", m:"morning"},
+    {q:"Love is friendship that has caught fire.", a:"Ann Landers", m:"morning"},
+    {q:"To love and be loved is to feel the sun from both sides.", a:"David Viscott", m:"morning"},
+    {q:"Nobody has ever measured, not even poets, how much the heart can hold.", a:"Zelda Fitzgerald", m:"morning"},
+    {q:"Attention is the rarest form of generosity.", m:"morning"},
+    {q:"The small thing done today beats the grand thing planned forever.", m:"win"},
+    {q:"You don't drift into a good life together. You choose it, repeatedly.", m:"milestone"},
+    {q:"Being right is cheap. Being kind costs something.", m:"morning"},
+    {q:"Ask before you assume. It takes four seconds.", m:"morning"},
+    {q:"The relationship is the third thing in the room. Feed it.", m:"morning"},
+    {q:"Notice the effort, not just the outcome.", m:"morning"},
+    {q:"Say the nice thing out loud. They can't hear you thinking it.", m:"morning"},
+    {q:"A shared calendar is a love language.", m:"sunday"},
+    {q:"Repair beats perfection. Everyone gets it wrong sometimes.", m:"hard"},
+    {q:"Listen for what's underneath the complaint.", m:"morning"},
+    {q:"Do the thing they'd never ask you to do.", m:"morning"},
+    {q:"Half the argument is about how tired you both are.", m:"hard"},
+    {q:"The dishes are never about the dishes.", m:"morning"},
+    {q:"Curiosity outlasts chemistry.", m:"morning"},
+    {q:"Plans you actually keep are worth more than plans that impress.", m:"win"},
+    {q:"Tell them the good news first.", m:"morning"},
+    {q:"Softening the start changes the whole conversation.", m:"morning"},
+    {q:"You can be a team or a jury. Not both.", m:"morning"},
+    {q:"Turn toward the small stuff. It's mostly small stuff.", m:"morning"},
+    {q:"Momentum is built from unremarkable days.", m:"streak"},
+    {q:"Gratitude said aloud compounds.", m:"morning"},
+    {q:"Don't keep score. Nobody wins that game.", m:"morning"},
+    {q:"Presence beats presents, most weeks.", m:"morning"},
+    {q:"Ask how, not why. Why sounds like an accusation.", m:"morning"},
+    {q:"Protect their time the way you'd want yours protected.", m:"morning"},
+    {q:"The best apology is changed behaviour.", m:"hard"},
+    {q:"Make it easy for them to tell you the hard thing.", m:"morning"},
+    {q:"Boredom together is underrated.", m:"morning"},
+    {q:"Choose the version of the story that's generous.", m:"morning"},
+    {q:"Hard conversations get harder the longer they wait.", m:"hard"},
+    {q:"Celebrate their wins louder than your own.", m:"morning"},
+    {q:"The strongest couples are the least defensive ones.", m:"morning"},
+    {q:"Rest is a joint project.", m:"sunday"},
+    {q:"Do it badly together rather than perfectly alone.", m:"together"},
+    {q:"Leave the last word on the table sometimes.", m:"morning"},
+    {q:"What you tolerate, you teach.", m:"morning"},
+    {q:"Ambition is easier to carry with two hands.", m:"together"},
+    {q:"Ask what they need before offering what you'd want.", m:"morning"},
+    {q:"A quick check-in prevents a long repair.", m:"hard"},
+    {q:"Say thank you for the invisible work.", m:"morning"},
+    {q:"Habits outlive intentions.", m:"win"},
+    {q:"You're allowed to change your mind together.", m:"morning"},
+    {q:"Small rituals hold more weight than big gestures.", m:"streak"},
+    {q:"Being known is the whole point.", m:"morning"},
+    {q:"Disagree about the thing, not about each other.", m:"morning"},
+    {q:"The future is built out of ordinary Tuesdays.", m:"streak"},
+    {q:"Give them the benefit of the doubt you'd want.", m:"morning"},
+    {q:"Interest is a decision, not a feeling.", m:"morning"},
+    {q:"Don't make them guess where they stand.", m:"morning"},
+    {q:"Ease is something you build, not something you find.", m:"morning"},
+    {q:"Show up before you're asked.", m:"morning"},
+    {q:"Kindness in private counts double.", m:"morning"},
+    {q:"Everything worth having takes maintenance.", m:"milestone"},
+    {q:"Follow through is a form of affection.", m:"win"},
+    {q:"Two people paying attention can solve most things.", m:"together"},
+    {q:"Done is a love language.", m:"win"},
+    {q:"One less thing between you and the evening.", m:"win"},
+    {q:"Small tick. Real weight off.", m:"win"},
+    {q:"You said you would. You did.", m:"win"},
+    {q:"That's how trust gets built: one done thing.", m:"win"},
+    {q:"Quietly handled. Noted.", m:"win"},
+    {q:"Less talk, more ticks.", m:"win"},
+    {q:"Future you says thanks.", m:"win"},
+    {q:"Better with two hands on it.", m:"together"},
+    {q:"That one was a duet.", m:"together"},
+    {q:"We said we would. We did.", m:"together"},
+    {q:"Two names on it. That's the point.", m:"together"},
+    {q:"Shared load, shared win.", m:"together"},
+    {q:"This is what \"we\" looks like on a Tuesday.", m:"together"},
+    {q:"Nobody carried that alone.", m:"together"},
+    {q:"Look how far ordinary days got you.", m:"milestone"},
+    {q:"This didn't happen by accident. You two kept showing up.", m:"milestone"},
+    {q:"A hundred small yeses add up to this.", m:"milestone"},
+    {q:"Proof that you're good at this together.", m:"milestone"},
+    {q:"Mark it. Then keep going.", m:"milestone"},
+    {q:"You built this one tick at a time.", m:"milestone"},
+    {q:"Some couples talk about it. You two did it.", m:"milestone"},
+    {q:"Another day you both showed up.", m:"streak"},
+    {q:"Consistency is the romantic part.", m:"streak"},
+    {q:"The chain isn't the point. Showing up is.", m:"streak"},
+    {q:"Day by day is the only way it's ever been done.", m:"streak"},
+    {q:"Same time tomorrow.", m:"streak"},
+    {q:"Boring, steady, yours.", m:"streak"},
+    {q:"Behind is a place, not a verdict.", m:"hard"},
+    {q:"Pick one thing. Let the rest wait.", m:"hard"},
+    {q:"A rough day is not a rough relationship.", m:"hard"},
+    {q:"Start again from here. Here is fine.", m:"hard"},
+    {q:"Ask for help before you run out.", m:"hard"},
+    {q:"Nobody's keeping score tonight.", m:"hard"},
+    {q:"Lower the bar, keep the promise.", m:"hard"},
+    {q:"Tired counts as a reason. Say it out loud.", m:"hard"},
+    {q:"Five minutes now saves the week.", m:"sunday"},
+    {q:"Decide the week before it decides for you.", m:"sunday"},
+    {q:"Pick the one thing that matters. Protect it.", m:"sunday"},
+    {q:"What would make Friday feel good?", m:"sunday"},
+    {q:"Plan it together so nobody carries it alone.", m:"sunday"},
+    {q:"A good week is mostly a planned one.", m:"sunday"},
+    {q:"You're back. That's the whole win today.", m:"comeback"},
+    {q:"No catching up required. Just today.", m:"comeback"},
+    {q:"Missed days don't cancel the good ones.", m:"comeback"},
+    {q:"Pick it up where it is, not where it was.", m:"comeback"},
+    {q:"Welcome back. One thing, then rest.", m:"comeback"},
+    {q:"This is the day you'll want to remember having.", m:"photo"},
+    {q:"Ordinary days make the best albums.", m:"photo"},
+    {q:"One photo. Future you will thank you.", m:"photo"},
+    {q:"Proof you were here together.", m:"photo"},
+    {q:"Spend more time on the small wins. Tell your partner how much you appreciate the little things they do for you.", m:"morning"},
+    {q:"What greater thing is there for two human souls, than to feel that they are joined for life…", a:"George Eliot", m:"milestone"},
+    {q:"The only way to have a friend is to be one.", a:"Ralph Waldo Emerson", m:"morning"},
+    {q:"There is no charm equal to tenderness of heart.", a:"Jane Austen", m:"morning"},
+    {q:"Whatever our souls are made of, his and mine are the same.", a:"Emily Brontë", m:"together"},
+    {q:"The deepest principle of human nature is the craving to be appreciated.", a:"William James", m:"morning"},
+    {q:"Who, being loved, is poor?", a:"Oscar Wilde", m:"milestone"},
+    /* kept at Moody's word (16 Dec: "keep all the quotes, but feel free to update them"): the name under the first was wrong
+       (bell hooks was quoting Peck); the other three have no traceable source, so they say "attributed to" */
+    {q:"Love is as love does. Love is an act of will.", a:"M. Scott Peck", m:"morning"},
+    {q:"Being deeply loved by someone gives you strength, while loving someone deeply gives you courage.", a:"attributed to Lao Tzu", m:"morning"},
+    {q:"The best thing to hold onto in life is each other.", a:"attributed to Audrey Hepburn", m:"morning"},
+    {q:"Love recognizes no barriers.", a:"attributed to Maya Angelou", m:"morning"}
   ];
+  /* BUILD 288 - THE RIGHT LINE FOR THE MOMENT. Each place asks for its own kind of line; a line
+     does not come round again until its moment's list has been used up (per phone). */
+  function quoteKey(q){ var h = 2166136261, t = String(q || ""); for(var i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = (h * 16777619) >>> 0; } return h.toString(36); }
+  function quotePool(m, max){ return QUOTES.filter(function(x){ return x.m === m && x.q && (!max || x.q.length <= max); }); }
+  function quoteNext(m, max){
+    try{
+      var pool = quotePool(m, max);
+      if(!pool.length){ m = "morning"; pool = quotePool(m, max); }
+      if(!pool.length) return null;
+      var k = "us-q-" + m, used = [];
+      try{ used = JSON.parse(localStorage.getItem(k) || "[]") || []; }catch(e){ used = []; }
+      var left = pool.filter(function(x){ return used.indexOf(quoteKey(x.q)) < 0; });
+      if(!left.length){ used = []; left = pool; }
+      var pick = left[Math.floor(Math.random() * left.length)];
+      used.push(quoteKey(pick.q));
+      try{ localStorage.setItem(k, JSON.stringify(used)); }catch(e){}
+      return pick;
+    }catch(e){ return null; }
+  }
+  /* Today's line: which moment is it? Back after days away, Sunday, a late pile, a round week
+     of your run, or an ordinary morning. It holds still for the day once chosen. */
+  function quoteMoment(me){
+    var t = todayISO(), seen = "";
+    try{ seen = localStorage.getItem("us-q-seen") || ""; }catch(e){}
+    try{ if(seen !== t) localStorage.setItem("us-q-seen", t); }catch(e){}
+    try{ var held = JSON.parse(localStorage.getItem("us-q-day") || "null"); if(held && held.d === t && held.back) return "comeback"; }catch(e){}
+    if(seen && seen < t){ var gap = Math.round((Date.parse(t + "T12:00:00") - Date.parse(seen + "T12:00:00")) / 864e5); if(gap >= 3) return "comeback"; }
+    if(new Date(t + "T12:00:00").getDay() === 0) return "sunday";
+    var late = 0;
+    try{ late = (state.tasks || []).filter(function(x){ return x.status === "open" && x.dueDate && x.dueDate < t && (x.assignedTo === me || x.assignedTo === "both"); }).length; }catch(e){}
+    /* a late pile can sit there for weeks: the kind line comes every third day, not every day */
+    if(late >= 3 && (+t.slice(8, 10)) % 3 === 0) return "hard";
+    try{ var run = (coupleStreak() || {}).days || 0; if(run >= 7 && run % 7 === 0) return "streak"; }catch(e){}
+    return "morning";
+  }
+  function quoteOfDay(me){
+    try{
+      var t = todayISO(), m = quoteMoment(me), held = null;
+      try{ held = JSON.parse(localStorage.getItem("us-q-day") || "null"); }catch(e){}
+      if(!held || held.d !== t || !held.by) held = {d: t, by: {}, back: false};
+      if(held.by[m]){ var hit = QUOTES.filter(function(x){ return quoteKey(x.q) === held.by[m]; })[0]; if(hit) return hit; }
+      var q = quoteNext(m);
+      if(q){ held.by[m] = quoteKey(q.q); if(m === "comeback") held.back = true; try{ localStorage.setItem("us-q-day", JSON.stringify(held)); }catch(e){} }
+      return q;
+    }catch(e){ return null; }
+  }
 
   var DAILY_QUESTIONS = [
     "What's one small thing I did this week that made you feel loved?",
@@ -13018,14 +13125,9 @@ function buildLiquidLensLogo(root, config) {
   /* a short line for the big moments - rotates through the bank, never repeats
      back-to-back, and only lines that fit a sweep (the long essays stay in the
      greeting card where there is room to read them) */
-  function sweepQuote(){
-    try{
-      var pool = QUOTES.filter(function(x){ return x.q && x.q.length <= 70; });
-      if(!pool.length) return null;
-      var n = (parseInt(localStorage.getItem("us-cel-quote-v1"), 10) || 0);
-      localStorage.setItem("us-cel-quote-v1", String((n + 1) % pool.length));
-      return pool[n % pool.length];
-    }catch(e){ return null; }
+  function sweepQuote(level, moment){
+    /* 288: a win line for a win, a together line for a together task, a milestone line for the big ones */
+    try{ return quoteNext(moment || (level === "together" ? "together" : (level === "epic" ? "milestone" : "win")), 70); }catch(e){ return null; }
   }
 
   /* The one entry point. level is a key of CELEBRATION; everything else is optional. */
@@ -13059,7 +13161,7 @@ function buildLiquidLensLogo(root, config) {
     if(motionOff()) return;
     try{
       if(cfg.sweep){
-        var quote = sweepQuote();
+        var quote = sweepQuote(level, opts.moment);
         celBusyUntil = Date.now() + (quote ? 2050 : 1450);
         celebrationSweep(cfg, opts.origin, opts.headline, opts.sub, quote);
         confettiBurst(cfg.bank, cfg.pieces, null, 0);
@@ -16676,7 +16778,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 287;
+  var BUILD_NUM = 288;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -19455,7 +19557,7 @@ function buildLiquidLensLogo(root, config) {
     document.getElementById("heroGreet").textContent =
       GREETINGS[seed % GREETINGS.length].replace("{me}", greetName(me));
 
-    var q = pickRotating(QUOTES, "quote|" + me, todayISO());
+    var q = quoteOfDay(me) || pickRotating(QUOTES, "quote|" + me, todayISO());
     document.getElementById("heroQuote").textContent = '"' + q.q + '"';
     // Not every line is a quotation — plenty are the app's own. Showing "— undefined" or a
     // made-up name would be worse than showing nothing.
@@ -25425,9 +25527,10 @@ function buildLiquidLensLogo(root, config) {
           try{ localStorage.removeItem(PHOTO_Q_SKIP_KEY); }catch(e){}
           // Build 101: this is the one daily obligation in the app, it costs 25 points to
           // miss, and until now doing it produced a toast and nothing else.
-          celebrate("medium", {origin: slotOrigin(pid), sound: "photo"});
+          celebrate("medium", {origin: slotOrigin(pid), sound: "photo", moment: "photo"});
           openPhotoQ(pid);
-          toast("Photo posted \u2014 " + personName(otherPerson(pid)) + " will see it");
+          var pq288 = null; try{ pq288 = quoteNext("photo"); }catch(e){}
+          toast(pq288 ? "Photo posted. " + pq288.q : "Photo posted \u2014 " + personName(otherPerson(pid)) + " will see it");
         } else {
           // put the old one back rather than leaving the slot in a half-saved state
           if(prev) state.dailyPhotos[pid] = prev; else delete state.dailyPhotos[pid];
@@ -25679,7 +25782,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   function randomQuote(){
-    var q = QUOTES[Math.floor(Math.random()*QUOTES.length)];
+    var mq = quotePool("morning"); var q = mq[Math.floor(Math.random()*mq.length)] || QUOTES[0];
     document.getElementById("quoteText").textContent = '"' + q.q + '"';
     // Most of these are the app's own lines and carry no author, which was rendering as a
     // literal "— undefined" under two thirds of them.
@@ -34235,7 +34338,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         cands = cands.filter(function(x){ return seen.indexOf(x.k) < 0; });
         if(!cands.length) return;
         var a = cands[cands.length - 1], q = null;
-        try{ var pool = QUOTES.filter(function(x){ return x.q && x.q.length <= 90; }); q = pool[(Date.parse(t) / 864e5 | 0) % pool.length]; }catch(e){}
+        try{ q = quoteNext("milestone", 90); }catch(e){}
         if(q){ a.quote = q.q; a.by = q.a || ""; }
         localStorage.setItem("us-w2-ach-next", JSON.stringify(a));
         seen.push(a.k); localStorage.setItem("us-w2-ach-seen", JSON.stringify(seen.slice(-40)));
@@ -34816,6 +34919,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 288, k: "qt288", ico: "spark", t: "The right line for the moment", s: "A win gets a win line, a rough day gets a kind one, Sunday gets a planning one. 130 lines, and none repeats until its list is used up.", go: null},
         {b: 286, k: "hs286", ico: "spark", t: "Your daily reading is back", s: "Your sign\u2019s reading for today sits under the score, with your partner\u2019s one tap away. Switch it off any time in Settings.", go: null},
         {b: 285, k: "ob285", ico: "check", t: "A new welcome for new couples", s: "Anyone you invite now starts with five steps that draw the logo: who you are, the invite, plan, DO, grow. Nothing changes for the two of you.", go: null},
         {b: 284, k: "t3284", ico: "check", t: "A new Today", s: "The day’s photo runs edge to edge, your list for today comes first as glass tiles, and the score sits beside your day run. Your three is gone: your own list does that job now.", go: null},
