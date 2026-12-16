@@ -10,6 +10,18 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <title>WeDO — Do Stuff Together, To Get There</title>
+<!-- Build 282: what a shared link shows in Messages, WhatsApp and search (it was a bare URL) -->
+<meta name="description" content="Plan. Do. Grow. Together, to get there.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WeDO">
+<meta property="og:title" content="WeDO">
+<meta property="og:description" content="Plan. Do. Grow. Together, to get there.">
+<meta property="og:url" content="https://moodyjones.github.io/Us/">
+<meta property="og:image" content="https://moodyjones.github.io/Us/wedo-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="WeDO. Plan. Do. Grow. Together, to get there.">
+<meta name="twitter:card" content="summary_large_image">
 <!-- PWA install + push requirements: iOS only allows web push for a home-screen app that
      has a real manifest (display:standalone) — see WeDO-Notifications-Setup.md -->
 <link rel="manifest" href="manifest.json">
@@ -34780,6 +34792,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 282, k: "ln282", ico: "check", t: "Tidier lists", s: "In Tasks, when one of you has nothing open, your side gets the room so titles stop wrapping. In the Day view, times and details stay on one line.", go: null},
         {b: 282, k: "he282", ico: "check", t: "Health is gone", s: "Steps, calories and sleep never worked well enough, so they are off: the card, the strip at the top and the setup step. Nothing else changes.", go: null},
         {b: 282, k: "dh282", ico: "check", t: "Habits step aside", s: "When all of today’s December habits are ticked, the card folds to two lines. Tap it to open it again, or swipe it away till tomorrow.", go: null},
         {b: 282, k: "sw282", ico: "check", t: "Swipe left, or hold and drag", s: "In the Day view, hold a task and drop it on a free stretch to plan or move it. Swipe a task left and it is out of that day. Nothing is deleted and nothing counts as missed. A repeating one, like the gym, is back next time. Undo is right there, and Bring it back sits under the day.", go: null},
@@ -39058,6 +39071,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function toMin(at){ var m = /^(\d{1,2}):(\d{2})$/.exec(at || ""); return m ? (+m[1]) * 60 + (+m[2]) : null; }
     function toAt(m){ return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
     function lab(m){ var h = Math.floor(m / 60), mm = m % 60, ap = h < 12 ? "AM" : "PM", hh = h % 12 || 12; return hh + (mm ? ":" + (mm < 10 ? "0" : "") + mm : "") + " " + ap; }
+    /* 282: agenda labels that stay on one line. labT = "9:30" with a small AM; span = "9:30 to 10 AM" */
+    function labT(m){ var x = lab(m), i = x.lastIndexOf(" "); return x.slice(0, i) + "<i>" + x.slice(i + 1) + "</i>"; }
+    function span(a, b){ var A = lab(a), B = lab(b); return (A.slice(-2) === B.slice(-2) ? A.slice(0, -3) : A) + " to " + B; }
     function dOf(iso){ return new Date(iso + "T12:00:00"); }
     function esc(s){ var d = document.createElement("div"); d.textContent = s == null ? "" : String(s); return d.innerHTML; }
     function isRep(t){ return t.repeat === "daily" || t.repeat === "weekly"; }
@@ -39475,19 +39491,25 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(armed) extra = '<span class="ag-here">Put it here</span>';
         else if(sugT && !sugUsed){ sugUsed = true; extra = '<button type="button" class="ag-sug" data-fill="' + esc(sugT.id) + '" data-s="' + gs + '" data-len="' + fn + '" aria-label="Put ' + esc(sugT.title) + " at " + lab(gs) + '"><i>+</i><span>' + esc(sugT.title) + "</span><em>" + fn + " min</em></button>"; }
         else extra = '<span class="ag-plus" aria-hidden="true">+</span>';
-        rows += '<div class="ag-r f"' + stag() + "><time>" + lab(gs) + '</time><div class="ag-free' + (armed ? " armed" : "") + '" role="button" tabindex="0" data-free="' + gs + '" data-len="' + len + '" aria-label="' + (armed ? "Put it at " : "Add a task at ") + lab(gs) + '"><span>' + label + "</span>" + extra + "</div></div>";
+        rows += '<div class="ag-r f"' + stag() + "><time>" + labT(gs) + '</time><div class="ag-free' + (armed ? " armed" : "") + '" role="button" tabindex="0" data-free="' + gs + '" data-len="' + len + '" aria-label="' + (armed ? "Put it at " : "Add a task at ") + lab(gs) + '"><span>' + label + "</span>" + extra + "</div></div>";
       }
       var cursor = from;
       ents.forEach(function(en){
         if(from != null && en.s > cursor) gap(Math.max(cursor, from), en.s);
-        if(en.k === "z"){ rows += '<div class="ag-r f"' + stag() + "><time>" + lab(en.s) + '</time><div class="dp-busy">Busy on your calendar · ' + lab(en.s) + " to " + lab(en.e) + "</div></div>"; }
+        if(en.k === "z"){ rows += '<div class="ag-r f"' + stag() + "><time>" + labT(en.s) + '</time><div class="dp-busy">Busy · ' + span(en.s, en.e) + "</div></div>"; }
         else {
           var b = en.b, c = catOf(b.t), isOpen = openId === b.id, isCur = cur && cur.id === b.id, late = isToday && !b.done && b.start + b.len <= nm, later = sel !== today && !b.done, canEdit = !b.done && sel >= today;
           var fixNote = b.fix ? (b.t.repeat === "daily" ? " · every day" : " · every week") : "", isNew = fresh && fresh[b.id];
           var sw = ""; if(isOpen) ORDER.forEach(function(q){ sw += '<button type="button" class="dp-sw" data-cat="' + q + '" style="--c:' + CATS[q].c + '" aria-pressed="' + (c === q ? "true" : "false") + '" aria-label="' + CATS[q].n + '">' + ico(q) + "</button>"; });
           var acts = canEdit ? '<div class="dp-acts">' + (late ? '<button type="button" data-act="next">Move to next free hour</button>' : "") + '<button type="button" data-act="earlier">Earlier</button><button type="button" data-act="later">Later</button><button type="button" data-act="longer">Longer</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="back">' + (b.fix ? "Remove the time" : "Take it off the day") + '</button><button type="button" data-act="skip">' + (b.fix ? "Skip " : "Not ") + dayWord() + "</button>" + sw + "</div>" : "";
-          var when = lab(b.start) + " to " + lab(b.start + b.len) + fixNote;
-          rows += '<div class="ag-r' + (isCur ? " cur" : "") + (late ? " late" : "") + (b.done ? " done" : "") + '"' + stag() + "><time>" + lab(b.start) + (isCur ? "<small>now</small>" : "") + "</time>";
+          var when = span(b.start, b.start + b.len) + fixNote;
+          /* 282: the hour is already in the left column, so a card's detail line says how long, on one line */
+          var tallOpen = b.len >= 90 && !b.done, bits = [];
+          if(!tallOpen) bits.push(dur(b.len));
+          if(b.fix) bits.push(b.t.repeat === "daily" ? "daily" : "weekly");
+          if(b.done) bits.push(onTimeToday(b) ? "on time" : "done"); else if(late) bits.push("<em>missed</em>");
+          var det = bits.join(" · ");
+          rows += '<div class="ag-r' + (isCur ? " cur" : "") + (late ? " late" : "") + (b.done ? " done" : "") + '"' + stag() + "><time>" + labT(b.start) + (isCur ? "<small>now</small>" : "") + "</time>";
           if(isCur){
             var left = b.start + b.len - nm, pct = Math.max(3, Math.min(100, Math.round((nm - b.start) / b.len * 100)));
             rows += '<div class="dp-blk ag-c now' + (isOpen ? " open" : "") + (isNew ? " drop" : "") + '" data-b="' + esc(b.id) + '" style="--c:' + CATS[c].c + '"><div class="ag-l"><span>Now · ' + CATS[c].n + "</span><span>" + dur(left) + ' left</span></div>' +
@@ -39495,7 +39517,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
               '<div class="ag-act"><button type="button" class="dp-tk ag-done" data-tick="' + esc(b.id) + '" aria-label="Mark done: ' + esc(b.title) + '"><span class="dp-tick">' + agTick() + '</span>Done</button><button type="button" class="ag-gh" data-act="plus15">+15 min</button></div>' + acts + "</div>";
           } else {
             rows += '<div class="dp-blk ag-c' + (b.len >= 90 ? " tall" : "") + (b.fix ? " fix" : "") + (b.done ? " done" : "") + (later ? " later" : "") + (isOpen ? " open" : "") + (isNew ? " drop" : "") + '" data-b="' + esc(b.id) + '" style="--c:' + CATS[c].c + '"><span class="ag-ic" aria-hidden="true">' + ico(c) + '</span>' +
-              '<div class="dp-mid"><button type="button" class="dp-t" data-open="' + esc(b.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '"><b>' + esc(b.title) + "</b><small>" + when + (b.done ? (onTimeToday(b) ? " · done on time" : " · done") : late ? " · <em>missed its hour</em>" : "") + "</small>" +
+              '<div class="dp-mid"><button type="button" class="dp-t" data-open="' + esc(b.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '"><b>' + esc(b.title) + "</b>" + (det ? "<small>" + det + "</small>" : "") +
               (b.len >= 90 && !b.done ? '<span class="ag-dur">' + dur(b.len) + " · " + esc(b.t.difficulty || "medium") + " · +" + (PTS[b.t.difficulty] || 10) + "</span>" : "") + "</button>" + acts + "</div>" +
               '<button type="button" class="dp-tk" data-tick="' + esc(b.id) + '" aria-pressed="' + (b.done ? "true" : "false") + '" aria-label="' + (b.done ? "Done: " : "Mark done: ") + esc(b.title) + '"><span class="dp-tick">' + agTick() + "</span></button></div>";
           }
@@ -39597,6 +39619,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         /* BUILD 282: swipe left = not today */
         "#dpRoot.ag .dp-blk.ag-c,#dpRoot.ag .ag-un [data-chip]{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
         "#dpRoot.ag .ag-un{position:relative}",
+        "#dpRoot.ag .ag-r>time{left:-70px;width:52px;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}#dpRoot.ag .ag-r>time i{font-style:normal;font-size:9px;font-weight:700;margin-left:2px;opacity:.72}",
+        "#dpRoot.ag .dp-busy{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}",
+        "#dpRoot.ag .dp-blk.ag-c:not(.now) .dp-t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
         "#dpRoot.ag .ag-lift{opacity:.32;transform:scale(.98);transition:opacity .15s ease,transform .15s ease}",
         "#dpRoot.ag.ag-dragging .ag-free[data-free]{border-color:rgba(255,231,168,.6);background:rgba(255,231,168,.06);transition:background .15s ease,border-color .15s ease,transform .18s cubic-bezier(.2,.9,.3,1)}",
         "#dpRoot.ag.ag-dragging .ag-free.ag-over{border-style:solid;border-color:#FFE7A8;background:rgba(255,231,168,.2);transform:scale(1.02)}",
@@ -39953,6 +39978,13 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     var st = document.createElement("style"); st.id = "b282css";
     st.textContent = [
       "#healthCard,#healthLinkBtn,#healthLinkOtherBtn,#hxPrefRow,#healthDiag,.duo-health{display:none!important}",
+      ".w2-line.w2-wl{--w2-sp:calc(100% - 104px)}.w2-line.w2-wr{--w2-sp:104px}",
+      ".w2-line.w2-wl,.w2-line.w2-wr{background:linear-gradient(90deg,color-mix(in srgb,var(--moody) var(--w2-tl),transparent) 0 var(--w2-sp),color-mix(in srgb,var(--rae) var(--w2-tr),transparent) var(--w2-sp) 100%),var(--bg)}",
+      ".w2-line.w2-wl::before,.w2-line.w2-wr::before{left:var(--w2-sp)}",
+      ".w2-line.w2-wl .w2-heads,.w2-line.w2-wl .w2-cols{grid-template-columns:minmax(0,1fr) 104px}.w2-line.w2-wr .w2-heads,.w2-line.w2-wr .w2-cols{grid-template-columns:104px minmax(0,1fr)}",
+      ".w2-line.w2-wl .w2-heads>div+div,.w2-line.w2-wr .w2-heads>div:first-child{padding:0 6px}.w2-line.w2-wl .w2-heads>div+div .nm,.w2-line.w2-wr .w2-heads>div:first-child .nm{font-size:1rem;padding:4px 5px 5px 12px;gap:6px}.w2-line.w2-wl .w2-heads>div+div .nm>span:not(:last-of-type),.w2-line.w2-wr .w2-heads>div:first-child .nm>span:not(:last-of-type){display:none}.w2-line.w2-wl .w2-heads>div+div .nm .ct,.w2-line.w2-wr .w2-heads>div:first-child .nm .ct{min-width:24px;height:24px;padding:0 6px}",
+      ".w2-line.w2-wl .w2-col.r,.w2-line.w2-wr .w2-col.l{padding:0 6px}",
+      ".w2-line.w2-wl .w2-col.l .w2-chip-b .t,.w2-line.w2-wr .w2-col.r .w2-chip-b .t{font-size:.9375rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
       "#dh2{touch-action:pan-y}",
       "#dh2.dh2-away{display:none!important}",
       "#dh2.dh2-full:not(.dh2-exp) .dh2-r{display:none!important}",
@@ -40023,6 +40055,17 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     window.addEventListener("pointercancel", function(ev){ end(ev, true); });
     var ra282 = renderAll;
     renderAll = function(){ var r = ra282.apply(this, arguments); try{ setTimeout(sync, 0); setTimeout(sync, 400); }catch(e){} return r; };
+    /* Tasks list: when one of you has no open tasks, that side shrinks to a rail and the other side's
+       titles get the width (they were wrapping to 4 to 7 lines in half a screen). */
+    function listWide(){
+      [].forEach.call(document.querySelectorAll(".w2-line"), function(ln){
+        if(ln.classList.contains("dragging")) return;
+        var l = ln.querySelector(".w2-cols > .w2-col.l"), r = ln.querySelector(".w2-cols > .w2-col.r"); if(!l || !r) return;
+        var nl = l.querySelectorAll(".w2-chip").length, nr = r.querySelectorAll(".w2-chip").length;
+        ln.classList.toggle("w2-wl", nl > 0 && nr === 0); ln.classList.toggle("w2-wr", nr > 0 && nl === 0);
+      });
+    }
+    var sync0 = sync; sync = function(){ try{ listWide(); }catch(e){} return sync0.apply(this, arguments); };
     setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible") sync(); }, 1500);
     document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") setTimeout(sync, 50); });
     try{ renderHealth(); }catch(e){}
