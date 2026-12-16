@@ -16655,7 +16655,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 283;
+  var BUILD_NUM = 284;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34795,6 +34795,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 284, k: "t3284", ico: "check", t: "A new Today", s: "The day’s photo runs edge to edge, your list for today comes first as glass tiles, and the score sits beside your day run. Your three is gone: your own list does that job now.", go: null},
         {b: 283, k: "td283", ico: "check", t: "Your list is back on Today", s: "Your tasks for today, the Together switch and the running-late row are back under the photos, and Us, Mine and Work filter them again. Using a reward works again too.", go: null},
         {b: 282, k: "ln282", ico: "check", t: "Tidier lists", s: "In Tasks, when one of you has nothing open, your side gets the room so titles stop wrapping. In the Day view, times and details stay on one line.", go: null},
         {b: 282, k: "he282", ico: "check", t: "Health is gone", s: "Steps, calories and sleep never worked well enough, so they are off: the card, the strip at the top and the setup step. Nothing else changes.", go: null},
@@ -40080,6 +40081,197 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible") sync(); }, 1500);
     document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") setTimeout(sync, 50); });
     try{ renderHealth(); }catch(e){}
+  })();
+
+
+  /* =====================================================================
+     BUILD 284 - THE NEW TODAY, STAGE ONE
+     Moody approved the "lacquer glass v3" mock on 15 Dec ("great way way better") and on 16 Dec
+     said "Yes start", with two choices agreed: his own list for today is the main module and
+     Your three goes away; it is built on a branch and shown to him before it goes anywhere.
+     What this does, all on the DOM the earlier builds already draw (nothing is re-implemented):
+       - the day's photo runs edge to edge under the logo, sharp, and drifts as you scroll
+       - the two photos stay left and right with the hearts between them (that reading is his)
+       - Your list: today's tasks as glass tiles in two columns, with the Us / Mine / Work switch
+         on the list it filters
+       - the score becomes a wide tile beside a day-run tile
+       - December habits become three chips with the month's progress under them
+       - modules settle in one after another when Today opens
+     Your three and its "Add to my three" row are not drawn. The picks already stored stay stored.
+     ===================================================================== */
+  (function(){
+    var FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F5A623" d="M12 2c1 3.2-.8 5-2.300 6.800C8.300 10.500 7 12.200 7 14.700A5.100 5.100 0 0 0 12 20a5.100 5.100 0 0 0 5-5.300c0-2.300-1.100-3.900-2.100-5.300-.300 1.300-1 2.200-2 2.700.500-3.300-.200-6.800-.900-10.100Z"/><path fill="#FFD98A" d="M12 20a2.600 2.600 0 0 0 2.600-2.700c0-1.500-1-2.400-1.700-3.600-.400 1-1 1.500-1.700 2.100-.800.600-1.800 1.200-1.800 2.300A2.600 2.600 0 0 0 12 20Z"/></svg>';
+    var T = 'html[data-t3][data-view="today"] ', css = [
+      /* ---- the photo, edge to edge ---- */
+      T + "header{position:relative;z-index:3}",
+      T + "header .wm-head{--text:#FFF3DC;--moody:#A98BF2;--rae:#FF8466;--both:#7ED321;color:#FFF3DC;filter:drop-shadow(0 2px 10px rgba(20,10,4,.45))}",
+      T + ".h9 .h9-more{background:rgba(30,20,13,.5)!important;color:#FFF3DC!important;border:1px solid rgba(255,236,200,.22)!important;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}",
+      T + "#w2Over .w2-glass>.w2-tip{background:rgba(64,96,22,.42)!important;color:#EAF6CC!important;border:1px solid rgba(166,232,106,.34)!important;border-radius:20px}" + T + "#w2Over .w2-glass>.w2-tip *{color:#EAF6CC!important}",
+      T + "#w2Over .w2-glass>.w2-row.t3-odd:not(.w2-qrow) .w2-rt{min-height:62px;grid-template-columns:auto 1fr;justify-items:start}",
+      "@media (max-width:359px){" + T + "#w2Over .w2-glass{grid-template-columns:1fr}" + T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow){min-height:0}" + T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-rt{min-height:62px}}",
+      T + "#w2Over{margin:-90px -16px 16px!important;padding:98px 16px 14px!important;border-radius:0 0 38px 38px!important;background:#150E0A!important;box-shadow:0 34px 60px -34px rgba(60,30,8,.6)!important;gap:0}",
+      T + "#w2Over .w2-shot{inset:0 0 auto 0!important;height:600px;filter:saturate(1.08) brightness(.86)!important;transform:translate3d(0,var(--t3y,0px),0) scale(var(--t3s,1.06));transform-origin:50% 30%;will-change:transform;-webkit-mask-image:linear-gradient(#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.36) 78%,rgba(0,0,0,.1) 91%,transparent);mask-image:linear-gradient(#000 0,#000 46%,rgba(0,0,0,.72) 62%,rgba(0,0,0,.36) 78%,rgba(0,0,0,.1) 91%,transparent)}",
+      T + "#w2Over .w2-scrim{display:block!important;background:linear-gradient(rgba(21,14,10,.5) 0,rgba(21,14,10,.12) 120px,rgba(21,14,10,0) 230px),radial-gradient(560px 460px at 0% 560px,rgba(190,104,28,.34),transparent 70%),radial-gradient(480px 440px at 100% 1040px,rgba(112,74,168,.24),transparent 70%),radial-gradient(560px 460px at 6% 1480px,rgba(190,104,28,.24),transparent 70%)!important;z-index:-1}",
+      /* ---- top bar ---- */
+      T + "#w2Over .w2-otop{padding:0 4px 0 14px!important;gap:8px;align-items:center;min-height:48px;border-radius:24px;background:rgba(30,20,13,.5);border:1px solid rgba(255,236,200,.18);box-shadow:0 1px 0 rgba(255,240,214,.16) inset,0 14px 28px -18px rgba(12,6,2,.9);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}",
+      T + "#w2Over .w2-otop>span{color:#FFF3DC!important;font:700 13.5px/1 'WeUI',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(20,10,4,.6)}",
+      T + "#w2Over .w2-otop>span:nth-of-type(3){font-weight:600;opacity:.82;flex:1;min-width:0}",
+      T + "#w2Over .w2-otop .j-door{margin-left:auto;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,243,220,.1);border:1px solid rgba(255,236,200,.2)}",
+      /* ---- the two photos ---- */
+      T + "#w2Over #duoRow," + T + "#duoRow{margin:96px 0 0!important;gap:10px}",
+      T + "#duoRow .lq-badge{bottom:auto!important;top:12px!important}",
+      T + "#duoRow .duo-slot{position:relative;border-radius:28px}",
+      T + "#duoRow .duo-frame{border-radius:28px!important;aspect-ratio:1/1.02;box-shadow:0 22px 40px -22px rgba(20,10,4,.8),0 1px 0 rgba(255,236,200,.25) inset}",
+      T + "#duoRow .duo-slot::after{content:'';position:absolute;left:2px;right:2px;bottom:2px;height:58%;z-index:2;border-radius:0 0 26px 26px;background:linear-gradient(rgba(21,14,10,0),rgba(21,14,10,.3) 36%,rgba(21,14,10,.84));pointer-events:none}",
+      T + "#w2Over #duoRow .duo-slot>.duo-name," + T + "#duoRow .duo-slot>.duo-name{position:absolute!important;left:16px;right:12px;bottom:32px;max-width:none;margin:0!important;z-index:3;text-align:left!important;font:800 19px/1.15 'WeDisplay','WeUI',sans-serif!important;color:#FFF3DC!important;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
+      T + "#w2Over #duoRow .duo-slot>.duo-when," + T + "#duoRow .duo-slot>.duo-when{position:absolute!important;left:16px;right:12px;bottom:14px;margin:0!important;z-index:3;text-align:left!important;font:600 12.5px/1 'WeUI',sans-serif!important;color:rgba(255,243,220,.88)!important;pointer-events:none}",
+      T + "#duoRow .duo-heart{z-index:4;box-shadow:0 10px 22px -8px rgba(20,10,4,.8)}",
+      /* ---- one glass for every module ---- */
+      T + ".t3g," + T + "#w2Over .w2-glass," + T + "#gd1 .gd1-sb," + T + "#dh2{background:linear-gradient(126deg,rgba(255,214,150,.16),rgba(120,70,30,.2) 34%,rgba(40,24,14,.5) 72%),rgba(34,22,14,.5)!important;border:1px solid rgba(255,226,180,.2)!important;border-radius:30px!important;box-shadow:0 1px 0 rgba(255,240,214,.22) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 26px 44px -26px rgba(12,6,2,.9)!important;-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35)}",
+      /* ---- Your list ---- */
+      T + "#w2Over .w2-glass{margin:12px 0 0!important;padding:18px 16px 14px!important;display:grid!important;grid-template-columns:1fr 1fr;grid-auto-flow:row dense;gap:10px}",
+      T + "#w2Over .w2-glass>*{grid-column:1/-1;margin:0!important;order:6}",
+      T + "#w2Over .w2-glass>.t3-h{order:0}" + T + "#w2Over .w2-glass>.w2-prog{order:1}" + T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow)," + T + "#w2Over .w2-glass>.w2-none{order:2}" + T + "#w2Over .w2-glass>.w2-tip{order:3}" + T + "#w2Over .w2-glass>.n-late{order:4}" + T + "#w2Over .w2-glass>.wy{order:5}" + T + "#w2Over .w2-glass>.w2-qrow{order:6}" + T + "#w2Over .w2-glass>.w2-all{order:7}",
+      T + ".t3-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px 4px}",
+      T + ".t3-h b{font:800 23px/1 'WeDisplay','WeUI',sans-serif;color:#FFF3DC;letter-spacing:-.01em}",
+      T + ".t3-h small{font:600 12.5px/1 'WeUI',sans-serif;color:rgba(255,243,220,.72);margin-right:auto;padding-top:4px}",
+      T + ".t3-h .m-view{margin:0;min-height:36px;padding:0 12px;border-radius:18px;background:rgba(255,243,220,.12);border:1px solid rgba(255,236,200,.2);color:#FFF3DC;font:700 12.5px/1 'WeUI',sans-serif}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow){grid-column:auto;position:relative;display:block;min-height:124px;padding:14px 14px 12px!important;border-radius:22px;background:linear-gradient(140deg,rgba(255,226,180,.13),rgba(255,226,180,.04) 60%);border:1px solid rgba(255,226,180,.16)!important;box-shadow:0 1px 0 rgba(255,240,214,.14) inset;counter-increment:t3n;transition:transform .16s ease}",
+      T + "#w2Over .w2-glass{counter-reset:t3n}",
+      T + "#w2Over .w2-glass>.w2-row.t3-odd:not(.w2-qrow){grid-column:1/-1;min-height:0}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow):active{transform:scale(.985)}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-rt{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;gap:10px 8px;width:100%;height:100%;min-height:98px;padding:0;text-align:left;align-content:start}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-rt::before{content:counter(t3n,decimal-leading-zero);grid-area:1/1;font:800 12px/24px 'WeUI',sans-serif;letter-spacing:.08em;color:rgba(255,243,220,.6)}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-rt .m{grid-area:1/2;align-self:start;min-height:24px;padding:0 9px;border-radius:12px;background:linear-gradient(#FFE7A8,#E8A23A);color:#22170F!important;font:800 12px/24px 'WeUI',sans-serif;white-space:nowrap}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-rt .m.late{background:rgba(255,132,102,.16);color:#FFB7A3!important;box-shadow:0 0 0 1px rgba(255,132,102,.5) inset}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-rt .t{grid-area:2/1/3/3;font:800 16.5px/1.22 'WeDisplay','WeUI',sans-serif;color:#FFF3DC;padding-right:42px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-rt>svg{display:none}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-ring{position:absolute;right:10px;bottom:10px;z-index:2;margin:0}",
+      T + "#w2Over .w2-glass>.w2-qrow{padding:6px 4px!important;border:0!important}",
+      T + "#w2Over .w2-glass>.w2-none{padding:10px 4px 4px;color:rgba(255,243,220,.8)}",
+      /* ---- score beside the day run; Your three is not drawn ---- */
+      T + "#w2Over #gd1," + T + "#gd1{margin:12px 0 0!important;display:grid!important;grid-template-columns:minmax(0,1fr) 104px;gap:10px!important}",
+      T + "#gd1>*{grid-column:1/-1}",
+      T + "#gd1 .gd1-three," + T + "#gd1 .gd1-wait{display:none!important}",
+      T + "#gd1 .gd1-sb{grid-column:1;padding:18px 20px 18px!important;display:flex;flex-direction:column;gap:6px;min-height:168px}",
+      T + "#gd1 .gd1-sb.t3-solo{grid-column:1/-1}",
+      T + "#gd1 .gd1-h{display:contents}",
+      T + "#gd1 .gd1-ey{order:0;font:700 12px/1 'WeUI',sans-serif!important;letter-spacing:.14em;color:rgba(255,243,220,.7)!important}",
+      T + "#gd1 .gd1-vs{order:1;display:flex;align-items:flex-end;justify-content:space-between;margin:2px 0 0}",
+      T + "#gd1 .gd1-h b{order:2;margin-top:auto;font:700 15px/1.2 'WeUI',sans-serif!important;color:rgba(255,243,220,.86)!important}",
+      T + "#gd1 .gd1-x{display:none}",
+      T + "#gd1 .gd1-p{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:2px}",
+      T + "#gd1 .gd1-p span{font:700 12px/1 'WeUI',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,243,220,.66)}",
+      T + "#gd1 .gd1-p:not(.r) span{display:none}",
+      T + "#gd1 .gd1-p .gd1-n{font:800 76px/.86 'WeDisplay','WeUI',sans-serif!important;letter-spacing:-.04em;color:var(--c)!important;font-style:normal;text-shadow:0 10px 30px color-mix(in srgb,var(--c) 34%,transparent)}",
+      T + "#gd1 .gd1-p.r{align-items:flex-end}" + T + "#gd1 .gd1-p.r .gd1-n{font-size:46px!important}",
+      T + "#gd1>.gd1-sb{grid-row:1}" + T + "#gd1>.t3-run{grid-column:2;grid-row:1}",
+      T + ".t3-run{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:14px 8px;text-align:center}",
+      T + ".t3-run svg{width:30px;height:30px;filter:drop-shadow(0 4px 12px rgba(245,166,35,.5))}",
+      T + ".t3-run b{font:800 40px/1 'WeDisplay','WeUI',sans-serif;color:#FFF3DC;letter-spacing:-.02em;font-variant-numeric:tabular-nums}",
+      T + ".t3-run span{font:700 12px/1.1 'WeUI',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,243,220,.66)}",
+      /* ---- December habits as chips ---- */
+      T + "#dh2{padding:18px 16px 16px!important;margin:0!important}",
+      T + "#dh2 .dh2-h{padding:0 4px;align-items:center}",
+      T + "#dh2 .dh2-h b{font:700 12px/1 'WeUI',sans-serif!important;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,243,220,.7)!important;white-space:nowrap}",
+      T + "#dh2 .dh2-h span{min-height:28px;padding:0 11px;border-radius:14px;display:inline-flex;align-items:center;font:700 12.5px/1 'WeUI',sans-serif;color:rgba(255,243,220,.86)!important;background:rgba(255,243,220,.1);box-shadow:0 0 0 1px rgba(255,236,200,.18) inset;white-space:nowrap}",
+      T + "#dh2.dh2-full .dh2-h span{color:#A6F25C!important;background:rgba(139,224,58,.12);box-shadow:0 0 0 1px rgba(139,224,58,.5) inset}",
+      T + "#dh2 .dh2-r{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0}",
+      T + "#dh2 .dh2-b{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;min-height:60px;padding:8px 8px 8px 8px;border-radius:30px;background:rgba(20,12,7,.46);box-shadow:0 1px 0 rgba(255,240,214,.1) inset,0 0 0 1px rgba(255,226,180,.1) inset;text-align:left;transition:transform .16s ease,background .2s ease}",
+      T + "#dh2 .dh2-b:active{transform:scale(.97)}",
+      T + "#dh2 .dh2-b .dh2-o{flex:none;width:40px;height:40px}",
+      T + "#dh2 .dh2-b .dh2-l{font:700 13px/1.15 'WeUI',sans-serif;color:#FFF3DC;margin:0;text-align:left}",
+      T + "#dh2 .dh2-b.on{background:rgba(30,40,14,.46);box-shadow:0 0 0 1px rgba(139,224,58,.34) inset}",
+      T + "#dh2 .dh2-f{position:relative;margin-top:16px;padding:16px 4px 0;border-top:0!important}",
+      T + "#dh2 .dh2-f::before{content:'';position:absolute;left:4px;right:4px;top:0;height:5px;border-radius:3px;background:linear-gradient(90deg,#FFD98A 0,#F5A623 var(--t3dp,50%),rgba(255,243,220,.14) var(--t3dp,50%))}",
+      /* ---- arriving ---- */
+      "@keyframes t3rise{from{opacity:0;transform:translate3d(0,22px,0) scale(.975)}to{opacity:1;transform:none}}",
+      "@keyframes t3left{from{opacity:0;transform:translate3d(-26px,10px,0) rotate(-2.5deg)}to{opacity:1;transform:none}}",
+      "@keyframes t3right{from{opacity:0;transform:translate3d(26px,10px,0) rotate(2.5deg)}to{opacity:1;transform:none}}",
+      "@keyframes t3pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}70%{opacity:1;transform:translate(-50%,-50%) scale(1.14)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}",
+      "@keyframes t3sheen{from{transform:translate3d(-130%,0,0) skewX(-18deg)}to{transform:translate3d(260%,0,0) skewX(-18deg)}}",
+      T + "#w2Over.t3-in .w2-otop{animation:t3rise .5s cubic-bezier(.2,.8,.2,1) both}",
+      T + "#w2Over.t3-in #duoRow .duo-slot.p1," + T + "#w2Over.t3-in #duoRow .duo-slot:first-child{animation:t3left .62s cubic-bezier(.2,.8,.2,1) .08s both}",
+      T + "#w2Over.t3-in #duoRow .duo-slot:last-child{animation:t3right .62s cubic-bezier(.2,.8,.2,1) .14s both}",
+      T + "#w2Over.t3-in .w2-glass{animation:t3rise .6s cubic-bezier(.2,.8,.2,1) .26s both}",
+      T + "#w2Over.t3-in .w2-glass>.w2-row{animation:t3rise .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.36s + var(--t3i,0)*70ms)}",
+      T + ".t3-in #gd1 .gd1-sb," + T + ".t3-in~#gd1 .gd1-sb{animation:t3rise .6s cubic-bezier(.2,.8,.2,1) .44s both}",
+      T + ".t3-in .t3-run," + T + ".t3-in~#gd1 .t3-run{animation:t3rise .6s cubic-bezier(.2,.8,.2,1) .52s both}",
+      T + ".t3-in #dh2," + T + ".t3-in~#gd1 #dh2{animation:t3rise .6s cubic-bezier(.2,.8,.2,1) .6s both}",
+      T + "#gd1 .gd1-sb{position:relative;overflow:hidden}",
+      T + ".t3-in #gd1 .gd1-sb::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:42%;background:linear-gradient(90deg,transparent,rgba(255,240,214,.16),transparent);animation:t3sheen 1.1s cubic-bezier(.3,.1,.2,1) .7s both;pointer-events:none}",
+      "@media (prefers-reduced-motion:reduce){" + T + "#w2Over .w2-shot{transform:none!important}" + T + ".t3-in *," + T + ".t3-in{animation:none!important}" + T + ".t3-in #gd1 .gd1-sb::after{display:none}}",
+      "@media (prefers-reduced-transparency:reduce){" + T + ".t3g," + T + "#w2Over .w2-glass," + T + "#gd1 .gd1-sb," + T + "#dh2{-webkit-backdrop-filter:none;backdrop-filter:none;background:#241710!important}}"
+    ].join("\n");
+    var st = document.createElement("style"); st.id = "b284css"; st.textContent = css; document.head.appendChild(st);
+
+    function calm(){ try{ return matchMedia("(prefers-reduced-motion:reduce)").matches; }catch(e){ return false; } }
+    var lastIn = 0, counted = "";
+    function lay(){
+      var ov = document.getElementById("w2Over"), g = document.getElementById("gd1");
+      var root = document.documentElement;
+      if(!ov || !g){ return; }
+      if(root.getAttribute("data-t3") !== "1") root.setAttribute("data-t3", "1");
+      /* the list: a heading, how many, and the switch that filters it */
+      var glass = ov.querySelector(":scope > .w2-glass");
+      if(glass){
+        var h = glass.querySelector(":scope > .t3-h");
+        if(!h){ h = document.createElement("div"); h.className = "t3-h"; h.innerHTML = "<b>Your list</b><small></small>"; glass.insertBefore(h, glass.firstChild); }
+        var pill = ov.querySelector(".w2-otop .m-view"); if(pill) h.appendChild(pill);
+        var rows = glass.querySelectorAll(":scope > .w2-row:not(.w2-qrow)"), n = rows.length;
+        [].forEach.call(rows, function(r, i){ r.style.setProperty("--t3i", i); r.classList.toggle("t3-odd", n % 2 === 1 && i === n - 1); });
+        var sm = h.querySelector("small"), txt = n ? n + " for today" : "";
+        if(sm.textContent !== txt) sm.textContent = txt;
+      }
+      /* the day run, beside the score */
+      var sb = g.querySelector(".gd1-sb"), run = g.querySelector(":scope > .t3-run"), days = 0;
+      try{ days = (coupleStreak() || {}).days || 0; }catch(e){}
+      if(sb){
+        if(days > 0){
+          if(!run){ run = document.createElement("div"); run.className = "t3-run t3g"; g.insertBefore(run, sb.nextSibling); }
+          var want = FLAME + "<b>" + days + "</b><span>day run</span>";
+          if(run.getAttribute("data-d") !== String(days)){ run.setAttribute("data-d", days); run.innerHTML = want; run.setAttribute("role", "img"); run.setAttribute("aria-label", days + " day run, both of you"); }
+          sb.classList.remove("t3-solo");
+        } else { if(run) run.remove(); sb.classList.add("t3-solo"); }
+      }
+      /* how far through the month, under the habits */
+      var dh = document.getElementById("dh2");
+      if(dh){ try{ var t = todayISO(), d = +t.slice(8, 10), dim = new Date(+t.slice(0, 4), +t.slice(5, 7), 0).getDate(), pc = Math.round(d / dim * 100) + "%"; if(dh.style.getPropertyValue("--t3dp") !== pc) dh.style.setProperty("--t3dp", pc); }catch(e){} }
+    }
+    function arrive(){
+      var ov = document.getElementById("w2Over"); if(!ov || calm()) return;
+      if(document.documentElement.getAttribute("data-view") !== "today") return;
+      if(Date.now() - lastIn < 4000) return; lastIn = Date.now();
+      ov.classList.remove("t3-in"); void ov.offsetWidth; ov.classList.add("t3-in");
+      var sh = ov.querySelector(".w2-shot");
+      if(sh && sh.animate){ try{ sh.animate([{opacity: .4, filter: "saturate(1.08) brightness(.6)"}, {opacity: 1, filter: "saturate(1.08) brightness(.86)"}], {duration: 900, easing: "cubic-bezier(.2,.8,.2,1)"}); }catch(e){} }
+      /* the score counts up once */
+      [].forEach.call(document.querySelectorAll("#gd1 .gd1-n"), function(el){
+        var to = parseInt(el.getAttribute("data-n") || el.textContent, 10); if(!isFinite(to) || to <= 0) return;
+        var t0 = 0, dur = 700; el.textContent = "0";
+        function step(ts){ if(!t0) t0 = ts; var k = Math.min(1, (ts - t0 - 450) / dur); if(k < 0){ requestAnimationFrame(step); return; } var e = 1 - Math.pow(1 - k, 3); el.textContent = String(Math.round(to * e)); if(k < 1) requestAnimationFrame(step); else el.textContent = String(to); }
+        requestAnimationFrame(step);
+      });
+      setTimeout(function(){ ov.classList.remove("t3-in"); }, 2200);
+    }
+    /* the photo drifts a little slower than the page */
+    var tick = false;
+    function drift(){
+      tick = false; var ov = document.getElementById("w2Over"); if(!ov || calm()) return;
+      var y = Math.max(0, Math.min(600, window.scrollY || 0));
+      ov.style.setProperty("--t3y", (y * .22).toFixed(1) + "px"); ov.style.setProperty("--t3s", (1.06 + y / 6000).toFixed(4));
+    }
+    window.addEventListener("scroll", function(){ if(!tick){ tick = true; requestAnimationFrame(drift); } }, {passive: true});
+    var ra284 = renderAll;
+    renderAll = function(){ var r = ra284.apply(this, arguments); try{ lay(); }catch(e){} setTimeout(function(){ try{ lay(); }catch(e){} }, 0); return r; };
+    setInterval(function(){ if(document.visibilityState === "visible"){ try{ lay(); }catch(e){} } }, 1200);
+    var mo284 = null;
+    function watch(){ var ov = document.getElementById("w2Over"); if(!ov || mo284) return; try{ mo284 = new MutationObserver(function(){ try{ lay(); }catch(e){} }); mo284.observe(ov, {childList: true}); var g = document.getElementById("gd1"); if(g) mo284.observe(g, {childList: true}); }catch(e){} }
+    setTimeout(function(){ try{ lay(); watch(); arrive(); }catch(e){} }, 300);
+    setTimeout(function(){ try{ lay(); watch(); }catch(e){} }, 1500);
+    document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible"){ try{ lay(); arrive(); }catch(e){} } });
+    try{ new MutationObserver(function(){ if(document.documentElement.getAttribute("data-view") === "today"){ try{ lay(); arrive(); }catch(e){} } }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+    window.__t3 = {lay: lay, arrive: function(){ lastIn = 0; arrive(); }};
   })();
 
   /* =====================================================================
