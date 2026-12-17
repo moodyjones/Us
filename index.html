@@ -16778,7 +16778,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 291;
+  var BUILD_NUM = 292;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34924,6 +34924,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 292, k: "sm292", ico: "check", t: "Steadier Today", s: "Switching Mine, Us and Work no longer flashes the photos. With all three habits ticked the card folds, and a sideways swipe puts it away till tomorrow.", go: null},
         {b: 291, k: "dy291", ico: "check", t: "A cleaner task card in Day", s: "Two steppers, start and length, and it tells you on the card when a step can\u2019t be taken. Icons are picked from the task\u2019s words; tap the icon to change it.", go: null},
         {b: 290, k: "us290", ico: "heart", t: "Us matches Today now", s: "Rewards and Scores get the same dark glass over your photo of the day, in both light and dark. Everything is where it was.", go: null},
         {b: 289, k: "td289", ico: "check", t: "Today shows what needs doing", s: "Late tasks and what\u2019s next now sit on your list, not behind a button. Mine, Us and Work is one tap. Together today comes first.", go: null},
@@ -37242,7 +37243,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       "@media (prefers-reduced-motion:reduce){.gd1 *,.gd1-pk,.gd1-pk *{animation:none!important;transition:none!important}}"
     ].join("\n");
     var st = document.createElement("style"); st.textContent = CSS; document.head.appendChild(st);
-    var _ra = renderAll; renderAll = function(){ var r = _ra.apply(this, arguments); setTimeout(function(){ try{ render(); }catch(e){ console.warn("gd1 " + e); } }, 0); return r; };
+    /* BUILD 292: drawn in the same breath as the list. It used to wait one tick, so every redraw showed a frame with the deck missing. */
+    var _ra = renderAll; renderAll = function(){ var r = _ra.apply(this, arguments); try{ render(); }catch(e){ console.warn("gd1 " + e); setTimeout(function(){ try{ render(); }catch(e2){} }, 0); } return r; };
     setTimeout(render, 500); setTimeout(render, 2000);
   })();
 
@@ -40547,7 +40549,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }
     function sync(){
       var r = document.getElementById("dh2"); if(!r) return;
-      if(!mo && r.parentNode){ try{ mo = new MutationObserver(function(){ setTimeout(sync, 0); }); mo.observe(r, {childList: true}); }catch(e){} }
+      if(r.parentNode && r.__dh292 !== 1){ r.__dh292 = 1; try{ if(mo) mo.disconnect(); mo = new MutationObserver(function(){ setTimeout(sync, 0); }); mo.observe(r, {childList: true}); if(r.parentNode) mo.observe(r.parentNode, {childList: true}); }catch(e){} }
       var bs = r.querySelectorAll(".dh2-b"), on = r.querySelectorAll(".dh2-b.on").length, full = bs.length > 0 && on === bs.length;
       r.classList.toggle("dh2-away", full && isAway());
       var h = r.querySelector(".dh2-h");
@@ -40572,7 +40574,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     var g = null;
     document.addEventListener("pointerdown", function(ev){
       if(g || (ev.pointerType === "mouse" && ev.button !== 0)) return;
-      var x = ev.target, r = x && x.closest && x.closest("#dh2.dh2-full"); if(!r) return;
+      var x = ev.target, r = x && x.closest && x.closest("#dh2"); if(!r) return;
+      /* BUILD 292: all three ticked is enough. It used to need a class that a redraw could drop. */
+      var bs292 = r.querySelectorAll(".dh2-b"); if(!bs292.length || r.querySelectorAll(".dh2-b.on").length !== bs292.length) return;
       g = {r: r, x0: ev.clientX, y0: ev.clientY, pid: ev.pointerId, on: false, dx: 0, t0: Date.now()};
     });
     window.addEventListener("pointermove", function(ev){
@@ -40594,7 +40598,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     window.addEventListener("pointerup", function(ev){ end(ev, false); });
     window.addEventListener("pointercancel", function(ev){ end(ev, true); });
     var ra282 = renderAll;
-    renderAll = function(){ var r = ra282.apply(this, arguments); try{ setTimeout(sync, 0); setTimeout(sync, 400); }catch(e){} return r; };
+    renderAll = function(){ var r = ra282.apply(this, arguments); try{ sync(); setTimeout(sync, 0); setTimeout(sync, 400); }catch(e){} return r; };
+    window.__dh282 = {sync: sync};
     /* Tasks list: when one of you has no open tasks, that side shrinks to a rail and the other side's
        titles get the width (they were wrapping to 4 to 7 lines in half a screen). */
     function listWide(){
@@ -40738,8 +40743,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function lay(){
       var ov = document.getElementById("w2Over"), g = document.getElementById("gd1");
       var root = document.documentElement;
-      if(!ov || !g){ return; }
-      if(root.getAttribute("data-t3") !== "1") root.setAttribute("data-t3", "1");
+      if(!ov){ return; }
+      if(g && root.getAttribute("data-t3") !== "1") root.setAttribute("data-t3", "1");
+      try{ if(window.__dh282) window.__dh282.sync(); }catch(e){}
       /* the list: a heading, how many, and the switch that filters it */
       var glass = ov.querySelector(":scope > .w2-glass");
       if(glass){
@@ -40764,6 +40770,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var fh = f.offsetHeight + "px"; if(sl.style.getPropertyValue("--t9fh") !== fh) sl.style.setProperty("--t9fh", fh);
       });
       /* the day run, beside the score */
+      if(!g) return;
       var sb = g.querySelector(".gd1-sb"), run = g.querySelector(":scope > .t3-run"), days = 0;
       try{ days = (coupleStreak() || {}).days || 0; }catch(e){}
       if(sb){
@@ -40905,8 +40912,16 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       T + "#w2Over #duoRow .duo-slot>.duo-when," + T + "#duoRow .duo-slot>.duo-when{bottom:auto!important;top:calc(var(--t9fb,100%) - 27px)}",
       T + "#w2Over #duoRow .duo-slot>.duo-note," + T + "#w2Over #duoRow .duo-slot>.duo-cost{position:relative;z-index:3;margin:8px 0 0!important;padding:9px 11px;border-radius:16px;background:rgba(30,20,13,.56);border:1px solid rgba(255,236,200,.16);color:#FFF3DC!important;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}",
       T + "#w2Over #duoRow .duo-slot>.duo-note .dn-q{color:rgba(255,243,220,.74)!important}" + T + "#w2Over #duoRow .duo-slot>.duo-note .dn-a{color:#FFF3DC!important}",
-      "@media (prefers-reduced-motion:reduce){" + T + ".t9-seg button{transition:none}}"
+      "@media (prefers-reduced-motion:reduce){" + T + ".t9-seg button{transition:none}}",
+      /* BUILD 292: the photos fade in once, when Today first shows, not again on every redraw */
+      "html.t9-seen #w2Over .w2-shot img,html.t9-seen #duoRow .duo-frame img,html.t9-seen[data-view=\"today\"] .su-body{animation:none!important}",
+      /* BUILD 292: all three habits ticked folds the card again (the 284 chip rule was overriding the 282 fold) */
+      T + "#dh2.dh2-full:not(.dh2-exp) .dh2-r{display:none!important}",
+      T + "#dh2.dh2-full .dh2-h span::after{content:'';display:inline-block;width:7px;height:7px;margin-left:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}",
+      T + "#dh2.dh2-full.dh2-exp .dh2-h span::after{transform:translateY(2px) rotate(225deg)}",
+      T + "#dh2{touch-action:pan-y}"
     ].join("\n");
+    setTimeout(function(){ try{ document.documentElement.classList.add("t9-seen"); }catch(e){} }, 2600);
     var st = document.createElement("style"); st.id = "b289css"; st.textContent = css; document.head.appendChild(st);
     try{ if(window.__t3) window.__t3.lay(); }catch(e){}
   })();
