@@ -34925,6 +34925,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var o = nm(otherPerson(me()));
       return [
         {b: 291, k: "dy291", ico: "check", t: "A cleaner task card in Day", s: "Two steppers, start and length, and it tells you on the card when a step can\u2019t be taken. Icons are picked from the task\u2019s words; tap the icon to change it.", go: null},
+        {b: 290, k: "us290", ico: "heart", t: "Us matches Today now", s: "Rewards and Scores get the same dark glass over your photo of the day, in both light and dark. Everything is where it was.", go: null},
         {b: 289, k: "td289", ico: "check", t: "Today shows what needs doing", s: "Late tasks and what\u2019s next now sit on your list, not behind a button. Mine, Us and Work is one tap. Together today comes first.", go: null},
         {b: 288, k: "qt288", ico: "spark", t: "The right line for the moment", s: "A win gets a win line, a rough day gets a kind one, Sunday gets a planning one. 130 lines, and none repeats until its list is used up.", go: null},
         {b: 286, k: "hs286", ico: "spark", t: "Your daily reading is back", s: "Your sign\u2019s reading for today sits under the score, with your partner\u2019s one tap away. Switch it off any time in Settings.", go: null},
@@ -40908,6 +40909,74 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     ].join("\n");
     var st = document.createElement("style"); st.id = "b289css"; st.textContent = css; document.head.appendChild(st);
     try{ if(window.__t3) window.__t3.lay(); }catch(e){}
+  })();
+
+  /* ============================================================
+     BUILD 290 - US MATCHES TODAY
+     Moody, 16 Dec, with a screenshot of Rewards in the cream look next to the new
+     Today: "This other screen doesn't match the app at all."
+     Rewards and Scores take the Today look: the photo of the day, blurred, behind
+     dark lacquer glass. Only the look changes. Every control, number and row is
+     where it was and does what it did.
+     The two screens are drawn dark in both modes, the way Today's glass already is.
+     ============================================================ */
+  (function(){
+    var VIEWS = {rewards: 1, board: 1};
+    var root = document.documentElement, forced = false;
+    function fit(){
+      var on = !!VIEWS[root.getAttribute("data-view")] && root.hasAttribute("data-t3");
+      if(on){
+        if(root.getAttribute("data-mode") === "light"){ forced = true; root.removeAttribute("data-mode"); }
+        if(root.getAttribute("data-u10") !== "1") root.setAttribute("data-u10", "1");
+        var mt = document.querySelector('meta[name="theme-color"]'); if(mt && mt.getAttribute("content") !== "#1E1713") mt.setAttribute("content", "#1E1713");
+      } else {
+        if(root.hasAttribute("data-u10")) root.removeAttribute("data-u10");
+        if(forced){ forced = false; try{ applyMode(currentMode()); }catch(e){} }
+      }
+    }
+    try{ new MutationObserver(fit).observe(root, {attributes: true, attributeFilter: ["data-view", "data-mode", "data-t3"]}); }catch(e){}
+    setTimeout(fit, 400);
+    var U = 'html[data-u10="1"] ', V = U + "#view-rewards ", B = U + "#view-board ";
+    var GL = "background:linear-gradient(126deg,rgba(255,214,150,.15),rgba(120,70,30,.18) 34%,rgba(40,24,14,.5) 72%),rgba(34,22,14,.52)!important;border:1px solid rgba(255,226,180,.2)!important;border-radius:30px!important;box-shadow:0 1px 0 rgba(255,240,214,.22) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 26px 44px -26px rgba(12,6,2,.9)!important;-webkit-backdrop-filter:blur(22px) saturate(1.35);backdrop-filter:blur(22px) saturate(1.35)";
+    var css = [
+      /* the ground: today's photo, soft and dim, the way it sits behind Today */
+      U + ".app-ground i{filter:blur(30px) saturate(1.12) contrast(.9) brightness(.62)!important}",
+      U + ".app-ground::after{background:linear-gradient(180deg,rgba(21,14,10,.3),rgba(21,14,10,.5) 40%,rgba(21,14,10,.72))!important}",
+      U + ".n-ground{opacity:.5}",
+      "html[data-u10=\"1\"]:root body{background:transparent!important}",
+      U + "#w240Score{margin-bottom:12px!important}",
+      /* glass */
+      U + "#w240Score," + V + ".card," + B + ".card{" + GL + "}",
+      U + "#w240Score{padding:16px 18px 14px!important}",
+      V + ".card," + B + ".card{padding:20px 18px 18px!important;margin-bottom:14px!important}",
+      V + ".card h2," + B + ".card h2{font-family:'WeDisplay','WeUI',sans-serif!important;font-weight:800!important;color:#FFF3DC!important;letter-spacing:-.01em}",
+      /* the Rewards / Scores switch: the same pill as Mine / Us / Work */
+      V + ".w2-sub," + B + ".w2-sub," + U + "main>.w2-sub{padding:4px!important;border-radius:24px!important;background:rgba(20,12,7,.46)!important;border:1px solid rgba(255,236,200,.16);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}",
+      U + ".w2-sub button{min-height:44px!important;color:rgba(255,243,220,.78)!important;font-weight:700!important}",
+      U + ".w2-sub button[aria-checked=\"true\"]{color:#22170F!important}",
+      U + ".w2-sub .w2-ind{height:44px!important;border-radius:20px!important;background:linear-gradient(#FFF6E2,#F2DDB4)!important;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 16px -10px rgba(12,6,2,.9)!important}",
+      /* the draw */
+      V + ".w2-sh-n{background:rgba(255,243,220,.1)!important;color:rgba(255,243,220,.8)!important;box-shadow:0 0 0 1px rgba(255,236,200,.2) inset}",
+      V + ".w2-sh-n.on{background:linear-gradient(#B8F07A,#7BC53A)!important;color:#16260A!important;box-shadow:0 10px 22px -10px rgba(124,197,58,.8)}",
+      V + ".w2-odds{height:12px;border-radius:8px;gap:3px}",
+      V + ".w2-odds .s{background:linear-gradient(#FFE7A8,#E8A23A)!important}" + V + ".w2-odds .m{background:linear-gradient(#FFB199,#F0795A)!important}" + V + ".w2-odds .b{background:linear-gradient(#B9A2FF,#7E5BEF)!important}",
+      V + ".w2-oddsl," + V + ".w2-next{color:rgba(255,243,220,.76)!important}" + V + ".w2-next b{color:#FFF3DC!important}",
+      V + ".w2-next i{background:rgba(255,243,220,.14)!important}",
+      U + "#spinBtn:not(:disabled){box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 18px 30px -18px rgba(12,6,2,.9)!important;font-family:'WeDisplay','WeUI',sans-serif!important;font-weight:800!important}",
+      U + "#spinBtn:disabled{border-color:rgba(255,236,200,.3)!important;color:rgba(255,243,220,.8)!important;-webkit-text-fill-color:rgba(255,243,220,.8)!important}",
+      /* what's in the draw: one glass shelf per size, each in its own tone */
+      V + ".w2-shelf{background:linear-gradient(140deg,rgba(255,214,120,.2),rgba(255,214,120,.06) 70%)!important;border:1px solid rgba(255,214,120,.34)!important;border-radius:22px!important;color:#FFF3DC!important;padding:6px 16px 4px!important}",
+      V + ".w2-shelf.m{background:linear-gradient(140deg,rgba(255,140,105,.2),rgba(255,140,105,.06) 70%)!important;border-color:rgba(255,140,105,.36)!important}",
+      V + ".w2-shelf.b{background:linear-gradient(140deg,rgba(150,120,255,.24),rgba(150,120,255,.07) 70%)!important;border-color:rgba(165,140,255,.4)!important}",
+      V + ".w2-shh b{font:800 16px/1 'WeDisplay','WeUI',sans-serif!important;color:#FFF3DC}" + V + ".w2-shh span," + V + ".w2-pz .od{color:rgba(255,243,220,.76)!important;opacity:1!important}",
+      V + ".w2-pz{border-top-color:rgba(255,236,200,.14)!important;color:#FFF3DC!important;min-height:44px}",
+      V + "input," + B + "select{background:rgba(20,12,7,.46)!important;border:1px solid rgba(255,236,200,.22)!important;color:#FFF3DC!important;border-radius:18px!important}",
+      V + "input::placeholder{color:rgba(255,243,220,.6)!important}",
+      V + ".ghost," + B + ".ghost{background:rgba(255,243,220,.1)!important;border:1px solid rgba(255,236,200,.24)!important;color:#FFF3DC!important;border-radius:18px!important}",
+      V + ".pool-foot p," + V + ".empty," + B + ".empty{color:rgba(255,243,220,.76)!important}",
+      "@media (prefers-reduced-transparency:reduce){" + U + "#w240Score," + V + ".card," + B + ".card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#241710!important}}"
+    ].join("\n");
+    var st = document.createElement("style"); st.id = "b290css"; st.textContent = css; document.head.appendChild(st);
   })();
 
   /* =====================================================================
