@@ -16778,7 +16778,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 293;
+  var BUILD_NUM = 294;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -33306,7 +33306,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
 
     /* ---------- Us / Mine / Work, and the late pile ---------- */
     var VIEW_KEY = "us-w2-view-v1", swapNext = false;
-    function view(){ try{ var v = localStorage.getItem(VIEW_KEY); return v === "mine" || v === "work" ? v : "us"; }catch(e){ return "us"; } }
+    /* BUILD 294: Moody, 16 Dec, looking at his own task under Us: "Why is this task showing up for us even though it's just for me."
+       Us used to mean everything that is not work (yours, shared and the other person's). It now means shared only, and a phone
+       that has never chosen starts on Mine. */
+    function view(){ try{ var v = localStorage.getItem(VIEW_KEY); return v === "us" || v === "work" ? v : "mine"; }catch(e){ return "mine"; } }
     function lateSheet(list){
       var live = list.slice();
       var ov = mk("div", "lt", '<div class="lt-sheet" role="dialog" aria-modal="true" aria-labelledby="ltH"><span class="lt-grab" aria-hidden="true"></span>' +
@@ -33351,7 +33354,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       view: function(){ return view(); }, viewKey: VIEW_KEY,
       split: function(d, today){
         var v = view(), m = me();
-        function keep(t){ return v === "work" ? !!t.work : v === "mine" ? (!t.work && t.assignedTo === m) : !t.work; }
+        function keep(t){ return v === "work" ? !!t.work : v === "mine" ? (!t.work && t.assignedTo === m) : (!t.work && t.assignedTo === "both"); }
         var mine = d.mine.filter(keep), both = d.both.filter(keep), theirs = d.theirs.filter(keep);
         var late = mine.concat(both, theirs).filter(function(t){ return t.dueDate < today; });
         if(late.length < 2) late = [];
@@ -33368,7 +33371,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           var old = document.querySelector(".m-menu"); if(old){ old.remove(); b.setAttribute("aria-expanded", "false"); return; }
           var r = b.getBoundingClientRect(), m = mk("div", "m-menu"); m.setAttribute("role", "menu");
           m.style.top = (r.bottom + 8) + "px"; m.style.right = Math.max(12, innerWidth - r.right) + "px";
-          [["us", "Us", "Shared and personal, no work"], ["mine", "Mine", "Only what\u2019s yours"], ["work", "Work", "Tasks marked as work"]].forEach(function(c){
+          [["us", "Us", "Only what you share"], ["mine", "Mine", "Only what\u2019s yours"], ["work", "Work", "Tasks marked as work"]].forEach(function(c){
             var o = mk("button", v === c[0] ? "on" : "", "<b>" + c[1] + "</b><small>" + c[2] + "</small>" + (v === c[0] ? tick("m-tk") : "")); o.type = "button"; o.setAttribute("role", "menuitemradio"); o.setAttribute("aria-checked", v === c[0] ? "true" : "false");
             o.addEventListener("click", function(){ try{ localStorage.setItem(VIEW_KEY, c[0]); }catch(e){} track("today_view", {view: c[0]}); buzz(4); m.remove(); swapNext = true; try{ renderAll(); }catch(e){} });
             m.appendChild(o);
@@ -33387,7 +33390,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         b.addEventListener("click", function(){ lateSheet(late); });
         glass.appendChild(b);
       },
-      none: function(){ var v = view(); return v === "work" ? "No work tasks due today. Mark a task as Work when you add it." : v === "mine" ? "Nothing of yours is due today." : ""; },
+      none: function(){ var v = view(); return v === "work" ? "No work tasks due today. Mark a task as Work when you add it." : v === "mine" ? "Nothing of yours is due today." : "Nothing shared is due today."; },
       reason: function(){
         try{
           var m = me(), o = otherPerson(m), seen = ((state.seenAt || {})[o]) || 0;
@@ -34940,6 +34943,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 294, k: "us294", ico: "heart", t: "Us means shared", s: "On Today, Us now shows only the tasks you share. Mine is yours, Work is work.", go: null},
         {b: 293, k: "sw293", ico: "check", t: "Mine, Us, Work without the flash", s: "Tapping the switch now changes only the tiles. The photos, score and the rest of Today stay exactly where they are.", go: null},
         {b: 292, k: "sm292", ico: "check", t: "Steadier Today", s: "Switching Mine, Us and Work no longer flashes the photos. With all three habits ticked the card folds, and a sideways swipe puts it away till tomorrow.", go: null},
         {b: 291, k: "dy291", ico: "check", t: "A cleaner task card in Day", s: "Two steppers, start and length, and it tells you on the card when a step can\u2019t be taken. Icons are picked from the task\u2019s words; tap the icon to change it.", go: null},
@@ -40874,7 +40878,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           var next = (d.open || []).filter(function(t){
             if(!t || !t.dueDate || t.dueDate <= today || t.dueDate > end) return false;
             if(t.assignedTo !== m && t.assignedTo !== "both") return false;
-            return v === "work" ? !!t.work : v === "mine" ? (!t.work && t.assignedTo === m) : !t.work;
+            return v === "work" ? !!t.work : v === "mine" ? (!t.work && t.assignedTo === m) : (!t.work && t.assignedTo === "both");
           }).sort(function(a, b){ return String(a.dueDate).localeCompare(String(b.dueDate)); }).slice(0, room);
           if(next.length){
             glass.appendChild(sub("next", "Next up"));
