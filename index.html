@@ -16778,7 +16778,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 292;
+  var BUILD_NUM = 293;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -30935,8 +30935,14 @@ function buildLiquidLensLogo(root, config) {
         theirs: due.filter(function(t){ return t.assignedTo !== m && t.assignedTo !== "both"; })
       };
     }
+    /* BUILD 293: Moody, 16 Dec: "The whole page still flickers Everytime I switch from me and us and work."
+       The switch used to redraw all of Today. With swap293 set, only the list panel's tiles are rebuilt and
+       moved into the panel that is already on screen; the photos, top bar and everything else are not touched. */
+    var swap293 = false;
+    try{ window.__ovSwap = function(){ var g0 = over.parentNode && over.querySelector(":scope > .w2-glass"); if(!g0) return false; swap293 = true; try{ overRender(); return true; }catch(e){ return false; } finally { swap293 = false; } }; }catch(e){}
     function overRender(){
       if(!over.parentNode) return;
+      var keep293 = swap293 ? over.querySelector(":scope > .w2-glass") : null;
       var d = todays(), m = me(), today = todayISO();
       var late240 = [];
       try{ if(window.__w240){ var sp240 = window.__w240.split(d, today); d.mine = sp240.mine; d.both = sp240.both; d.theirs = sp240.theirs; late240 = sp240.late; } }catch(e){}
@@ -30967,6 +30973,7 @@ function buildLiquidLensLogo(root, config) {
          photo fills the card and the two slots sit below it. Even days: the slots lead. */
       /* BUILD 268: full-photo days are off. Since 261 hid the old list, a full day was a bare 548px photo with the same photo again in the slot under it. Moody, 8 Dec: "It used to be in the background and looked very clean." */
       var full = false;
+      if(!keep293){
       over.className = (ph ? "" : "nophoto") + (needPhoto ? " needphoto" : "") + (full ? " full" : "");
       over.setAttribute("data-me", m);
       if(duo && duo.parentNode === over) over.removeChild(duo);
@@ -30991,6 +30998,7 @@ function buildLiquidLensLogo(root, config) {
         });
         over.appendChild(add);
       }
+      } else { [].forEach.call(over.querySelectorAll(".w2-otop .m-view"), function(x){ x.remove(); }); }
       var glass = mk("div", "w2-glass");
       try{ if(window.__w240) window.__w240.chips(glass); }catch(e){}
       if(doneToday > 0 && n > 0){
@@ -31042,6 +31050,14 @@ function buildLiquidLensLogo(root, config) {
         glass.appendChild(all);
       }
       /* photo days: the headline sits on the glass so nothing is printed over the photo */
+      if(keep293){
+        /* same panel, new tiles: the heading and the switch stay as the very same elements */
+        [].slice.call(keep293.children).forEach(function(c){ if(!c.classList.contains("t3-h") && !c.classList.contains("t9-seg") && !c.classList.contains("w2-tip")) keep293.removeChild(c); });
+        while(glass.firstChild) keep293.appendChild(glass.firstChild);
+        if(glass.hasAttribute("data-t9l")) keep293.setAttribute("data-t9l", glass.getAttribute("data-t9l")); else keep293.removeAttribute("data-t9l");
+        keep293.classList.remove("m-swap", "t9-swap"); void keep293.offsetWidth; keep293.classList.add("t9-swap");
+        return;
+      }
       if(full){ var hh = over.querySelector(".w2-hello"); if(hh) glass.insertBefore(hh, glass.firstChild); }
       over.appendChild(glass);
     }
@@ -34924,6 +34940,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 293, k: "sw293", ico: "check", t: "Mine, Us, Work without the flash", s: "Tapping the switch now changes only the tiles. The photos, score and the rest of Today stay exactly where they are.", go: null},
         {b: 292, k: "sm292", ico: "check", t: "Steadier Today", s: "Switching Mine, Us and Work no longer flashes the photos. With all three habits ticked the card folds, and a sideways swipe puts it away till tomorrow.", go: null},
         {b: 291, k: "dy291", ico: "check", t: "A cleaner task card in Day", s: "Two steppers, start and length, and it tells you on the card when a step can\u2019t be taken. Icons are picked from the task\u2019s words; tap the icon to change it.", go: null},
         {b: 290, k: "us290", ico: "heart", t: "Us matches Today now", s: "Rewards and Scores get the same dark glass over your photo of the day, in both light and dark. Everything is where it was.", go: null},
@@ -36629,6 +36646,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       }
     }
     function open9(){ return (state.tasks || []).filter(function(t){ return t && t.status === "open" && !t.trip && t.listId !== "list-buy" && t.listId !== "list-exp"; }); }
+    try{ window.__late9 = function(){ lateNums9(); }; }catch(e){}
     function lateNums9(){
       var today = todayISO(), m = me9();
       var b = document.querySelector("#w2Over .n-late, .n-late");
@@ -40876,7 +40894,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
               try{ localStorage.setItem(window.__w240.viewKey, c[0]); }catch(e){}
               try{ track("today_view", {view: c[0], from: "seg"}); }catch(e){}
               try{ buzz(4); }catch(e){}
-              try{ renderAll(); }catch(e){}
+              /* BUILD 293: change the tiles only; a full redraw is the fallback, not the rule */
+              var done293 = false; try{ done293 = !!(window.__ovSwap && window.__ovSwap()); }catch(e){}
+              if(done293){ try{ if(window.__late9) window.__late9(); }catch(e){} try{ window.__t3.lay(); }catch(e){} } else { try{ renderAll(); }catch(e){} }
             });
             s.appendChild(b);
           });
@@ -40919,7 +40939,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       T + "#dh2.dh2-full:not(.dh2-exp) .dh2-r{display:none!important}",
       T + "#dh2.dh2-full .dh2-h span::after{content:'';display:inline-block;width:7px;height:7px;margin-left:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:translateY(-2px) rotate(45deg)}",
       T + "#dh2.dh2-full.dh2-exp .dh2-h span::after{transform:translateY(2px) rotate(225deg)}",
-      T + "#dh2{touch-action:pan-y}"
+      T + "#dh2{touch-action:pan-y}",
+      T + "#w2Over .w2-glass.t9-swap>.w2-row:not(.w2-qrow)," + T + "#w2Over .w2-glass.t9-swap>.t9-sub," + T + "#w2Over .w2-glass.t9-swap>.w2-none{animation:t9sw .16s ease-out both}",
+      "@keyframes t9sw{from{opacity:.55}to{opacity:1}}",
+      "@media (prefers-reduced-motion:reduce){" + T + "#w2Over .w2-glass.t9-swap>*{animation:none!important}}"
     ].join("\n");
     setTimeout(function(){ try{ document.documentElement.classList.add("t9-seen"); }catch(e){} }, 2600);
     var st = document.createElement("style"); st.id = "b289css"; st.textContent = css; document.head.appendChild(st);
