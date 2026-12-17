@@ -16778,7 +16778,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 288;
+  var BUILD_NUM = 289;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -31014,20 +31014,24 @@ function buildLiquidLensLogo(root, config) {
         glass.appendChild(qrow);
       }
       var rows = d.mine.concat(d.both, d.theirs).slice(0, needQ ? 3 : 4);
-      rows.forEach(function(t){
+      /* BUILD 289: one row builder, so late and coming-up tasks can sit on the list too */
+      function rowFor289(t, kind){
         var cls = t.assignedTo === "both" ? "ab" : (t.assignedTo === pid(0) ? "a" : "b");
-        var row = mk("div", "w2-row"); row.setAttribute("data-id", t.id);
+        var row = mk("div", "w2-row" + (kind ? " t9-x t9-" + kind : "")); row.setAttribute("data-id", t.id);
         row.appendChild(ringFor(t, cls));
         var dl = dueLabel(t);
-        var right = dl.late ? dl.text : (t.assignedTo !== m && t.assignedTo !== "both" ? personName(t.assignedTo) : ptsLabel(t));
-        var b = mk("button", "w2-rt", '<span class="t">' + escapeHtml(t.title) + '</span><span class="m' + (dl.late ? " late" : "") + '">' + escapeHtml(right) + '</span>' + CHEV);
+        var right = dl.late ? dl.text : kind === "next" ? dl.text : (t.assignedTo !== m && t.assignedTo !== "both" ? personName(t.assignedTo) : ptsLabel(t));
+        var b = mk("button", "w2-rt", '<span class="t">' + escapeHtml(t.title) + '</span><span class="m' + (dl.late ? " late" : kind === "next" ? " next" : "") + '">' + escapeHtml(right) + '</span>' + CHEV);
         b.type = "button";
         b.addEventListener("click", function(){ try{ tmOpen(t, row); }catch(e){ goTab("tasks"); } });
         row.appendChild(b);
-        glass.appendChild(row);
-      });
+        return row;
+      }
+      rows.forEach(function(t){ glass.appendChild(rowFor289(t)); });
+      var more289 = 0;
+      try{ if(window.__t9) more289 = window.__t9.more(glass, late240, d, rowFor289, rows, today) || 0; }catch(e){}
       try{ if(window.__w240) window.__w240.lateRow(glass, late240); }catch(e){}
-      if(!rows.length && !late240.length){
+      if(!rows.length && !late240.length && !more289){
         glass.appendChild(mk("div", "w2-none", escapeHtml((window.__w240 && window.__w240.none()) ? window.__w240.none() : d.open.length
           ? "Nothing has to happen today. " + d.open.length + (d.open.length === 1 ? " task is" : " tasks are") + " open with no rush."
           : "Nothing on the list. Add the first thing with +.")));
@@ -33328,6 +33332,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }
     var CLOCK = '<svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224 128a96 96 0 1 1-96-96 96 96 0 0 1 96 96Z" opacity=".26"/><path d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24Zm0 192a88 88 0 1 1 88-88 88.1 88.1 0 0 1-88 88Zm64-88a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8V72a8 8 0 0 1 16 0v48h48a8 8 0 0 1 8 8Z"/></svg>';
     window.__w240 = {
+      view: function(){ return view(); }, viewKey: VIEW_KEY,
       split: function(d, today){
         var v = view(), m = me();
         function keep(t){ return v === "work" ? !!t.work : v === "mine" ? (!t.work && t.assignedTo === m) : !t.work; }
@@ -34919,6 +34924,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 289, k: "td289", ico: "check", t: "Today shows what needs doing", s: "Late tasks and what\u2019s next now sit on your list, not behind a button. Mine, Us and Work is one tap. Together today comes first.", go: null},
         {b: 288, k: "qt288", ico: "spark", t: "The right line for the moment", s: "A win gets a win line, a rough day gets a kind one, Sunday gets a planning one. 130 lines, and none repeats until its list is used up.", go: null},
         {b: 286, k: "hs286", ico: "spark", t: "Your daily reading is back", s: "Your sign\u2019s reading for today sits under the score, with your partner\u2019s one tap away. Switch it off any time in Settings.", go: null},
         {b: 285, k: "ob285", ico: "check", t: "A new welcome for new couples", s: "Anyone you invite now starts with five steps that draw the logo: who you are, the invite, plan, DO, grow. Nothing changes for the two of you.", go: null},
@@ -40702,12 +40708,24 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(glass){
         var h = glass.querySelector(":scope > .t3-h");
         if(!h){ h = document.createElement("div"); h.className = "t3-h"; h.innerHTML = "<b>Your list</b><small></small>"; glass.insertBefore(h, glass.firstChild); }
-        var pill = ov.querySelector(".w2-otop .m-view"); if(pill) h.appendChild(pill);
-        var rows = glass.querySelectorAll(":scope > .w2-row:not(.w2-qrow)"), n = rows.length;
-        [].forEach.call(rows, function(r, i){ r.style.setProperty("--t3i", i); r.classList.toggle("t3-odd", n % 2 === 1 && i === n - 1); });
-        var sm = h.querySelector("small"), txt = n ? n + " for today" : "";
+        var rows = glass.querySelectorAll(":scope > .w2-row:not(.w2-qrow)"), n = 0, gi = 0;
+        /* BUILD 289: today, late and next are three groups; the odd one out in each goes full width */
+        ["", "late", "next"].forEach(function(k){
+          var grp = [].filter.call(rows, function(r){ return k ? r.classList.contains("t9-" + k) : !r.classList.contains("t9-x"); });
+          if(!k) n = grp.length;
+          grp.forEach(function(r, i){ r.style.setProperty("--t3i", gi++); r.classList.toggle("t3-odd", grp.length % 2 === 1 && i === grp.length - 1); });
+        });
+        var nl = parseInt(glass.getAttribute("data-t9l") || "0", 10) || 0;
+        var sm = h.querySelector("small"), txt = [n ? n + " today" : "", nl ? nl + " late" : ""].filter(Boolean).join(" \u00b7 ");
         if(sm.textContent !== txt) sm.textContent = txt;
+        try{ if(window.__t9) window.__t9.seg(glass); }catch(e){}
       }
+      /* BUILD 289: names sit on the photo itself, wherever the answer under it ends */
+      [].forEach.call(ov.querySelectorAll("#duoRow .duo-slot"), function(sl){
+        var f = sl.querySelector(".duo-frame"); if(!f) return;
+        var v = (f.offsetTop + f.offsetHeight) + "px"; if(sl.style.getPropertyValue("--t9fb") !== v) sl.style.setProperty("--t9fb", v);
+        var fh = f.offsetHeight + "px"; if(sl.style.getPropertyValue("--t9fh") !== fh) sl.style.setProperty("--t9fh", fh);
+      });
       /* the day run, beside the score */
       var sb = g.querySelector(".gd1-sb"), run = g.querySelector(":scope > .t3-run"), days = 0;
       try{ days = (coupleStreak() || {}).days || 0; }catch(e){}
@@ -40757,6 +40775,103 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible"){ try{ lay(); arrive(); }catch(e){} } });
     try{ new MutationObserver(function(){ if(document.documentElement.getAttribute("data-view") === "today"){ try{ lay(); arrive(); }catch(e){} } }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
     window.__t3 = {lay: lay, arrive: function(){ lastIn = 0; arrive(); }};
+  })();
+
+  /* ============================================================
+     BUILD 289 - TODAY SHOWS WHAT NEEDS DOING
+     Moody, 16 Dec: "Still not showing anything I really have to get done on today
+     screen. Mine us work still doesn't toggle or change anything. Together today
+     feels like the first thing to add no?"
+     1. The list only ever showed tasks due exactly today; everything late sat behind
+        "Sort them" and everything coming sat on another tab. Now the three most
+        recently late and the next few due this week are tiles on the list.
+     2. Mine / Us / Work was a small menu. It is now three buttons, one tap, always
+        in view, and each one changes what the tiles show.
+     3. Together today is the first row.
+     4. The names on the photos were pinned to the bottom of the slot, so they landed
+        on top of the answer under the photo. They are pinned to the photo now.
+     Nothing is removed: the "Sort them" row and its sheet are unchanged.
+     ============================================================ */
+  (function(){
+    var T = 'html[data-t3][data-view="today"] ';
+    function vw(){ try{ return window.__w240.view(); }catch(e){ return "us"; } }
+    function meId(){ try{ return deviceOwner() || state.currentUser; }catch(e){ return "p1"; } }
+    function sub(cls, txt){ var e = document.createElement("div"); e.className = "t9-sub " + cls; e.innerHTML = "<span>" + txt + "</span>"; return e; }
+    window.__t9 = {
+      more: function(glass, late, d, rowFor, rows, today){
+        var v = vw(), m = meId(), shown = 0;
+        glass.setAttribute("data-t9l", String((late || []).length));
+        if(late && late.length){
+          var top = late.slice().sort(function(a, b){ return String(b.dueDate).localeCompare(String(a.dueDate)); }).slice(0, 3);
+          glass.appendChild(sub("late", "Running late"));
+          top.forEach(function(t){ glass.appendChild(rowFor(t, "late")); shown++; });
+        }
+        var room = Math.max(0, Math.min(3, 7 - rows.length - shown));
+        if(room){
+          var end = shiftISO(today, 7);
+          var next = (d.open || []).filter(function(t){
+            if(!t || !t.dueDate || t.dueDate <= today || t.dueDate > end) return false;
+            if(t.assignedTo !== m && t.assignedTo !== "both") return false;
+            return v === "work" ? !!t.work : v === "mine" ? (!t.work && t.assignedTo === m) : !t.work;
+          }).sort(function(a, b){ return String(a.dueDate).localeCompare(String(b.dueDate)); }).slice(0, room);
+          if(next.length){
+            glass.appendChild(sub("next", "Next up"));
+            next.forEach(function(t){ glass.appendChild(rowFor(t, "next")); shown++; });
+          }
+        }
+        return shown;
+      },
+      seg: function(glass){
+        var v = vw(), s = glass.querySelector(":scope > .t9-seg");
+        if(!s){
+          s = document.createElement("div"); s.className = "t9-seg"; s.setAttribute("role", "radiogroup"); s.setAttribute("aria-label", "Whose tasks show");
+          [["mine", "Mine"], ["us", "Us"], ["work", "Work"]].forEach(function(c){
+            var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("data-v", c[0]); b.textContent = c[1];
+            b.addEventListener("click", function(){
+              if(vw() === c[0]) return;
+              try{ localStorage.setItem(window.__w240.viewKey, c[0]); }catch(e){}
+              try{ track("today_view", {view: c[0], from: "seg"}); }catch(e){}
+              try{ buzz(4); }catch(e){}
+              try{ renderAll(); }catch(e){}
+            });
+            s.appendChild(b);
+          });
+          glass.appendChild(s);
+        }
+        [].forEach.call(s.children, function(b){ var on = b.getAttribute("data-v") === v; if(b.classList.contains("on") !== on) b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); });
+      }
+    };
+    var css = [
+      /* order on the panel: heading, together, switch, progress, today, late, next */
+      T + "#w2Over .w2-glass>.t3-h{order:0}" + T + "#w2Over .w2-glass>.wy{order:1}" + T + "#w2Over .w2-glass>.t9-seg{order:2}" + T + "#w2Over .w2-glass>.w2-prog{order:3}" +
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow)," + T + "#w2Over .w2-glass>.w2-none{order:4}" + T + "#w2Over .w2-glass>.w2-tip{order:5}" +
+      T + "#w2Over .w2-glass>.t9-sub.late{order:6}" + T + "#w2Over .w2-glass>.w2-row.t9-late{order:7}" + T + "#w2Over .w2-glass>.n-late{order:8}" +
+      T + "#w2Over .w2-glass>.t9-sub.next{order:9}" + T + "#w2Over .w2-glass>.w2-row.t9-next{order:10}" + T + "#w2Over .w2-glass>.w2-qrow{order:11}" + T + "#w2Over .w2-glass>.w2-all{order:12}",
+      T + "#w2Over .m-view{display:none!important}",
+      T + ".t9-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:22px;background:rgba(20,12,7,.42);border:1px solid rgba(255,236,200,.16)}",
+      T + ".t9-seg button{min-height:44px;border:0;border-radius:18px;background:transparent;color:rgba(255,243,220,.78);font:700 14px/1 'WeUI',sans-serif;transition:background .18s ease,color .18s ease,transform .12s ease;-webkit-tap-highlight-color:transparent}",
+      T + ".t9-seg button.on{background:linear-gradient(#FFF6E2,#F2DDB4);color:#22170F;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 16px -10px rgba(12,6,2,.9)}",
+      T + ".t9-seg button:active{transform:scale(.97)}",
+      T + ".t9-seg button:focus-visible{outline:3px solid #B9A2FF;outline-offset:2px}",
+      T + ".t9-sub{display:flex;align-items:center;gap:10px;padding:8px 4px 0;font:700 12px/1 'WeUI',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,243,220,.72)}",
+      T + ".t9-sub::after{content:'';flex:1;height:1px;background:rgba(255,236,200,.16)}",
+      T + ".t9-sub.late{color:#FFB7A3}",
+      T + "#w2Over .w2-glass>.w2-row.t9-late:not(.w2-qrow){background:linear-gradient(140deg,rgba(255,132,102,.14),rgba(255,132,102,.04) 60%);border-color:rgba(255,132,102,.3)!important}",
+      T + "#w2Over .w2-glass>.w2-row.t9-x:not(.w2-qrow){min-height:108px}",
+      T + "#w2Over .w2-glass>.w2-row.t9-x:not(.w2-qrow) .w2-rt{min-height:82px}",
+      T + "#w2Over .w2-glass>.w2-row.t9-x.t3-odd:not(.w2-qrow){min-height:0}" + T + "#w2Over .w2-glass>.w2-row.t9-x.t3-odd:not(.w2-qrow) .w2-rt{min-height:62px}",
+      T + "#w2Over .w2-glass>.w2-row:not(.w2-qrow) .w2-rt .m.next{background:rgba(255,243,220,.12);color:#FFF3DC!important;box-shadow:0 0 0 1px rgba(255,236,200,.24) inset}",
+      "@media (max-width:359px){" + T + "#w2Over .w2-glass>.w2-row.t9-x:not(.w2-qrow){min-height:0}}",
+      /* the photos: names and the shade belong to the photo, not to whatever sits under it */
+      T + "#duoRow .duo-slot::after{bottom:auto!important;top:calc(var(--t9fb,100%) - var(--t9fh,100%)*.58);height:calc(var(--t9fh,100%)*.58 - 2px)!important}",
+      T + "#w2Over #duoRow .duo-slot>.duo-name," + T + "#duoRow .duo-slot>.duo-name{bottom:auto!important;top:calc(var(--t9fb,100%) - 56px)}",
+      T + "#w2Over #duoRow .duo-slot>.duo-when," + T + "#duoRow .duo-slot>.duo-when{bottom:auto!important;top:calc(var(--t9fb,100%) - 27px)}",
+      T + "#w2Over #duoRow .duo-slot>.duo-note," + T + "#w2Over #duoRow .duo-slot>.duo-cost{position:relative;z-index:3;margin:8px 0 0!important;padding:9px 11px;border-radius:16px;background:rgba(30,20,13,.56);border:1px solid rgba(255,236,200,.16);color:#FFF3DC!important;-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}",
+      T + "#w2Over #duoRow .duo-slot>.duo-note .dn-q{color:rgba(255,243,220,.74)!important}" + T + "#w2Over #duoRow .duo-slot>.duo-note .dn-a{color:#FFF3DC!important}",
+      "@media (prefers-reduced-motion:reduce){" + T + ".t9-seg button{transition:none}}"
+    ].join("\n");
+    var st = document.createElement("style"); st.id = "b289css"; st.textContent = css; document.head.appendChild(st);
+    try{ if(window.__t3) window.__t3.lay(); }catch(e){}
   })();
 
   /* =====================================================================
