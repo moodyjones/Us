@@ -44892,6 +44892,18 @@ html.b297.b297.b297.b297.b297 .dwc-a button{ padding:0 12px !important; white-sp
   try{ if(localStorage.getItem("us-b297-off") === "1") return; }catch(e){}
   R.classList.add("b297");
 
+  /* One ground. While the theme is left on "auto", 297 is the evening at any hour, so no page is half dark and half cream.
+     Daylight still works when it is picked by hand in Settings. Nothing is stored, so the off switch undoes this. */
+  function eve(){
+    try{
+      var m = localStorage.getItem("us-mode-v1") || "auto";
+      if(m === "auto" && R.getAttribute("data-mode") === "light") R.removeAttribute("data-mode");
+      var mt = document.querySelector('meta[name="theme-color"]'), c = R.getAttribute("data-mode") === "light" ? "#2B1A3A" : "#22152E";
+      if(mt && mt.getAttribute("content") !== c) mt.setAttribute("content", c);   /* the status bar matches the top of the page */
+    }catch(e){}
+  }
+  eve();
+
   /* the sky above each page reaches down to just under that page's own switch */
   var capQ = 0;
   function cap(){
@@ -44923,7 +44935,7 @@ html.b297.b297.b297.b297.b297 .dwc-a button{ padding:0 12px !important; white-sp
     }catch(e){}
   }
   function capSoon(){ if(!capQ) capQ = requestAnimationFrame(cap); }
-  try{ new MutationObserver(function(){ capSoon(); setTimeout(capSoon, 380); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  try{ new MutationObserver(function(){ eve(); capSoon(); setTimeout(capSoon, 380); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
   try{
     var M = document.querySelector("main");
     if(M) new MutationObserver(capSoon).observe(M, {childList: true});
@@ -44935,6 +44947,8 @@ html.b297.b297.b297.b297.b297 .dwc-a button{ padding:0 12px !important; white-sp
   }catch(e){}
   window.addEventListener("resize", capSoon, {passive: true});
   capSoon(); setTimeout(capSoon, 600); setTimeout(capSoon, 2400);
+  setTimeout(eve, 600); setTimeout(eve, 2400);
+  try{ var tm = document.querySelector('meta[name="theme-color"]'); if(tm) new MutationObserver(eve).observe(tm, {attributes: true, attributeFilter: ["content"]}); }catch(e){}
 })();
 </script>
 <!-- b297:end -->
