@@ -481,6 +481,25 @@
       "source": "chat",
       "link": "https://rasa.fyi",
       "doneWhen": "Midnight set played on Fri Dec 18"
+    },
+    "chat-20261218-judging-ballot": {
+      "id": "chat-20261218-judging-ballot",
+      "title": "Enter judge ballot scores from the sheet + submit (closes today)",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1797623259287,
+      "mtime": 1797623259287,
+      "dueDate": "2026-12-18",
+      "source": "chat",
+      "completedBy": null,
+      "completedAt": null,
+      "link": "https://claude.ai/artifact/Uva6rSY7ouB7PusBkCniB5",
+      "doneWhen": "All 130 artists scored on the ballot site and submitted"
     }
   },
   "tombstones": {
