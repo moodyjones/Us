@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="296">
+<meta name="wedo-build" content="297">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16780,7 +16780,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 296;
+  var BUILD_NUM = 297;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34965,6 +34965,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 297, k: "at297", ico: "spark", t: "A new look, everywhere", s: "The evening from Today now runs through every page: one sky up top, one dark dock, softer sheets and menus, and new Tasks, Day, Us, Keep and Settings. Everything is where it was.", go: null},
         {b: 294, k: "us294", ico: "heart", t: "Us means shared", s: "On Today, Us now shows only the tasks you share. Mine is yours, Work is work.", go: null},
         {b: 293, k: "sw293", ico: "check", t: "Mine, Us, Work without the flash", s: "Tapping the switch now changes only the tiles. The photos, score and the rest of Today stay exactly where they are.", go: null},
         {b: 292, k: "sm292", ico: "check", t: "Steadier Today", s: "Switching Mine, Us and Work no longer flashes the photos. With all three habits ticked the card folds, and a sideways swipe puts it away till tomorrow.", go: null},
@@ -44494,5 +44495,372 @@ html.b296 .b296-place.on{ opacity:1; translate:-50% 0; }
   soon();
 })();
 </script>
+<!-- b297:start -->
+<style id="b297-atelier">
+/* ============================================================================
+   BUILD 297 - ATELIER, EVERY ROOM
+   296 gave Today its evening. 297 carries that evening into every view: one sky
+   over every page, one dock, one kind of sheet, one kind of card.
+   Every rule is scoped to html.b297 (set by the script below, only when 296 is on).
+   ============================================================================ */
+html.b297.b297.b297.b297.b297{
+  --a-night:#160D14; --a-plum:#2B1A3A; --a-cream:#FFF3DC;
+  --a-violet:#A98BF2; --a-rose:#E879A6; --a-coral:#FF8466;
+  --a-violet-d:#7B4FD6; --a-coral-d:#F2684A;
+  --a-ink:#2B1D14;
+  --a-sky:
+    radial-gradient(120% 70% at 0% 0%, rgba(169,139,242,.55), rgba(169,139,242,0) 62%),
+    radial-gradient(90% 80% at 100% 30%, rgba(255,132,102,.42), rgba(255,132,102,0) 64%),
+    radial-gradient(70% 60% at 50% 110%, rgba(232,121,166,.20), rgba(232,121,166,0) 70%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 58%, #170D16 100%);
+  --a-grad:linear-gradient(118deg, #7B4FD6 0%, #C2569C 52%, #F2684A 100%);
+  --a-rim:inset 0 1px 0 rgba(255,240,220,.16), inset 0 0 0 1px rgba(255,240,220,.06);
+}
+
+/* ---------- 1. the ground ---------- */
+/* dark rooms (Us, and everything at night): evening, not brown */
+html.b297.b297.b297.b297.b297:not([data-mode="light"]){ background-color:var(--a-night) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #appGround, html.b297.b297.b297.b297.b297:not([data-mode="light"]) .n-ground{
+  background-color:var(--a-night) !important;
+  background-image:
+    radial-gradient(70% 46% at 6% 4%, rgba(169,139,242,.34), rgba(169,139,242,0) 70%),
+    radial-gradient(60% 44% at 100% 30%, rgba(255,132,102,.24), rgba(255,132,102,0) 70%),
+    radial-gradient(70% 40% at 40% 100%, rgba(232,121,166,.14), rgba(232,121,166,0) 72%) !important;
+  opacity:1 !important;
+}
+/* light rooms: porcelain that still remembers the two colours */
+html.b297.b297.b297.b297.b297[data-mode="light"] #appGround, html.b297.b297.b297.b297.b297[data-mode="light"] .n-ground{
+  background-color:#FBF0D6 !important;
+  background-image:
+    radial-gradient(80% 36% at 0% 22%, rgba(123,79,214,.10), rgba(123,79,214,0) 70%),
+    radial-gradient(70% 34% at 100% 46%, rgba(242,104,74,.10), rgba(242,104,74,0) 70%),
+    linear-gradient(180deg, #FFF6E2 0%, #FBF0D6 60%, #F7E8C8 100%) !important;
+  opacity:1 !important;
+}
+
+/* ---------- 2. one sky over every page ---------- */
+/* Today already opens on the evening. Every other view now does too: the header sits
+   in a cap of the same sky, and the page starts under it. */
+html.b297.b297.b297.b297.b297:not([data-view="today"]) header{ isolation:isolate; }
+html.b297.b297.b297.b297.b297:not([data-view="today"]) header::before{
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  left:50%; width:100vw; translate:-50% 0;
+  top:-140px; bottom:calc(var(--b297-cap, 12px) * -1);
+  background:var(--a-sky);
+  border-radius:0 0 34px 34px;
+  box-shadow:0 26px 44px -30px rgba(43,26,58,.55), inset 0 -1px 0 rgba(255,240,220,.10);
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]):not([data-view="today"]) header::before{ box-shadow:inset 0 -1px 0 rgba(255,240,220,.10); background:
+    radial-gradient(120% 70% at 0% 0%, rgba(169,139,242,.40), rgba(169,139,242,0) 62%),
+    radial-gradient(90% 80% at 100% 30%, rgba(255,132,102,.30), rgba(255,132,102,0) 64%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 70%, rgba(22,13,20,0) 100%); border-radius:0; }
+/* the status bar is see-through: carry the sky up under it on every view */
+html.b297.b297.b297.b297.b297:not([data-view="today"]) body{
+  background-image:linear-gradient(#2B1A3A, #2B1A3A) !important;
+  background-size:100% 56px !important; background-repeat:no-repeat !important; background-position:0 0 !important;
+}
+/* the wordmark and the menu button, lit for the sky */
+html.b297.b297.b297.b297.b297:not([data-view="today"]) header .brand-row > svg{ color:var(--a-cream) !important; filter:drop-shadow(0 2px 10px rgba(20,10,24,.45)) !important; }
+html.b297.b297.b297.b297.b297:not([data-view="today"]) header .brand-row > svg path[fill]:not([stroke]){ fill:currentColor; }
+html.b297.b297.b297.b297.b297 header .h9-more{
+  background:rgba(30,18,36,.55) !important; color:var(--a-cream) !important;
+  border:0 !important; box-shadow:var(--a-rim), 0 10px 20px -12px rgba(0,0,0,.6) !important;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+html.b297.b297.b297.b297.b297 header .h9-more svg circle{ fill:currentColor !important; }
+
+/* the small bar that follows you down the page */
+html.b297.b297.b297.b297.b297 .hb .hb-in{
+  background:rgba(30,18,36,.74) !important; color:var(--a-cream) !important;
+  border:0 !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5) !important; backdrop-filter:blur(22px) saturate(1.5) !important;
+  box-shadow:var(--a-rim), 0 16px 30px -16px rgba(22,13,20,.7) !important;
+}
+html.b297.b297.b297.b297.b297 .hb .hb-logo{ color:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297 .hb .hb-t, html.b297.b297.b297.b297.b297 .hb .hb-s{ color:var(--a-cream) !important; }
+
+/* ---------- 3. the dock: one piece of evening glass, on every page ---------- */
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar{
+  background:rgba(30,18,36,.78) !important;
+  border:0 !important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.6) !important; backdrop-filter:blur(26px) saturate(1.6) !important;
+  box-shadow:var(--a-rim), 0 18px 36px -14px rgba(22,13,20,.75), 0 2px 6px rgba(22,13,20,.25) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place]{
+  background:transparent !important; color:rgba(255,243,220,.66) !important;
+  transition:background-color .28s var(--b296-ease), color .28s var(--b296-ease) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place][aria-selected="true"]{
+  background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important; color:#2B1A3A !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 14px -6px rgba(0,0,0,.55) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Dock .w2-add{
+  background:var(--a-grad) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 -10px 18px -10px rgba(60,10,40,.45),
+             0 16px 30px -12px rgba(194,86,156,.75), 0 2px 6px rgba(22,13,20,.3) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place] svg.n9i{ color:inherit !important; }
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place]{ --n9-on-ink:#FFF3DC; }
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place] .w2-di{ color:inherit !important; }
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place] .w2-n{
+  background:var(--a-coral) !important; color:#2B1A3A !important; border:2px solid #2A1A30 !important;
+  box-shadow:none !important; font-family:var(--b296-mono) !important; font-weight:500 !important;
+}
+@media (prefers-reduced-motion: no-preference){
+  html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place][aria-selected="true"]{ animation:b297-pop .46s var(--b296-spring) both; }
+}
+@keyframes b297-pop{ from{ scale:.72; } to{ scale:1; } }
+html.b297.b297.b297.b297.b297 header .brand-row > svg .wm-i, html.b297.b297.b297.b297.b297 .hb .hb-logo .wm-i{ fill:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297[data-view="today"] header .brand-row > svg .wm-i{ fill:currentColor !important; }
+html.b297.b297.b297.b297.b297 header .brand-row > svg .wm-a, html.b297.b297.b297.b297.b297 .hb .hb-logo .wm-a{ fill:var(--a-violet) !important; }
+html.b297.b297.b297.b297.b297 header .brand-row > svg .wm-b, html.b297.b297.b297.b297.b297 .hb .hb-logo .wm-b{ fill:var(--a-coral) !important; }
+
+/* ---------- 4. the switches that sit in the sky ---------- */
+html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg, html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub{
+  background:rgba(22,13,20,.42) !important; border:0 !important;
+  box-shadow:var(--a-rim), 0 12px 24px -16px rgba(0,0,0,.6) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3);
+}
+html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg button{ background:transparent !important; color:rgba(255,243,220,.72) !important; }
+html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg button.on, html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg button[aria-pressed="true"], html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg button[aria-selected="true"]{
+  background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important; color:#2B1A3A !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 14px -8px rgba(0,0,0,.6) !important;
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub button{ color:rgba(255,243,220,.72) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub button[aria-checked="true"]{ color:#2B1A3A !important; }
+html.b297.b297.b297.b297.b297 .view > .w2-sub .w2-ind{
+  background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 14px -8px rgba(0,0,0,.6) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .view > .w2-sub{ background:rgba(22,13,20,.46) !important; border-color:rgba(255,240,220,.10) !important; box-shadow:var(--a-rim) !important; }
+
+/* ---------- 5. Tasks ---------- */
+/* the two lanes: tinted porcelain with one fine line between you, not two blocks of paint */
+html.b297.b297.b297.b297.b297[data-mode="light"] #openTasks > .w2-line{
+  background-color:#FFF9EA !important;
+  background-image:
+    linear-gradient(180deg, rgba(123,79,214,0), rgba(123,79,214,.55) 12%, rgba(242,104,74,.55) 88%, rgba(242,104,74,0)),
+    linear-gradient(90deg, rgba(123,79,214,.13), rgba(123,79,214,.05) 50%, rgba(242,104,74,.05) 50%, rgba(242,104,74,.13)) !important;
+  background-size:1.5px 100%, 100% 100% !important; background-position:50% 0, 0 0 !important; background-repeat:no-repeat !important;
+  border-radius:28px !important;
+  box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 26px 48px -30px var(--b296-drop) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #openTasks > .w2-line{
+  background-color:rgba(36,20,34,.6) !important;
+  background-image:
+    linear-gradient(180deg, rgba(169,139,242,0), rgba(169,139,242,.6) 12%, rgba(255,132,102,.6) 88%, rgba(255,132,102,0)),
+    linear-gradient(90deg, rgba(169,139,242,.16), rgba(169,139,242,.04) 50%, rgba(255,132,102,.04) 50%, rgba(255,132,102,.16)) !important;
+  background-size:1.5px 100%, 100% 100% !important; background-position:50% 0, 0 0 !important; background-repeat:no-repeat !important;
+  border-radius:28px !important; box-shadow:var(--a-rim), 0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+html.b297.b297.b297.b297.b297 #openTasks .w2-heads .nm{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 10px 18px -10px currentColor !important;
+}
+html.b297.b297.b297.b297.b297 #openTasks .w2-heads .nm .ct{ background:rgba(255,255,255,.24) !important; color:#fff !important; font-family:var(--b296-mono) !important; font-weight:500 !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #openTasks .w2-chip{
+  background-color:#FFFDF6 !important;
+  box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 14px 22px -16px var(--b296-drop) !important;
+  border-radius:18px !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #openTasks .w2-chip{ box-shadow:var(--a-rim), 0 14px 22px -16px rgba(0,0,0,.7) !important; border-radius:18px !important; }
+/* the list pills */
+html.b297.b297.b297.b297.b297 #listSwitcher button.active{
+  background-image:var(--a-grad) !important; color:#fff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 12px 20px -12px rgba(194,86,156,.8) !important;
+}
+html.b297.b297.b297.b297.b297 #listSwitcher button.active *{ color:#fff !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #listSwitcher button:not(.active), html.b297.b297.b297.b297.b297[data-mode="light"] .w2-pillrow .w2-sbtn{
+  background-color:#FFFDF6 !important; border-color:transparent !important;
+  box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 10px 16px -12px var(--b296-drop) !important;
+}
+html.b297.b297.b297.b297.b297 #taskFilterBar select{
+  border-radius:999px !important; padding-left:16px !important; min-height:40px;
+  font-family:var(--b296-mono) !important; font-size:10.5px !important; letter-spacing:.13em !important; font-weight:500 !important;
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] #taskFilterBar select{ background-color:#FFFDF6 !important; border-color:transparent !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair) !important; }
+
+/* the Day planner: the same evening, not brown */
+html.b297.b297.b297.b297.b297 #dpRoot{
+  background:var(--a-sky) !important; background-color:var(--a-night) !important;
+  border-radius:30px !important;
+  box-shadow:var(--a-rim), 0 30px 54px -30px rgba(43,26,58,.7) !important;
+}
+html.b297.b297.b297.b297.b297 #dpRoot .ag-un > button, html.b297.b297.b297.b297.b297 #dpRoot .dp-say, html.b297.b297.b297.b297.b297 #dpRoot .ag-mode{
+  background:rgba(255,243,220,.07) !important; border-color:rgba(255,240,220,.10) !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.10) !important;
+}
+html.b297.b297.b297.b297.b297 #dpRoot .dp-plan{
+  background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important; color:#2B1A3A !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 10px 18px -10px rgba(0,0,0,.6) !important;
+}
+
+/* ---------- 6. Us: the evening behind the glass ---------- */
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #view-rewards .card, html.b297.b297.b297.b297.b297:not([data-mode="light"]) #view-board .card, html.b297.b297.b297.b297.b297:not([data-mode="light"]) #w240Score{
+  background-color:rgba(36,20,34,.52) !important;
+  background-image:linear-gradient(126deg, rgba(169,139,242,.15), rgba(90,44,88,.12) 34%, rgba(22,13,20,.34) 72%) !important;
+  border-color:rgba(255,240,220,.10) !important;
+  box-shadow:var(--a-rim), 0 8px 16px -10px rgba(0,0,0,.45), 0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #view-rewards .card .card, html.b297.b297.b297.b297.b297:not([data-mode="light"]) #view-board .card .card{ box-shadow:var(--a-rim) !important; }
+
+/* the Draw */
+html.b297.b297.b297.b297.b297 .w2-draw{ background:var(--a-sky) !important; background-color:var(--a-night) !important; color:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-top h1{ color:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-top p{ color:rgba(255,243,220,.6) !important; font-family:var(--b296-mono) !important; letter-spacing:.1em; text-transform:uppercase; font-size:10.5px !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-x{ background:rgba(30,18,36,.55) !important; color:var(--a-cream) !important; border:0 !important; box-shadow:var(--a-rim) !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-card{
+  border:0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 18px 30px -18px rgba(0,0,0,.8) !important;
+}
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-card.s{ background:linear-gradient(160deg, #FFF3CF, #F3D58D) !important; color:#2B1D14 !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-card.m{ background:linear-gradient(160deg, #FFD9C2, #F7A98B) !important; color:#2B1D14 !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-card.b{ background:var(--a-grad) !important; color:#fff !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 24px 40px -18px rgba(194,86,156,.8) !important; }
+
+/* ---------- 7. sheets, menus, dialogs: porcelain on a dimmed evening ---------- */
+html.b297.b297.b297.b297.b297 .tmorph .tm-veil{
+  background:rgba(22,13,20,.52) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2) !important; backdrop-filter:blur(14px) saturate(1.2) !important;
+}
+html.b297.b297.b297.b297.b297 .tmorph .tm-sheet{
+  border:0 !important; border-radius:30px !important; outline:0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px rgba(255,240,220,.10), 0 40px 80px -30px rgba(0,0,0,.75) !important;
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] .tmorph .tm-sheet{ background:linear-gradient(180deg, #FFFDF6, #FFF6E2) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .tmorph .tm-sheet{ background:linear-gradient(180deg, #33203A, #24152A) !important; box-shadow:var(--a-rim), 0 40px 80px -30px rgba(0,0,0,.8) !important; }
+html.b297.b297.b297.b297.b297 .tmorph .tm-kicker{ font-family:var(--b296-mono) !important; font-weight:500 !important; letter-spacing:.13em !important; font-size:10.5px !important; }
+html.b297.b297.b297.b297.b297 .gd1-pk.gd1-as{ background:rgba(22,13,20,.52) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+html.b297.b297.b297.b297.b297 .gd1-pk.gd1-as .gd1-pkin{
+  border:0 !important; border-radius:32px 32px 0 0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 -30px 60px -30px rgba(0,0,0,.7) !important;
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] .gd1-pk.gd1-as .gd1-pkin{ background:linear-gradient(180deg, #FFFDF6, #FFF6E2) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .gd1-pk.gd1-as .gd1-pkin{ background:linear-gradient(180deg, #33203A, #24152A) !important; box-shadow:var(--a-rim), 0 -30px 60px -30px rgba(0,0,0,.8) !important; }
+html.b297.b297.b297.b297.b297 .wn{ background:rgba(22,13,20,.58) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+html.b297.b297.b297.b297.b297 .wn .wn-card{ border-radius:32px !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 40px 80px -30px rgba(0,0,0,.75) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .wn .wn-card{ background:linear-gradient(180deg, #FFFDF6, #FFF6E2) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .wn .wn-card{ background:linear-gradient(180deg, #33203A, #24152A) !important; box-shadow:var(--a-rim), 0 40px 80px -30px rgba(0,0,0,.8) !important; }
+html.b297.b297.b297.b297.b297 .modal-bg, html.b297.b297.b297.b297.b297 .sheet-bg, html.b297.b297.b297.b297.b297 .album-bg{ background-color:rgba(22,13,20,.6) !important; }
+html.b297.b297.b297.b297.b297 .m9{
+  background:rgba(34,20,40,.9) !important; border:0 !important; border-radius:22px !important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.5); backdrop-filter:blur(24px) saturate(1.5);
+  box-shadow:var(--a-rim), 0 30px 60px -24px rgba(0,0,0,.8) !important;
+}
+html.b297.b297.b297.b297.b297 .m9 button{ color:var(--a-cream) !important; background:transparent !important; }
+html.b297.b297.b297.b297.b297 .m9 button + button{ box-shadow:0 -1px 0 rgba(255,240,220,.07); }
+
+/* ---------- 8. the welcome ---------- */
+html.b297.b297.b297.b297.b297 .o5{ background:var(--a-sky) !important; background-color:var(--a-night) !important; }
+html.b297.b297.b297.b297.b297 .o5 .o5-card{
+  background:linear-gradient(126deg, rgba(169,139,242,.15), rgba(90,44,88,.12) 34%, rgba(22,13,20,.34) 72%), rgba(36,20,34,.52) !important;
+  border-color:rgba(255,240,220,.10) !important;
+  box-shadow:var(--a-rim), 0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+html.b297.b297.b297.b297.b297 .o5 .o5-cta{ background:var(--a-grad) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 18px 34px -14px rgba(194,86,156,.75) !important; }
+
+/* ---------- 9. Settings: a set of drawers, not a list of rules ---------- */
+html.b297.b297.b297.b297.b297 #syncPanel > summary{ border:0 !important; font-family:var(--b296-mono) !important; letter-spacing:.2em !important; font-size:10.5px !important; }
+html.b297.b297.b297.b297.b297 #syncPanel details.set-g{
+  border:0 !important; border-radius:20px !important; margin:8px 0 !important; overflow:hidden;
+  transition:background-color .25s var(--b296-ease);
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] #syncPanel details.set-g{ background:rgba(255,253,246,.78) !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 16px 26px -22px var(--b296-drop) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #syncPanel details.set-g{ background:rgba(36,20,34,.52) !important; box-shadow:var(--a-rim) !important; }
+html.b297.b297.b297.b297.b297 #syncPanel details.set-g > summary{ padding-left:12px !important; padding-right:12px !important; }
+html.b297.b297.b297.b297.b297 #syncPanel details.set-g > .set-b{ padding-left:12px !important; padding-right:12px !important; }
+html.b297.b297.b297.b297.b297 #syncPanel .set-ico{
+  border:0 !important; border-radius:11px !important;
+  background:linear-gradient(135deg, rgba(123,79,214,.16), rgba(242,104,74,.16)) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #syncPanel .set-ico{ background:linear-gradient(135deg, rgba(169,139,242,.26), rgba(255,132,102,.22)) !important; color:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #syncPanel .tm-fb{ background:rgba(255,253,246,.78) !important; border-radius:22px !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair) !important; }
+
+/* ---------- 10. Trips, tickets, the album ---------- */
+/* a trip with no photo yet is a destination at dusk, not a grey card */
+html.b297.b297.b297.b297.b297 .trip-card{ border-radius:26px !important; box-shadow:inset 0 0 0 1px rgba(255,240,220,.08), 0 26px 44px -28px rgba(43,26,58,.7) !important; overflow:hidden; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-bg:has(.trip-fallback){ background:var(--a-sky) !important; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-bg .trip-fallback{ color:rgba(255,243,220,.5) !important; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-check, html.b297.b297.b297.b297.b297 .trip-card .trip-del{ background:rgba(30,18,36,.5) !important; box-shadow:var(--a-rim) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+html.b297.b297.b297.b297.b297 .trip-card .trip-state.warn{ background:rgba(255,243,220,.92) !important; color:#2B1A3A !important; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-state.warn *{ color:#2B1A3A !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .exp-card.tk245{ background-image:linear-gradient(180deg, #FFFDF6, #FFF3D8) !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 22px 36px -26px var(--b296-drop) !important; }
+html.b297.b297.b297.b297.b297 .exp-card.tk245 .tk-stub{ background-image:var(--a-grad) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Cover, html.b297.b297.b297.b297.b297[data-mode="light"] #memGrid .mem-cell{ background-color:#FFFDF6 !important; border-color:transparent !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Cover{ border-radius:26px !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 22px 44px -26px var(--b296-drop) !important; }
+html.b297.b297.b297.b297.b297 #memGrid .mem-cell.today, html.b297.b297.b297.b297.b297 #memGrid .mem-cell[aria-current]{ box-shadow:0 0 0 1.5px var(--a-violet-d), 0 10px 18px -10px rgba(123,79,214,.6) !important; }
+
+/* ---------- 11. motion ---------- */
+@media (prefers-reduced-motion: no-preference){
+  /* a new page's sky settles in from above while the content rises (296) */
+  html.b297.b297.b297.b297.b297:not([data-view="today"]) header::before{ animation:b297-sky .7s var(--b296-ease) both; }
+  html.b297.b297.b297.b297.b297 .m9{ animation:b297-menu .34s var(--b296-spring) both !important; }
+  html.b297.b297.b297.b297.b297 .gd1-pk.gd1-as .gd1-pkin{ animation:b297-sheet .5s var(--b296-spring) both; }
+}
+@keyframes b297-sky{ from{ opacity:.0; translate:-50% -18px; } to{ opacity:1; translate:-50% 0; } }
+@keyframes b297-menu{ from{ opacity:0; scale:.86; translate:0 -6px; } to{ opacity:1; scale:1; translate:0 0; } }
+@keyframes b297-sheet{ from{ translate:0 60px; } to{ translate:0 0; } }
+@media (prefers-reduced-transparency: reduce){
+  html.b297.b297.b297.b297.b297 #w2Dock .w2-bar, html.b297.b297.b297.b297.b297 .hb .hb-in, html.b297.b297.b297.b297.b297 .m9{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:#22152A !important; }
+}
+
+/* ---------- 12. night mode gets the same evening (296's stage lost to older dark rules) ---------- */
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) body{ background-color:var(--a-night) !important; }
+html.b297.b297.b297.b297.b297 #w2Over{ background-color:#160D14 !important; }
+html.b297.b297.b297.b297.b297 #w2Over.nophoto .w2-shot{
+  background:
+    radial-gradient(75% 42% at 8% 16%, rgba(169,139,242,.62), rgba(169,139,242,0) 70%),
+    radial-gradient(65% 40% at 96% 34%, rgba(255,132,102,.50), rgba(255,132,102,0) 70%),
+    radial-gradient(90% 45% at 50% 96%, rgba(232,121,166,.22), rgba(232,121,166,0) 72%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 52%, #150C12 100%) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Over .w2-glass, html.b297.b297.b297.b297.b297 #gd1 > *, html.b297.b297.b297.b297.b297 #w2Over > .card, html.b297.b297.b297.b297.b297 #w2Over .hs6, html.b297.b297.b297.b297.b297 #w2Over .o5-lt{
+  background-color:rgba(36,20,34,.52) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) main .card:not(.w2-glass), html.b297.b297.b297.b297.b297:not([data-mode="light"]) #w2StackCards > .card, html.b297.b297.b297.b297.b297:not([data-mode="light"]) main .ticket{
+  background-color:rgba(36,20,34,.55) !important;
+  border-color:rgba(255,240,220,.09) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .view > .w2-sub button[aria-checked="true"], html.b297.b297.b297.b297.b297:not([data-mode="light"]) #jSw button.on{ color:#2B1A3A !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #jSw{ background:rgba(22,13,20,.46) !important; box-shadow:var(--a-rim) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #jSw button.on{ background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #listSwitcher button:not(.active), html.b297.b297.b297.b297.b297:not([data-mode="light"]) .w2-pillrow .w2-sbtn, html.b297.b297.b297.b297.b297:not([data-mode="light"]) #taskFilterBar select{
+  background-color:rgba(36,20,34,.6) !important; border-color:rgba(255,240,220,.10) !important;
+}
+
+/* What's new from the menu lists every card: the row of dots must not push the card off the screen */
+html.b297.b297.b297.b297.b297 .wn{ grid-template-columns:minmax(0, 1fr) !important; }
+html.b297.b297.b297.b297.b297 .wn .wn-card{ min-width:0; justify-self:center; }
+html.b297.b297.b297.b297.b297 .wn .wn-dots{ overflow:hidden; flex-wrap:nowrap; max-width:100%; }
+</style>
+<script>
+/* BUILD 297 - Atelier, every room. Sits on Build 296; off switch: localStorage us-b297-off=1 (296 look). */
+(function(){
+  var R = document.documentElement;
+  if(!R.classList.contains("b296")) return;            /* 296 off means 297 off too */
+  try{ if(localStorage.getItem("us-b297-off") === "1") return; }catch(e){}
+  R.classList.add("b297");
+
+  /* the sky above each page reaches down to just under that page's own switch */
+  var capQ = 0;
+  function cap(){
+    capQ = 0;
+    try{
+      var h = document.querySelector("header"); if(!h) return;
+      var v = document.querySelector(".view.active"), c = null;
+      if(v){ c = v.querySelector(":scope > #dpSwitch") || v.querySelector(":scope > .w2-sub"); }
+      var px = 12;
+      if(c && c.getClientRects().length){
+        var hb = h.getBoundingClientRect().bottom, cb = c.getBoundingClientRect().bottom;
+        if(cb > hb && cb - hb < 260) px = Math.round(cb - hb + 14);
+      }
+      var s = px + "px"; if(R.style.getPropertyValue("--b297-cap") !== s) R.style.setProperty("--b297-cap", s);
+    }catch(e){}
+  }
+  function capSoon(){ if(!capQ) capQ = requestAnimationFrame(cap); }
+  try{ new MutationObserver(function(){ capSoon(); setTimeout(capSoon, 380); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  window.addEventListener("resize", capSoon, {passive: true});
+  capSoon(); setTimeout(capSoon, 600); setTimeout(capSoon, 2400);
+})();
+</script>
+<!-- b297:end -->
 </body>
 </html>

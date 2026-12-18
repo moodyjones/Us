@@ -55,3 +55,15 @@ Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the
 ## Build 296 layer (Atelier)
 
 The look-and-feel layer is the last `<style id="b296-atelier">` + script before `</body>`. Every rule is scoped to `html.b296`. To switch it off on one phone, set `localStorage["us-b296-off"] = "1"` and reload. Build 295's idle rest (`html.b295-rest`) pauses looping animations after 6 quiet seconds; new looping animations should expect that.
+
+## Build 297 layer (Atelier, every room)
+
+Build 297 carries the 296 look into every view. It is the block between `<!-- b297:start -->` and `<!-- b297:end -->` just before `</body>`: `<style id="b297-atelier">` plus a small script. Every rule is scoped to `html.b297`, which the script sets only when `html.b296` is on. To see the 296 look on one phone, set `localStorage["us-b297-off"] = "1"` and reload; `us-b296-off` switches both off.
+
+- The header sky (`header::before`) reaches down to just under each view's own switch. The script measures that and sets `--b297-cap` on `<html>`. A new view with a switch under the header needs no extra CSS if the switch is `#dpSwitch` or a direct `.w2-sub` child of the view.
+- Older rules carry a lot of `!important`, so the layer's selectors repeat `.b297` five times to win. Keep that prefix on anything added to the block.
+- No looping animations were added. Anything new that loops must pause under `html.b295-rest`.
+
+## Preview without touching the live app
+
+`preview.html` opens the branch's build with made-up sample data (Sam and Alex). It refuses to seed on any `github.io` address, where it only forwards to the app. For a branch, open `https://raw.githack.com/moodyjones/Us/<branch>/preview.html`. That address has its own storage, so nothing there reaches the real data. It is a third-party mirror of this public repository; it is for looking, not for real use.
