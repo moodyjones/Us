@@ -40108,7 +40108,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       });
       if(from != null && END * 60 - cursor >= 30) gap(Math.max(cursor, from), END * 60);
       if(!rows) rows = '<p class="ag-empty">' + (sel < today ? "Nothing was planned for this day." : "Nothing has a time yet.") + "</p>";
-      var status = bl.length ? dn + " of " + bl.length + " done" + (cur ? " · " + dur(cur.start + cur.len - nm) + " left on this one" : nx ? " · next at " + lab(nx.start) : (isToday && dn === bl.length ? " · every block is done" : "")) : (sel >= today ? "Tap + on a free stretch to add your first" : "");
+      var status = bl.length ? dn + " of " + bl.length + " done" + (cur ? " · " + dur(cur.start + cur.len - nm) + " left on this one" : nx ? " · next at " + lab(nx.start) : (isToday && dn === bl.length ? " · every block is done" : "")) : (sel >= today ? "Tap + on a free stretch to add a block" : "");
       var say2 = armed ? "Tap a free stretch for <b>" + esc(((state.tasks || []).filter(function(t){ return t.id === armed; })[0] || {}).title || "") + "</b>." : note;
       var skp = (state.tasks || []).filter(function(t){ return mine(t) && skipped(t, sel); });
       if(!say2 && sel >= today && swHint() && (tray.length || bl.some(function(b){ return !b.done; }))) say2 = "Not for " + dayWord() + "? Swipe it left.";
@@ -44830,6 +44830,13 @@ html.b297.b297.b297.b297.b297:not([data-mode="light"]) #listSwitcher button:not(
 html.b297.b297.b297.b297.b297 .wn{ grid-template-columns:minmax(0, 1fr) !important; }
 html.b297.b297.b297.b297.b297 .wn .wn-card{ min-width:0; justify-self:center; }
 html.b297.b297.b297.b297.b297 .wn .wn-dots{ overflow:hidden; flex-wrap:nowrap; max-width:100%; }
+
+/* ---- ship-gate pass (Dec 18): nothing under 12px, trip icon clear of the title, Saved chip in evening ---- */
+html.b297.b297.b297.b297.b297 .note .date, html.b297.b297.b297.b297.b297 .note .from, html.b297.b297.b297.b297.b297 .tk-eyebrow, html.b297.b297.b297.b297.b297 .d4e i, html.b297.b297.b297.b297.b297 .d4e span, html.b297.b297.b297.b297.b297 .dwc-e, html.b297.b297.b297.b297.b297 .tm-kicker,
+html.b297.b297.b297.b297.b297 .tk-stub small, html.b297.b297.b297.b297.b297 .tk-stub span, html.b297.b297.b297.b297.b297 .buy-tags .diff-tag, html.b297.b297.b297.b297.b297 .n-lbl, html.b297.b297.b297.b297.b297 .o5-lt-ey, html.b297.b297.b297.b297.b297 .su-tag, html.b297.b297.b297.b297.b297 .wn-e,
+html.b297.b297.b297.b297.b297 #syncPanel > summary{ font-size:12px !important; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-fallback{ position:absolute !important; left:14px; top:10px; right:auto; bottom:auto; width:auto; height:auto; opacity:.55; }
+html.b297.b297.b297.b297.b297 .w2-sv-chips button[aria-pressed="true"]{ background:#2B1A3A !important; }
 </style>
 <script>
 /* BUILD 297 - Atelier, every room. Sits on Build 296; off switch: localStorage us-b297-off=1 (296 look). */
