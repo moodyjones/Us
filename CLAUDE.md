@@ -51,3 +51,7 @@ Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the
 - The chat that finishes the work closes its own task in the same turn: set `status` "done", `completedBy`, `completedAt` and a new `mtime`.
 - Never bump `mtime` on an open task just to edit it unless Moody has just confirmed it is still open: the newer `mtime` replaces the whole task and would reopen one he ticked off on his phone.
 - One task per job. Search the file for the same job before adding.
+
+## Build 296 layer (Atelier)
+
+The look-and-feel layer is the last `<style id="b296-atelier">` + script before `</body>`. Every rule is scoped to `html.b296`. To switch it off on one phone, set `localStorage["us-b296-off"] = "1"` and reload. Build 295's idle rest (`html.b295-rest`) pauses looping animations after 6 quiet seconds; new looping animations should expect that.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="295">
+<meta name="wedo-build" content="296">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -34,7 +34,9 @@
 <meta name="apple-mobile-web-app-title" content="WeDO">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..600&display=swap" rel="stylesheet">
+<!-- Build 296: the app runs on its own built-in WeUI and WeDisplay. Archivo, Instrument, Fraunces, Bricolage, Young Serif and Schibsted were
+     downloaded on every open (8 requests) and drew nothing. Only DM Mono stays: the small labels use it. -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- Applied before the first paint, not in the main script. The main script runs after
      the body has already been laid out, so setting the skin there made every cold open
      flash the original look for a frame. -->
@@ -80,8 +82,6 @@
 }catch(e){}})();</script>
 <!-- The Private Edition faces. Loaded alongside Archivo so switching the look is instant and
      the original is always one tap away. -->
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- OneSignal Web Push — only activates once you paste an App ID in Sync settings; see WeDO-Notifications-Setup.md -->
 <script>
 /* BUILD 208 - PRIVATE PAIRING.
@@ -16780,7 +16780,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 295;
+  var BUILD_NUM = 296;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -44212,6 +44212,286 @@ html.b295-rest *, html.b295-rest *::before, html.b295-rest *::after{ animation-p
   ["pointerdown","touchstart","wheel","scroll","keydown"].forEach(function(ev){ window.addEventListener(ev, wake, {passive: true, capture: true}); });
   document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") wake(); else { clearTimeout(t); R.classList.add("b295-rest"); } });
   wake();
+})();
+</script>
+<!-- ==========================================================================
+     BUILD 296 · ATELIER
+     One layer, last in the file, that changes how WeDO feels without touching
+     what it does. Every rule sits under html.b296, so the whole layer switches
+     off with one localStorage key (us-b296-off = 1) if a phone ever needs it.
+
+     The signature: the day ring. It was a 24px grey circle in the date pill.
+     It is now the brand's two colours in one sweep, it springs forward every
+     time you finish something, and the number rides next to the date.
+
+     Everything else is quiet on purpose:
+       · material   porcelain cards (hairline, light from above, a shadow that
+                    falls), rim-lit glass on the dark stage, a whisper of grain
+       · type       DM Mono for the small facts, the app's own face for every
+                    button (61 buttons were falling back to Arial)
+       · motion     press and spring back, cards rise as they scroll in, a view
+                    change settles in, the dock names the place you just went
+     Reduced motion gets the material and type, none of the movement.
+     ========================================================================== -->
+<style id="b296-atelier">
+html.b296{
+  --b296-ease:cubic-bezier(.2,.8,.2,1);
+  --b296-spring:cubic-bezier(.34,1.56,.64,1);
+  --b296-mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --b296-hair:rgba(43,29,20,.07);
+  --b296-drop:rgba(92,54,22,.22);
+  --b296-lift:rgba(255,255,255,.85);
+}
+html.b296:not([data-mode="light"]){
+  --b296-hair:rgba(255,236,210,.08);
+  --b296-drop:rgba(0,0,0,.55);
+  --b296-lift:rgba(255,240,220,.10);
+}
+
+/* ---- type: one face for every control ---- */
+html.b296 button, html.b296 input, html.b296 select, html.b296 textarea{ font-family:inherit; }
+
+/* ---- type: the small facts in mono ---- */
+html.b296 .n-lbl, html.b296 .gd1-ey, html.b296 .hs6-ey, html.b296 .o5-lt-ey,
+html.b296 .d4e, html.b296 .d4e *, html.b296 .dwc-e, html.b296 .tk-eyebrow,
+html.b296 .w2r-eye, html.b296 .su-tag{
+  font-family:var(--b296-mono) !important;
+  font-weight:500 !important;
+  letter-spacing:.13em !important;
+  font-size:10.5px !important;
+  text-transform:uppercase;
+  font-feature-settings:"zero" 0;
+}
+
+/* ---- material: porcelain on the cream page ---- */
+html.b296 main .card:not(.w2-glass), html.b296 main .ticket, html.b296 main .hero-card,
+html.b296 #w2StackCards > .card{
+  box-shadow:
+    inset 0 1px 0 var(--b296-lift),
+    0 0 0 1px var(--b296-hair),
+    0 1px 2px var(--b296-hair),
+    0 22px 44px -26px var(--b296-drop) !important;
+}
+
+/* ---- material: rim light and depth on the dark stage ---- */
+html.b296 #w2Over .w2-glass, html.b296 #gd1 > *, html.b296 #w2Over .duo-row > *{
+  box-shadow:
+    inset 0 1px 0 rgba(255,240,220,.16),
+    inset 0 0 0 1px rgba(255,240,220,.05),
+    0 8px 16px -10px rgba(0,0,0,.45),
+    0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+
+/* ---- material: paper grain, fixed, never blended (blending a full-screen layer costs every frame) ---- */
+html.b296 .b296-grain{
+  position:fixed; inset:0; z-index:2147483000; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.17  0 0 0 0 0.11  0 0 0 0 0.08  0 0 0 1.1 -0.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size:160px 160px;
+}
+html.b296:not([data-mode="light"]) .b296-grain{ opacity:.035; }
+@media (prefers-reduced-transparency: reduce){ html.b296 .b296-grain{ display:none; } }
+
+/* ---- the stage before today's photo: evening light in your two colours, not mustard ---- */
+html.b296 #w2Over.nophoto .w2-shot{
+  background:
+    radial-gradient(75% 42% at 8% 16%, rgba(169,139,242,.62), rgba(169,139,242,0) 70%),
+    radial-gradient(65% 40% at 96% 34%, rgba(255,132,102,.50), rgba(255,132,102,0) 70%),
+    radial-gradient(90% 45% at 50% 96%, rgba(232,121,166,.22), rgba(232,121,166,0) 72%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 52%, #150C12 100%) !important;
+}
+/* the rest of the stage carries the same evening down instead of turning brown */
+html.b296 #w2Over{ background-color:#160D14 !important; }
+html.b296 #w2Over.nophoto .w2-scrim{
+  background:
+    linear-gradient(rgba(16,9,14,.42) 0px, rgba(16,9,14,.08) 120px, rgba(16,9,14,0) 230px),
+    radial-gradient(620px 520px at -10% 760px, rgba(169,139,242,.20), rgba(0,0,0,0) 70%),
+    radial-gradient(560px 520px at 110% 1180px, rgba(255,132,102,.16), rgba(0,0,0,0) 70%),
+    linear-gradient(rgba(22,13,20,0) 560px, #160D14 760px) !important;
+}
+html.b296 #w2Over .w2-glass, html.b296 #gd1 > *, html.b296 #w2Over > .card, html.b296 #w2Over .hs6, html.b296 #w2Over .o5-lt{
+  background-color:rgba(36,20,34,.52) !important;
+}
+/* the status bar sits over the page (black-translucent): the stage now reaches up under it */
+html.b296[data-view="today"] body{
+  background-image:linear-gradient(#2B1A3A, #2B1A3A) !important;
+  background-size:100% 180px !important; background-repeat:no-repeat !important; background-position:0 0 !important;
+}
+html.b296 header .sub.tagline{ color:rgba(255,243,220,.5) !important; font-family:var(--b296-mono) !important; font-size:10px !important; letter-spacing:.24em !important; }
+html.b296 header .sub.tagline .dash{ color:rgba(255,243,220,.35) !important; }
+
+/* ---- "add today's photo": a quiet glass pill in your two colours (it was white with a rainbow) ---- */
+html.b296 #w2Over[data-me="p1"].needphoto #duoRow .duo-slot.p1 .duo-empty::before,
+html.b296 #w2Over[data-me="p2"].needphoto #duoRow .duo-slot.p2 .duo-empty::before{
+  inset:-1.5px !important;
+  background:conic-gradient(from var(--hlb-angle), #A98BF2 0deg, #FF8466 180deg, #A98BF2 360deg) !important;
+  animation-duration:7s !important;
+}
+html.b296 #w2Over[data-me="p1"].needphoto #duoRow .duo-slot.p1 .duo-empty::after,
+html.b296 #w2Over[data-me="p2"].needphoto #duoRow .duo-slot.p2 .duo-empty::after{
+  background:rgba(30,18,36,.86) !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.14);
+}
+html.b296 #w2Over[data-me].needphoto #duoRow .duo-slot .duo-empty, html.b296 #w2Over[data-me].needphoto #duoRow .duo-slot .duo-empty *{ color:#FFF3DC !important; }
+
+/* ---- signature: the day ring ---- */
+html.b296 #w2Over .w2-otop .w2-dayring{ width:26px !important; height:26px !important; flex:none; }
+html.b296 #w2Over .w2-otop .w2-dayring svg{ width:100%; height:100%; overflow:visible; }
+html.b296 #w2Over .w2-otop .w2-dayring .tr{ stroke:rgba(255,240,220,.22) !important; stroke-width:2.6 !important; fill:none; }
+html.b296 #w2Over .w2-otop .w2-dayring .pr{
+  stroke:url(#b296-ring) !important; stroke-width:2.6 !important; stroke-linecap:round; fill:none;
+  filter:drop-shadow(0 0 3px rgba(255,132,102,.35));
+}
+html.b296 .b296-pct{
+  font-family:var(--b296-mono); font-size:11px; font-weight:500; letter-spacing:.06em;
+  font-variant-numeric:tabular-nums; opacity:.72; margin-left:8px; white-space:nowrap;
+}
+html.b296 .b296-pct::before{ content:"\00b7"; margin-right:8px; opacity:.6; }
+
+/* ---- motion: the dock names where you went ---- */
+html.b296 .b296-place{
+  position:fixed; left:50%; z-index:9000; pointer-events:none;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
+  translate:-50% 8px; opacity:0;
+  font-family:var(--b296-mono); font-size:11px; font-weight:500; letter-spacing:.16em; text-transform:uppercase;
+  padding:7px 12px 6px; border-radius:999px;
+  color:#FFF3DC; background:rgba(30,20,14,.82);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.14), 0 10px 24px -12px rgba(0,0,0,.6);
+  transition:opacity .22s var(--b296-ease), translate .32s var(--b296-spring);
+}
+html.b296 .b296-place.on{ opacity:1; translate:-50% 0; }
+
+/* ---- motion: cards rise as they scroll in (CSS scroll timeline; skipped where unsupported) ---- */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    html.b296 .b296-rv{
+      animation:b296-rise linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 42%;
+    }
+    /* the idle rest (Build 295) holds loops still; a scroll timeline is not a loop */
+    html.b295-rest.b296 .b296-rv{ animation-play-state:running !important; }
+  }
+}
+@keyframes b296-rise{
+  from{ opacity:0; translate:0 18px; scale:.985; }
+  to{ opacity:1; translate:0 0; scale:1; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  html.b296 .b296-place{ transition:none; }
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="b296-ring" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A98BF2"/>
+      <stop offset=".55" stop-color="#E879A6"/>
+      <stop offset="1" stop-color="#FF8466"/>
+    </linearGradient>
+  </defs>
+</svg>
+<script>
+(function(){
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-b296-off") === "1") return; }catch(e){}
+  R.classList.add("b296");
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* grain */
+  var g = document.createElement("div"); g.className = "b296-grain"; g.setAttribute("aria-hidden", "true");
+  document.body.appendChild(g);
+
+  /* ---------- the signature: the day ring ---------- */
+  var C = 2 * Math.PI * 9, lastOff = null;
+  function dayRing(){
+    var top = document.querySelector("#w2Over .w2-otop"); if(!top) return;
+    var ring = top.querySelector(".w2-dayring"), pr = ring && ring.querySelector(".pr");
+    if(!pr) return;
+    var lbl = ring.getAttribute("aria-label") || "", m = lbl.match(/(\d+)%/);
+    var txt = /Day done/.test(lbl) ? "done" : (m ? m[1] + "%" : "");
+    var date = ring.nextElementSibling;
+    if(date && date.tagName === "SPAN" && !date.classList.contains("b296-pct")){
+      var pct = top.querySelector(".b296-pct");
+      if(!pct){ pct = document.createElement("span"); pct.className = "b296-pct"; date.insertAdjacentElement("afterend", pct); }
+      if(pct.textContent !== txt) pct.textContent = txt;
+    }
+    /* the app redraws the ring as a new element; sweep it from where it last stood */
+    var off = parseFloat(pr.style.strokeDashoffset);
+    if(isNaN(off)) return;
+    if(pr.__b296) return; pr.__b296 = 1;
+    if(!calm && lastOff !== null && Math.abs(lastOff - off) > .5 && pr.animate){
+      pr.animate([{strokeDashoffset: lastOff}, {strokeDashoffset: off}],
+                 {duration: 900, easing: "cubic-bezier(.34,1.3,.64,1)"});
+      if(off < lastOff && ring.animate) ring.animate([{scale: 1}, {scale: 1.18}, {scale: 1}], {duration: 520, easing: "cubic-bezier(.34,1.56,.64,1)"});
+    }
+    lastOff = off;
+  }
+
+  /* ---------- cards that rise as they scroll in ---------- */
+  var RV = "main .card:not(.w2-glass), main .ticket-wrap, main .hero, #w2Stack, #gd1 > *, main .w2-glass";
+  function tagRise(){
+    if(calm) return;
+    var els = document.querySelectorAll(RV);
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(el.__b296rv) continue; el.__b296rv = 1;
+      /* never take over an element that already animates for a reason of its own */
+      var an = getComputedStyle(el).animationName;
+      if(an && an !== "none") continue;
+      el.classList.add("b296-rv");
+    }
+  }
+
+  /* ---------- the press: compress, then spring back ---------- */
+  var PRESS = "button, [role=button], .tk-btn, a.chip, .w2-chip";
+  var pressed = null, hold = null;
+  function release(){
+    var el = pressed; pressed = null; if(hold){ hold.cancel(); hold = null; }
+    if(!el || !el.animate) return;
+    el.animate([{scale: .955}, {scale: 1.015}, {scale: 1}], {duration: 380, easing: "cubic-bezier(.34,1.56,.64,1)"});
+  }
+  if(!calm){
+    document.addEventListener("pointerdown", function(e){
+      var el = e.target.closest && e.target.closest(PRESS); if(!el || el.disabled || !el.animate) return;
+      var r = el.getBoundingClientRect(); if(r.width > 360 || r.height > 160) return; /* not whole cards */
+      if(hold) hold.cancel();
+      pressed = el;
+      hold = el.animate([{scale: 1}, {scale: .955}], {duration: 120, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards"});
+    }, {passive: true, capture: true});
+    ["pointerup", "pointercancel", "dragstart"].forEach(function(t){ document.addEventListener(t, release, {passive: true, capture: true}); });
+    /* a press that turns into a scroll lets go without the bounce */
+    window.addEventListener("scroll", function(){ if(pressed){ pressed = null; if(hold){ hold.cancel(); hold = null; } } }, {passive: true, capture: true});
+  }
+
+  /* ---------- a view change settles in, and the dock says where you are ---------- */
+  var place = document.createElement("div"); place.className = "b296-place"; place.setAttribute("aria-hidden", "true");
+  document.body.appendChild(place);
+  var placeT = 0, lastView = R.getAttribute("data-view");
+  function viewChanged(){
+    var v = R.getAttribute("data-view"); if(v === lastView) return; lastView = v;
+    var main = document.querySelector("main");
+    if(!calm && main && main.animate){
+      main.animate([{opacity: .0, translate: "0 12px"}, {opacity: 1, translate: "0 0"}], {duration: 340, easing: "cubic-bezier(.2,.8,.2,1)"});
+    }
+    var b = document.querySelector('#w2Dock button[aria-selected="true"]');
+    var name = b && (b.getAttribute("aria-label") || "").trim();
+    if(name){
+      place.textContent = name;
+      try{ var br = b.getBoundingClientRect(); place.style.left = Math.round(br.left + br.width / 2) + "px"; }catch(e){}
+      place.classList.add("on");
+      clearTimeout(placeT); placeT = setTimeout(function(){ place.classList.remove("on"); }, 950);
+    }
+    setTimeout(tagRise, 60);
+  }
+  try{ new MutationObserver(viewChanged).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+
+  /* one batched pass whenever the app redraws */
+  var q = 0;
+  function pass(){ q = 0; try{ dayRing(); }catch(e){} try{ tagRise(); }catch(e){} }
+  function soon(){ if(!q) q = requestAnimationFrame(pass); }
+  try{ new MutationObserver(soon).observe(document.querySelector("main") || document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["aria-label"]}); }catch(e){}
+  soon();
 })();
 </script>
 </body>
