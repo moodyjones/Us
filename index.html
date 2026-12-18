@@ -44837,6 +44837,52 @@ html.b297.b297.b297.b297.b297 .tk-stub small, html.b297.b297.b297.b297.b297 .tk-
 html.b297.b297.b297.b297.b297 #syncPanel > summary{ font-size:12px !important; }
 html.b297.b297.b297.b297.b297 .trip-card .trip-fallback{ position:absolute !important; left:14px; top:10px; right:auto; bottom:auto; width:auto; height:auto; opacity:.55; }
 html.b297.b297.b297.b297.b297 .w2-sv-chips button[aria-pressed="true"]{ background:#2B1A3A !important; }
+
+/* 13. Today: a card that sits above the evening (Discipline December) rides on the sky instead of being cut by it;
+   on wide windows the evening runs edge to edge instead of standing as a narrow block. --b297-dd is measured in JS. */
+html.b297.b297.b297.b297.b297.b297-dd #w252DD{ position:relative !important; z-index:1 !important; margin-top:10px !important; margin-bottom:14px !important;
+  background:linear-gradient(140deg, rgba(255,243,220,.13), rgba(255,243,220,.05)) !important; border:1px solid rgba(255,243,220,.2) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,220,.22), 0 18px 40px -22px rgba(0,0,0,.7) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2); color:#FFF3DC !important; }
+html.b297.b297.b297.b297.b297.b297-dd #w252DD .d4t{ color:#FFF3DC !important; }
+html.b297.b297.b297.b297.b297.b297-dd #w252DD .d4s, html.b297.b297.b297.b297.b297.b297-dd #w252DD .d4e span{ color:rgba(255,243,220,.8) !important; }
+html.b297.b297.b297.b297.b297.b297-dd #w252DD .d4e i{ color:#FFF3DC !important; border-color:rgba(255,243,220,.4) !important; background:transparent !important; }
+html.b297.b297.b297.b297.b297.b297-hd #w2Over{ margin-top:calc(0px - var(--b297-hd) - var(--b297-dd, 0px)) !important; padding-top:calc(8px + var(--b297-hd) + var(--b297-dd, 0px)) !important; }
+html.b297.b297.b297.b297.b297 #w2Over.nophoto > #duoRow{ margin-top:22px !important; }
+@media (min-width:520px){
+  html.b297.b297.b297.b297.b297 #w2Over{ overflow:visible !important; }
+  html.b297.b297.b297.b297.b297 #w2Over::before{ content:"" !important; position:absolute !important; top:0; bottom:0; left:calc(50% - 50vw); width:100vw; background:#160D14; z-index:-3; pointer-events:none; }
+  html.b297.b297.b297.b297.b297 #w2Over .w2-scrim, html.b297.b297.b297.b297.b297 #w2Over.nophoto .w2-shot{ left:calc(50% - 50vw) !important; right:auto !important; width:100vw !important; }
+}
+
+/* 14. One button set. Main = solid (cream on the evening, plum on porcelain), second = real glass, both 16px type,
+   50px tall, one radius, lit from above with a soft drop shadow, and a short press. Gradient stays for the add button only. */
+html.b297.b297.b297.b297.b297{ --bt-bg:#2B1A3A; --bt-ink:#FFF3DC; --bt-hi:rgba(255,255,255,.16); --bt-sh:0 14px 26px -14px rgba(43,26,58,.7), 0 2px 5px rgba(43,26,58,.22);
+  --bg-bg:rgba(255,255,255,.62); --bg-ink:#2B1A3A; --bg-line:rgba(43,26,58,.16); --bg-hi:rgba(255,255,255,.9); --bg-sh:0 10px 22px -14px rgba(43,26,58,.45), 0 1px 3px rgba(43,26,58,.1); }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]), html.b297.b297.b297.b297.b297 #w2Over, html.b297.b297.b297.b297.b297.b297-dd #w252DD, html.b297.b297.b297.b297.b297 .o5, html.b297.b297.b297.b297.b297 .w2-draw, html.b297.b297.b297.b297.b297 #w2Cover{
+  --bt-bg:#FFF3DC; --bt-ink:#1D1220; --bt-hi:rgba(255,255,255,.75); --bt-sh:0 16px 30px -14px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.3);
+  --bg-bg:rgba(255,243,220,.1); --bg-ink:#FFF3DC; --bg-line:rgba(255,243,220,.26); --bg-hi:rgba(255,243,220,.3); --bg-sh:0 12px 26px -14px rgba(0,0,0,.7), 0 1px 3px rgba(0,0,0,.25); }
+html.b297.b297.b297.b297.b297 button.primary, html.b297.b297.b297.b297.b297 .o5 .o5-cta, html.b297.b297.b297.b297.b297 .ms-go, html.b297.b297.b297.b297.b297 .o5-lt-ok,
+html.b297.b297.b297.b297.b297 button.ghost, html.b297.b297.b297.b297.b297 .o5-lt-no, html.b297.b297.b297.b297.b297 .ph-test{
+  min-height:50px !important; padding:0 20px !important; border-radius:15px !important;
+  font-size:16px !important; font-weight:650 !important; letter-spacing:-.01em !important; line-height:1.15 !important; text-transform:none !important;
+  -webkit-tap-highlight-color:transparent; transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .14s ease, filter .14s ease !important; }
+html.b297.b297.b297.b297.b297 button.primary, html.b297.b297.b297.b297.b297 .o5 .o5-cta, html.b297.b297.b297.b297.b297 .ms-go, html.b297.b297.b297.b297.b297 .o5-lt-ok{
+  background:var(--bt-bg) !important; background-image:linear-gradient(180deg, var(--bt-hi), rgba(255,255,255,0) 46%) !important; color:var(--bt-ink) !important;
+  border:0 !important; box-shadow:inset 0 1px 0 var(--bt-hi), inset 0 -1px 0 rgba(0,0,0,.14), var(--bt-sh) !important; text-shadow:none !important; -webkit-text-fill-color:var(--bt-ink) !important; }
+html.b297.b297.b297.b297.b297 button.primary *, html.b297.b297.b297.b297.b297 .o5 .o5-cta *{ color:inherit !important; -webkit-text-fill-color:currentColor !important; }
+html.b297.b297.b297.b297.b297 #syncPanel button.ghost + button.ghost, html.b297.b297.b297.b297.b297 #syncPanel button.ghost + .ph-test, html.b297.b297.b297.b297.b297 #syncPanel .ph-test + button.ghost{ margin-top:10px !important; }
+html.b297.b297.b297.b297.b297 button.ghost, html.b297.b297.b297.b297.b297 .o5-lt-no, html.b297.b297.b297.b297.b297 .ph-test{
+  background:var(--bg-bg) !important; background-image:none !important; color:var(--bg-ink) !important; border:1px solid var(--bg-line) !important;
+  box-shadow:inset 0 1px 0 var(--bg-hi), var(--bg-sh) !important; -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3); }
+html.b297.b297.b297.b297.b297 button.primary:active, html.b297.b297.b297.b297.b297 .o5 .o5-cta:active, html.b297.b297.b297.b297.b297 .ms-go:active, html.b297.b297.b297.b297.b297 .o5-lt-ok:active,
+html.b297.b297.b297.b297.b297 button.ghost:active, html.b297.b297.b297.b297.b297 .o5-lt-no:active, html.b297.b297.b297.b297.b297 .ph-test:active{ transform:translateY(1px) scale(.975) !important; filter:brightness(.96); box-shadow:inset 0 1px 0 var(--bg-hi), 0 4px 10px -8px rgba(0,0,0,.5) !important; }
+html.b297.b297.b297.b297.b297 button.primary:focus-visible, html.b297.b297.b297.b297.b297 button.ghost:focus-visible, html.b297.b297.b297.b297.b297 .o5 .o5-cta:focus-visible{ outline:2px solid #A98BF2 !important; outline-offset:3px !important; }
+html.b297.b297.b297.b297.b297 button.primary:disabled, html.b297.b297.b297.b297.b297 button.ghost:disabled{ opacity:.45 !important; box-shadow:none !important; }
+html.b297.b297.b297.b297.b297 #syncPanel .set-b button.ghost{ min-height:46px !important; font-size:15px !important; font-weight:600 !important; }
+@media (prefers-reduced-motion:reduce){ html.b297.b297.b297.b297.b297 button.primary, html.b297.b297.b297.b297.b297 button.ghost, html.b297.b297.b297.b297.b297 .o5 .o5-cta{ transition:none !important; } html.b297.b297.b297.b297.b297 button.primary:active, html.b297.b297.b297.b297.b297 button.ghost:active{ transform:none !important; } }
+@media (prefers-reduced-transparency:reduce){ html.b297.b297.b297.b297.b297[data-mode="light"] button.ghost{ background:#fff !important; } html.b297.b297.b297.b297.b297:not([data-mode="light"]) button.ghost{ background:#2A1B28 !important; } }
+html.b297.b297.b297.b297.b297 .dwc-a button{ padding:0 12px !important; white-space:nowrap !important; flex:1 1 auto !important; }
 </style>
 <script>
 /* BUILD 297 - Atelier, every room. Sits on Build 296; off switch: localStorage us-b297-off=1 (296 look). */
@@ -44851,6 +44897,7 @@ html.b297.b297.b297.b297.b297 .w2-sv-chips button[aria-pressed="true"]{ backgrou
   function cap(){
     capQ = 0;
     try{
+      dd();
       var h = document.querySelector("header"); if(!h) return;
       var v = document.querySelector(".view.active"), c = null;
       if(v){ c = v.querySelector(":scope > #dpSwitch") || v.querySelector(":scope > .w2-sub"); }
@@ -44862,8 +44909,30 @@ html.b297.b297.b297.b297.b297 .w2-sv-chips button[aria-pressed="true"]{ backgrou
       var s = px + "px"; if(R.style.getPropertyValue("--b297-cap") !== s) R.style.setProperty("--b297-cap", s);
     }catch(e){}
   }
+  /* a card above the evening on Today: tell the CSS how tall it is, so the sky can run behind it */
+  function dd(){
+    try{
+      var c = document.getElementById("w252DD"), o = document.getElementById("w2Over"), px = 0;
+      if(c && o && c.nextElementSibling === o && c.getClientRects().length && o.getClientRects().length) px = Math.round(c.offsetHeight + 24);
+      R.classList.toggle("b297-dd", px > 0);
+      var s = px + "px"; if(R.style.getPropertyValue("--b297-dd") !== s) R.style.setProperty("--b297-dd", s);
+      /* and how far down the page starts, so the evening begins at the very top with no strip above it */
+      var hh = document.querySelector("header"), hd = (hh && o && o.getClientRects().length) ? Math.round(hh.offsetTop + hh.offsetHeight) : 0;   /* the header, not main: main moves with the margin this sets */
+      R.classList.toggle("b297-hd", hd > 0);
+      var t = hd + "px"; if(R.style.getPropertyValue("--b297-hd") !== t) R.style.setProperty("--b297-hd", t);
+    }catch(e){}
+  }
   function capSoon(){ if(!capQ) capQ = requestAnimationFrame(cap); }
   try{ new MutationObserver(function(){ capSoon(); setTimeout(capSoon, 380); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  try{
+    var M = document.querySelector("main");
+    if(M) new MutationObserver(capSoon).observe(M, {childList: true});
+    if(window.ResizeObserver){
+      var ro = new ResizeObserver(capSoon), seen = null;
+      var watch = function(){ var c = document.getElementById("w252DD"); if(c && c !== seen){ seen = c; ro.observe(c); } };
+      watch(); if(M) new MutationObserver(watch).observe(M, {childList: true});
+    }
+  }catch(e){}
   window.addEventListener("resize", capSoon, {passive: true});
   capSoon(); setTimeout(capSoon, 600); setTimeout(capSoon, 2400);
 })();
