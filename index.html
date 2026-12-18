@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
+<!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
+<meta name="wedo-build" content="295">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16778,7 +16780,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 294;
+  var BUILD_NUM = 295;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -26710,9 +26712,20 @@ function buildLiquidLensLogo(root, config) {
             rated: !!(e && e.rating && ratedDay && ratedDay <= d), late: late};
   }
   /* what one day did to one person: {pts, miss} - miss is "pick" or "rate" once the day has closed */
+  /* BUILD 295: a couple who installs after SONG_DAY_FROM was charged for every song day
+     before WeDO existed for them (a new pair opened at -20 each). The clock now starts the
+     same way the photo rule's does: the later of the rule's start and install + grace. */
+  function songFrom(){
+    var f = SONG_DAY_FROM, inst = state.installedAt;
+    if(typeof inst === "string" && /^\d{4}-\d{2}-\d{2}$/.test(inst)){
+      var start = shiftISO(inst, PHOTO_GRACE_DAYS);
+      if(start > f) f = start;
+    }
+    return f;
+  }
   function songDayFor(pid, d){
     var out = {pts: 0, miss: ""};
-    if((state.people || []).length < 2 || d < SONG_DAY_FROM) return out;
+    if((state.people || []).length < 2 || d < songFrom()) return out;
     var today = todayISO(); if(d > today) return out;
     var j = songJobs(d), closed = d < today;
     if(pid === j.picker){
@@ -26727,16 +26740,16 @@ function buildLiquidLensLogo(root, config) {
   }
   function songDayNet(pid, from, to){
     var today = todayISO(), n = 0, guard = 0;
-    var d = from < SONG_DAY_FROM ? SONG_DAY_FROM : from, stop = to > today ? today : to;
+    var sf = songFrom(), d = from < sf ? sf : from, stop = to > today ? today : to;
     while(d <= stop && guard++ < 400){ n += songDayFor(pid, d).pts; d = shiftISO(d, 1); }
     return n;
   }
   /* a song day counts for the two of you only when both jobs were done on the day */
-  function songDayFull(d){ if(d < SONG_DAY_FROM) return false; var j = songJobs(d); return j.picked && j.rated; }
+  function songDayFull(d){ if(d < songFrom()) return false; var j = songJobs(d); return j.picked && j.rated; }
   function songDayRun(){
     var d = todayISO(), n = 0, guard = 0;
     if(!songDayFull(d)) d = shiftISO(d, -1);
-    while(d >= SONG_DAY_FROM && songDayFull(d) && guard++ < 400){ n++; d = shiftISO(d, -1); }
+    while(d >= songFrom() && songDayFull(d) && guard++ < 400){ n++; d = shiftISO(d, -1); }
     return n;
   }
   /* the line under the ticket: what today asks of this phone's owner, and what yesterday cost */
@@ -27420,13 +27433,22 @@ function buildLiquidLensLogo(root, config) {
                           "Build " + BUILD_NUM;
     el.dataset.kind = kind;
   }
+  /* BUILD 295: this used to download the WHOLE page (about 1 MB over the wire) on every cold
+     start and every return after 5 seconds away, just to read one number. It now asks for the
+     first 4 KB, where <meta name="wedo-build"> lives. A server that ignores Range sends the
+     whole page as before, and the old BUILD_NUM match still works on that. */
   function liveBuildNumber(){
     var url = location.pathname + "?_v=" + Date.now();
-    return fetch(url, {cache: "no-store"})
+    function read(txt){
+      var m = txt.match(/<meta name="wedo-build" content="(\d+)">/) || txt.match(/var BUILD_NUM = (\d+);/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+    return fetch(url, {cache: "no-store", headers: {"Range": "bytes=0-4095"}})
       .then(function(r){ return r.text(); })
       .then(function(txt){
-        var m = txt.match(/var BUILD_NUM = (\d+);/);
-        return m ? parseInt(m[1], 10) : null;
+        var n = read(txt);
+        if(n != null) return n;
+        return fetch(url, {cache: "no-store"}).then(function(r){ return r.text(); }).then(read);
       });
   }
   function checkForUpdate(manual, quiet){
@@ -37997,7 +38019,16 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(mode === "join") return _oo5.apply(this, arguments);
         try{ $("obBg").classList.remove("show"); }catch(e){}
         /* the opener plays first; the welcome comes in after it, as the old card did */
-        (function wait(n){ if(document.getElementById("splash") && n < 40){ setTimeout(function(){ wait(n + 1); }, 250); return; } o5Open(1); })(0);
+        /* BUILD 295: it used to wait until the splash was REMOVED, so Today showed bare for half a
+           second before the welcome faded in on top. Now it comes in the moment the splash starts
+           to leave: the curtain and the welcome cross-fade and Today is never seen first. */
+        try{ R.classList.add("o5-on"); }catch(e){}
+        (function wait(n){ var sp = document.getElementById("splash");
+          if(sp && !sp.classList.contains("gone") && n < 120){
+            var op = 1; try{ op = parseFloat(getComputedStyle(sp).opacity); }catch(e){}
+            if(op > 0.97){ setTimeout(function(){ wait(n + 1); }, 80); return; }
+          }
+          o5Open(1); })(0);
       };
       /* the phone that joins: only what the old card must ask (which one are you, what is counted).
          Birthday and the three things come later on Today, like everyone else's. */
@@ -38070,7 +38101,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         o5LaterSet(k); persist(); try{ sfx("tick"); }catch(e){} try{ track("welcome_later", {q: k, saved: true}); }catch(e){} toast("Saved"); try{ renderAll(); }catch(e){} o5Later();
       });
     }
-    setInterval(function(){ if(o5g(O5K) === "done" && document.visibilityState === "visible"){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} } }, 1500);
+    setInterval(function(){ if(document.documentElement.classList.contains("b295-rest")) return; if(o5g(O5K) === "done" && document.visibilityState === "visible"){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} } }, 1500);
     try{ var _ra5 = renderAll; renderAll = function(){ var r = _ra5.apply(this, arguments); if(o5g(O5K) === "done"){ setTimeout(function(){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} }, 0); } return r; }; }catch(e){}
     window.__o5 = {open: o5Open, close: o5Close};
 
@@ -38134,7 +38165,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }
     try{ var _ra6 = renderAll; renderAll = function(){ var r = _ra6.apply(this, arguments); setTimeout(function(){ try{ hsCard(); }catch(e){} }, 0); return r; }; }catch(e){}
     setTimeout(function(){ try{ hsSet(); if(hsOn()) fetchHoroscopes(); hsCard(); }catch(e){} }, 2500);
-    setInterval(function(){ if(document.visibilityState !== "visible") return; var a = document.activeElement, el = $("hs6"); if(el && a && el.contains(a)) return; try{ hsCard(); }catch(e){} }, 1600);
+    setInterval(function(){ if(document.visibilityState !== "visible" || document.documentElement.classList.contains("b295-rest")) return; var a = document.activeElement, el = $("hs6"); if(el && a && el.contains(a)) return; try{ hsCard(); }catch(e){} }, 1600);
 
     function checkFR(){
       if(!frActive()){ if(fr){ fr.remove(); fr = null; } if(pill){ pill.remove(); pill = null; } return; }
@@ -40633,7 +40664,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       });
     }
     var sync0 = sync; sync = function(){ try{ listWide(); }catch(e){} return sync0.apply(this, arguments); };
-    setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible") sync(); }, 1500);
+    setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible" && !document.documentElement.classList.contains("b295-rest")) sync(); }, 1500);
     document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") setTimeout(sync, 50); });
     try{ renderHealth(); }catch(e){}
   })();
@@ -40833,7 +40864,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     window.addEventListener("scroll", function(){ if(!tick){ tick = true; requestAnimationFrame(drift); } }, {passive: true});
     var ra284 = renderAll;
     renderAll = function(){ var r = ra284.apply(this, arguments); try{ lay(); }catch(e){} setTimeout(function(){ try{ lay(); }catch(e){} }, 0); return r; };
-    setInterval(function(){ if(document.visibilityState === "visible"){ try{ lay(); }catch(e){} } }, 1200);
+    setInterval(function(){ if(document.visibilityState === "visible" && !document.documentElement.classList.contains("b295-rest")){ try{ lay(); }catch(e){} } }, 1200);
     var mo284 = null;
     function watch(){ var ov = document.getElementById("w2Over"); if(!ov || mo284) return; try{ mo284 = new MutationObserver(function(){ try{ lay(); }catch(e){} }); mo284.observe(ov, {childList: true}); var g = document.getElementById("gd1"); if(g) mo284.observe(g, {childList: true}); }catch(e){} }
     setTimeout(function(){ try{ lay(); watch(); arrive(); }catch(e){} }, 300);
@@ -42657,6 +42688,8 @@ html[data-w2]:not([data-mode="light"]) #w2Dock .w2-bar.lensing button.lens-over{
 html.o5-on{ --z-toast:9900; --z-burst:9905; --z-cel:9910; }
 html.o5-on .modal-bg.show, html.o5-on .toast{ z-index:9890; }
 html.o5-on, html.o5-on body{ overflow:hidden; }
+/* BUILD 295: Today stays out of sight until the welcome is done, so it never ghosts through */
+html.o5-on body > header, html.o5-on body > main, html.o5-on #w2Dock, html.o5-on #coupleStreak, html.o5-on #appGround{ visibility:hidden; }
 .o5{ position:fixed; inset:0; z-index:9800; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 22px); color:#FFF3DC; font-family:var(--ui,'WeUI',sans-serif);
   background:radial-gradient(520px 420px at 12% 6%,rgba(196,110,30,.5),transparent 70%),radial-gradient(460px 420px at 100% 38%,rgba(122,82,190,.34),transparent 70%),radial-gradient(520px 460px at 0% 100%,rgba(255,132,102,.22),transparent 70%),#150E0A;
   transition:opacity .3s ease, transform .3s ease; animation:o5in .5s cubic-bezier(.2,.8,.2,1) both; }
@@ -44164,5 +44197,22 @@ html:root[data-w2][data-w2][data-w2][data-w2] .card.rc-card .rc-who span.on{colo
 html:root:not([data-view="today"]) #w244Card{display:none !important}
 html:root:not([data-view="today"]):not([data-view="rewards"]):not([data-view="board"]) #w240Score{display:none !important}
 </style>
+<!-- BUILD 295: REST. Sitting on Today with nothing happening, two looping animations (the empty
+     heart and the + halo) made the phone restyle the page about 60 times a second, forever.
+     After 6 quiet seconds every animation holds its pose; the first touch, scroll or key brings
+     them back. Finite animations have long finished by then, so only the loops are affected. -->
+<style id="b295-rest">
+html.b295-rest *, html.b295-rest *::before, html.b295-rest *::after{ animation-play-state:paused !important; }
+</style>
+<script>
+(function(){
+  var R = document.documentElement, t = 0, QUIET = 6000;
+  function wake(){ if(R.classList.contains("b295-rest")) R.classList.remove("b295-rest"); clearTimeout(t); t = setTimeout(rest, QUIET); }
+  function rest(){ if(document.getElementById("splash") && !document.getElementById("splash").classList.contains("gone")){ t = setTimeout(rest, QUIET); return; } R.classList.add("b295-rest"); }
+  ["pointerdown","touchstart","wheel","scroll","keydown"].forEach(function(ev){ window.addEventListener(ev, wake, {passive: true, capture: true}); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") wake(); else { clearTimeout(t); R.classList.add("b295-rest"); } });
+  wake();
+})();
+</script>
 </body>
 </html>
