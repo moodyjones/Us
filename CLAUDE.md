@@ -66,4 +66,4 @@ Build 297 carries the 296 look into every view. It is the block between `<!-- b2
 
 ## Preview without touching the live app
 
-`preview.html` opens the branch's build with made-up sample data (Sam and Alex). It refuses to seed on any `github.io` address, where it only forwards to the app. For a branch, open `https://raw.githack.com/moodyjones/Us/<branch>/preview.html`. That address has its own storage, so nothing there reaches the real data. It is a third-party mirror of this public repository; it is for looking, not for real use.
+`preview.html` opens whatever build sits beside it with made-up sample data (Sam and Alex). It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a host that serves this branch as a real web page from its own address (a separate static deploy of the branch). `raw.githack.com` is not usable: it shows its own warning page with ads before the app.
