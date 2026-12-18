@@ -484,7 +484,7 @@
     },
     "chat-20261218-judging-ballot": {
       "id": "chat-20261218-judging-ballot",
-      "title": "Enter judge ballot scores from the sheet + submit (closes today)",
+      "title": "3pm at home: link this chat on home computer, Claude enters judge ballot + submit (closes today)",
       "assignedTo": "p1",
       "difficulty": "easy",
       "status": "open",
@@ -493,7 +493,7 @@
       "listId": "list-todo",
       "addedBy": "p1",
       "createdAt": 1797623259287,
-      "mtime": 1797623259287,
+      "mtime": 1797623807594,
       "dueDate": "2026-12-18",
       "source": "chat",
       "completedBy": null,
