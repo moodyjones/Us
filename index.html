@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
+<!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
+<meta name="wedo-build" content="296">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -32,7 +34,9 @@
 <meta name="apple-mobile-web-app-title" content="WeDO">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..600&display=swap" rel="stylesheet">
+<!-- Build 296: the app runs on its own built-in WeUI and WeDisplay. Archivo, Instrument, Fraunces, Bricolage, Young Serif and Schibsted were
+     downloaded on every open (8 requests) and drew nothing. Only DM Mono stays: the small labels use it. -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- Applied before the first paint, not in the main script. The main script runs after
      the body has already been laid out, so setting the skin there made every cold open
      flash the original look for a frame. -->
@@ -78,8 +82,6 @@
 }catch(e){}})();</script>
 <!-- The Private Edition faces. Loaded alongside Archivo so switching the look is instant and
      the original is always one tap away. -->
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- OneSignal Web Push — only activates once you paste an App ID in Sync settings; see WeDO-Notifications-Setup.md -->
 <script>
 /* BUILD 208 - PRIVATE PAIRING.
@@ -16778,7 +16780,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 294;
+  var BUILD_NUM = 296;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -26710,9 +26712,20 @@ function buildLiquidLensLogo(root, config) {
             rated: !!(e && e.rating && ratedDay && ratedDay <= d), late: late};
   }
   /* what one day did to one person: {pts, miss} - miss is "pick" or "rate" once the day has closed */
+  /* BUILD 295: a couple who installs after SONG_DAY_FROM was charged for every song day
+     before WeDO existed for them (a new pair opened at -20 each). The clock now starts the
+     same way the photo rule's does: the later of the rule's start and install + grace. */
+  function songFrom(){
+    var f = SONG_DAY_FROM, inst = state.installedAt;
+    if(typeof inst === "string" && /^\d{4}-\d{2}-\d{2}$/.test(inst)){
+      var start = shiftISO(inst, PHOTO_GRACE_DAYS);
+      if(start > f) f = start;
+    }
+    return f;
+  }
   function songDayFor(pid, d){
     var out = {pts: 0, miss: ""};
-    if((state.people || []).length < 2 || d < SONG_DAY_FROM) return out;
+    if((state.people || []).length < 2 || d < songFrom()) return out;
     var today = todayISO(); if(d > today) return out;
     var j = songJobs(d), closed = d < today;
     if(pid === j.picker){
@@ -26727,16 +26740,16 @@ function buildLiquidLensLogo(root, config) {
   }
   function songDayNet(pid, from, to){
     var today = todayISO(), n = 0, guard = 0;
-    var d = from < SONG_DAY_FROM ? SONG_DAY_FROM : from, stop = to > today ? today : to;
+    var sf = songFrom(), d = from < sf ? sf : from, stop = to > today ? today : to;
     while(d <= stop && guard++ < 400){ n += songDayFor(pid, d).pts; d = shiftISO(d, 1); }
     return n;
   }
   /* a song day counts for the two of you only when both jobs were done on the day */
-  function songDayFull(d){ if(d < SONG_DAY_FROM) return false; var j = songJobs(d); return j.picked && j.rated; }
+  function songDayFull(d){ if(d < songFrom()) return false; var j = songJobs(d); return j.picked && j.rated; }
   function songDayRun(){
     var d = todayISO(), n = 0, guard = 0;
     if(!songDayFull(d)) d = shiftISO(d, -1);
-    while(d >= SONG_DAY_FROM && songDayFull(d) && guard++ < 400){ n++; d = shiftISO(d, -1); }
+    while(d >= songFrom() && songDayFull(d) && guard++ < 400){ n++; d = shiftISO(d, -1); }
     return n;
   }
   /* the line under the ticket: what today asks of this phone's owner, and what yesterday cost */
@@ -27420,13 +27433,22 @@ function buildLiquidLensLogo(root, config) {
                           "Build " + BUILD_NUM;
     el.dataset.kind = kind;
   }
+  /* BUILD 295: this used to download the WHOLE page (about 1 MB over the wire) on every cold
+     start and every return after 5 seconds away, just to read one number. It now asks for the
+     first 4 KB, where <meta name="wedo-build"> lives. A server that ignores Range sends the
+     whole page as before, and the old BUILD_NUM match still works on that. */
   function liveBuildNumber(){
     var url = location.pathname + "?_v=" + Date.now();
-    return fetch(url, {cache: "no-store"})
+    function read(txt){
+      var m = txt.match(/<meta name="wedo-build" content="(\d+)">/) || txt.match(/var BUILD_NUM = (\d+);/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+    return fetch(url, {cache: "no-store", headers: {"Range": "bytes=0-4095"}})
       .then(function(r){ return r.text(); })
       .then(function(txt){
-        var m = txt.match(/var BUILD_NUM = (\d+);/);
-        return m ? parseInt(m[1], 10) : null;
+        var n = read(txt);
+        if(n != null) return n;
+        return fetch(url, {cache: "no-store"}).then(function(r){ return r.text(); }).then(read);
       });
   }
   function checkForUpdate(manual, quiet){
@@ -37997,7 +38019,16 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(mode === "join") return _oo5.apply(this, arguments);
         try{ $("obBg").classList.remove("show"); }catch(e){}
         /* the opener plays first; the welcome comes in after it, as the old card did */
-        (function wait(n){ if(document.getElementById("splash") && n < 40){ setTimeout(function(){ wait(n + 1); }, 250); return; } o5Open(1); })(0);
+        /* BUILD 295: it used to wait until the splash was REMOVED, so Today showed bare for half a
+           second before the welcome faded in on top. Now it comes in the moment the splash starts
+           to leave: the curtain and the welcome cross-fade and Today is never seen first. */
+        try{ R.classList.add("o5-on"); }catch(e){}
+        (function wait(n){ var sp = document.getElementById("splash");
+          if(sp && !sp.classList.contains("gone") && n < 120){
+            var op = 1; try{ op = parseFloat(getComputedStyle(sp).opacity); }catch(e){}
+            if(op > 0.97){ setTimeout(function(){ wait(n + 1); }, 80); return; }
+          }
+          o5Open(1); })(0);
       };
       /* the phone that joins: only what the old card must ask (which one are you, what is counted).
          Birthday and the three things come later on Today, like everyone else's. */
@@ -38070,7 +38101,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         o5LaterSet(k); persist(); try{ sfx("tick"); }catch(e){} try{ track("welcome_later", {q: k, saved: true}); }catch(e){} toast("Saved"); try{ renderAll(); }catch(e){} o5Later();
       });
     }
-    setInterval(function(){ if(o5g(O5K) === "done" && document.visibilityState === "visible"){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} } }, 1500);
+    setInterval(function(){ if(document.documentElement.classList.contains("b295-rest")) return; if(o5g(O5K) === "done" && document.visibilityState === "visible"){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} } }, 1500);
     try{ var _ra5 = renderAll; renderAll = function(){ var r = _ra5.apply(this, arguments); if(o5g(O5K) === "done"){ setTimeout(function(){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} }, 0); } return r; }; }catch(e){}
     window.__o5 = {open: o5Open, close: o5Close};
 
@@ -38134,7 +38165,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }
     try{ var _ra6 = renderAll; renderAll = function(){ var r = _ra6.apply(this, arguments); setTimeout(function(){ try{ hsCard(); }catch(e){} }, 0); return r; }; }catch(e){}
     setTimeout(function(){ try{ hsSet(); if(hsOn()) fetchHoroscopes(); hsCard(); }catch(e){} }, 2500);
-    setInterval(function(){ if(document.visibilityState !== "visible") return; var a = document.activeElement, el = $("hs6"); if(el && a && el.contains(a)) return; try{ hsCard(); }catch(e){} }, 1600);
+    setInterval(function(){ if(document.visibilityState !== "visible" || document.documentElement.classList.contains("b295-rest")) return; var a = document.activeElement, el = $("hs6"); if(el && a && el.contains(a)) return; try{ hsCard(); }catch(e){} }, 1600);
 
     function checkFR(){
       if(!frActive()){ if(fr){ fr.remove(); fr = null; } if(pill){ pill.remove(); pill = null; } return; }
@@ -40633,7 +40664,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       });
     }
     var sync0 = sync; sync = function(){ try{ listWide(); }catch(e){} return sync0.apply(this, arguments); };
-    setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible") sync(); }, 1500);
+    setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible" && !document.documentElement.classList.contains("b295-rest")) sync(); }, 1500);
     document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") setTimeout(sync, 50); });
     try{ renderHealth(); }catch(e){}
   })();
@@ -40833,7 +40864,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     window.addEventListener("scroll", function(){ if(!tick){ tick = true; requestAnimationFrame(drift); } }, {passive: true});
     var ra284 = renderAll;
     renderAll = function(){ var r = ra284.apply(this, arguments); try{ lay(); }catch(e){} setTimeout(function(){ try{ lay(); }catch(e){} }, 0); return r; };
-    setInterval(function(){ if(document.visibilityState === "visible"){ try{ lay(); }catch(e){} } }, 1200);
+    setInterval(function(){ if(document.visibilityState === "visible" && !document.documentElement.classList.contains("b295-rest")){ try{ lay(); }catch(e){} } }, 1200);
     var mo284 = null;
     function watch(){ var ov = document.getElementById("w2Over"); if(!ov || mo284) return; try{ mo284 = new MutationObserver(function(){ try{ lay(); }catch(e){} }); mo284.observe(ov, {childList: true}); var g = document.getElementById("gd1"); if(g) mo284.observe(g, {childList: true}); }catch(e){} }
     setTimeout(function(){ try{ lay(); watch(); arrive(); }catch(e){} }, 300);
@@ -42657,6 +42688,8 @@ html[data-w2]:not([data-mode="light"]) #w2Dock .w2-bar.lensing button.lens-over{
 html.o5-on{ --z-toast:9900; --z-burst:9905; --z-cel:9910; }
 html.o5-on .modal-bg.show, html.o5-on .toast{ z-index:9890; }
 html.o5-on, html.o5-on body{ overflow:hidden; }
+/* BUILD 295: Today stays out of sight until the welcome is done, so it never ghosts through */
+html.o5-on body > header, html.o5-on body > main, html.o5-on #w2Dock, html.o5-on #coupleStreak, html.o5-on #appGround{ visibility:hidden; }
 .o5{ position:fixed; inset:0; z-index:9800; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 22px); color:#FFF3DC; font-family:var(--ui,'WeUI',sans-serif);
   background:radial-gradient(520px 420px at 12% 6%,rgba(196,110,30,.5),transparent 70%),radial-gradient(460px 420px at 100% 38%,rgba(122,82,190,.34),transparent 70%),radial-gradient(520px 460px at 0% 100%,rgba(255,132,102,.22),transparent 70%),#150E0A;
   transition:opacity .3s ease, transform .3s ease; animation:o5in .5s cubic-bezier(.2,.8,.2,1) both; }
@@ -44164,5 +44197,302 @@ html:root[data-w2][data-w2][data-w2][data-w2] .card.rc-card .rc-who span.on{colo
 html:root:not([data-view="today"]) #w244Card{display:none !important}
 html:root:not([data-view="today"]):not([data-view="rewards"]):not([data-view="board"]) #w240Score{display:none !important}
 </style>
+<!-- BUILD 295: REST. Sitting on Today with nothing happening, two looping animations (the empty
+     heart and the + halo) made the phone restyle the page about 60 times a second, forever.
+     After 6 quiet seconds every animation holds its pose; the first touch, scroll or key brings
+     them back. Finite animations have long finished by then, so only the loops are affected. -->
+<style id="b295-rest">
+html.b295-rest *, html.b295-rest *::before, html.b295-rest *::after{ animation-play-state:paused !important; }
+</style>
+<script>
+(function(){
+  var R = document.documentElement, t = 0, QUIET = 6000;
+  function wake(){ if(R.classList.contains("b295-rest")) R.classList.remove("b295-rest"); clearTimeout(t); t = setTimeout(rest, QUIET); }
+  function rest(){ if(document.getElementById("splash") && !document.getElementById("splash").classList.contains("gone")){ t = setTimeout(rest, QUIET); return; } R.classList.add("b295-rest"); }
+  ["pointerdown","touchstart","wheel","scroll","keydown"].forEach(function(ev){ window.addEventListener(ev, wake, {passive: true, capture: true}); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") wake(); else { clearTimeout(t); R.classList.add("b295-rest"); } });
+  wake();
+})();
+</script>
+<!-- ==========================================================================
+     BUILD 296 · ATELIER
+     One layer, last in the file, that changes how WeDO feels without touching
+     what it does. Every rule sits under html.b296, so the whole layer switches
+     off with one localStorage key (us-b296-off = 1) if a phone ever needs it.
+
+     The signature: the day ring. It was a 24px grey circle in the date pill.
+     It is now the brand's two colours in one sweep, it springs forward every
+     time you finish something, and the number rides next to the date.
+
+     Everything else is quiet on purpose:
+       · material   porcelain cards (hairline, light from above, a shadow that
+                    falls), rim-lit glass on the dark stage, a whisper of grain
+       · type       DM Mono for the small facts, the app's own face for every
+                    button (61 buttons were falling back to Arial)
+       · motion     press and spring back, cards rise as they scroll in, a view
+                    change settles in, the dock names the place you just went
+     Reduced motion gets the material and type, none of the movement.
+     ========================================================================== -->
+<style id="b296-atelier">
+html.b296{
+  --b296-ease:cubic-bezier(.2,.8,.2,1);
+  --b296-spring:cubic-bezier(.34,1.56,.64,1);
+  --b296-mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --b296-hair:rgba(43,29,20,.07);
+  --b296-drop:rgba(92,54,22,.22);
+  --b296-lift:rgba(255,255,255,.85);
+}
+html.b296:not([data-mode="light"]){
+  --b296-hair:rgba(255,236,210,.08);
+  --b296-drop:rgba(0,0,0,.55);
+  --b296-lift:rgba(255,240,220,.10);
+}
+
+/* ---- type: one face for every control ---- */
+html.b296 button, html.b296 input, html.b296 select, html.b296 textarea{ font-family:inherit; }
+
+/* ---- type: the small facts in mono ---- */
+html.b296 .n-lbl, html.b296 .gd1-ey, html.b296 .hs6-ey, html.b296 .o5-lt-ey,
+html.b296 .d4e, html.b296 .d4e *, html.b296 .dwc-e, html.b296 .tk-eyebrow,
+html.b296 .w2r-eye, html.b296 .su-tag{
+  font-family:var(--b296-mono) !important;
+  font-weight:500 !important;
+  letter-spacing:.13em !important;
+  font-size:10.5px !important;
+  text-transform:uppercase;
+  font-feature-settings:"zero" 0;
+}
+
+/* ---- material: porcelain on the cream page ---- */
+html.b296 main .card:not(.w2-glass), html.b296 main .ticket, html.b296 main .hero-card,
+html.b296 #w2StackCards > .card{
+  box-shadow:
+    inset 0 1px 0 var(--b296-lift),
+    0 0 0 1px var(--b296-hair),
+    0 1px 2px var(--b296-hair),
+    0 22px 44px -26px var(--b296-drop) !important;
+}
+
+/* ---- material: rim light and depth on the dark stage ---- */
+html.b296 #w2Over .w2-glass, html.b296 #gd1 > *, html.b296 #w2Over .duo-row > *{
+  box-shadow:
+    inset 0 1px 0 rgba(255,240,220,.16),
+    inset 0 0 0 1px rgba(255,240,220,.05),
+    0 8px 16px -10px rgba(0,0,0,.45),
+    0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+
+/* ---- material: paper grain, fixed, never blended (blending a full-screen layer costs every frame) ---- */
+html.b296 .b296-grain{
+  position:fixed; inset:0; z-index:2147483000; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.17  0 0 0 0 0.11  0 0 0 0 0.08  0 0 0 1.1 -0.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size:160px 160px;
+}
+html.b296:not([data-mode="light"]) .b296-grain{ opacity:.035; }
+@media (prefers-reduced-transparency: reduce){ html.b296 .b296-grain{ display:none; } }
+
+/* ---- the stage before today's photo: evening light in your two colours, not mustard ---- */
+html.b296 #w2Over.nophoto .w2-shot{
+  background:
+    radial-gradient(75% 42% at 8% 16%, rgba(169,139,242,.62), rgba(169,139,242,0) 70%),
+    radial-gradient(65% 40% at 96% 34%, rgba(255,132,102,.50), rgba(255,132,102,0) 70%),
+    radial-gradient(90% 45% at 50% 96%, rgba(232,121,166,.22), rgba(232,121,166,0) 72%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 52%, #150C12 100%) !important;
+}
+/* the rest of the stage carries the same evening down instead of turning brown */
+html.b296 #w2Over{ background-color:#160D14 !important; }
+html.b296 #w2Over.nophoto .w2-scrim{
+  background:
+    linear-gradient(rgba(16,9,14,.42) 0px, rgba(16,9,14,.08) 120px, rgba(16,9,14,0) 230px),
+    radial-gradient(620px 520px at -10% 760px, rgba(169,139,242,.20), rgba(0,0,0,0) 70%),
+    radial-gradient(560px 520px at 110% 1180px, rgba(255,132,102,.16), rgba(0,0,0,0) 70%),
+    linear-gradient(rgba(22,13,20,0) 560px, #160D14 760px) !important;
+}
+html.b296 #w2Over .w2-glass, html.b296 #gd1 > *, html.b296 #w2Over > .card, html.b296 #w2Over .hs6, html.b296 #w2Over .o5-lt{
+  background-color:rgba(36,20,34,.52) !important;
+}
+/* the status bar sits over the page (black-translucent): the stage now reaches up under it */
+html.b296[data-view="today"] body{
+  background-image:linear-gradient(#2B1A3A, #2B1A3A) !important;
+  background-size:100% 180px !important; background-repeat:no-repeat !important; background-position:0 0 !important;
+}
+html.b296 header .sub.tagline{ color:rgba(255,243,220,.5) !important; font-family:var(--b296-mono) !important; font-size:10px !important; letter-spacing:.24em !important; }
+html.b296 header .sub.tagline .dash{ color:rgba(255,243,220,.35) !important; }
+
+/* ---- "add today's photo": a quiet glass pill in your two colours (it was white with a rainbow) ---- */
+html.b296 #w2Over[data-me="p1"].needphoto #duoRow .duo-slot.p1 .duo-empty::before,
+html.b296 #w2Over[data-me="p2"].needphoto #duoRow .duo-slot.p2 .duo-empty::before{
+  inset:-1.5px !important;
+  background:conic-gradient(from var(--hlb-angle), #A98BF2 0deg, #FF8466 180deg, #A98BF2 360deg) !important;
+  animation-duration:7s !important;
+}
+html.b296 #w2Over[data-me="p1"].needphoto #duoRow .duo-slot.p1 .duo-empty::after,
+html.b296 #w2Over[data-me="p2"].needphoto #duoRow .duo-slot.p2 .duo-empty::after{
+  background:rgba(30,18,36,.86) !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.14);
+}
+html.b296 #w2Over[data-me].needphoto #duoRow .duo-slot .duo-empty, html.b296 #w2Over[data-me].needphoto #duoRow .duo-slot .duo-empty *{ color:#FFF3DC !important; }
+
+/* ---- signature: the day ring ---- */
+html.b296 #w2Over .w2-otop .w2-dayring{ width:26px !important; height:26px !important; flex:none; }
+html.b296 #w2Over .w2-otop .w2-dayring svg{ width:100%; height:100%; overflow:visible; }
+html.b296 #w2Over .w2-otop .w2-dayring .tr{ stroke:rgba(255,240,220,.22) !important; stroke-width:2.6 !important; fill:none; }
+html.b296 #w2Over .w2-otop .w2-dayring .pr{
+  stroke:url(#b296-ring) !important; stroke-width:2.6 !important; stroke-linecap:round; fill:none;
+  filter:drop-shadow(0 0 3px rgba(255,132,102,.35));
+}
+html.b296 .b296-pct{
+  font-family:var(--b296-mono); font-size:11px; font-weight:500; letter-spacing:.06em;
+  font-variant-numeric:tabular-nums; opacity:.72; margin-left:8px; white-space:nowrap;
+}
+html.b296 .b296-pct::before{ content:"\00b7"; margin-right:8px; opacity:.6; }
+
+/* ---- motion: the dock names where you went ---- */
+html.b296 .b296-place{
+  position:fixed; left:50%; z-index:9000; pointer-events:none;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
+  translate:-50% 8px; opacity:0;
+  font-family:var(--b296-mono); font-size:11px; font-weight:500; letter-spacing:.16em; text-transform:uppercase;
+  padding:7px 12px 6px; border-radius:999px;
+  color:#FFF3DC; background:rgba(30,20,14,.82);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.14), 0 10px 24px -12px rgba(0,0,0,.6);
+  transition:opacity .22s var(--b296-ease), translate .32s var(--b296-spring);
+}
+html.b296 .b296-place.on{ opacity:1; translate:-50% 0; }
+
+/* ---- motion: cards rise as they scroll in (CSS scroll timeline; skipped where unsupported) ---- */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    html.b296 .b296-rv{
+      animation:b296-rise linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 42%;
+    }
+    /* the idle rest (Build 295) holds loops still; a scroll timeline is not a loop */
+    html.b295-rest.b296 .b296-rv{ animation-play-state:running !important; }
+  }
+}
+@keyframes b296-rise{
+  from{ opacity:0; translate:0 18px; scale:.985; }
+  to{ opacity:1; translate:0 0; scale:1; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  html.b296 .b296-place{ transition:none; }
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="b296-ring" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A98BF2"/>
+      <stop offset=".55" stop-color="#E879A6"/>
+      <stop offset="1" stop-color="#FF8466"/>
+    </linearGradient>
+  </defs>
+</svg>
+<script>
+(function(){
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-b296-off") === "1") return; }catch(e){}
+  R.classList.add("b296");
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* grain */
+  var g = document.createElement("div"); g.className = "b296-grain"; g.setAttribute("aria-hidden", "true");
+  document.body.appendChild(g);
+
+  /* ---------- the signature: the day ring ---------- */
+  var C = 2 * Math.PI * 9, lastOff = null;
+  function dayRing(){
+    var top = document.querySelector("#w2Over .w2-otop"); if(!top) return;
+    var ring = top.querySelector(".w2-dayring"), pr = ring && ring.querySelector(".pr");
+    if(!pr) return;
+    var lbl = ring.getAttribute("aria-label") || "", m = lbl.match(/(\d+)%/);
+    var txt = /Day done/.test(lbl) ? "done" : (m ? m[1] + "%" : "");
+    var date = ring.nextElementSibling;
+    if(date && date.tagName === "SPAN" && !date.classList.contains("b296-pct")){
+      var pct = top.querySelector(".b296-pct");
+      if(!pct){ pct = document.createElement("span"); pct.className = "b296-pct"; date.insertAdjacentElement("afterend", pct); }
+      if(pct.textContent !== txt) pct.textContent = txt;
+    }
+    /* the app redraws the ring as a new element; sweep it from where it last stood */
+    var off = parseFloat(pr.style.strokeDashoffset);
+    if(isNaN(off)) return;
+    if(pr.__b296) return; pr.__b296 = 1;
+    if(!calm && lastOff !== null && Math.abs(lastOff - off) > .5 && pr.animate){
+      pr.animate([{strokeDashoffset: lastOff}, {strokeDashoffset: off}],
+                 {duration: 900, easing: "cubic-bezier(.34,1.3,.64,1)"});
+      if(off < lastOff && ring.animate) ring.animate([{scale: 1}, {scale: 1.18}, {scale: 1}], {duration: 520, easing: "cubic-bezier(.34,1.56,.64,1)"});
+    }
+    lastOff = off;
+  }
+
+  /* ---------- cards that rise as they scroll in ---------- */
+  var RV = "main .card:not(.w2-glass), main .ticket-wrap, main .hero, #w2Stack, #gd1 > *, main .w2-glass";
+  function tagRise(){
+    if(calm) return;
+    var els = document.querySelectorAll(RV);
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(el.__b296rv) continue; el.__b296rv = 1;
+      /* never take over an element that already animates for a reason of its own */
+      var an = getComputedStyle(el).animationName;
+      if(an && an !== "none") continue;
+      el.classList.add("b296-rv");
+    }
+  }
+
+  /* ---------- the press: compress, then spring back ---------- */
+  var PRESS = "button, [role=button], .tk-btn, a.chip, .w2-chip";
+  var pressed = null, hold = null;
+  function release(){
+    var el = pressed; pressed = null; if(hold){ hold.cancel(); hold = null; }
+    if(!el || !el.animate) return;
+    el.animate([{scale: .955}, {scale: 1.015}, {scale: 1}], {duration: 380, easing: "cubic-bezier(.34,1.56,.64,1)"});
+  }
+  if(!calm){
+    document.addEventListener("pointerdown", function(e){
+      var el = e.target.closest && e.target.closest(PRESS); if(!el || el.disabled || !el.animate) return;
+      var r = el.getBoundingClientRect(); if(r.width > 360 || r.height > 160) return; /* not whole cards */
+      if(hold) hold.cancel();
+      pressed = el;
+      hold = el.animate([{scale: 1}, {scale: .955}], {duration: 120, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards"});
+    }, {passive: true, capture: true});
+    ["pointerup", "pointercancel", "dragstart"].forEach(function(t){ document.addEventListener(t, release, {passive: true, capture: true}); });
+    /* a press that turns into a scroll lets go without the bounce */
+    window.addEventListener("scroll", function(){ if(pressed){ pressed = null; if(hold){ hold.cancel(); hold = null; } } }, {passive: true, capture: true});
+  }
+
+  /* ---------- a view change settles in, and the dock says where you are ---------- */
+  var place = document.createElement("div"); place.className = "b296-place"; place.setAttribute("aria-hidden", "true");
+  document.body.appendChild(place);
+  var placeT = 0, lastView = R.getAttribute("data-view");
+  function viewChanged(){
+    var v = R.getAttribute("data-view"); if(v === lastView) return; lastView = v;
+    var main = document.querySelector("main");
+    if(!calm && main && main.animate){
+      main.animate([{opacity: .0, translate: "0 12px"}, {opacity: 1, translate: "0 0"}], {duration: 340, easing: "cubic-bezier(.2,.8,.2,1)"});
+    }
+    var b = document.querySelector('#w2Dock button[aria-selected="true"]');
+    var name = b && (b.getAttribute("aria-label") || "").trim();
+    if(name){
+      place.textContent = name;
+      try{ var br = b.getBoundingClientRect(); place.style.left = Math.round(br.left + br.width / 2) + "px"; }catch(e){}
+      place.classList.add("on");
+      clearTimeout(placeT); placeT = setTimeout(function(){ place.classList.remove("on"); }, 950);
+    }
+    setTimeout(tagRise, 60);
+  }
+  try{ new MutationObserver(viewChanged).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+
+  /* one batched pass whenever the app redraws */
+  var q = 0;
+  function pass(){ q = 0; try{ dayRing(); }catch(e){} try{ tagRise(); }catch(e){} }
+  function soon(){ if(!q) q = requestAnimationFrame(pass); }
+  try{ new MutationObserver(soon).observe(document.querySelector("main") || document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["aria-label"]}); }catch(e){}
+  soon();
+})();
+</script>
 </body>
 </html>

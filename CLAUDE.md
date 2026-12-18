@@ -5,7 +5,7 @@ This is the live app Moody and Rae use every day. `main` is published by GitHub 
 ## Rules
 
 - Never change `index.html` on `main` without Moody's explicit go in that turn. Describe or mock first, build on a branch, test, then ask.
-- Bump `BUILD_NUM` on every build that ships.
+- Bump `BUILD_NUM` on every build that ships, and the `<meta name="wedo-build">` line at the top of `index.html` with it (Build 295+: phones read only that line to see if there's a new build).
 - This repository is public. Anything committed here, in any branch, can be read by anyone and stays in the history.
 
 ## Adding a task from a chat (Build 270 and later)
@@ -51,3 +51,7 @@ Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the
 - The chat that finishes the work closes its own task in the same turn: set `status` "done", `completedBy`, `completedAt` and a new `mtime`.
 - Never bump `mtime` on an open task just to edit it unless Moody has just confirmed it is still open: the newer `mtime` replaces the whole task and would reopen one he ticked off on his phone.
 - One task per job. Search the file for the same job before adding.
+
+## Build 296 layer (Atelier)
+
+The look-and-feel layer is the last `<style id="b296-atelier">` + script before `</body>`. Every rule is scoped to `html.b296`. To switch it off on one phone, set `localStorage["us-b296-off"] = "1"` and reload. Build 295's idle rest (`html.b295-rest`) pauses looping animations after 6 quiet seconds; new looping animations should expect that.
