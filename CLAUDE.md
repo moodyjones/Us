@@ -5,7 +5,7 @@ This is the live app Moody and Rae use every day. `main` is published by GitHub 
 ## Rules
 
 - Never change `index.html` on `main` without Moody's explicit go in that turn. Describe or mock first, build on a branch, test, then ask.
-- Bump `BUILD_NUM` on every build that ships.
+- Bump `BUILD_NUM` on every build that ships, and the `<meta name="wedo-build">` line at the top of `index.html` with it (Build 295+: phones read only that line to see if there's a new build).
 - This repository is public. Anything committed here, in any branch, can be read by anyone and stays in the history.
 
 ## Adding a task from a chat (Build 270 and later)
