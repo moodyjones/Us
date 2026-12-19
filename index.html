@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
+<!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
+<meta name="wedo-build" content="297">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -32,7 +34,9 @@
 <meta name="apple-mobile-web-app-title" content="WeDO">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..600&display=swap" rel="stylesheet">
+<!-- Build 296: the app runs on its own built-in WeUI and WeDisplay. Archivo, Instrument, Fraunces, Bricolage, Young Serif and Schibsted were
+     downloaded on every open (8 requests) and drew nothing. Only DM Mono stays: the small labels use it. -->
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- Applied before the first paint, not in the main script. The main script runs after
      the body has already been laid out, so setting the skin there made every cold open
      flash the original look for a frame. -->
@@ -78,8 +82,6 @@
 }catch(e){}})();</script>
 <!-- The Private Edition faces. Loaded alongside Archivo so switching the look is instant and
      the original is always one tap away. -->
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- OneSignal Web Push — only activates once you paste an App ID in Sync settings; see WeDO-Notifications-Setup.md -->
 <script>
 /* BUILD 208 - PRIVATE PAIRING.
@@ -16778,7 +16780,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 294;
+  var BUILD_NUM = 297;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -26710,9 +26712,20 @@ function buildLiquidLensLogo(root, config) {
             rated: !!(e && e.rating && ratedDay && ratedDay <= d), late: late};
   }
   /* what one day did to one person: {pts, miss} - miss is "pick" or "rate" once the day has closed */
+  /* BUILD 295: a couple who installs after SONG_DAY_FROM was charged for every song day
+     before WeDO existed for them (a new pair opened at -20 each). The clock now starts the
+     same way the photo rule's does: the later of the rule's start and install + grace. */
+  function songFrom(){
+    var f = SONG_DAY_FROM, inst = state.installedAt;
+    if(typeof inst === "string" && /^\d{4}-\d{2}-\d{2}$/.test(inst)){
+      var start = shiftISO(inst, PHOTO_GRACE_DAYS);
+      if(start > f) f = start;
+    }
+    return f;
+  }
   function songDayFor(pid, d){
     var out = {pts: 0, miss: ""};
-    if((state.people || []).length < 2 || d < SONG_DAY_FROM) return out;
+    if((state.people || []).length < 2 || d < songFrom()) return out;
     var today = todayISO(); if(d > today) return out;
     var j = songJobs(d), closed = d < today;
     if(pid === j.picker){
@@ -26727,16 +26740,16 @@ function buildLiquidLensLogo(root, config) {
   }
   function songDayNet(pid, from, to){
     var today = todayISO(), n = 0, guard = 0;
-    var d = from < SONG_DAY_FROM ? SONG_DAY_FROM : from, stop = to > today ? today : to;
+    var sf = songFrom(), d = from < sf ? sf : from, stop = to > today ? today : to;
     while(d <= stop && guard++ < 400){ n += songDayFor(pid, d).pts; d = shiftISO(d, 1); }
     return n;
   }
   /* a song day counts for the two of you only when both jobs were done on the day */
-  function songDayFull(d){ if(d < SONG_DAY_FROM) return false; var j = songJobs(d); return j.picked && j.rated; }
+  function songDayFull(d){ if(d < songFrom()) return false; var j = songJobs(d); return j.picked && j.rated; }
   function songDayRun(){
     var d = todayISO(), n = 0, guard = 0;
     if(!songDayFull(d)) d = shiftISO(d, -1);
-    while(d >= SONG_DAY_FROM && songDayFull(d) && guard++ < 400){ n++; d = shiftISO(d, -1); }
+    while(d >= songFrom() && songDayFull(d) && guard++ < 400){ n++; d = shiftISO(d, -1); }
     return n;
   }
   /* the line under the ticket: what today asks of this phone's owner, and what yesterday cost */
@@ -27420,13 +27433,22 @@ function buildLiquidLensLogo(root, config) {
                           "Build " + BUILD_NUM;
     el.dataset.kind = kind;
   }
+  /* BUILD 295: this used to download the WHOLE page (about 1 MB over the wire) on every cold
+     start and every return after 5 seconds away, just to read one number. It now asks for the
+     first 4 KB, where <meta name="wedo-build"> lives. A server that ignores Range sends the
+     whole page as before, and the old BUILD_NUM match still works on that. */
   function liveBuildNumber(){
     var url = location.pathname + "?_v=" + Date.now();
-    return fetch(url, {cache: "no-store"})
+    function read(txt){
+      var m = txt.match(/<meta name="wedo-build" content="(\d+)">/) || txt.match(/var BUILD_NUM = (\d+);/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+    return fetch(url, {cache: "no-store", headers: {"Range": "bytes=0-4095"}})
       .then(function(r){ return r.text(); })
       .then(function(txt){
-        var m = txt.match(/var BUILD_NUM = (\d+);/);
-        return m ? parseInt(m[1], 10) : null;
+        var n = read(txt);
+        if(n != null) return n;
+        return fetch(url, {cache: "no-store"}).then(function(r){ return r.text(); }).then(read);
       });
   }
   function checkForUpdate(manual, quiet){
@@ -34943,6 +34965,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 297, k: "at297", ico: "spark", t: "A new look, everywhere", s: "The evening from Today now runs through every page: one sky up top, one dark dock, softer sheets and menus, and new Tasks, Day, Us, Keep and Settings. Everything is where it was.", go: null},
         {b: 294, k: "us294", ico: "heart", t: "Us means shared", s: "On Today, Us now shows only the tasks you share. Mine is yours, Work is work.", go: null},
         {b: 293, k: "sw293", ico: "check", t: "Mine, Us, Work without the flash", s: "Tapping the switch now changes only the tiles. The photos, score and the rest of Today stay exactly where they are.", go: null},
         {b: 292, k: "sm292", ico: "check", t: "Steadier Today", s: "Switching Mine, Us and Work no longer flashes the photos. With all three habits ticked the card folds, and a sideways swipe puts it away till tomorrow.", go: null},
@@ -37997,7 +38020,16 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(mode === "join") return _oo5.apply(this, arguments);
         try{ $("obBg").classList.remove("show"); }catch(e){}
         /* the opener plays first; the welcome comes in after it, as the old card did */
-        (function wait(n){ if(document.getElementById("splash") && n < 40){ setTimeout(function(){ wait(n + 1); }, 250); return; } o5Open(1); })(0);
+        /* BUILD 295: it used to wait until the splash was REMOVED, so Today showed bare for half a
+           second before the welcome faded in on top. Now it comes in the moment the splash starts
+           to leave: the curtain and the welcome cross-fade and Today is never seen first. */
+        try{ R.classList.add("o5-on"); }catch(e){}
+        (function wait(n){ var sp = document.getElementById("splash");
+          if(sp && !sp.classList.contains("gone") && n < 120){
+            var op = 1; try{ op = parseFloat(getComputedStyle(sp).opacity); }catch(e){}
+            if(op > 0.97){ setTimeout(function(){ wait(n + 1); }, 80); return; }
+          }
+          o5Open(1); })(0);
       };
       /* the phone that joins: only what the old card must ask (which one are you, what is counted).
          Birthday and the three things come later on Today, like everyone else's. */
@@ -38070,7 +38102,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         o5LaterSet(k); persist(); try{ sfx("tick"); }catch(e){} try{ track("welcome_later", {q: k, saved: true}); }catch(e){} toast("Saved"); try{ renderAll(); }catch(e){} o5Later();
       });
     }
-    setInterval(function(){ if(o5g(O5K) === "done" && document.visibilityState === "visible"){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} } }, 1500);
+    setInterval(function(){ if(document.documentElement.classList.contains("b295-rest")) return; if(o5g(O5K) === "done" && document.visibilityState === "visible"){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} } }, 1500);
     try{ var _ra5 = renderAll; renderAll = function(){ var r = _ra5.apply(this, arguments); if(o5g(O5K) === "done"){ setTimeout(function(){ var a = document.activeElement, el = $("o5Later"); if(el && a && el.contains(a)) return; try{ o5Later(); }catch(e){} }, 0); } return r; }; }catch(e){}
     window.__o5 = {open: o5Open, close: o5Close};
 
@@ -38134,7 +38166,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }
     try{ var _ra6 = renderAll; renderAll = function(){ var r = _ra6.apply(this, arguments); setTimeout(function(){ try{ hsCard(); }catch(e){} }, 0); return r; }; }catch(e){}
     setTimeout(function(){ try{ hsSet(); if(hsOn()) fetchHoroscopes(); hsCard(); }catch(e){} }, 2500);
-    setInterval(function(){ if(document.visibilityState !== "visible") return; var a = document.activeElement, el = $("hs6"); if(el && a && el.contains(a)) return; try{ hsCard(); }catch(e){} }, 1600);
+    setInterval(function(){ if(document.visibilityState !== "visible" || document.documentElement.classList.contains("b295-rest")) return; var a = document.activeElement, el = $("hs6"); if(el && a && el.contains(a)) return; try{ hsCard(); }catch(e){} }, 1600);
 
     function checkFR(){
       if(!frActive()){ if(fr){ fr.remove(); fr = null; } if(pill){ pill.remove(); pill = null; } return; }
@@ -40076,7 +40108,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       });
       if(from != null && END * 60 - cursor >= 30) gap(Math.max(cursor, from), END * 60);
       if(!rows) rows = '<p class="ag-empty">' + (sel < today ? "Nothing was planned for this day." : "Nothing has a time yet.") + "</p>";
-      var status = bl.length ? dn + " of " + bl.length + " done" + (cur ? " · " + dur(cur.start + cur.len - nm) + " left on this one" : nx ? " · next at " + lab(nx.start) : (isToday && dn === bl.length ? " · every block is done" : "")) : (sel >= today ? "Tap + on a free stretch to add your first" : "");
+      var status = bl.length ? dn + " of " + bl.length + " done" + (cur ? " · " + dur(cur.start + cur.len - nm) + " left on this one" : nx ? " · next at " + lab(nx.start) : (isToday && dn === bl.length ? " · every block is done" : "")) : (sel >= today ? "Tap + on a free stretch to add a block" : "");
       var say2 = armed ? "Tap a free stretch for <b>" + esc(((state.tasks || []).filter(function(t){ return t.id === armed; })[0] || {}).title || "") + "</b>." : note;
       var skp = (state.tasks || []).filter(function(t){ return mine(t) && skipped(t, sel); });
       if(!say2 && sel >= today && swHint() && (tray.length || bl.some(function(b){ return !b.done; }))) say2 = "Not for " + dayWord() + "? Swipe it left.";
@@ -40633,7 +40665,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       });
     }
     var sync0 = sync; sync = function(){ try{ listWide(); }catch(e){} return sync0.apply(this, arguments); };
-    setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible") sync(); }, 1500);
+    setTimeout(sync, 600); setInterval(function(){ if(document.visibilityState === "visible" && !document.documentElement.classList.contains("b295-rest")) sync(); }, 1500);
     document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") setTimeout(sync, 50); });
     try{ renderHealth(); }catch(e){}
   })();
@@ -40833,7 +40865,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     window.addEventListener("scroll", function(){ if(!tick){ tick = true; requestAnimationFrame(drift); } }, {passive: true});
     var ra284 = renderAll;
     renderAll = function(){ var r = ra284.apply(this, arguments); try{ lay(); }catch(e){} setTimeout(function(){ try{ lay(); }catch(e){} }, 0); return r; };
-    setInterval(function(){ if(document.visibilityState === "visible"){ try{ lay(); }catch(e){} } }, 1200);
+    setInterval(function(){ if(document.visibilityState === "visible" && !document.documentElement.classList.contains("b295-rest")){ try{ lay(); }catch(e){} } }, 1200);
     var mo284 = null;
     function watch(){ var ov = document.getElementById("w2Over"); if(!ov || mo284) return; try{ mo284 = new MutationObserver(function(){ try{ lay(); }catch(e){} }); mo284.observe(ov, {childList: true}); var g = document.getElementById("gd1"); if(g) mo284.observe(g, {childList: true}); }catch(e){} }
     setTimeout(function(){ try{ lay(); watch(); arrive(); }catch(e){} }, 300);
@@ -42657,6 +42689,8 @@ html[data-w2]:not([data-mode="light"]) #w2Dock .w2-bar.lensing button.lens-over{
 html.o5-on{ --z-toast:9900; --z-burst:9905; --z-cel:9910; }
 html.o5-on .modal-bg.show, html.o5-on .toast{ z-index:9890; }
 html.o5-on, html.o5-on body{ overflow:hidden; }
+/* BUILD 295: Today stays out of sight until the welcome is done, so it never ghosts through */
+html.o5-on body > header, html.o5-on body > main, html.o5-on #w2Dock, html.o5-on #coupleStreak, html.o5-on #appGround{ visibility:hidden; }
 .o5{ position:fixed; inset:0; z-index:9800; overflow-y:auto; -webkit-overflow-scrolling:touch; display:flex; flex-direction:column; padding:calc(env(safe-area-inset-top,0px) + 14px) 20px calc(env(safe-area-inset-bottom,0px) + 22px); color:#FFF3DC; font-family:var(--ui,'WeUI',sans-serif);
   background:radial-gradient(520px 420px at 12% 6%,rgba(196,110,30,.5),transparent 70%),radial-gradient(460px 420px at 100% 38%,rgba(122,82,190,.34),transparent 70%),radial-gradient(520px 460px at 0% 100%,rgba(255,132,102,.22),transparent 70%),#150E0A;
   transition:opacity .3s ease, transform .3s ease; animation:o5in .5s cubic-bezier(.2,.8,.2,1) both; }
@@ -44164,5 +44198,860 @@ html:root[data-w2][data-w2][data-w2][data-w2] .card.rc-card .rc-who span.on{colo
 html:root:not([data-view="today"]) #w244Card{display:none !important}
 html:root:not([data-view="today"]):not([data-view="rewards"]):not([data-view="board"]) #w240Score{display:none !important}
 </style>
+<!-- BUILD 295: REST. Sitting on Today with nothing happening, two looping animations (the empty
+     heart and the + halo) made the phone restyle the page about 60 times a second, forever.
+     After 6 quiet seconds every animation holds its pose; the first touch, scroll or key brings
+     them back. Finite animations have long finished by then, so only the loops are affected. -->
+<style id="b295-rest">
+html.b295-rest *, html.b295-rest *::before, html.b295-rest *::after{ animation-play-state:paused !important; }
+</style>
+<script>
+(function(){
+  var R = document.documentElement, t = 0, QUIET = 6000;
+  function wake(){ if(R.classList.contains("b295-rest")) R.classList.remove("b295-rest"); clearTimeout(t); t = setTimeout(rest, QUIET); }
+  function rest(){ if(document.getElementById("splash") && !document.getElementById("splash").classList.contains("gone")){ t = setTimeout(rest, QUIET); return; } R.classList.add("b295-rest"); }
+  ["pointerdown","touchstart","wheel","scroll","keydown"].forEach(function(ev){ window.addEventListener(ev, wake, {passive: true, capture: true}); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") wake(); else { clearTimeout(t); R.classList.add("b295-rest"); } });
+  wake();
+})();
+</script>
+<!-- ==========================================================================
+     BUILD 296 · ATELIER
+     One layer, last in the file, that changes how WeDO feels without touching
+     what it does. Every rule sits under html.b296, so the whole layer switches
+     off with one localStorage key (us-b296-off = 1) if a phone ever needs it.
+
+     The signature: the day ring. It was a 24px grey circle in the date pill.
+     It is now the brand's two colours in one sweep, it springs forward every
+     time you finish something, and the number rides next to the date.
+
+     Everything else is quiet on purpose:
+       · material   porcelain cards (hairline, light from above, a shadow that
+                    falls), rim-lit glass on the dark stage, a whisper of grain
+       · type       DM Mono for the small facts, the app's own face for every
+                    button (61 buttons were falling back to Arial)
+       · motion     press and spring back, cards rise as they scroll in, a view
+                    change settles in, the dock names the place you just went
+     Reduced motion gets the material and type, none of the movement.
+     ========================================================================== -->
+<style id="b296-atelier">
+html.b296{
+  --b296-ease:cubic-bezier(.2,.8,.2,1);
+  --b296-spring:cubic-bezier(.34,1.56,.64,1);
+  --b296-mono:"DM Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --b296-hair:rgba(43,29,20,.07);
+  --b296-drop:rgba(92,54,22,.22);
+  --b296-lift:rgba(255,255,255,.85);
+}
+html.b296:not([data-mode="light"]){
+  --b296-hair:rgba(255,236,210,.08);
+  --b296-drop:rgba(0,0,0,.55);
+  --b296-lift:rgba(255,240,220,.10);
+}
+
+/* ---- type: one face for every control ---- */
+html.b296 button, html.b296 input, html.b296 select, html.b296 textarea{ font-family:inherit; }
+
+/* ---- type: the small facts in mono ---- */
+html.b296 .n-lbl, html.b296 .gd1-ey, html.b296 .hs6-ey, html.b296 .o5-lt-ey,
+html.b296 .d4e, html.b296 .d4e *, html.b296 .dwc-e, html.b296 .tk-eyebrow,
+html.b296 .w2r-eye, html.b296 .su-tag{
+  font-family:var(--b296-mono) !important;
+  font-weight:500 !important;
+  letter-spacing:.13em !important;
+  font-size:10.5px !important;
+  text-transform:uppercase;
+  font-feature-settings:"zero" 0;
+}
+
+/* ---- material: porcelain on the cream page ---- */
+html.b296 main .card:not(.w2-glass), html.b296 main .ticket, html.b296 main .hero-card,
+html.b296 #w2StackCards > .card{
+  box-shadow:
+    inset 0 1px 0 var(--b296-lift),
+    0 0 0 1px var(--b296-hair),
+    0 1px 2px var(--b296-hair),
+    0 22px 44px -26px var(--b296-drop) !important;
+}
+
+/* ---- material: rim light and depth on the dark stage ---- */
+html.b296 #w2Over .w2-glass, html.b296 #gd1 > *, html.b296 #w2Over .duo-row > *{
+  box-shadow:
+    inset 0 1px 0 rgba(255,240,220,.16),
+    inset 0 0 0 1px rgba(255,240,220,.05),
+    0 8px 16px -10px rgba(0,0,0,.45),
+    0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+
+/* ---- material: paper grain, fixed, never blended (blending a full-screen layer costs every frame) ---- */
+html.b296 .b296-grain{
+  position:fixed; inset:0; z-index:2147483000; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.17  0 0 0 0 0.11  0 0 0 0 0.08  0 0 0 1.1 -0.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size:160px 160px;
+}
+html.b296:not([data-mode="light"]) .b296-grain{ opacity:.035; }
+@media (prefers-reduced-transparency: reduce){ html.b296 .b296-grain{ display:none; } }
+
+/* ---- the stage before today's photo: evening light in your two colours, not mustard ---- */
+html.b296 #w2Over.nophoto .w2-shot{
+  background:
+    radial-gradient(75% 42% at 8% 16%, rgba(169,139,242,.62), rgba(169,139,242,0) 70%),
+    radial-gradient(65% 40% at 96% 34%, rgba(255,132,102,.50), rgba(255,132,102,0) 70%),
+    radial-gradient(90% 45% at 50% 96%, rgba(232,121,166,.22), rgba(232,121,166,0) 72%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 52%, #150C12 100%) !important;
+}
+/* the rest of the stage carries the same evening down instead of turning brown */
+html.b296 #w2Over{ background-color:#160D14 !important; }
+html.b296 #w2Over.nophoto .w2-scrim{
+  background:
+    linear-gradient(rgba(16,9,14,.42) 0px, rgba(16,9,14,.08) 120px, rgba(16,9,14,0) 230px),
+    radial-gradient(620px 520px at -10% 760px, rgba(169,139,242,.20), rgba(0,0,0,0) 70%),
+    radial-gradient(560px 520px at 110% 1180px, rgba(255,132,102,.16), rgba(0,0,0,0) 70%),
+    linear-gradient(rgba(22,13,20,0) 560px, #160D14 760px) !important;
+}
+html.b296 #w2Over .w2-glass, html.b296 #gd1 > *, html.b296 #w2Over > .card, html.b296 #w2Over .hs6, html.b296 #w2Over .o5-lt{
+  background-color:rgba(36,20,34,.52) !important;
+}
+/* the status bar sits over the page (black-translucent): the stage now reaches up under it */
+html.b296[data-view="today"] body{
+  background-image:linear-gradient(#2B1A3A, #2B1A3A) !important;
+  background-size:100% 180px !important; background-repeat:no-repeat !important; background-position:0 0 !important;
+}
+html.b296 header .sub.tagline{ color:rgba(255,243,220,.5) !important; font-family:var(--b296-mono) !important; font-size:10px !important; letter-spacing:.24em !important; }
+html.b296 header .sub.tagline .dash{ color:rgba(255,243,220,.35) !important; }
+
+/* ---- "add today's photo": a quiet glass pill in your two colours (it was white with a rainbow) ---- */
+html.b296 #w2Over[data-me="p1"].needphoto #duoRow .duo-slot.p1 .duo-empty::before,
+html.b296 #w2Over[data-me="p2"].needphoto #duoRow .duo-slot.p2 .duo-empty::before{
+  inset:-1.5px !important;
+  background:conic-gradient(from var(--hlb-angle), #A98BF2 0deg, #FF8466 180deg, #A98BF2 360deg) !important;
+  animation-duration:7s !important;
+}
+html.b296 #w2Over[data-me="p1"].needphoto #duoRow .duo-slot.p1 .duo-empty::after,
+html.b296 #w2Over[data-me="p2"].needphoto #duoRow .duo-slot.p2 .duo-empty::after{
+  background:rgba(30,18,36,.86) !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.14);
+}
+html.b296 #w2Over[data-me].needphoto #duoRow .duo-slot .duo-empty, html.b296 #w2Over[data-me].needphoto #duoRow .duo-slot .duo-empty *{ color:#FFF3DC !important; }
+
+/* ---- signature: the day ring ---- */
+html.b296 #w2Over .w2-otop .w2-dayring{ width:26px !important; height:26px !important; flex:none; }
+html.b296 #w2Over .w2-otop .w2-dayring svg{ width:100%; height:100%; overflow:visible; }
+html.b296 #w2Over .w2-otop .w2-dayring .tr{ stroke:rgba(255,240,220,.22) !important; stroke-width:2.6 !important; fill:none; }
+html.b296 #w2Over .w2-otop .w2-dayring .pr{
+  stroke:url(#b296-ring) !important; stroke-width:2.6 !important; stroke-linecap:round; fill:none;
+  filter:drop-shadow(0 0 3px rgba(255,132,102,.35));
+}
+html.b296 .b296-pct{
+  font-family:var(--b296-mono); font-size:11px; font-weight:500; letter-spacing:.06em;
+  font-variant-numeric:tabular-nums; opacity:.72; margin-left:8px; white-space:nowrap;
+}
+html.b296 .b296-pct::before{ content:"\00b7"; margin-right:8px; opacity:.6; }
+
+/* ---- motion: the dock names where you went ---- */
+html.b296 .b296-place{
+  position:fixed; left:50%; z-index:9000; pointer-events:none;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 84px);
+  translate:-50% 8px; opacity:0;
+  font-family:var(--b296-mono); font-size:11px; font-weight:500; letter-spacing:.16em; text-transform:uppercase;
+  padding:7px 12px 6px; border-radius:999px;
+  color:#FFF3DC; background:rgba(30,20,14,.82);
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.14), 0 10px 24px -12px rgba(0,0,0,.6);
+  transition:opacity .22s var(--b296-ease), translate .32s var(--b296-spring);
+}
+html.b296 .b296-place.on{ opacity:1; translate:-50% 0; }
+
+/* ---- motion: cards rise as they scroll in (CSS scroll timeline; skipped where unsupported) ---- */
+@supports (animation-timeline: view()){
+  @media (prefers-reduced-motion: no-preference){
+    html.b296 .b296-rv{
+      animation:b296-rise linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 42%;
+    }
+    /* the idle rest (Build 295) holds loops still; a scroll timeline is not a loop */
+    html.b295-rest.b296 .b296-rv{ animation-play-state:running !important; }
+  }
+}
+@keyframes b296-rise{
+  from{ opacity:0; translate:0 18px; scale:.985; }
+  to{ opacity:1; translate:0 0; scale:1; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  html.b296 .b296-place{ transition:none; }
+}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="b296-ring" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#A98BF2"/>
+      <stop offset=".55" stop-color="#E879A6"/>
+      <stop offset="1" stop-color="#FF8466"/>
+    </linearGradient>
+  </defs>
+</svg>
+<script>
+(function(){
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-b296-off") === "1") return; }catch(e){}
+  R.classList.add("b296");
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* grain */
+  var g = document.createElement("div"); g.className = "b296-grain"; g.setAttribute("aria-hidden", "true");
+  document.body.appendChild(g);
+
+  /* ---------- the signature: the day ring ---------- */
+  var C = 2 * Math.PI * 9, lastOff = null;
+  function dayRing(){
+    var top = document.querySelector("#w2Over .w2-otop"); if(!top) return;
+    var ring = top.querySelector(".w2-dayring"), pr = ring && ring.querySelector(".pr");
+    if(!pr) return;
+    var lbl = ring.getAttribute("aria-label") || "", m = lbl.match(/(\d+)%/);
+    var txt = /Day done/.test(lbl) ? "done" : (m ? m[1] + "%" : "");
+    var date = ring.nextElementSibling;
+    if(date && date.tagName === "SPAN" && !date.classList.contains("b296-pct")){
+      var pct = top.querySelector(".b296-pct");
+      if(!pct){ pct = document.createElement("span"); pct.className = "b296-pct"; date.insertAdjacentElement("afterend", pct); }
+      if(pct.textContent !== txt) pct.textContent = txt;
+    }
+    /* the app redraws the ring as a new element; sweep it from where it last stood */
+    var off = parseFloat(pr.style.strokeDashoffset);
+    if(isNaN(off)) return;
+    if(pr.__b296) return; pr.__b296 = 1;
+    if(!calm && lastOff !== null && Math.abs(lastOff - off) > .5 && pr.animate){
+      pr.animate([{strokeDashoffset: lastOff}, {strokeDashoffset: off}],
+                 {duration: 900, easing: "cubic-bezier(.34,1.3,.64,1)"});
+      if(off < lastOff && ring.animate) ring.animate([{scale: 1}, {scale: 1.18}, {scale: 1}], {duration: 520, easing: "cubic-bezier(.34,1.56,.64,1)"});
+    }
+    lastOff = off;
+  }
+
+  /* ---------- cards that rise as they scroll in ---------- */
+  var RV = "main .card:not(.w2-glass), main .ticket-wrap, main .hero, #w2Stack, #gd1 > *, main .w2-glass";
+  function tagRise(){
+    if(calm) return;
+    var els = document.querySelectorAll(RV);
+    for(var i = 0; i < els.length; i++){
+      var el = els[i];
+      if(el.__b296rv) continue; el.__b296rv = 1;
+      /* never take over an element that already animates for a reason of its own */
+      var an = getComputedStyle(el).animationName;
+      if(an && an !== "none") continue;
+      el.classList.add("b296-rv");
+    }
+  }
+
+  /* ---------- the press: compress, then spring back ---------- */
+  var PRESS = "button, [role=button], .tk-btn, a.chip, .w2-chip";
+  var pressed = null, hold = null;
+  function release(){
+    var el = pressed; pressed = null; if(hold){ hold.cancel(); hold = null; }
+    if(!el || !el.animate) return;
+    el.animate([{scale: .955}, {scale: 1.015}, {scale: 1}], {duration: 380, easing: "cubic-bezier(.34,1.56,.64,1)"});
+  }
+  if(!calm){
+    document.addEventListener("pointerdown", function(e){
+      var el = e.target.closest && e.target.closest(PRESS); if(!el || el.disabled || !el.animate) return;
+      var r = el.getBoundingClientRect(); if(r.width > 360 || r.height > 160) return; /* not whole cards */
+      if(hold) hold.cancel();
+      pressed = el;
+      hold = el.animate([{scale: 1}, {scale: .955}], {duration: 120, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards"});
+    }, {passive: true, capture: true});
+    ["pointerup", "pointercancel", "dragstart"].forEach(function(t){ document.addEventListener(t, release, {passive: true, capture: true}); });
+    /* a press that turns into a scroll lets go without the bounce */
+    window.addEventListener("scroll", function(){ if(pressed){ pressed = null; if(hold){ hold.cancel(); hold = null; } } }, {passive: true, capture: true});
+  }
+
+  /* ---------- a view change settles in, and the dock says where you are ---------- */
+  var place = document.createElement("div"); place.className = "b296-place"; place.setAttribute("aria-hidden", "true");
+  document.body.appendChild(place);
+  var placeT = 0, lastView = R.getAttribute("data-view");
+  function viewChanged(){
+    var v = R.getAttribute("data-view"); if(v === lastView) return; lastView = v;
+    var main = document.querySelector("main");
+    if(!calm && main && main.animate){
+      main.animate([{opacity: .0, translate: "0 12px"}, {opacity: 1, translate: "0 0"}], {duration: 340, easing: "cubic-bezier(.2,.8,.2,1)"});
+    }
+    var b = document.querySelector('#w2Dock button[aria-selected="true"]');
+    var name = b && (b.getAttribute("aria-label") || "").trim();
+    if(name){
+      place.textContent = name;
+      try{ var br = b.getBoundingClientRect(); place.style.left = Math.round(br.left + br.width / 2) + "px"; }catch(e){}
+      place.classList.add("on");
+      clearTimeout(placeT); placeT = setTimeout(function(){ place.classList.remove("on"); }, 950);
+    }
+    setTimeout(tagRise, 60);
+  }
+  try{ new MutationObserver(viewChanged).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+
+  /* one batched pass whenever the app redraws */
+  var q = 0;
+  function pass(){ q = 0; try{ dayRing(); }catch(e){} try{ tagRise(); }catch(e){} }
+  function soon(){ if(!q) q = requestAnimationFrame(pass); }
+  try{ new MutationObserver(soon).observe(document.querySelector("main") || document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["aria-label"]}); }catch(e){}
+  soon();
+})();
+</script>
+<!-- b297:start -->
+<style id="b297-atelier">
+/* ============================================================================
+   BUILD 297 - ATELIER, EVERY ROOM
+   296 gave Today its evening. 297 carries that evening into every view: one sky
+   over every page, one dock, one kind of sheet, one kind of card.
+   Every rule is scoped to html.b297 (set by the script below, only when 296 is on).
+   ============================================================================ */
+html.b297.b297.b297.b297.b297{
+  --a-night:#160D14; --a-plum:#2B1A3A; --a-cream:#FFF3DC;
+  --a-violet:#A98BF2; --a-rose:#E879A6; --a-coral:#FF8466;
+  --a-violet-d:#7B4FD6; --a-coral-d:#F2684A;
+  --a-ink:#2B1D14;
+  --a-sky:
+    radial-gradient(120% 70% at 0% 0%, rgba(169,139,242,.55), rgba(169,139,242,0) 62%),
+    radial-gradient(90% 80% at 100% 30%, rgba(255,132,102,.42), rgba(255,132,102,0) 64%),
+    radial-gradient(70% 60% at 50% 110%, rgba(232,121,166,.20), rgba(232,121,166,0) 70%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 58%, #170D16 100%);
+  --a-grad:linear-gradient(118deg, #7B4FD6 0%, #C2569C 52%, #F2684A 100%);
+  --a-rim:inset 0 1px 0 rgba(255,240,220,.16), inset 0 0 0 1px rgba(255,240,220,.06);
+}
+
+/* ---------- 1. the ground ---------- */
+/* dark rooms (Us, and everything at night): evening, not brown */
+html.b297.b297.b297.b297.b297:not([data-mode="light"]){ background-color:var(--a-night) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #appGround, html.b297.b297.b297.b297.b297:not([data-mode="light"]) .n-ground{
+  background-color:var(--a-night) !important;
+  background-image:
+    radial-gradient(70% 46% at 6% 4%, rgba(169,139,242,.34), rgba(169,139,242,0) 70%),
+    radial-gradient(60% 44% at 100% 30%, rgba(255,132,102,.24), rgba(255,132,102,0) 70%),
+    radial-gradient(70% 40% at 40% 100%, rgba(232,121,166,.14), rgba(232,121,166,0) 72%) !important;
+  opacity:1 !important;
+}
+/* light rooms: porcelain that still remembers the two colours */
+html.b297.b297.b297.b297.b297[data-mode="light"] #appGround, html.b297.b297.b297.b297.b297[data-mode="light"] .n-ground{
+  background-color:#FBF0D6 !important;
+  background-image:
+    radial-gradient(80% 36% at 0% 22%, rgba(123,79,214,.10), rgba(123,79,214,0) 70%),
+    radial-gradient(70% 34% at 100% 46%, rgba(242,104,74,.10), rgba(242,104,74,0) 70%),
+    linear-gradient(180deg, #FFF6E2 0%, #FBF0D6 60%, #F7E8C8 100%) !important;
+  opacity:1 !important;
+}
+
+/* ---------- 2. one sky over every page ---------- */
+/* Today already opens on the evening. Every other view now does too: the header sits
+   in a cap of the same sky, and the page starts under it. */
+html.b297.b297.b297.b297.b297:not([data-view="today"]) header{ isolation:isolate; }
+html.b297.b297.b297.b297.b297:not([data-view="today"]) header::before{
+  content:""; position:absolute; z-index:-1; pointer-events:none;
+  left:50%; width:100vw; translate:-50% 0;
+  top:-140px; bottom:calc(var(--b297-cap, 12px) * -1);
+  background:var(--a-sky);
+  border-radius:0 0 34px 34px;
+  box-shadow:0 26px 44px -30px rgba(43,26,58,.55), inset 0 -1px 0 rgba(255,240,220,.10);
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]):not([data-view="today"]) header::before{ box-shadow:none; -webkit-mask-image:linear-gradient(#000 55%, rgba(0,0,0,0) 100%); mask-image:linear-gradient(#000 55%, rgba(0,0,0,0) 100%); background:
+    radial-gradient(120% 70% at 0% 0%, rgba(169,139,242,.40), rgba(169,139,242,0) 62%),
+    radial-gradient(90% 80% at 100% 30%, rgba(255,132,102,.30), rgba(255,132,102,0) 64%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 70%, rgba(22,13,20,0) 100%); border-radius:0; }
+/* the status bar is see-through: carry the sky up under it on every view */
+html.b297.b297.b297.b297.b297:not([data-view="today"]) body{
+  background-image:linear-gradient(#2B1A3A, #2B1A3A) !important;
+  background-size:100% 56px !important; background-repeat:no-repeat !important; background-position:0 0 !important;
+}
+/* the wordmark and the menu button, lit for the sky */
+html.b297.b297.b297.b297.b297:not([data-view="today"]) header .brand-row > svg{ color:var(--a-cream) !important; filter:drop-shadow(0 2px 10px rgba(20,10,24,.45)) !important; }
+html.b297.b297.b297.b297.b297:not([data-view="today"]) header .brand-row > svg path[fill]:not([stroke]){ fill:currentColor; }
+html.b297.b297.b297.b297.b297 header .h9-more{
+  background:rgba(30,18,36,.55) !important; color:var(--a-cream) !important;
+  border:0 !important; box-shadow:var(--a-rim), 0 10px 20px -12px rgba(0,0,0,.6) !important;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
+}
+html.b297.b297.b297.b297.b297 header .h9-more svg circle{ fill:currentColor !important; }
+
+/* the small bar that follows you down the page */
+html.b297.b297.b297.b297.b297 .hb .hb-in{
+  background:rgba(30,18,36,.74) !important; color:var(--a-cream) !important;
+  border:0 !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5) !important; backdrop-filter:blur(22px) saturate(1.5) !important;
+  box-shadow:var(--a-rim), 0 16px 30px -16px rgba(22,13,20,.7) !important;
+}
+html.b297.b297.b297.b297.b297 .hb .hb-logo{ color:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297 .hb .hb-t, html.b297.b297.b297.b297.b297 .hb .hb-s{ color:var(--a-cream) !important; }
+
+/* ---------- 3. the dock: one piece of evening glass, on every page ---------- */
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar{
+  background:rgba(30,18,36,.78) !important;
+  border:0 !important;
+  -webkit-backdrop-filter:blur(26px) saturate(1.6) !important; backdrop-filter:blur(26px) saturate(1.6) !important;
+  box-shadow:var(--a-rim), 0 18px 36px -14px rgba(22,13,20,.75), 0 2px 6px rgba(22,13,20,.25) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place]{
+  background:transparent !important; color:rgba(255,243,220,.66) !important;
+  transition:background-color .28s var(--b296-ease), color .28s var(--b296-ease) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place][aria-selected="true"]{
+  background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important; color:#2B1A3A !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 14px -6px rgba(0,0,0,.55) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Dock .w2-add{
+  background:var(--a-grad) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38), inset 0 -10px 18px -10px rgba(60,10,40,.45),
+             0 16px 30px -12px rgba(194,86,156,.75), 0 2px 6px rgba(22,13,20,.3) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place] svg.n9i{ color:inherit !important; }
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place]{ --n9-on-ink:#FFF3DC; }
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place] .w2-di{ color:inherit !important; }
+html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place] .w2-n{
+  background:var(--a-coral) !important; color:#2B1A3A !important; border:2px solid #2A1A30 !important;
+  box-shadow:none !important; font-family:var(--b296-mono) !important; font-weight:500 !important;
+}
+@media (prefers-reduced-motion: no-preference){
+  html.b297.b297.b297.b297.b297 #w2Dock .w2-bar button[data-place][aria-selected="true"]{ animation:b297-pop .46s var(--b296-spring) both; }
+}
+@keyframes b297-pop{ from{ scale:.72; } to{ scale:1; } }
+html.b297.b297.b297.b297.b297 header .brand-row > svg .wm-i, html.b297.b297.b297.b297.b297 .hb .hb-logo .wm-i{ fill:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297[data-view="today"] header .brand-row > svg .wm-i{ fill:currentColor !important; }
+html.b297.b297.b297.b297.b297 header .brand-row > svg .wm-a, html.b297.b297.b297.b297.b297 .hb .hb-logo .wm-a{ fill:var(--a-violet) !important; }
+html.b297.b297.b297.b297.b297 header .brand-row > svg .wm-b, html.b297.b297.b297.b297.b297 .hb .hb-logo .wm-b{ fill:var(--a-coral) !important; }
+
+/* ---------- 4. the switches that sit in the sky ---------- */
+html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg, html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub{
+  background:rgba(22,13,20,.42) !important; border:0 !important;
+  box-shadow:var(--a-rim), 0 12px 24px -16px rgba(0,0,0,.6) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3);
+}
+html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg button{ background:transparent !important; color:rgba(255,243,220,.72) !important; }
+html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg button.on, html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg button[aria-pressed="true"], html.b297.b297.b297.b297.b297 #dpSwitch .dp-seg button[aria-selected="true"]{
+  background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important; color:#2B1A3A !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 14px -8px rgba(0,0,0,.6) !important;
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub button{ color:rgba(255,243,220,.72) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub button[aria-checked="true"]{ color:#2B1A3A !important; }
+html.b297.b297.b297.b297.b297 .view > .w2-sub .w2-ind{
+  background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 6px 14px -8px rgba(0,0,0,.6) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .view > .w2-sub{ background:rgba(22,13,20,.46) !important; border-color:rgba(255,240,220,.10) !important; box-shadow:var(--a-rim) !important; }
+
+/* ---------- 5. Tasks ---------- */
+/* the two lanes: tinted porcelain with one fine line between you, not two blocks of paint */
+html.b297.b297.b297.b297.b297[data-mode="light"] #openTasks > .w2-line{
+  background-color:rgba(255,255,255,.62) !important;
+  background-image:
+    linear-gradient(180deg, rgba(123,79,214,0), rgba(123,79,214,.55) 12%, rgba(242,104,74,.55) 88%, rgba(242,104,74,0)),
+    linear-gradient(90deg, rgba(123,79,214,.10), rgba(123,79,214,.03) 50%, rgba(242,104,74,.03) 50%, rgba(242,104,74,.09)) !important;
+  background-size:1.5px 100%, 100% 100% !important; background-position:50% 0, 0 0 !important; background-repeat:no-repeat !important;
+  border-radius:28px !important;
+  box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 26px 48px -30px var(--b296-drop) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #openTasks > .w2-line{
+  background-color:rgba(36,20,34,.6) !important;
+  background-image:
+    linear-gradient(180deg, rgba(169,139,242,0), rgba(169,139,242,.6) 12%, rgba(255,132,102,.6) 88%, rgba(255,132,102,0)),
+    linear-gradient(90deg, rgba(169,139,242,.16), rgba(169,139,242,.04) 50%, rgba(255,132,102,.04) 50%, rgba(255,132,102,.16)) !important;
+  background-size:1.5px 100%, 100% 100% !important; background-position:50% 0, 0 0 !important; background-repeat:no-repeat !important;
+  border-radius:28px !important; box-shadow:var(--a-rim), 0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+html.b297.b297.b297.b297.b297 #openTasks .w2-heads .nm{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 10px 18px -10px currentColor !important;
+}
+html.b297.b297.b297.b297.b297 #openTasks .w2-heads .nm .ct{ background:rgba(255,255,255,.24) !important; color:#fff !important; font-family:var(--b296-mono) !important; font-weight:500 !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #openTasks .w2-chip{
+  background-color:rgba(255,255,255,.78) !important;
+  box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 14px 22px -16px var(--b296-drop) !important;
+  border-radius:18px !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #openTasks .w2-chip{ box-shadow:var(--a-rim), 0 14px 22px -16px rgba(0,0,0,.7) !important; border-radius:18px !important; }
+/* the list pills */
+html.b297.b297.b297.b297.b297 #listSwitcher button.active{
+  background-image:var(--a-grad) !important; color:#fff !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 12px 20px -12px rgba(194,86,156,.8) !important;
+}
+html.b297.b297.b297.b297.b297 #listSwitcher button.active *{ color:#fff !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #listSwitcher button:not(.active), html.b297.b297.b297.b297.b297[data-mode="light"] .w2-pillrow .w2-sbtn{
+  background-color:rgba(255,255,255,.78) !important; border-color:transparent !important;
+  box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 10px 16px -12px var(--b296-drop) !important;
+}
+html.b297.b297.b297.b297.b297 #taskFilterBar select{
+  border-radius:999px !important; padding-left:16px !important; min-height:40px;
+  font-family:var(--b296-mono) !important; font-size:10.5px !important; letter-spacing:.13em !important; font-weight:500 !important;
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] #taskFilterBar select{ background-color:rgba(255,255,255,.78) !important; border-color:transparent !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair) !important; }
+
+/* the Day planner: the same evening, not brown */
+html.b297.b297.b297.b297.b297 #dpRoot{
+  background:var(--a-sky) !important; background-color:var(--a-night) !important;
+  border-radius:30px !important;
+  box-shadow:var(--a-rim), 0 30px 54px -30px rgba(43,26,58,.7) !important;
+}
+html.b297.b297.b297.b297.b297 #dpRoot .ag-un > button, html.b297.b297.b297.b297.b297 #dpRoot .dp-say, html.b297.b297.b297.b297.b297 #dpRoot .ag-mode{
+  background:rgba(255,243,220,.07) !important; border-color:rgba(255,240,220,.10) !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,220,.10) !important;
+}
+html.b297.b297.b297.b297.b297 #dpRoot .dp-plan{
+  background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important; color:#2B1A3A !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 10px 18px -10px rgba(0,0,0,.6) !important;
+}
+
+/* ---------- 6. Us: the evening behind the glass ---------- */
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #view-rewards .card, html.b297.b297.b297.b297.b297:not([data-mode="light"]) #view-board .card, html.b297.b297.b297.b297.b297:not([data-mode="light"]) #w240Score{
+  background-color:rgba(36,20,34,.52) !important;
+  background-image:linear-gradient(126deg, rgba(169,139,242,.15), rgba(90,44,88,.12) 34%, rgba(22,13,20,.34) 72%) !important;
+  border-color:rgba(255,240,220,.10) !important;
+  box-shadow:var(--a-rim), 0 8px 16px -10px rgba(0,0,0,.45), 0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #view-rewards .card .card, html.b297.b297.b297.b297.b297:not([data-mode="light"]) #view-board .card .card{ box-shadow:var(--a-rim) !important; }
+
+/* the Draw */
+html.b297.b297.b297.b297.b297 .w2-draw{ background:var(--a-sky) !important; background-color:var(--a-night) !important; color:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-top h1{ color:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-top p{ color:rgba(255,243,220,.6) !important; font-family:var(--b296-mono) !important; letter-spacing:.1em; text-transform:uppercase; font-size:10.5px !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-x{ background:rgba(30,18,36,.55) !important; color:var(--a-cream) !important; border:0 !important; box-shadow:var(--a-rim) !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-card{
+  border:0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), 0 18px 30px -18px rgba(0,0,0,.8) !important;
+}
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-card.s{ background:linear-gradient(160deg, #FFF3CF, #F3D58D) !important; color:#2B1D14 !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-card.m{ background:linear-gradient(160deg, #FFD9C2, #F7A98B) !important; color:#2B1D14 !important; }
+html.b297.b297.b297.b297.b297 .w2-draw .w2d-card.b{ background:var(--a-grad) !important; color:#fff !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.4), 0 24px 40px -18px rgba(194,86,156,.8) !important; }
+
+/* ---------- 7. sheets, menus, dialogs: porcelain on a dimmed evening ---------- */
+html.b297.b297.b297.b297.b297 .tmorph .tm-veil{
+  background:rgba(22,13,20,.52) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2) !important; backdrop-filter:blur(14px) saturate(1.2) !important;
+}
+html.b297.b297.b297.b297.b297 .tmorph .tm-sheet{
+  border:0 !important; border-radius:30px !important; outline:0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 1px rgba(255,240,220,.10), 0 40px 80px -30px rgba(0,0,0,.75) !important;
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] .tmorph .tm-sheet{ background:linear-gradient(180deg, #FFFFFF, #FAF5F8) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .tmorph .tm-sheet{ background:linear-gradient(180deg, #33203A, #24152A) !important; box-shadow:var(--a-rim), 0 40px 80px -30px rgba(0,0,0,.8) !important; }
+html.b297.b297.b297.b297.b297 .tmorph .tm-kicker{ font-family:var(--b296-mono) !important; font-weight:500 !important; letter-spacing:.13em !important; font-size:10.5px !important; }
+html.b297.b297.b297.b297.b297 .gd1-pk.gd1-as{ background:rgba(22,13,20,.52) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+html.b297.b297.b297.b297.b297 .gd1-pk.gd1-as .gd1-pkin{
+  border:0 !important; border-radius:32px 32px 0 0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 -30px 60px -30px rgba(0,0,0,.7) !important;
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] .gd1-pk.gd1-as .gd1-pkin{ background:linear-gradient(180deg, #FFFFFF, #FAF5F8) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .gd1-pk.gd1-as .gd1-pkin{ background:linear-gradient(180deg, #33203A, #24152A) !important; box-shadow:var(--a-rim), 0 -30px 60px -30px rgba(0,0,0,.8) !important; }
+html.b297.b297.b297.b297.b297 .wn{ background:rgba(22,13,20,.58) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+html.b297.b297.b297.b297.b297 .wn .wn-card{ border-radius:32px !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.9), 0 40px 80px -30px rgba(0,0,0,.75) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .wn .wn-card{ background:linear-gradient(180deg, #FFFFFF, #FAF5F8) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .wn .wn-card{ background:linear-gradient(180deg, #33203A, #24152A) !important; box-shadow:var(--a-rim), 0 40px 80px -30px rgba(0,0,0,.8) !important; }
+html.b297.b297.b297.b297.b297 .modal-bg, html.b297.b297.b297.b297.b297 .sheet-bg, html.b297.b297.b297.b297.b297 .album-bg{ background-color:rgba(22,13,20,.6) !important; }
+html.b297.b297.b297.b297.b297 .m9{
+  background:rgba(34,20,40,.9) !important; border:0 !important; border-radius:22px !important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.5); backdrop-filter:blur(24px) saturate(1.5);
+  box-shadow:var(--a-rim), 0 30px 60px -24px rgba(0,0,0,.8) !important;
+}
+html.b297.b297.b297.b297.b297 .m9 button{ color:var(--a-cream) !important; background:transparent !important; }
+html.b297.b297.b297.b297.b297 .m9 button + button{ box-shadow:0 -1px 0 rgba(255,240,220,.07); }
+
+/* ---------- 8. the welcome ---------- */
+html.b297.b297.b297.b297.b297 .o5{ background:var(--a-sky) !important; background-color:var(--a-night) !important; }
+html.b297.b297.b297.b297.b297 .o5 .o5-card{
+  background:linear-gradient(126deg, rgba(169,139,242,.15), rgba(90,44,88,.12) 34%, rgba(22,13,20,.34) 72%), rgba(36,20,34,.52) !important;
+  border-color:rgba(255,240,220,.10) !important;
+  box-shadow:var(--a-rim), 0 30px 60px -34px rgba(0,0,0,.7) !important;
+}
+html.b297.b297.b297.b297.b297 .o5 .o5-cta{ background:var(--a-grad) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.34), 0 18px 34px -14px rgba(194,86,156,.75) !important; }
+
+/* ---------- 9. Settings: a set of drawers, not a list of rules ---------- */
+html.b297.b297.b297.b297.b297 #syncPanel > summary{ border:0 !important; font-family:var(--b296-mono) !important; letter-spacing:.2em !important; font-size:10.5px !important; }
+html.b297.b297.b297.b297.b297 #syncPanel details.set-g{
+  border:0 !important; border-radius:20px !important; margin:8px 0 !important; overflow:hidden;
+  transition:background-color .25s var(--b296-ease);
+}
+html.b297.b297.b297.b297.b297[data-mode="light"] #syncPanel details.set-g{ background:rgba(255,255,255,.7) !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 16px 26px -22px var(--b296-drop) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #syncPanel details.set-g{ background:rgba(36,20,34,.52) !important; box-shadow:var(--a-rim) !important; }
+html.b297.b297.b297.b297.b297 #syncPanel details.set-g > summary{ padding-left:12px !important; padding-right:12px !important; }
+html.b297.b297.b297.b297.b297 #syncPanel details.set-g > .set-b{ padding-left:12px !important; padding-right:12px !important; }
+html.b297.b297.b297.b297.b297 #syncPanel .set-ico{
+  border:0 !important; border-radius:11px !important;
+  background:linear-gradient(135deg, rgba(123,79,214,.16), rgba(242,104,74,.16)) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #syncPanel .set-ico{ background:linear-gradient(135deg, rgba(169,139,242,.26), rgba(255,132,102,.22)) !important; color:var(--a-cream) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #syncPanel .tm-fb{ background:rgba(255,255,255,.7) !important; border-radius:22px !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair) !important; }
+
+/* ---------- 10. Trips, tickets, the album ---------- */
+/* a trip with no photo yet is a destination at dusk, not a grey card */
+html.b297.b297.b297.b297.b297 .trip-card{ border-radius:26px !important; box-shadow:inset 0 0 0 1px rgba(255,240,220,.08), 0 26px 44px -28px rgba(43,26,58,.7) !important; overflow:hidden; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-bg:has(.trip-fallback){ background:var(--a-sky) !important; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-bg .trip-fallback{ color:rgba(255,243,220,.5) !important; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-check, html.b297.b297.b297.b297.b297 .trip-card .trip-del{ background:rgba(30,18,36,.5) !important; box-shadow:var(--a-rim) !important; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+html.b297.b297.b297.b297.b297 .trip-card .trip-state.warn{ background:rgba(255,243,220,.92) !important; color:#2B1A3A !important; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-state.warn *{ color:#2B1A3A !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .exp-card.tk245{ background-image:linear-gradient(180deg, #FFFFFF, #FAF5F8) !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 22px 36px -26px var(--b296-drop) !important; }
+html.b297.b297.b297.b297.b297 .exp-card.tk245 .tk-stub{ background-image:var(--a-grad) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Cover, html.b297.b297.b297.b297.b297[data-mode="light"] #memGrid .mem-cell{ background-color:rgba(255,255,255,.78) !important; border-color:transparent !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Cover{ border-radius:26px !important; box-shadow:inset 0 1px 0 #fff, 0 0 0 1px var(--b296-hair), 0 22px 44px -26px var(--b296-drop) !important; }
+html.b297.b297.b297.b297.b297 #memGrid .mem-cell.today, html.b297.b297.b297.b297.b297 #memGrid .mem-cell[aria-current]{ box-shadow:0 0 0 1.5px var(--a-violet-d), 0 10px 18px -10px rgba(123,79,214,.6) !important; }
+
+/* ---------- 11. motion ---------- */
+@media (prefers-reduced-motion: no-preference){
+  /* a new page's sky settles in from above while the content rises (296) */
+  html.b297.b297.b297.b297.b297:not([data-view="today"]) header::before{ animation:b297-sky .7s var(--b296-ease) both; }
+  html.b297.b297.b297.b297.b297 .m9{ animation:b297-menu .34s var(--b296-spring) both !important; }
+  html.b297.b297.b297.b297.b297 .gd1-pk.gd1-as .gd1-pkin{ animation:b297-sheet .5s var(--b296-spring) both; }
+}
+@keyframes b297-sky{ from{ opacity:.0; translate:-50% -18px; } to{ opacity:1; translate:-50% 0; } }
+@keyframes b297-menu{ from{ opacity:0; scale:.86; translate:0 -6px; } to{ opacity:1; scale:1; translate:0 0; } }
+@keyframes b297-sheet{ from{ translate:0 60px; } to{ translate:0 0; } }
+@media (prefers-reduced-transparency: reduce){
+  html.b297.b297.b297.b297.b297 #w2Dock .w2-bar, html.b297.b297.b297.b297.b297 .hb .hb-in, html.b297.b297.b297.b297.b297 .m9{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:#22152A !important; }
+}
+
+/* ---------- 12. night mode gets the same evening (296's stage lost to older dark rules) ---------- */
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) body{ background-color:var(--a-night) !important; }
+html.b297.b297.b297.b297.b297 #w2Over{ background-color:#160D14 !important; }
+html.b297.b297.b297.b297.b297 #w2Over.nophoto .w2-shot{
+  background:
+    radial-gradient(75% 42% at 8% 16%, rgba(169,139,242,.62), rgba(169,139,242,0) 70%),
+    radial-gradient(65% 40% at 96% 34%, rgba(255,132,102,.50), rgba(255,132,102,0) 70%),
+    radial-gradient(90% 45% at 50% 96%, rgba(232,121,166,.22), rgba(232,121,166,0) 72%),
+    linear-gradient(172deg, #2B1A3A 0%, #1C1124 52%, #150C12 100%) !important;
+}
+html.b297.b297.b297.b297.b297 #w2Over .w2-glass, html.b297.b297.b297.b297.b297 #gd1 > *, html.b297.b297.b297.b297.b297 #w2Over > .card, html.b297.b297.b297.b297.b297 #w2Over .hs6, html.b297.b297.b297.b297.b297 #w2Over .o5-lt{
+  background-color:rgba(36,20,34,.52) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) main .card:not(.w2-glass), html.b297.b297.b297.b297.b297:not([data-mode="light"]) #w2StackCards > .card, html.b297.b297.b297.b297.b297:not([data-mode="light"]) main .ticket{
+  background-color:rgba(36,20,34,.55) !important;
+  border-color:rgba(255,240,220,.09) !important;
+}
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) .view > .w2-sub button[aria-checked="true"], html.b297.b297.b297.b297.b297:not([data-mode="light"]) #jSw button.on{ color:#2B1A3A !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #jSw{ background:rgba(22,13,20,.46) !important; box-shadow:var(--a-rim) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #jSw button.on{ background:linear-gradient(180deg, #FFF8EA, #F6E2BC) !important; }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]) #listSwitcher button:not(.active), html.b297.b297.b297.b297.b297:not([data-mode="light"]) .w2-pillrow .w2-sbtn, html.b297.b297.b297.b297.b297:not([data-mode="light"]) #taskFilterBar select{
+  background-color:rgba(36,20,34,.6) !important; border-color:rgba(255,240,220,.10) !important;
+}
+
+/* What's new from the menu lists every card: the row of dots must not push the card off the screen */
+html.b297.b297.b297.b297.b297 .wn{ grid-template-columns:minmax(0, 1fr) !important; }
+html.b297.b297.b297.b297.b297 .wn .wn-card{ min-width:0; justify-self:center; }
+html.b297.b297.b297.b297.b297 .wn .wn-dots{ overflow:hidden; flex-wrap:nowrap; max-width:100%; }
+
+/* ---- ship-gate pass (Dec 18): nothing under 12px, trip icon clear of the title, Saved chip in evening ---- */
+html.b297.b297.b297.b297.b297 .note .date, html.b297.b297.b297.b297.b297 .note .from, html.b297.b297.b297.b297.b297 .tk-eyebrow, html.b297.b297.b297.b297.b297 .d4e i, html.b297.b297.b297.b297.b297 .d4e span, html.b297.b297.b297.b297.b297 .dwc-e, html.b297.b297.b297.b297.b297 .tm-kicker,
+html.b297.b297.b297.b297.b297 .tk-stub small, html.b297.b297.b297.b297.b297 .tk-stub span, html.b297.b297.b297.b297.b297 .buy-tags .diff-tag, html.b297.b297.b297.b297.b297 .n-lbl, html.b297.b297.b297.b297.b297 .o5-lt-ey, html.b297.b297.b297.b297.b297 .su-tag, html.b297.b297.b297.b297.b297 .wn-e,
+html.b297.b297.b297.b297.b297 #syncPanel > summary{ font-size:12px !important; }
+html.b297.b297.b297.b297.b297 .trip-card .trip-fallback{ position:absolute !important; left:14px; top:10px; right:auto; bottom:auto; width:auto; height:auto; opacity:.55; }
+html.b297.b297.b297.b297.b297 .w2-sv-chips button[aria-pressed="true"]{ background:#2B1A3A !important; }
+
+/* 13. Today: a card that sits above the evening (Discipline December) rides on the sky instead of being cut by it;
+   on wide windows the evening runs edge to edge instead of standing as a narrow block. --b297-dd is measured in JS. */
+html.b297.b297.b297.b297.b297.b297-dd #w252DD{ position:relative !important; z-index:1 !important; margin-top:10px !important; margin-bottom:14px !important;
+  background:linear-gradient(140deg, rgba(255,243,220,.13), rgba(255,243,220,.05)) !important; border:1px solid rgba(255,243,220,.2) !important;
+  box-shadow:inset 0 1px 0 rgba(255,243,220,.22), 0 18px 40px -22px rgba(0,0,0,.7) !important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2); color:#FFF3DC !important; }
+html.b297.b297.b297.b297.b297.b297-dd #w252DD .d4t{ color:#FFF3DC !important; }
+html.b297.b297.b297.b297.b297.b297-dd #w252DD .d4s, html.b297.b297.b297.b297.b297.b297-dd #w252DD .d4e span{ color:rgba(255,243,220,.8) !important; }
+html.b297.b297.b297.b297.b297.b297-dd #w252DD .d4e i{ color:#FFF3DC !important; border-color:rgba(255,243,220,.4) !important; background:transparent !important; }
+html.b297.b297.b297.b297.b297.b297-hd #w2Over{ margin-top:calc(0px - var(--b297-hd) - var(--b297-dd, 0px)) !important; padding-top:calc(8px + var(--b297-hd) + var(--b297-dd, 0px)) !important; }
+html.b297.b297.b297.b297.b297 #w2Over.nophoto > #duoRow{ margin-top:22px !important; }
+@media (min-width:520px){
+  html.b297.b297.b297.b297.b297 #w2Over{ overflow:visible !important; }
+  html.b297.b297.b297.b297.b297 #w2Over::before{ content:"" !important; position:absolute !important; top:0; bottom:0; left:calc(50% - 50vw); width:100vw; background:#160D14; z-index:-3; pointer-events:none; }
+  html.b297.b297.b297.b297.b297 #w2Over .w2-scrim, html.b297.b297.b297.b297.b297 #w2Over.nophoto .w2-shot{ left:calc(50% - 50vw) !important; right:auto !important; width:100vw !important; }
+}
+
+/* 14. One button set. Main = solid (cream on the evening, plum on porcelain), second = real glass, both 16px type,
+   50px tall, one radius, lit from above with a soft drop shadow, and a short press. Gradient stays for the add button only. */
+html.b297.b297.b297.b297.b297{ --bt-bg:#2B1A3A; --bt-ink:#FFF3DC; --bt-hi:rgba(255,255,255,.16); --bt-sh:0 14px 26px -14px rgba(43,26,58,.7), 0 2px 5px rgba(43,26,58,.22);
+  --bg-bg:rgba(255,255,255,.62); --bg-ink:#2B1A3A; --bg-line:rgba(43,26,58,.16); --bg-hi:rgba(255,255,255,.9); --bg-sh:0 10px 22px -14px rgba(43,26,58,.45), 0 1px 3px rgba(43,26,58,.1); }
+html.b297.b297.b297.b297.b297:not([data-mode="light"]), html.b297.b297.b297.b297.b297 #w2Over, html.b297.b297.b297.b297.b297.b297-dd #w252DD, html.b297.b297.b297.b297.b297 .o5, html.b297.b297.b297.b297.b297 .w2-draw, html.b297.b297.b297.b297.b297 #w2Cover{
+  --bt-bg:#FFF3DC; --bt-ink:#1D1220; --bt-hi:rgba(255,255,255,.75); --bt-sh:0 16px 30px -14px rgba(0,0,0,.75), 0 2px 6px rgba(0,0,0,.3);
+  --bg-bg:rgba(255,243,220,.1); --bg-ink:#FFF3DC; --bg-line:rgba(255,243,220,.26); --bg-hi:rgba(255,243,220,.3); --bg-sh:0 12px 26px -14px rgba(0,0,0,.7), 0 1px 3px rgba(0,0,0,.25); }
+html.b297.b297.b297.b297.b297 button.primary, html.b297.b297.b297.b297.b297 .o5 .o5-cta, html.b297.b297.b297.b297.b297 .ms-go, html.b297.b297.b297.b297.b297 .o5-lt-ok,
+html.b297.b297.b297.b297.b297 button.ghost, html.b297.b297.b297.b297.b297 .o5-lt-no, html.b297.b297.b297.b297.b297 .ph-test{
+  min-height:50px !important; padding:0 20px !important; border-radius:15px !important;
+  font-size:16px !important; font-weight:650 !important; letter-spacing:-.01em !important; line-height:1.15 !important; text-transform:none !important;
+  -webkit-tap-highlight-color:transparent; transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .14s ease, filter .14s ease !important; }
+html.b297.b297.b297.b297.b297 button.primary, html.b297.b297.b297.b297.b297 .o5 .o5-cta, html.b297.b297.b297.b297.b297 .ms-go, html.b297.b297.b297.b297.b297 .o5-lt-ok{
+  background:var(--bt-bg) !important; background-image:linear-gradient(180deg, var(--bt-hi), rgba(255,255,255,0) 46%) !important; color:var(--bt-ink) !important;
+  border:0 !important; box-shadow:inset 0 1px 0 var(--bt-hi), inset 0 -1px 0 rgba(0,0,0,.14), var(--bt-sh) !important; text-shadow:none !important; -webkit-text-fill-color:var(--bt-ink) !important; }
+html.b297.b297.b297.b297.b297 button.primary *, html.b297.b297.b297.b297.b297 .o5 .o5-cta *{ color:inherit !important; -webkit-text-fill-color:currentColor !important; }
+html.b297.b297.b297.b297.b297 #syncPanel button.ghost + button.ghost, html.b297.b297.b297.b297.b297 #syncPanel button.ghost + .ph-test, html.b297.b297.b297.b297.b297 #syncPanel .ph-test + button.ghost{ margin-top:10px !important; }
+html.b297.b297.b297.b297.b297 button.ghost, html.b297.b297.b297.b297.b297 .o5-lt-no, html.b297.b297.b297.b297.b297 .ph-test{
+  background:var(--bg-bg) !important; background-image:none !important; color:var(--bg-ink) !important; border:1px solid var(--bg-line) !important;
+  box-shadow:inset 0 1px 0 var(--bg-hi), var(--bg-sh) !important; -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3); }
+html.b297.b297.b297.b297.b297 button.primary:active, html.b297.b297.b297.b297.b297 .o5 .o5-cta:active, html.b297.b297.b297.b297.b297 .ms-go:active, html.b297.b297.b297.b297.b297 .o5-lt-ok:active,
+html.b297.b297.b297.b297.b297 button.ghost:active, html.b297.b297.b297.b297.b297 .o5-lt-no:active, html.b297.b297.b297.b297.b297 .ph-test:active{ transform:translateY(1px) scale(.975) !important; filter:brightness(.96); box-shadow:inset 0 1px 0 var(--bg-hi), 0 4px 10px -8px rgba(0,0,0,.5) !important; }
+html.b297.b297.b297.b297.b297 button.primary:focus-visible, html.b297.b297.b297.b297.b297 button.ghost:focus-visible, html.b297.b297.b297.b297.b297 .o5 .o5-cta:focus-visible{ outline:2px solid #A98BF2 !important; outline-offset:3px !important; }
+html.b297.b297.b297.b297.b297 button.primary:disabled, html.b297.b297.b297.b297.b297 button.ghost:disabled{ opacity:.45 !important; box-shadow:none !important; }
+html.b297.b297.b297.b297.b297 #syncPanel .set-b button.ghost{ min-height:46px !important; font-size:15px !important; font-weight:600 !important; }
+@media (prefers-reduced-motion:reduce){ html.b297.b297.b297.b297.b297 button.primary, html.b297.b297.b297.b297.b297 button.ghost, html.b297.b297.b297.b297.b297 .o5 .o5-cta{ transition:none !important; } html.b297.b297.b297.b297.b297 button.primary:active, html.b297.b297.b297.b297.b297 button.ghost:active{ transform:none !important; } }
+@media (prefers-reduced-transparency:reduce){ html.b297.b297.b297.b297.b297[data-mode="light"] button.ghost{ background:#fff !important; } html.b297.b297.b297.b297.b297:not([data-mode="light"]) button.ghost{ background:#2A1B28 !important; } }
+html.b297.b297.b297.b297.b297 .dwc-a button{ padding:0 12px !important; white-space:nowrap !important; flex:1 1 auto !important; }
+
+/* 15. Day. Night is the evening (everything above). Day is the same two colours as morning light: one pale sky behind
+   every page, white glass, plum ink. No dark cap, no dark stage: nothing is half one theme and half the other.
+   (Us is a night room by an older build's design and stays night.) */
+html.b297.b297.b297.b297.b297[data-mode="light"]{ --d-ink:#2B1A3A; --d-mute:rgba(43,26,58,.72); --d-hair:rgba(43,26,58,.10);
+  --d-glass:linear-gradient(150deg, rgba(255,255,255,.80), rgba(255,255,255,.52));
+  --d-rim:inset 0 1px 0 rgba(255,255,255,.95), 0 0 0 1px rgba(43,26,58,.06);
+  --d-drop:0 20px 36px -24px rgba(84,46,104,.42), 0 2px 5px -2px rgba(84,46,104,.10);
+  background-color:#F0E5F0 !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] body{ background-color:#F0E5F0 !important; background-image:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #appGround, html.b297.b297.b297.b297.b297[data-mode="light"] .n-ground{
+  background-color:#FBF1E0 !important;
+  background-image:
+    radial-gradient(95% 44% at 0% 0%, rgba(169,139,242,.30), rgba(169,139,242,0) 72%),
+    radial-gradient(80% 46% at 100% 30%, rgba(255,132,102,.24), rgba(255,132,102,0) 70%),
+    radial-gradient(90% 40% at 30% 100%, rgba(232,121,166,.14), rgba(232,121,166,0) 72%),
+    linear-gradient(180deg, #F5EBF1 0%, #FBF2E4 40%, #FBF0DA 100%) !important;
+  opacity:1 !important;
+}
+/* the header sits straight on the sky */
+html.b297.b297.b297.b297.b297[data-mode="light"]:not([data-view="today"]) header::before{ display:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] header .brand-row > svg{ color:var(--d-ink) !important; filter:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] header .brand-row > svg .wm-i, html.b297.b297.b297.b297.b297[data-mode="light"] .hb .hb-logo .wm-i, html.b297.b297.b297.b297.b297[data-mode="light"][data-view="today"] header .brand-row > svg .wm-i{ fill:var(--d-ink) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] header .brand-row > svg .wm-a, html.b297.b297.b297.b297.b297[data-mode="light"] .hb .hb-logo .wm-a{ fill:var(--a-violet-d) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] header .brand-row > svg .wm-b, html.b297.b297.b297.b297.b297[data-mode="light"] .hb .hb-logo .wm-b{ fill:var(--a-coral-d) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] header .tagline, html.b297.b297.b297.b297.b297[data-mode="light"] header .brand-row ~ *{ color:var(--d-mute) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] header .h9-more{ background:var(--d-glass) !important; color:var(--d-ink) !important; box-shadow:var(--d-rim), var(--d-drop) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .hb .hb-in{ background:rgba(255,255,255,.74) !important; color:var(--d-ink) !important; box-shadow:var(--d-rim), 0 16px 30px -18px rgba(84,46,104,.5) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .hb .hb-logo, html.b297.b297.b297.b297.b297[data-mode="light"] .hb .hb-t, html.b297.b297.b297.b297.b297[data-mode="light"] .hb .hb-s{ color:var(--d-ink) !important; }
+/* the dock: one piece of white glass, the place you are in is the plum pill */
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Dock .w2-bar{ background:rgba(255,255,255,.72) !important; box-shadow:var(--d-rim), 0 18px 36px -16px rgba(84,46,104,.5), 0 2px 6px rgba(84,46,104,.12) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Dock .w2-bar button[data-place]{ color:rgba(43,26,58,.62) !important; --n9-on-ink:#2B1A3A; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Dock .w2-bar button[data-place][aria-selected="true"]{ background:linear-gradient(180deg, #46305C, #2B1A3A) !important; color:#FFF3DC !important; --n9-on-ink:#2B1A3A;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 8px 16px -8px rgba(43,26,58,.7) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Dock .w2-bar button[data-place] .w2-n{ border-color:#FBF6F4 !important; }
+/* switches */
+html.b297.b297.b297.b297.b297[data-mode="light"] #dpSwitch .dp-seg, html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub, html.b297.b297.b297.b297.b297[data-mode="light"] #jSw, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .t9-seg, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .hs6-seg{
+  background:rgba(43,26,58,.07) !important; border:0 !important; box-shadow:inset 0 1px 2px rgba(43,26,58,.10), 0 1px 0 rgba(255,255,255,.7) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #dpSwitch .dp-seg button, html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub button, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .t9-seg button, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .hs6-seg button{ color:var(--d-mute) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #dpSwitch .dp-seg button.on, html.b297.b297.b297.b297.b297[data-mode="light"] #dpSwitch .dp-seg button[aria-pressed="true"], html.b297.b297.b297.b297.b297[data-mode="light"] #dpSwitch .dp-seg button[aria-selected="true"],
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .t9-seg button.on, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .hs6-seg button.on, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .hs6-seg button[aria-pressed="true"], html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .hs6-seg button[aria-selected="true"], html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub .w2-ind{
+  background:linear-gradient(180deg, #fff, #F7F1F7) !important; color:var(--d-ink) !important;
+  box-shadow:inset 0 1px 0 #fff, 0 6px 14px -8px rgba(84,46,104,.55), 0 0 0 1px rgba(43,26,58,.05) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] .view > .w2-sub button[aria-checked="true"]{ color:var(--d-ink) !important; }
+
+/* Today's stage by day: no block of night. The sky is the page's own sky; a photo fades into it. */
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over{ background-color:transparent !important; box-shadow:none !important; color:var(--d-ink) !important;
+  --bt-bg:#2B1A3A; --bt-ink:#FFF3DC; --bt-hi:rgba(255,255,255,.16); --bt-sh:0 14px 26px -14px rgba(43,26,58,.7), 0 2px 5px rgba(43,26,58,.22);
+  --bg-bg:rgba(255,255,255,.62); --bg-ink:#2B1A3A; --bg-line:rgba(43,26,58,.16); --bg-hi:rgba(255,255,255,.9); --bg-sh:0 10px 22px -14px rgba(43,26,58,.45), 0 1px 3px rgba(43,26,58,.1); }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over::before{ background:transparent !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over.nophoto .w2-shot{ background:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-scrim{ display:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over:not(.nophoto) .w2-shot{ -webkit-mask-image:linear-gradient(#000 0%, #000 34%, rgba(0,0,0,0) 100%); mask-image:linear-gradient(#000 0%, #000 34%, rgba(0,0,0,0) 100%); }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over :is(b, small, span, p, h2, h3, label, div, em, strong):not(:is(button.primary, button.ghost, .o5-lt-ok, .o5-lt-no, .w2-n, .w2-tip) *){ color:var(--d-ink) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over :is(small, p, .gd1-ey, .o5-lt-ey, .duo-when, .op9t, .gd1-sb span):not(:is(button.primary, button.ghost, .w2-tip) *){ color:var(--d-mute) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .op9t b{ color:var(--d-ink) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .hs6-ey, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .hs6-more{ color:#6A3FC8 !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-glass, html.b297.b297.b297.b297.b297[data-mode="light"] #gd1 > *, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over > .card, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .hs6, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .o5-lt, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-otop{
+  background-color:transparent !important; background-image:var(--d-glass) !important; border-color:rgba(255,255,255,.75) !important;
+  box-shadow:var(--d-rim), var(--d-drop) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-otop .w2-dayring .tr{ stroke:rgba(43,26,58,.16) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over #duoRow .duo-slot .duo-frame{ background-color:rgba(255,255,255,.5) !important; box-shadow:var(--d-rim), var(--d-drop) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over #duoRow .duo-slot:has(.duo-empty)::after{ display:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over #duoRow .duo-slot:has(.duo-empty) .duo-name{ color:var(--d-ink) !important; text-shadow:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over #duoRow .duo-slot:has(.duo-empty) .duo-when{ color:var(--d-mute) !important; text-shadow:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over #duoRow .duo-slot:not(:has(.duo-empty)) :is(.duo-name, .duo-when){ color:#FFF3DC !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over #duoRow .duo-slot .duo-empty::after{ background-color:rgba(255,255,255,.92) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over #duoRow .duo-heart{ background-color:rgba(255,255,255,.9) !important; opacity:1 !important; box-shadow:var(--d-rim), 0 6px 14px -8px rgba(84,46,104,.5) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-row .w2-rt::before{ color:var(--d-mute) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over[data-me].needphoto #duoRow .duo-slot .duo-empty, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over[data-me].needphoto #duoRow .duo-slot .duo-empty *{ color:var(--d-ink) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-row{ background-color:rgba(255,255,255,.6) !important; background-image:none !important; border-color:var(--d-hair) !important; box-shadow:inset 0 1px 0 #fff, 0 10px 18px -16px rgba(84,46,104,.5) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .wy{ background-color:rgba(43,26,58,.05) !important; border-color:var(--d-hair) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .wy .wy-sw{ background-color:rgba(43,26,58,.2) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-all{ border-color:var(--d-hair) !important; color:var(--d-ink) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-all svg, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-row svg{ color:var(--d-ink) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-tip{ background-color:rgba(126,211,33,.16) !important; border-color:rgba(84,150,20,.34) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-tip .w2-tt, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-tip button, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .w2-tip svg{ color:#2C4A0A !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over input, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over select, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over textarea{ background-color:rgba(255,255,255,.85) !important; border-color:rgba(43,26,58,.16) !important; color:var(--d-ink) !important; color-scheme:light; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .gd1-n{ filter:saturate(1.15) brightness(.86); }
+/* the card that rides on the sky */
+html.b297.b297.b297.b297.b297[data-mode="light"].b297-dd #w252DD{ background:var(--d-glass) !important; border:1px solid rgba(255,255,255,.8) !important; box-shadow:var(--d-rim), var(--d-drop) !important; color:var(--d-ink) !important;
+  --bt-bg:#2B1A3A; --bt-ink:#FFF3DC; --bt-hi:rgba(255,255,255,.16); --bt-sh:0 14px 26px -14px rgba(43,26,58,.7), 0 2px 5px rgba(43,26,58,.22);
+  --bg-bg:rgba(255,255,255,.62); --bg-ink:#2B1A3A; --bg-line:rgba(43,26,58,.16); --bg-hi:rgba(255,255,255,.9); --bg-sh:0 10px 22px -14px rgba(43,26,58,.45), 0 1px 3px rgba(43,26,58,.1); }
+html.b297.b297.b297.b297.b297[data-mode="light"].b297-dd #w252DD .d4t{ color:var(--d-ink) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"].b297-dd #w252DD .d4s, html.b297.b297.b297.b297.b297[data-mode="light"].b297-dd #w252DD .d4e span{ color:var(--d-mute) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"].b297-dd #w252DD .d4e i{ color:var(--d-ink) !important; border-color:rgba(43,26,58,.3) !important; }
+@media (prefers-reduced-transparency:reduce){ html.b297.b297.b297.b297.b297[data-mode="light"] #w2Dock .w2-bar, html.b297.b297.b297.b297.b297[data-mode="light"] .hb .hb-in{ background:#FFFBF6 !important; } }
+/* day, with a photo in the stage: the wordmark sits on the photo, so it is lit like it is at night */
+html.b297.b297.b297.b297.b297[data-mode="light"][data-view="today"]:has(#w2Over:not(.nophoto)) header .brand-row > svg{ color:#FFF3DC !important; filter:drop-shadow(0 2px 10px rgba(20,10,24,.55)) !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"][data-view="today"]:has(#w2Over:not(.nophoto)) header .brand-row > svg .wm-i{ fill:#FFF3DC !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"][data-view="today"]:has(#w2Over:not(.nophoto)) header .brand-row ~ *{ color:#FFF3DC !important; text-shadow:0 1px 8px rgba(20,10,24,.6); }
+
+/* one material by day: every card is the same white glass, every word the same plum (no cream cards on a lilac page) */
+html.b297.b297.b297.b297.b297[data-mode="light"], html.b297.b297.b297.b297.b297[data-mode="light"] body{ --bg:#F6EEF2; --card:#FDFAFC; --card2:#F8F2F7; --s1:#FDFAFC; --s2:#F8F2F7; --s3:#E6DCE8; --mat-fill:#FDFAFC; --surface-lift:#FFFFFF;
+  --border:#E6DCE8; --line:#E9E0EA; --line-2:#DDD1E0; --ink:#2B1A3A; --text:#2B1A3A; --night:#2B1A3A; --menu-ink:#2B1A3A; --menu-sel-edge:#2B1A3A; --a-ink:#2B1A3A;
+  --muted:#6A5A70; --faint:#776A7E; --dock-ink:#6A5A70; --field-bg:#FFFFFF; --blur-bg:rgba(250,245,250,.86); --blur-bg-solid:rgba(250,245,250,.96); --task-fill-b:#F8F2F7;
+  --tint-1:rgba(43,26,58,.035); --tint-2:rgba(43,26,58,.055); --tint-3:rgba(43,26,58,.10); --tint-edge:rgba(43,26,58,.10); --sh-shadow:rgba(84,46,104,.22); --tick-ring:rgba(43,26,58,.30);
+  --scrim:rgba(43,26,58,.44); --dock-rim:rgba(43,26,58,.10); --b296-hair:rgba(43,26,58,.07); --b296-drop:rgba(84,46,104,.30); }
+html.b297.b297.b297.b297.b297[data-mode="light"] main .card:not(.w2-glass):not(#w252DD), html.b297.b297.b297.b297.b297[data-mode="light"] main .ticket, html.b297.b297.b297.b297.b297[data-mode="light"] main .hero-card, html.b297.b297.b297.b297.b297[data-mode="light"] #w2StackCards > .card, html.b297.b297.b297.b297.b297[data-mode="light"] main .note{
+  background-color:transparent !important; background-image:var(--d-glass) !important; border-color:rgba(255,255,255,.75) !important; }
+/* nothing left over from the night stage: no coloured blocks behind the cards, no glow or shadow under the words */
+html.b297.b297.b297.b297.b297[data-mode="light"] #gd1::before, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over .gd1-sb::after{ display:none !important; }
+html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over, html.b297.b297.b297.b297.b297[data-mode="light"] #w2Over *, html.b297.b297.b297.b297.b297[data-mode="light"] #w252DD *{ text-shadow:none !important; }
+html.b297.b297.b297.b297.b297 #w2Over .w2-otop{ padding-right:16px !important; }
+</style>
+<script>
+/* BUILD 297 - Atelier, every room. Sits on Build 296; off switch: localStorage us-b297-off=1 (296 look). */
+(function(){
+  var R = document.documentElement;
+  if(!R.classList.contains("b296")) return;            /* 296 off means 297 off too */
+  try{ if(localStorage.getItem("us-b297-off") === "1") return; }catch(e){}
+  R.classList.add("b297");
+
+  /* The status bar matches the top of the page, by day and by night. */
+  function eve(){
+    try{
+      var mt = document.querySelector('meta[name="theme-color"]'), c = R.getAttribute("data-mode") === "light" ? "#F0E5F0" : "#22152E";
+      if(mt && mt.getAttribute("content") !== c) mt.setAttribute("content", c);
+    }catch(e){}
+  }
+  eve();
+
+  /* the sky above each page reaches down to just under that page's own switch */
+  var capQ = 0;
+  function cap(){
+    capQ = 0;
+    try{
+      dd();
+      var h = document.querySelector("header"); if(!h) return;
+      var v = document.querySelector(".view.active"), c = null;
+      if(v){ c = v.querySelector(":scope > #dpSwitch") || v.querySelector(":scope > .w2-sub"); }
+      var px = 12;
+      if(c && c.getClientRects().length){
+        var hb = h.getBoundingClientRect().bottom, cb = c.getBoundingClientRect().bottom;
+        if(cb > hb && cb - hb < 260) px = Math.round(cb - hb + 14);
+      }
+      var s = px + "px"; if(R.style.getPropertyValue("--b297-cap") !== s) R.style.setProperty("--b297-cap", s);
+    }catch(e){}
+  }
+  /* a card above the evening on Today: tell the CSS how tall it is, so the sky can run behind it */
+  function dd(){
+    try{
+      var c = document.getElementById("w252DD"), o = document.getElementById("w2Over"), px = 0;
+      if(c && o && c.nextElementSibling === o && c.getClientRects().length && o.getClientRects().length) px = Math.round(c.offsetHeight + 24);
+      R.classList.toggle("b297-dd", px > 0);
+      var s = px + "px"; if(R.style.getPropertyValue("--b297-dd") !== s) R.style.setProperty("--b297-dd", s);
+      /* and how far down the page starts, so the evening begins at the very top with no strip above it */
+      var hh = document.querySelector("header"), hd = (hh && o && o.getClientRects().length) ? Math.round(hh.offsetTop + hh.offsetHeight) : 0;   /* the header, not main: main moves with the margin this sets */
+      R.classList.toggle("b297-hd", hd > 0);
+      var t = hd + "px"; if(R.style.getPropertyValue("--b297-hd") !== t) R.style.setProperty("--b297-hd", t);
+    }catch(e){}
+  }
+  function capSoon(){ if(!capQ) capQ = requestAnimationFrame(cap); }
+  try{ new MutationObserver(function(){ eve(); capSoon(); setTimeout(capSoon, 380); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  try{
+    var M = document.querySelector("main");
+    if(M) new MutationObserver(capSoon).observe(M, {childList: true});
+    if(window.ResizeObserver){
+      var ro = new ResizeObserver(capSoon), seen = null;
+      var watch = function(){ var c = document.getElementById("w252DD"); if(c && c !== seen){ seen = c; ro.observe(c); } };
+      watch(); if(M) new MutationObserver(watch).observe(M, {childList: true});
+    }
+  }catch(e){}
+  window.addEventListener("resize", capSoon, {passive: true});
+  capSoon(); setTimeout(capSoon, 600); setTimeout(capSoon, 2400);
+  setTimeout(eve, 600); setTimeout(eve, 2400);
+  try{ var tm = document.querySelector('meta[name="theme-color"]'); if(tm) new MutationObserver(eve).observe(tm, {attributes: true, attributeFilter: ["content"]}); }catch(e){}
+})();
+</script>
+<!-- b297:end -->
 </body>
 </html>

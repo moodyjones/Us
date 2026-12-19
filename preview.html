@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>WeDO preview</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:grid;place-items:center;background:#160D14;color:#FFF3DC;font:500 16px/1.5 -apple-system,system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  p{max-width:28ch;margin:0;opacity:.8}
+  iframe{position:absolute;width:1px;height:1px;opacity:0;border:0;pointer-events:none}
+</style>
+</head>
+<body>
+<p id="say">Setting up a sample couple for the preview…</p>
+<script>
+/* WeDO preview. Opens this branch's build with made-up sample data so it can be tried
+   without touching the live app. It never runs on the live site: there it only forwards
+   to the app. Storage is per website, so nothing here can reach the real data. */
+(function(){
+  var LIVE = /(^|\.)github\.io$/i.test(location.hostname);
+  function go(){ location.replace("index.html"); }
+  if(LIVE){ go(); return; }
+  var K = "us-tasks-rewards-v1";
+  try{ if(localStorage.getItem("us-preview-seeded") === "1" && localStorage.getItem(K)){ go(); return; } }catch(e){ go(); return; }
+  /* let the app write its own empty state first, then fill it in */
+  var f = document.createElement("iframe"); f.src = "index.html"; f.setAttribute("aria-hidden", "true"); document.body.appendChild(f);
+  var tries = 0;
+  (function wait(){
+    var raw = null; try{ raw = localStorage.getItem(K); }catch(e){}
+    if(!raw && tries++ < 40){ setTimeout(wait, 250); return; }
+    try{
+      var s = JSON.parse(raw || "{}") || {};
+      var now = Date.now(), d = new Date();
+      var iso = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"), mk = iso.slice(0, 7);
+      function T(id, title, who, diff, list, o){
+        var t = {id: id, title: title, assignedTo: who, difficulty: diff, status: "open", createdMonth: mk, completedBy: null, completedAt: null,
+                 repeat: "none", lastCompletedAt: null, listId: list, link: null, unitPrice: 0, currency: "USD", quantity: 1, alternatives: [], addedBy: "p1", createdAt: now - 864e5};
+        for(var k in (o || {})) t[k] = o[k]; return t;
+      }
+      s.people = [{id: "p1", name: "Sam"}, {id: "p2", name: "Alex"}];
+      s.currentUser = "p1";
+      s.tasks = [
+        T("pv-1", "Book the vet", "p1", "easy", "list-todo", {dueDate: iso}),
+        T("pv-2", "Send the lease renewal", "p1", "medium", "list-todo", {dueDate: iso}),
+        T("pv-3", "Pick up dry cleaning", "p2", "easy", "list-todo", {dueDate: iso}),
+        T("pv-4", "Call the plumber about the sink", "both", "hard", "list-todo"),
+        T("pv-5", "Water the plants", "p2", "easy", "list-todo"),
+        T("pv-6", "Renew passports", "p1", "hard", "list-todo", {status: "done", completedBy: "p1", completedAt: new Date(now - 36e5).toISOString()}),
+        T("pv-7", "Lisbon in March", "both", "hard", "list-trips"),
+        T("pv-8", "Joshua Tree weekend", "both", "medium", "list-trips"),
+        T("pv-9", "Omakase at the counter", "both", "medium", "list-exp"),
+        T("pv-10", "Pottery class", "p2", "easy", "list-exp"),
+        T("pv-11", "Linen sheets", "p1", "medium", "list-buy", {unitPrice: 189}),
+        T("pv-12", "Espresso grinder", "p2", "hard", "list-buy", {unitPrice: 349})
+      ];
+      s.notes = [{fromId: "p2", toId: "p1", text: "Proud of you today.", date: new Date(now - 72e5).toISOString()},
+                 {fromId: "p1", toId: "p2", text: "Dinner is on me tonight.", date: new Date(now - 36e5).toISOString()}];
+      s.points = s.points || {};
+      s.points.p1 = {personal: 340, thoughtful: 120, totalCompleted: 41, spinsAvailable: 1, spinsUsedTowardNext: 0};
+      s.points.p2 = {personal: 410, thoughtful: 90, totalCompleted: 47, spinsAvailable: 0, spinsUsedTowardNext: 0};
+      s.streaks = {p1: {current: 6, lastDate: iso}, p2: {current: 9, lastDate: iso}};
+      localStorage.setItem(K, JSON.stringify(s));
+      localStorage.setItem("us-o5-v1", "done"); localStorage.setItem("us-tour-done-v1", "1");
+      localStorage.setItem("us-device-owner-v1", "p1");
+      localStorage.setItem("us-preview-seeded", "1");
+    }catch(e){ document.getElementById("say").textContent = "Couldn't set up the sample. Opening the app as it is."; }
+    f.remove(); setTimeout(go, 150);
+  })();
+})();
+</script>
+</body>
+</html>
