@@ -44262,16 +44262,16 @@ html.b298 .wn .wn-dots{ overflow:hidden; flex-wrap:nowrap; max-width:100%; }
 /* the stage starts at the top of the screen. --b298-lift is how far it still had to go (measured below). */
 html.b298.b298-up[data-view="today"] #w2Over{
   margin-top:calc(-90px - var(--b298-lift, 0px)) !important;
-  padding-top:calc(98px + var(--b298-lift, 0px)) !important;
+  padding-top:calc(106px + var(--b298-lift, 0px)) !important;
 }
 /* ---- a card that sits above the stage now sits on it ----
    Cream (the card's own colour on live, Moody's pick Dec 18) as frosted porcelain over the photo.
    One rhythm for both: 20px padding, 30px radius like the stage cards, 14px under the date row,
    8px under the title, 20px above the buttons; buttons 50px tall with 16px type.
-   16px under the header, 16px down to the date bar (8px here plus the stage's own 8px). */
+   16px under the header, 16px down to the date bar (the stage's own padding). */
 html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage{
   position:relative !important; z-index:2 !important;
-  padding:20px !important; border-radius:30px !important; margin-bottom:8px !important;
+  padding:20px !important; border-radius:30px !important; margin-bottom:0 !important;
   -webkit-backdrop-filter:blur(24px) saturate(1.35); backdrop-filter:blur(24px) saturate(1.35);
   background-color:rgba(255,248,236,.88) !important; background-image:none !important;
   border:1px solid rgba(255,255,255,.72) !important;
@@ -44301,6 +44301,9 @@ html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-
   box-shadow:inset 0 1px 0 #fff, 0 6px 14px -10px rgba(43,29,20,.45) !important; }
 @media (prefers-reduced-motion:reduce){ html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button:not(#b298x){ transition:none; } html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button:not(#b298x):active{ transform:none; } }
 
+/* every page: the first thing on it sits 16px under the logo (it was 1px on Tasks and Keep, 11px on Us).
+   --b298-head is measured by the script below. */
+html.b298:not([data-view="today"]) header{ margin-bottom:var(--b298-head, 0px) !important; }
 /* wide windows: the stage runs edge to edge */
 @media (min-width:520px){
   html.b298[data-view="today"] #w2Over{ overflow:visible !important; }
@@ -44314,8 +44317,29 @@ html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-
   try{ if(localStorage.getItem("us-b298-off") === "1") return; }catch(e){}
   R.classList.add("b298");
   var q = 0;
+  var GAP = 16;
+  function head(){
+    try{
+      if(R.getAttribute("data-view") === "today"){ R.style.removeProperty("--b298-head"); return; }
+      var logo = document.querySelector("header .brand-row"), M = document.querySelector("main"); if(!logo || !M) return;
+      var lb = logo.getBoundingClientRect().bottom, first = null, all = M.querySelectorAll("*");
+      for(var i = 0; i < all.length; i++){
+        var e = all[i]; if(!e.getClientRects().length) continue;
+        var r = e.getBoundingClientRect(); if(r.width < 120 || r.height < 16 || r.bottom <= lb) continue;
+        var cs = getComputedStyle(e), seen = cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.borderTopWidth !== "0px" || cs.boxShadow !== "none" || cs.backgroundImage !== "none";
+        if(!seen){ for(var k = 0; k < e.childNodes.length; k++){ var n = e.childNodes[k]; if(n.nodeType === 3 && n.textContent.trim()){ seen = true; break; } } }
+        if(!seen) continue;
+        if(first === null || r.top < first) first = r.top;
+      }
+      if(first === null) return;
+      var cur = parseFloat(R.style.getPropertyValue("--b298-head")) || 0;
+      var natural = first - lb - cur, want = Math.max(0, Math.round(GAP - natural));
+      if(Math.abs(want - cur) > .5) R.style.setProperty("--b298-head", want + "px");
+    }catch(err){}
+  }
   function lift(){
     q = 0;
+    head();
     try{
       var o = document.getElementById("w2Over");
       if(R.getAttribute("data-view") !== "today" || !o || !o.getClientRects().length){ R.classList.remove("b298-up"); return; }
@@ -44333,7 +44357,7 @@ html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-
     }catch(err){}
   }
   function soon(){ if(!q) q = requestAnimationFrame(lift); }
-  try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+  try{ new MutationObserver(function(){ soon(); setTimeout(soon, 350); setTimeout(soon, 900); }).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
   try{ var M = document.querySelector("main"); if(M) new MutationObserver(soon).observe(M, {childList: true}); }catch(e){}
   try{ if(window.ResizeObserver){ var h = document.querySelector("header"); if(h) new ResizeObserver(soon).observe(h); } }catch(e){}
   window.addEventListener("resize", soon, {passive: true});
