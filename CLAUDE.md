@@ -57,6 +57,7 @@ Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the
 Build 298 keeps the live look and adds only the parts of 296/297 that were plainly better. It is the `<style id="b298">` + script just before `</body>`, every rule scoped to `html.b298`. Off on one phone: `localStorage["us-b298-off"] = "1"`.
 
 - Today's stage starts at the top of the screen: the script measures how far it still has to go and sets `--b298-lift`; any card placed above `#w2Over` gets `.b298-on-stage` and sits on the stage in its amber glass.
+- One button system (`<style id="b298-buttons">` + script): every `button.primary` / `.o5-lt-ok` / `button.wn-n` is a main button and every `button.ghost` / `.o5-lt-no` / `.ph-test` a second button. The script tags each with `data-b298-btn`, `data-b298-on` (`light`/`dark`, read from the text colour around it) and `data-b298-size` (`compact` in Settings, `hero` for 18px+ type). Main: solid ink on light, top-lit cream on dark. Second: glass. No gradient buttons outside the + add button and the onboarding. New buttons only need the class.
 - Idle rest (`html.b295-rest`, from Build 295) holds only looping animations, through `getAnimations()`, after 6 quiet seconds. Finite animations always run. Do not pause animations with CSS `animation-play-state`: anything that starts while the phone is still would freeze on its first frame.
 
 ## Preview without touching the live app

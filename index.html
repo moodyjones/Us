@@ -34965,7 +34965,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
-        {b: 298, k: "ph298", ico: "camera", t: "Your photo, edge to edge", s: "Today's photo now runs all the way to the top of the screen, with no strip above it. Buttons use the app's own type, and WeDO opens lighter and rests when you put it down.", go: null},
+        {b: 298, k: "ph298", ico: "camera", t: "Your photo, edge to edge", s: "Today's photo now runs all the way to the top of the screen. Every button is new: solid or glass, bigger type, easier to tap. And WeDO opens lighter and rests when you put it down.", go: null},
         {b: 294, k: "us294", ico: "heart", t: "Us means shared", s: "On Today, Us now shows only the tasks you share. Mine is yours, Work is work.", go: null},
         {b: 293, k: "sw293", ico: "check", t: "Mine, Us, Work without the flash", s: "Tapping the switch now changes only the tiles. The photos, score and the rest of Today stay exactly where they are.", go: null},
         {b: 292, k: "sm292", ico: "check", t: "Steadier Today", s: "Switching Mine, Us and Work no longer flashes the photos. With all three habits ticked the card folds, and a sideways swipe puts it away till tomorrow.", go: null},
@@ -44340,5 +44340,91 @@ html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-
   soon(); setTimeout(soon, 600); setTimeout(soon, 2400);
 })();
 </script>
+<!-- BUILD 298 · one button system -->
+<!-- Every main and second button in WeDO (.primary, .ghost and their look-alikes) gets one treatment, matched to the
+     surface it sits on. The script below reads that from the text colour around the button: light text means a dark
+     surface. Main: solid ink on light surfaces, top-lit cream on dark, each with a cast shadow. Second: real glass.
+     No gradient buttons (the + add button keeps the brand gradient). 48px / 16px; 44px / 15px in Settings.
+     Off with the rest of 298: localStorage us-b298-off = 1. -->
+<style id="b298-buttons">
+html.b298 [data-b298-btn]:not(#b298y){
+  min-height:48px !important; padding:0 20px !important; border-radius:999px !important;
+  font-family:inherit !important; font-size:16px !important; font-weight:650 !important; letter-spacing:0 !important; line-height:1.15 !important;
+  text-shadow:none !important; -webkit-text-fill-color:currentColor !important; white-space:nowrap !important;
+  display:inline-flex !important; align-items:center; justify-content:center; gap:8px; text-align:center;
+  transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background-color .2s ease, opacity .2s ease !important;
+}
+html.b298 [data-b298-btn]:not(#b298y)[data-b298-size="compact"]{ min-height:44px !important; font-size:15px !important; font-weight:600 !important; padding:0 16px !important; }
+html.b298 [data-b298-btn]:not(#b298y)[data-b298-size="hero"]{ min-height:58px !important; font-size:20px !important; font-weight:750 !important; }
+html.b298 [data-b298-btn]:not(#b298y)[data-b298-stack]{ margin-top:10px !important; }
+html.b298 [data-b298-btn]:not(#b298y):active{ transform:translateY(1px) scale(.985) !important; }
+html.b298 [data-b298-btn]:not(#b298y):focus-visible{ outline:2px solid #A98BF2 !important; outline-offset:3px !important; }
+html.b298 [data-b298-btn]:not(#b298y):disabled, html.b298 [data-b298-btn]:not(#b298y)[aria-disabled="true"]{ opacity:.45 !important; box-shadow:none !important; transform:none !important; }
+html.b298 [data-b298-btn]:not(#b298y)::before, html.b298 [data-b298-btn]:not(#b298y)::after{ display:none !important; }
+
+/* main, on a light surface: solid ink */
+html.b298 [data-b298-btn]:not(#b298y)[data-b298-btn="main"][data-b298-on="light"]{
+  background:#2B1D14 !important; color:#FFF6EA !important; border:0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 2px 4px rgba(43,29,20,.22), 0 12px 24px -12px rgba(43,29,20,.7) !important; }
+/* main, on a dark surface: cream, lit from above, warm glow */
+html.b298 [data-b298-btn]:not(#b298y)[data-b298-btn="main"][data-b298-on="dark"]{
+  background:linear-gradient(180deg,#FFF9EF,#FBE8C8) !important; color:#1B120C !important; border:0 !important;
+  box-shadow:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(140,80,20,.18), 0 2px 5px rgba(0,0,0,.3), 0 12px 26px -12px rgba(255,196,120,.55) !important; }
+/* second, on a light surface: white glass */
+html.b298 [data-b298-btn]:not(#b298y)[data-b298-btn="second"][data-b298-on="light"]{
+  background:rgba(255,255,255,.66) !important; color:#2B1D14 !important; border:1px solid rgba(43,29,20,.14) !important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.2); backdrop-filter:blur(12px) saturate(1.2);
+  box-shadow:inset 0 1px 0 #fff, 0 6px 14px -10px rgba(43,29,20,.45) !important; }
+/* second, on a dark surface: smoked glass with a lit rim */
+html.b298 [data-b298-btn]:not(#b298y)[data-b298-btn="second"][data-b298-on="dark"]{
+  background:rgba(255,246,234,.08) !important; color:#FFF6EA !important; border:1px solid rgba(255,236,210,.24) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 8px 20px -12px rgba(0,0,0,.7) !important; }
+html.b298 [data-b298-btn]:not(#b298y) svg{ flex:none; }
+@media (prefers-reduced-motion:reduce){ html.b298 [data-b298-btn]:not(#b298y){ transition:none !important; } html.b298 [data-b298-btn]:not(#b298y):active{ transform:none !important; } }
+@media (prefers-reduced-transparency:reduce){ html.b298 [data-b298-btn]:not(#b298y)[data-b298-btn="second"]{ -webkit-backdrop-filter:none; backdrop-filter:none; } }
+</style>
+<script>
+(function(){
+  var R = document.documentElement;
+  if(!R.classList.contains("b298")) return;
+  var MAIN = "button.primary, .o5-lt-ok, button.wn-n";
+  var SECOND = "button.ghost, .o5-lt-no, .ph-test";
+  var COMPACT = "#syncPanel, #syncFailCard";
+  function lum(c){ var m = c && c.match(/[\d.]+/g); if(!m) return 1; var a = m.length > 3 ? +m[3] : 1; if(a < .05) return -1;
+    var f = function(v){ v = v / 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); };
+    return .2126 * f(+m[0]) + .7152 * f(+m[1]) + .0722 * f(+m[2]); }
+  function tag(el, kind){
+    if(!el.textContent || el.textContent.trim().length < 2){ el.removeAttribute("data-b298-btn"); return; }
+    var p = el.parentElement, L = -1;
+    while(p && L < 0){ L = lum(getComputedStyle(p).color); p = p.parentElement; }
+    var on = L > .4 ? "dark" : "light";
+    /* size is read from the button's own type before this layer restyles it */
+    if(!el.hasAttribute("data-b298-size")){
+      var size = el.closest(COMPACT) ? "compact" : (parseFloat(getComputedStyle(el).fontSize) >= 18 ? "hero" : "");
+      el.setAttribute("data-b298-size", size);
+    }
+    if(el.getAttribute("data-b298-btn") !== kind) el.setAttribute("data-b298-btn", kind);
+    if(el.getAttribute("data-b298-on") !== on) el.setAttribute("data-b298-on", on);
+    /* full-width buttons stacked one under another get air between them */
+    var pv = el.previousElementSibling, st = !!(pv && pv.hasAttribute("data-b298-btn") && el.parentElement && el.offsetWidth > el.parentElement.clientWidth * .85);
+    if(st !== el.hasAttribute("data-b298-stack")) el.toggleAttribute("data-b298-stack", st);
+  }
+  var q = 0;
+  function pass(){
+    q = 0;
+    try{
+      var a = document.querySelectorAll(MAIN), b = document.querySelectorAll(SECOND), i;
+      for(i = 0; i < a.length; i++) tag(a[i], "main");
+      for(i = 0; i < b.length; i++) if(!b[i].matches(MAIN)) tag(b[i], "second");
+    }catch(e){}
+  }
+  function soon(){ if(!q) q = requestAnimationFrame(pass); }
+  try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  try{ new MutationObserver(function(){ soon(); setTimeout(soon, 400); }).observe(R, {attributes: true, attributeFilter: ["data-mode", "data-view"]}); }catch(e){}
+  soon(); setTimeout(soon, 800); setTimeout(soon, 2500);
+})();
+</script>
+<!-- /BUILD 298 · one button system -->
 </body>
 </html>
