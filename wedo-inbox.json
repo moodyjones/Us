@@ -500,6 +500,26 @@
       "completedAt": null,
       "link": "https://claude.ai/artifact/Uva6rSY7ouB7PusBkCniB5",
       "doneWhen": "All 130 artists scored on the ballot site and submitted"
+    },
+    "chat-20261218-trip-mexico": {
+      "id": "chat-20261218-trip-mexico",
+      "title": "Mexico",
+      "assignedTo": "both",
+      "difficulty": "hard",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-trips",
+      "trip": true,
+      "tripStart": "2026-12-22",
+      "tripEnd": "2026-12-26",
+      "addedBy": "p1",
+      "createdAt": 1797649832484,
+      "mtime": 1797649832484,
+      "source": "chat",
+      "doneWhen": "Back from Mexico after 5 days together (Dec 22–26)"
     }
   },
   "tombstones": {
