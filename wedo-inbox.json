@@ -503,7 +503,7 @@
     },
     "chat-20261218-trip-mexico": {
       "id": "chat-20261218-trip-mexico",
-      "title": "Mexico",
+      "title": "Puerto Vallarta",
       "assignedTo": "both",
       "difficulty": "hard",
       "status": "open",
@@ -517,9 +517,9 @@
       "tripEnd": "2026-12-26",
       "addedBy": "p1",
       "createdAt": 1797649832484,
-      "mtime": 1797649832484,
+      "mtime": 1797651893818,
       "source": "chat",
-      "doneWhen": "Back from Mexico after 5 days together (Dec 22–26)"
+      "doneWhen": "Back from Puerto Vallarta after 5 days together (Dec 22–26)"
     }
   },
   "tombstones": {
