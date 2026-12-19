@@ -44278,6 +44278,10 @@ html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-
 html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage :is(p, small, .d4s, .d4e span){ color:rgba(255,246,234,.78) !important; }
 
 html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage button.ghost{ color:#FFF6EA !important; border-color:rgba(255,226,180,.34) !important; background-color:rgba(255,240,214,.08) !important; }
+/* spacing: the app drops the first card flush against the logo (live hid it under the stage, so it never showed).
+   16px under the header, 16px down to the date bar (8px of the stage's own padding plus 8px here). */
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage{ margin-bottom:8px !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-first{ margin-top:16px !important; }
 /* wide windows: the stage runs edge to edge */
 @media (min-width:520px){
   html.b298[data-view="today"] #w2Over{ overflow:visible !important; }
@@ -44298,7 +44302,8 @@ html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-
       if(R.getAttribute("data-view") !== "today" || !o || !o.getClientRects().length){ R.classList.remove("b298-up"); return; }
       /* cards above the stage ride on it */
       var e = o.parentNode.firstElementChild;
-      while(e && e !== o){ if(e.getClientRects().length) e.classList.add("b298-on-stage"); else e.classList.remove("b298-on-stage"); e = e.nextElementSibling; }
+      var first = true;
+      while(e && e !== o){ var vis = !!e.getClientRects().length; e.classList.toggle("b298-on-stage", vis); e.classList.toggle("b298-first", vis && first); if(vis) first = false; e = e.nextElementSibling; }
       /* where the stage's top would sit with no lift, from where it sits now */
       var cur = parseFloat(R.style.getPropertyValue("--b298-lift")) || 0;
       if(!R.classList.contains("b298-up")) cur = 0;
