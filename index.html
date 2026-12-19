@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="295">
+<meta name="wedo-build" content="298">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -34,7 +34,8 @@
 <meta name="apple-mobile-web-app-title" content="WeDO">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..600&display=swap" rel="stylesheet">
+<!-- Build 298: the app draws with its built-in WeUI and WeDisplay. Archivo, Instrument, Fraunces, Bricolage and Schibsted
+     were downloaded on every open and drew nothing. Young Serif (one splash) and DM Mono stay. -->
 <!-- Applied before the first paint, not in the main script. The main script runs after
      the body has already been laid out, so setting the skin there made every cold open
      flash the original look for a frame. -->
@@ -80,8 +81,7 @@
 }catch(e){}})();</script>
 <!-- The Private Edition faces. Loaded alongside Archivo so switching the look is instant and
      the original is always one tap away. -->
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400..800;1,9..144,400..800&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400..900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <!-- OneSignal Web Push — only activates once you paste an App ID in Sync settings; see WeDO-Notifications-Setup.md -->
 <script>
 /* BUILD 208 - PRIVATE PAIRING.
@@ -16780,7 +16780,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 295;
+  var BUILD_NUM = 298;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -34965,6 +34965,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 298, k: "ph298", ico: "camera", t: "Your photo, edge to edge", s: "Today's photo now runs all the way to the top of the screen, with no strip above it. Buttons use the app's own type, and WeDO opens lighter and rests when you put it down.", go: null},
         {b: 294, k: "us294", ico: "heart", t: "Us means shared", s: "On Today, Us now shows only the tasks you share. Mine is yours, Work is work.", go: null},
         {b: 293, k: "sw293", ico: "check", t: "Mine, Us, Work without the flash", s: "Tapping the switch now changes only the tiles. The photos, score and the rest of Today stay exactly where they are.", go: null},
         {b: 292, k: "sm292", ico: "check", t: "Steadier Today", s: "Switching Mine, Us and Work no longer flashes the photos. With all three habits ticked the card folds, and a sideways swipe puts it away till tomorrow.", go: null},
@@ -40107,7 +40108,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       });
       if(from != null && END * 60 - cursor >= 30) gap(Math.max(cursor, from), END * 60);
       if(!rows) rows = '<p class="ag-empty">' + (sel < today ? "Nothing was planned for this day." : "Nothing has a time yet.") + "</p>";
-      var status = bl.length ? dn + " of " + bl.length + " done" + (cur ? " · " + dur(cur.start + cur.len - nm) + " left on this one" : nx ? " · next at " + lab(nx.start) : (isToday && dn === bl.length ? " · every block is done" : "")) : (sel >= today ? "Tap + on a free stretch to add your first" : "");
+      var status = bl.length ? dn + " of " + bl.length + " done" + (cur ? " · " + dur(cur.start + cur.len - nm) + " left on this one" : nx ? " · next at " + lab(nx.start) : (isToday && dn === bl.length ? " · every block is done" : "")) : (sel >= today ? "Tap + on a free stretch to add a block" : "");
       var say2 = armed ? "Tap a free stretch for <b>" + esc(((state.tasks || []).filter(function(t){ return t.id === armed; })[0] || {}).title || "") + "</b>." : note;
       var skp = (state.tasks || []).filter(function(t){ return mine(t) && skipped(t, sel); });
       if(!say2 && sel >= today && swHint() && (tray.length || bl.some(function(b){ return !b.done; }))) say2 = "Not for " + dayWord() + "? Swipe it left.";
@@ -44201,17 +44202,118 @@ html:root:not([data-view="today"]):not([data-view="rewards"]):not([data-view="bo
      heart and the + halo) made the phone restyle the page about 60 times a second, forever.
      After 6 quiet seconds every animation holds its pose; the first touch, scroll or key brings
      them back. Finite animations have long finished by then, so only the loops are affected. -->
-<style id="b295-rest">
-html.b295-rest *, html.b295-rest *::before, html.b295-rest *::after{ animation-play-state:paused !important; }
+<!-- BUILD 298: the rest now holds only the LOOPING animations (found with getAnimations), never a
+     finite one. 295 paused every animation by CSS, so anything that started while the phone sat
+     still (a view sliding in after a sync, a score flying in, a celebration) froze at its first
+     frame - usually invisible - until the next touch. -->
+<script>
+(function(){
+  var R = document.documentElement, t = 0, QUIET = 6000, held = [], mq = 0;
+  function loops(){
+    if(!document.getAnimations) return;
+    var a = document.getAnimations();
+    for(var i = 0; i < a.length; i++){
+      try{ if(a[i].playState === "running" && a[i].effect && a[i].effect.getTiming().iterations === Infinity){ a[i].pause(); held.push(a[i]); } }catch(e){}
+    }
+  }
+  function wake(){
+    if(R.classList.contains("b295-rest")){
+      R.classList.remove("b295-rest");
+      for(var i = 0; i < held.length; i++){ try{ if(held[i].playState === "paused") held[i].play(); }catch(e){} }
+      held = [];
+    }
+    clearTimeout(t); t = setTimeout(rest, QUIET);
+  }
+  function rest(){ if(document.getElementById("splash") && !document.getElementById("splash").classList.contains("gone")){ t = setTimeout(rest, QUIET); return; } R.classList.add("b295-rest"); loops(); }
+  ["pointerdown","touchstart","wheel","scroll","keydown"].forEach(function(ev){ window.addEventListener(ev, wake, {passive: true, capture: true}); });
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") wake(); else { clearTimeout(t); R.classList.add("b295-rest"); loops(); } });
+  /* a loop that starts while resting (a redraw) is held too, a second later */
+  try{ new MutationObserver(function(){ if(!R.classList.contains("b295-rest") || mq) return; mq = setTimeout(function(){ mq = 0; if(R.classList.contains("b295-rest")) loops(); }, 1000); }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  wake();
+})();
+</script>
+<!-- ==========================================================================
+     BUILD 298 · the keepers from 296 and 297, on the live look
+     296/297 restyled every page. Moody kept the live look and asked for only the
+     changes that are plainly better. Those are here, nothing else:
+       · Today's photo (or the stage) starts at the very top of the screen. It used
+         to stop a fixed 90px up, which left a strip of page colour above it, and a
+         card above the stage (Discipline December, a trophy) was drawn over by it.
+       · on a wide window the stage runs edge to edge instead of a narrow block
+       · every button and field uses the app's own type (Settings fell back to Arial)
+       · small labels are at least 12px; the trip icon sits clear of the title;
+         What's new from the menu no longer opens half off the screen
+     Off switch: localStorage us-b298-off = 1.
+     ========================================================================== -->
+<style id="b298">
+html.b298 button, html.b298 input, html.b298 select, html.b298 textarea{ font-family:inherit; }
+
+html.b298 .note .date, html.b298 .note .from, html.b298 .tk-eyebrow, html.b298 .d4e i, html.b298 .d4e span,
+html.b298 .dwc-e, html.b298 .tm-kicker, html.b298 .tk-stub small, html.b298 .tk-stub span,
+html.b298 .buy-tags .diff-tag, html.b298 .n-lbl, html.b298 .o5-lt-ey, html.b298 .su-tag, html.b298 .wn-e,
+html.b298 #syncPanel > summary{ font-size:12px !important; }
+html.b298.b298 #notesList .note .from, html.b298.b298 #notesList .note .date, html.b298.b298.b298.b298 main .note > .from, html.b298.b298.b298.b298 main .note > .date, html.b298.b298.b298.b298 .ms-meta .l{ font-size:12px !important; }
+html.b298 .trip-card .trip-fallback{ position:absolute !important; left:14px; top:10px; right:auto; bottom:auto; width:auto; height:auto; }
+
+html.b298 .wn{ grid-template-columns:minmax(0, 1fr) !important; }
+html.b298 .wn .wn-card{ min-width:0; justify-self:center; }
+html.b298 .wn .wn-dots{ overflow:hidden; flex-wrap:nowrap; max-width:100%; }
+
+/* the stage starts at the top of the screen. --b298-lift is how far it still had to go (measured below). */
+html.b298.b298-up[data-view="today"] #w2Over{
+  margin-top:calc(-90px - var(--b298-lift, 0px)) !important;
+  padding-top:calc(98px + var(--b298-lift, 0px)) !important;
+}
+/* a card that sits above the stage now sits on it, in the same amber glass as the cards inside it */
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage{
+  position:relative !important; z-index:2 !important;
+  background-color:rgba(34,22,14,.5) !important;
+  background-image:linear-gradient(126deg, rgba(255,214,150,.16), rgba(120,70,30,.2) 34%, rgba(40,24,14,.5) 72%) !important;
+  border:1px solid rgba(255,226,180,.2) !important;
+  box-shadow:inset 0 1px 0 rgba(255,240,214,.22), inset 0 -1px 0 rgba(0,0,0,.3), 0 26px 44px -26px rgba(12,6,2,.9) !important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.3); backdrop-filter:blur(28px) saturate(1.3);
+  color:#FFF6EA !important;
+}
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage :is(h2, h3, p, span, b, i, small, label, strong, em){ color:inherit !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage :is(p, small, .d4s, .d4e span){ color:rgba(255,246,234,.78) !important; }
+
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage button.ghost{ color:#FFF6EA !important; border-color:rgba(255,226,180,.34) !important; background-color:rgba(255,240,214,.08) !important; }
+/* wide windows: the stage runs edge to edge */
+@media (min-width:520px){
+  html.b298[data-view="today"] #w2Over{ overflow:visible !important; }
+  html.b298[data-view="today"] #w2Over::before{ content:"" !important; position:absolute !important; top:0; bottom:0; left:calc(50% - 50vw); width:100vw; background:#150E0A; border-radius:0 0 38px 38px; z-index:-3; pointer-events:none; }
+  html.b298[data-view="today"] #w2Over .w2-shot, html.b298[data-view="today"] #w2Over .w2-scrim{ left:calc(50% - 50vw) !important; right:auto !important; width:100vw !important; }
+}
 </style>
 <script>
 (function(){
-  var R = document.documentElement, t = 0, QUIET = 6000;
-  function wake(){ if(R.classList.contains("b295-rest")) R.classList.remove("b295-rest"); clearTimeout(t); t = setTimeout(rest, QUIET); }
-  function rest(){ if(document.getElementById("splash") && !document.getElementById("splash").classList.contains("gone")){ t = setTimeout(rest, QUIET); return; } R.classList.add("b295-rest"); }
-  ["pointerdown","touchstart","wheel","scroll","keydown"].forEach(function(ev){ window.addEventListener(ev, wake, {passive: true, capture: true}); });
-  document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") wake(); else { clearTimeout(t); R.classList.add("b295-rest"); } });
-  wake();
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-b298-off") === "1") return; }catch(e){}
+  R.classList.add("b298");
+  var q = 0;
+  function lift(){
+    q = 0;
+    try{
+      var o = document.getElementById("w2Over");
+      if(R.getAttribute("data-view") !== "today" || !o || !o.getClientRects().length){ R.classList.remove("b298-up"); return; }
+      /* cards above the stage ride on it */
+      var e = o.parentNode.firstElementChild;
+      while(e && e !== o){ if(e.getClientRects().length) e.classList.add("b298-on-stage"); else e.classList.remove("b298-on-stage"); e = e.nextElementSibling; }
+      /* where the stage's top would sit with no lift, from where it sits now */
+      var cur = parseFloat(R.style.getPropertyValue("--b298-lift")) || 0;
+      if(!R.classList.contains("b298-up")) cur = 0;
+      var top = o.getBoundingClientRect().top + window.scrollY + cur;
+      var want = Math.max(0, Math.round(top));
+      if(Math.abs(want - cur) > .5) R.style.setProperty("--b298-lift", want + "px");
+      R.classList.add("b298-up");
+    }catch(err){}
+  }
+  function soon(){ if(!q) q = requestAnimationFrame(lift); }
+  try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+  try{ var M = document.querySelector("main"); if(M) new MutationObserver(soon).observe(M, {childList: true}); }catch(e){}
+  try{ if(window.ResizeObserver){ var h = document.querySelector("header"); if(h) new ResizeObserver(soon).observe(h); } }catch(e){}
+  window.addEventListener("resize", soon, {passive: true});
+  soon(); setTimeout(soon, 600); setTimeout(soon, 2400);
 })();
 </script>
 </body>

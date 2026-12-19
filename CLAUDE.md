@@ -51,3 +51,14 @@ Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the
 - The chat that finishes the work closes its own task in the same turn: set `status` "done", `completedBy`, `completedAt` and a new `mtime`.
 - Never bump `mtime` on an open task just to edit it unless Moody has just confirmed it is still open: the newer `mtime` replaces the whole task and would reopen one he ticked off on his phone.
 - One task per job. Search the file for the same job before adding.
+
+## Build 298 layer
+
+Build 298 keeps the live look and adds only the parts of 296/297 that were plainly better. It is the `<style id="b298">` + script just before `</body>`, every rule scoped to `html.b298`. Off on one phone: `localStorage["us-b298-off"] = "1"`.
+
+- Today's stage starts at the top of the screen: the script measures how far it still has to go and sets `--b298-lift`; any card placed above `#w2Over` gets `.b298-on-stage` and sits on the stage in its amber glass.
+- Idle rest (`html.b295-rest`, from Build 295) holds only looping animations, through `getAnimations()`, after 6 quiet seconds. Finite animations always run. Do not pause animations with CSS `animation-play-state`: anything that starts while the phone is still would freeze on its first frame.
+
+## Preview without touching the live app
+
+`preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
