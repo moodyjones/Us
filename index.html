@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="298">
+<meta name="wedo-build" content="299">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -13584,6 +13584,16 @@ function buildLiquidLensLogo(root, config) {
                 : n === 365 ? "1 year" : (n / 365) + " years";
       out.push({key:"day-" + n, kind:"day", value:n, label:label, blurb:"of WeDO, the two of you"});
     });
+    /* BUILD 299: a trip is a milestone once you confirm it has started (only trips from Build 299 on, so old ones don't all arrive at once) */
+    try{
+      var tday = todayISO();
+      (state.tasks || []).forEach(function(t){
+        if(!isTrip(t) || t.deleted || !t.tripStart || !t.tripEnd || t.tripStart < "2026-12-18" || t.tripStart > tday || !tripConfirmed(t)) return;
+        var len = tripDayNumber(t, t.tripEnd);
+        out.push({key:"trip-" + t.id, kind:"trip", value:len, label:t.title, at:t.tripStart,
+                  blurb:len + (len === 1 ? " day" : " days") + " away, just the two of you"});
+      });
+    }catch(e){}
     return out;
   }
   function milestonesList(){
@@ -13632,7 +13642,7 @@ function buildLiquidLensLogo(root, config) {
       if(milestoneByKey(r.key)) return;
       state.milestones.push({
         key:r.key, kind:r.kind, value:r.value, label:r.label, blurb:r.blurb,
-        at: todayISO(),
+        at: r.at || todayISO(),
         // the real total when crossed, which is >= the round number
         actual: r.kind === "pts" ? lifetimeCombined() : (r.kind === "task" ? lifetimeTasks() : null),
         photo: null, photoType: null
@@ -16780,7 +16790,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 298;
+  var BUILD_NUM = 299;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -20733,6 +20743,10 @@ function buildLiquidLensLogo(root, config) {
     var isTogether = (t.assignedTo === "both");
     var helped = !isTogether && (actor !== t.assignedTo);
     var today0 = todayISO();
+    /* BUILD 299: a shared task finished on a together day (the switch, or a trip) pays 1.5x, to both of you */
+    var togetherDay = false;
+    try{ togetherDay = !!activeTrip() || !!(state.withYou && state.withYou.on && state.withYou.date === today0); }catch(e){}
+    if(isTogether && togetherDay) pts = Math.round(pts * 1.5);
 
     t.bricked = false;
     t.awardedPoints = pts;
@@ -20750,7 +20764,7 @@ function buildLiquidLensLogo(root, config) {
     var level = isTogether ? "together"
               : (t.difficulty === "hard" ? "hard" : t.difficulty === "medium" ? "medium" : "easy");
     var line  = isTogether
-              ? "Done together — you both get +" + pts + " pts"
+              ? (togetherDay ? "Together day · you both get +" + pts + " pts" : "Done together — you both get +" + pts + " pts")
               : praiseFor(t, actor, pts, helped);
     // Whether a sweep will ACTUALLY run, not merely whether this level has one. With
     // motion reduced nothing is drawn, so the line has to go back in the toast or the
@@ -22844,7 +22858,9 @@ function buildLiquidLensLogo(root, config) {
     if(!all.length){ card.style.display = "none"; card.innerHTML = ""; return; }
 
     var pending = all.filter(function(x){ return !x.photo; });
-    var m = pending.length ? pending[0] : all[all.length - 1];
+    /* BUILD 299: a trip that starts today goes to the front: that is the photo worth asking for */
+    var tripNow = pending.filter(function(x){ return x.kind === "trip" && x.at === todayISO(); })[0];
+    var m = tripNow || (pending.length ? pending[0] : all[all.length - 1]);
     var queued = Math.max(0, pending.length - 1);
     var hasPhoto = !!m.photo;
 
@@ -22866,7 +22882,9 @@ function buildLiquidLensLogo(root, config) {
       ? "<b>" + (m.actual || m.value).toLocaleString() + " points</b> between the two of you."
       : m.kind === "task"
         ? "<b>" + (m.actual || m.value).toLocaleString() + " things</b> crossed off between you."
-        : "<b>" + escapeHtml(m.label) + "</b> of WeDO.";
+        : m.kind === "trip"
+          ? "<b>" + m.value + (m.value === 1 ? " day" : " days") + "</b> away, just the two of you."
+          : "<b>" + escapeHtml(m.label) + "</b> of WeDO.";
 
     card.style.display = "";
     card.innerHTML =
@@ -22877,6 +22895,13 @@ function buildLiquidLensLogo(root, config) {
         (hasPhoto ? escapeHtml(fmtDueDate(m.at)) + "."
                   : "Take a picture together \u2014 it goes in Memories and onto the calendar.") +
       '</div>' +
+      (m.kind === "trip" ? (function(){
+        var tid = String(m.key).replace(/^trip-/, ""), tt = (state.tasks || []).filter(function(x){ return x && x.id === tid; })[0];
+        var nth = milestonesList().filter(function(x){ return x.kind === "trip" && String(x.at || "") <= String(m.at || ""); }).length;
+        var ord = nth === 1 ? "First" : nth === 2 ? "Second" : nth === 3 ? "Third" : nth + "th";
+        return '<div class="ms-meta"><div><div class="l">Dates</div><div class="v">' + (tt ? escapeHtml(fmtTripDates(tt.tripStart, tt.tripEnd)) : escapeHtml(fmtDueDate(m.at))) + '</div></div>' +
+          '<div><div class="l">In WeDO</div><div class="v">' + ord + " trip" + '</div></div></div>';
+      })() :
       '<div class="ms-meta">' +
         '<div><div class="l">' + (m.kind === "day" ? "Together since" : "Since the last") + '</div>' +
           '<div class="v">' +
@@ -22889,7 +22914,7 @@ function buildLiquidLensLogo(root, config) {
           '<div class="v' + (isRecord ? " record" : "") + '">' +
             (isRecord ? "Beaten" : (best == null ? "\u2014" : best + (best === 1 ? " day" : " days"))) +
           '</div></div>') +
-      '</div>' +
+      '</div>') +
       (photoSrc(m.photo)
         ? '<img class="ms-shot" src="' + photoSrc(m.photo) + '" alt="' + escapeAttr(m.label) + '">'
         : "") +
@@ -30755,6 +30780,10 @@ function buildLiquidLensLogo(root, config) {
     }
     function ptsLabel(t){
       var p = DIFF_POINTS[t.difficulty] || 10;
+      /* BUILD 299: on a together day a shared task shows what it will really pay */
+      if(t.assignedTo === "both"){
+        try{ var td = todayISO(); if(activeTrip() || (state.withYou && state.withYou.on && state.withYou.date === td)) p = Math.round(p * 1.5); }catch(e){}
+      }
       return "+" + p + (t.assignedTo === "both" ? " each" : "");
     }
     function ringFor(t, cls){
@@ -34702,6 +34731,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       if(!dupKnown){ dupKnown = {}; list.forEach(function(t){ if(t) dupKnown[t.id] = 1; }); return; }
       list.forEach(function(t){
         if(!t || dupKnown[t.id]) return; dupKnown[t.id] = 1;
+        if(t.fromExp) return;   /* BUILD 299: planned from Experiences on a together day, so its twin there is expected */
         if(t.status !== "open" || now - rcMs(t.createdAt) > 8000) return;
         var n = normT(t.title); if(n.length < 2 || (dupAllow[n] && now - dupAllow[n] < 15000)) return;
         var twin = list.filter(function(x){ return x && x !== t && x.status === "open" && normT(x.title) === n && rcMs(x.createdAt) <= rcMs(t.createdAt) && fresh.indexOf(x) < 0; })[0];
@@ -34734,26 +34764,101 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function hl248(el){ if(!el) return; try{ el.scrollIntoView({block: "center", behavior: motionOff() ? "auto" : "smooth"}); }catch(e){} el.classList.add("wn-hl"); setTimeout(function(){ el.classList.remove("wn-hl"); }, 2600); }
     function iso248(ms){ return new Date(ms).toISOString(); }
 
-    /* ---------- WE'RE TOGETHER: a switch either of you sets; off again at midnight ---------- */
+    /* ---------- WE'RE TOGETHER: a switch either of you sets; off again at midnight ----------
+       BUILD 299 - a together day has to change something you can see (Moody, 18 Dec: "whats the
+       point of we're together? i dont see what changes"). On a together day - the switch, or any
+       day of a trip:
+         - Today shows Us (what you share), and goes back to the view you had once the day is over
+         - one thing from your Experiences list is offered for today, one tap to put it on the list
+         - shared tasks finished that day earn 1.5x, for both of you
+         - the other phone is told
+       Turning it on is announced with a small two-ring pulse on the row itself. */
+    var WY_PREV = "us-w2-wy-prev-v1";
     function wyOn(){
       try{ if(activeTrip()) return true; }catch(e){}
       var w = state.withYou; return !!(w && w.on && w.date === todayISO());
     }
+    /* Today follows the together day: Us while it lasts, your own view again after. */
+    function wyFollow(){
+      var changed = false;
+      try{
+        var p = null; try{ p = JSON.parse(localStorage.getItem(WY_PREV) || "null"); }catch(e){}
+        var today = todayISO();
+        if(wyOn()){
+          if(!p || p.date !== today){
+            var cur = view();
+            localStorage.setItem(WY_PREV, JSON.stringify({date: today, view: (p && p.view) || cur}));
+            if(cur !== "us"){ localStorage.setItem(VIEW_KEY, "us"); swapNext = true; changed = true; }
+          }
+        } else if(p){
+          localStorage.removeItem(WY_PREV);
+          if(p.view && p.view !== "us"){ localStorage.setItem(VIEW_KEY, p.view); changed = true; }
+          swapNext = true;
+        }
+      }catch(e){}
+      return changed;
+    }
     function wySet(on){
       state.withYou = {on: !!on, date: todayISO(), by: me(), at: new Date().toISOString()};
-      persist(); track("together_set", {on: !!on}); buzz(6);
+      persist(); track("together_set", {on: !!on}); buzz(on ? 10 : 6);
+      if(on){ try{ announce("says you're together today \uD83D\uDC9E"); }catch(e){} wyPulse = true; }
+      wyFollow();
       try{ swapNext = true; }catch(e){} try{ renderAll(); }catch(e){}
     }
+    var wyPulse = false;
+    /* one open thing from Experiences, the same one all day so it doesn't shuffle under you */
+    function wyIdea(){
+      try{
+        var today = todayISO();
+        var exp = (state.tasks || []).filter(function(t){ return t && t.listId === "list-exp" && t.status !== "done" && !t.deleted && t.title; });
+        if(!exp.length) return null;
+        var planned = (state.tasks || []).filter(function(t){ return t && t.fromExp && t.dueDate === today; });
+        if(planned.length) return {planned: planned[0]};
+        var n = 0; for(var k = 0; k < today.length; k++) n = (n * 31 + today.charCodeAt(k)) >>> 0;
+        return {exp: exp[n % exp.length]};
+      }catch(e){ return null; }
+    }
+    function wyPlan(x){
+      var today = todayISO();
+      var t = {id: uid(), mtime: Date.now(), createdAt: Date.now(), title: x.title, assignedTo: "both",
+        difficulty: x.difficulty || "medium", status: "open", createdMonth: monthKey(), completedBy: null, completedAt: null,
+        repeat: "none", lastCompletedAt: null, listId: "list-todo", link: x.link || null, unitPrice: 0, currency: "USD", quantity: 1,
+        dueDate: today, alternatives: [], fromExp: x.id, addedBy: me()};
+      state.tasks.push(t);
+      persist(); track("together_plan", {}); buzz(6);
+      try{ announce("put \u201c" + x.title + "\u201d on today, together"); }catch(e){}
+      try{ toast("On today\u2019s list, for both of you"); }catch(e){}
+      swapNext = true; try{ renderAll(); }catch(e){}
+    }
     function wyRow(glass){
-      if(!hasTwo() || view() === "work") return;
-      var trip = false; try{ trip = !!activeTrip(); }catch(e){}
+      if(!hasTwo()) return;
+      /* a day that just began or ended moves Today to Us or back; draw again once with the new view */
+      if(wyFollow()){ setTimeout(function(){ try{ renderAll(); }catch(e){} }, 0); return; }
+      if(view() === "work") return;
+      var trip = null; try{ trip = activeTrip(); }catch(e){}
       var on = wyOn(), o = otherPerson(me());
-      var b = mk("button", "wy" + (on ? " on" : ""), '<span class="wy-h" aria-hidden="true"><i></i><i></i></span><span class="wy-t"><b>' + (on ? "We’re together today" : "Together today?") + '</b><small>' +
-        (trip ? "On for your trip. Things you do together come first." : on ? "Things you do together come first. Off again at midnight." : "Tap when you’re with " + esc(nm(o)) + " and Today puts shared things first.") + '</small></span><span class="wy-sw" aria-hidden="true"><i></i></span>');
+      var sub = trip ? esc(trip.title) + " \u00b7 day " + tripDayNumber(trip, todayISO()) + " of " + tripDayNumber(trip, trip.tripEnd) + ". Shared things first, together tasks earn 1.5\u00d7."
+              : on ? "Shared things first. Together tasks earn 1.5\u00d7. Off at midnight."
+                   : "With " + esc(nm(o)) + "? Turn it on and today is about the two of you.";
+      var box = mk("div", "wy-box" + (on ? " on" : "") + (wyPulse ? " pulse" : ""));
+      var b = mk("button", "wy" + (on ? " on" : ""), '<span class="wy-h" aria-hidden="true"><i></i><i></i></span><span class="wy-t"><b>' + (on ? "Together today" : "Together today?") + '</b><small>' + sub + '</small></span><span class="wy-sw" aria-hidden="true"><i></i></span>');
       b.type = "button"; b.id = "wySwitch"; b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on ? "true" : "false");
       if(trip) b.disabled = true;
       b.addEventListener("click", function(){ wySet(!wyOn()); });
-      glass.appendChild(b);
+      box.appendChild(b);
+      if(on){
+        var idea = wyIdea();
+        if(idea && idea.exp){
+          var row = mk("div", "wy-idea", '<span class="wy-i-k">Do one together</span><span class="wy-i-t">' + esc(idea.exp.title) + '</span>');
+          var go = mk("button", "ghost wy-i-go", "Plan it for today"); go.type = "button";
+          go.addEventListener("click", function(){ wyPlan(idea.exp); });
+          row.appendChild(go); box.appendChild(row);
+        } else if(idea && idea.planned){
+          box.appendChild(mk("div", "wy-idea done", '<span class="wy-i-k">Today, together</span><span class="wy-i-t">' + esc(idea.planned.title) + '</span><span class="wy-i-ok">On your list</span>'));
+        }
+      }
+      wyPulse = false;
+      glass.appendChild(box);
     }
     /* reorder only: nothing is hidden */
     try{
@@ -34965,6 +35070,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 299, k: "tg299", ico: "heart", t: "Together today, for real", s: "Turn it on and Today shows what you share, offers one thing from your Experiences list, and shared tasks earn 1.5\u00d7 for both of you. Trips do it on their own, and a trip is now a milestone the day it starts.", go: null},
         {b: 298, k: "ph298", ico: "camera", t: "Your photo, edge to edge", s: "Today's photo now runs all the way to the top of the screen. Every button is new: solid or glass, bigger type, easier to tap. And WeDO opens lighter and rests when you put it down.", go: null},
         {b: 294, k: "us294", ico: "heart", t: "Us means shared", s: "On Today, Us now shows only the tasks you share. Mine is yours, Work is work.", go: null},
         {b: 293, k: "sw293", ico: "check", t: "Mine, Us, Work without the flash", s: "Tapping the switch now changes only the tiles. The photos, score and the rest of Today stay exactly where they are.", go: null},
@@ -44364,6 +44470,25 @@ html.b298:not([data-view="today"]) header{ margin-bottom:var(--b298-head, 0px) !
   soon(); setTimeout(soon, 600); setTimeout(soon, 2400);
 })();
 </script>
+<style id="b299-together">
+html.b298 .wy-box{ position:relative; display:flex; flex-direction:column; gap:10px; margin:2px 0 8px; }
+html.b298 #w2Over .w2-glass > .wy-box{ order:1 !important; }
+html.b298 .wy-box .wy{ margin:0; }
+html.b298 .wy-box.on .wy{ border-color:rgba(255,226,180,.34); background:linear-gradient(118deg, rgba(169,139,242,.22), rgba(255,132,102,.18)); box-shadow:inset 0 1px 0 rgba(255,240,214,.2); }
+html.b298 .wy-idea{ display:grid; grid-template-columns:1fr auto; grid-template-rows:auto auto; column-gap:12px; row-gap:2px; align-items:center;
+  padding:12px 12px 12px 14px; border-radius:18px; border:1px solid rgba(255,226,180,.18); background:rgba(255,246,234,.06); }
+html.b298 .wy-i-k{ grid-column:1; font:600 12px/1.3 var(--ui); letter-spacing:.02em; opacity:.72; }
+html.b298 .wy-i-t{ grid-column:1; font:700 1rem/1.25 var(--ui); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+html.b298 .wy-idea > button, html.b298 .wy-i-ok{ grid-column:2; grid-row:1 / span 2; }
+html.b298 .wy-i-ok{ font:600 13px/1 var(--ui); opacity:.8; }
+@media (prefers-reduced-motion:no-preference){
+  html.b298 .wy-box.pulse .wy-h i{ animation:b299-ring .9s cubic-bezier(.22,1,.36,1) both; }
+  html.b298 .wy-box.pulse .wy-h i:last-child{ animation-delay:.08s; }
+  html.b298 .wy-box.pulse .wy{ animation:b299-glow 1.1s ease-out both; }
+}
+@keyframes b299-ring{ 0%{ transform:scale(1); } 35%{ transform:scale(1.35); } 100%{ transform:scale(1); } }
+@keyframes b299-glow{ 0%{ box-shadow:0 0 0 0 rgba(255,132,102,.45); } 100%{ box-shadow:0 0 0 14px rgba(255,132,102,0); } }
+</style>
 <!-- BUILD 298 · one button system -->
 <!-- Every main and second button in WeDO (.primary, .ghost and their look-alikes) gets one treatment, matched to the
      surface it sits on. The script below reads that from the text colour around the button: light text means a dark
