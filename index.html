@@ -44264,24 +44264,60 @@ html.b298.b298-up[data-view="today"] #w2Over{
   margin-top:calc(-90px - var(--b298-lift, 0px)) !important;
   padding-top:calc(98px + var(--b298-lift, 0px)) !important;
 }
-/* a card that sits above the stage now sits on it, in the same amber glass as the cards inside it */
+/* ---- a card that sits above the stage now sits on it ----
+   Two finishes. Cream (default, the card's own colour on live) is frosted porcelain over the photo;
+   amber (html[data-b298-card="amber"]) matches the glass modules inside the stage.
+   One rhythm for both: 20px padding, 30px radius like the stage cards, 14px under the date row,
+   8px under the title, 20px above the buttons; buttons 50px tall with 16px type.
+   16px under the header, 16px down to the date bar (8px here plus the stage's own 8px). */
 html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage{
   position:relative !important; z-index:2 !important;
+  padding:20px !important; border-radius:30px !important; margin-bottom:8px !important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.35); backdrop-filter:blur(24px) saturate(1.35);
+  background-color:rgba(255,248,236,.88) !important; background-image:none !important;
+  border:1px solid rgba(255,255,255,.72) !important;
+  box-shadow:inset 0 1px 0 #fff, 0 1px 2px rgba(43,29,20,.12), 0 26px 50px -26px rgba(30,14,4,.7) !important;
+  color:#2B1D14 !important;
+}
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage :is(.d4e span, .d4e i, .d4t, .d4s, .d4s b):not(#b298x){ -webkit-text-fill-color:currentColor !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-first{ margin-top:16px !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4e{ margin:0 0 14px !important; min-height:28px; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4e span:not(#b298x){ color:rgba(43,29,20,.62) !important; letter-spacing:.08em; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4e i:not(#b298x){ display:inline-flex !important; align-items:center; height:28px; padding:0 12px !important; line-height:1 !important;
+  border:1px solid rgba(43,29,20,.22) !important; color:#2B1D14 !important; background:rgba(255,255,255,.5) !important; border-radius:999px; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4t:not(#b298x){ margin:0 0 8px !important; line-height:1.05 !important; color:#2B1D14 !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4t b{ color:inherit !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4s:not(#b298x){ margin:0 0 20px !important; line-height:1.45 !important; color:rgba(43,29,20,.74) !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4s b:not(#b298x){ color:#2B1D14 !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a{ display:flex !important; gap:12px !important; margin:0 !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button:not(#b298x){ -webkit-text-fill-color:currentColor !important; flex:1 1 0; min-width:0; height:50px !important; padding:0 18px !important; border-radius:999px !important;
+  font-size:16px !important; font-weight:650 !important; letter-spacing:0 !important; line-height:1 !important; text-shadow:none !important;
+  transition:transform .14s cubic-bezier(.2,.8,.2,1), box-shadow .2s ease, background-color .2s ease; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button:not(#b298x):active{ transform:translateY(1px) scale(.985); }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button:focus-visible{ outline:2px solid #A98BF2; outline-offset:3px; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button.primary:not(#b298x){ background:#2B1D14 !important; color:#FFF6EA !important; border:0 !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 2px 4px rgba(43,29,20,.25), 0 12px 24px -12px rgba(43,29,20,.75) !important; }
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button.ghost:not(#b298x){ background:rgba(255,255,255,.6) !important; color:#2B1D14 !important; border:1px solid rgba(43,29,20,.14) !important;
+  -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 #fff, 0 6px 14px -10px rgba(43,29,20,.45) !important; }
+html[data-b298-card="amber"].b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage{
   background-color:rgba(34,22,14,.5) !important;
   background-image:linear-gradient(126deg, rgba(255,214,150,.16), rgba(120,70,30,.2) 34%, rgba(40,24,14,.5) 72%) !important;
-  border:1px solid rgba(255,226,180,.2) !important;
+  border-color:rgba(255,226,180,.2) !important;
   box-shadow:inset 0 1px 0 rgba(255,240,214,.22), inset 0 -1px 0 rgba(0,0,0,.3), 0 26px 44px -26px rgba(12,6,2,.9) !important;
-  -webkit-backdrop-filter:blur(28px) saturate(1.3); backdrop-filter:blur(28px) saturate(1.3);
   color:#FFF6EA !important;
 }
-html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage :is(h2, h3, p, span, b, i, small, label, strong, em){ color:inherit !important; }
-html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage :is(p, small, .d4s, .d4e span){ color:rgba(255,246,234,.78) !important; }
+html[data-b298-card="amber"].b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4e span:not(#b298x){ color:rgba(255,246,234,.66) !important; }
+html[data-b298-card="amber"].b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4e i:not(#b298x){ border-color:rgba(255,236,210,.32) !important; color:#FFF6EA !important; background:rgba(255,246,234,.08) !important; }
+html[data-b298-card="amber"].b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4t:not(#b298x), html[data-b298-card="amber"].b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4s b:not(#b298x){ color:#FFF6EA !important; }
+html[data-b298-card="amber"].b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .d4s:not(#b298x){ color:rgba(255,246,234,.78) !important; }
+html[data-b298-card="amber"].b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button.primary:not(#b298x){ background:linear-gradient(180deg,#FFF9EF,#FBE8C8) !important; color:#1B120C !important;
+  box-shadow:inset 0 1px 0 #fff, inset 0 -1px 0 rgba(140,80,20,.18), 0 2px 5px rgba(0,0,0,.3), 0 12px 26px -12px rgba(255,196,120,.6) !important; }
+html[data-b298-card="amber"].b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button.ghost:not(#b298x){ background:rgba(255,246,234,.1) !important; color:#FFF6EA !important; border:1px solid rgba(255,236,210,.28) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.4); backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 8px 20px -12px rgba(0,0,0,.75) !important; }
+@media (prefers-reduced-motion:reduce){ html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button:not(#b298x){ transition:none; } html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage .dwc-a button:not(#b298x):active{ transform:none; } }
 
-html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage button.ghost{ color:#FFF6EA !important; border-color:rgba(255,226,180,.34) !important; background-color:rgba(255,240,214,.08) !important; }
-/* spacing: the app drops the first card flush against the logo (live hid it under the stage, so it never showed).
-   16px under the header, 16px down to the date bar (8px of the stage's own padding plus 8px here). */
-html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage{ margin-bottom:8px !important; }
-html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-first{ margin-top:16px !important; }
 /* wide windows: the stage runs edge to edge */
 @media (min-width:520px){
   html.b298[data-view="today"] #w2Over{ overflow:visible !important; }
