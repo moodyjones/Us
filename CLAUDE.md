@@ -17,6 +17,12 @@ Every WeDO build starts from how both people actually use the app. It does not s
 - Every new feature ships with an event, so the next build can tell whether it was used.
 - If PostHog can't be read (no linked computer, no connector), say so before building. Don't build blind and don't park it as Moody's job.
 
+## Ship gate (Moody, 20 Dec 2026: three mistakes that kept repeating)
+
+- **Standing decisions.** Before asking to publish, check the build against Moody's past decisions in the project docs (claude/wedo-*-build.md, "Decided" lines) and the rules in this file. Example: Build 272 turned "Sound on silent" back on and stopped his music, against the Build 261 decision. Name any decision the build touches.
+- **Nothing disappears without a yes.** Compare the old and new screens: every control, card or gesture that is gone, hidden or moved is listed for Moody before publishing. A removal ships only with his yes in that turn.
+- **Fixed means fixed on live.** A bug reported by Moody is "fixed" only when his own words, replayed step by step on the live build (or the build he is about to get), come out right. Until then say "should be fixed, not yet checked on live".
+
 ## Adding a task from a chat (Build 270 and later)
 
 Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the shared list. To add a task, add one entry under `tasks`, keyed by its id, and push to `main`:
