@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="303">
+<meta name="wedo-build" content="304">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16802,7 +16802,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 303;
+  var BUILD_NUM = 304;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -33584,7 +33584,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var main = mainEl(); if(!main) return;
       thNodes.forEach(function(n){ n.remove(); }); thNodes = [];
       thMods.forEach(function(x){ x.lbl.style.display = (vis(x.el) || x.key === "w2Stack") ? "" : "none"; });
-      var shown = thMods.filter(function(x){ return vis(x.lbl) && (vis(x.el) || x.key === "w2Stack"); });
+      var shown = thMods.filter(function(x){ return vis(x.lbl) && (vis(x.el) || x.key === "w2Stack"); }); shown.sort(function(a, b){ return a.lbl.getBoundingClientRect().top - b.lbl.getBoundingClientRect().top; });
       if(R240.getAttribute("data-view") !== "today" || shown.length < 2){ if(thLine) thLine.style.display = "none"; return; }
       if(!thLine){ thLine = mk("div", "n-line", "<i></i>"); thLine.setAttribute("aria-hidden", "true"); }
       if(thLine.parentNode !== main) main.appendChild(thLine);
@@ -35120,6 +35120,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 304, k: "ad304", ico: "bolt", go: function(){ try{ window.__wnTour.start(null, null, "ad304"); }catch(e){} }, t: "Today fits you", s: "Today now puts what you use most right under your list and tucks away what you haven\u2019t touched lately. Each phone learns its own person. Tap anything tucked away to bring it back."},
         {b: 303, k: "us303", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "us303"); }catch(e){} }, t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order."},
         {b: 302, k: "mo302", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "mo302"); }catch(e){} }, t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up."},
         {b: 300, k: "dl300", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "dl300"); }catch(e){} }, t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green."},
@@ -41784,6 +41785,15 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       me: who,
       /* usage counts for the layers outside this script (the What's new tour) */
       track: function(n, p){ try{ (window.__wedoTrack || track)(n, p || {}); }catch(e){} },
+      /* BUILD 304: what each person has actually done, from the shared state (read only) */
+      hist: function(pid){
+        var dd = [], song = [];
+        try{ var p = state.dd && state.dd.p && state.dd.p[pid]; if(p && p.t) for(var k in p.t){ var t = p.t[k]; if(t && Object.keys(t).some(function(i){ return !!t[i]; })) dd.push(k); } }catch(e){}
+        try{ for(var d in (state.songs || {})) if(state.songs[d] && state.songs[d].picker === pid) song.push(d); }catch(e){}
+        return {dd: dd, song: song};
+      },
+      order: function(){ try{ return (state.todayOrder || {})[who()] || null; }catch(e){ return null; } },
+      icon: function(n, s){ try{ return icon(n, s || 18); }catch(e){ return ""; } },
       other: function(){ return otherPerson(who()); },
       name: function(pid){ return personName(pid); },
       today: function(){ return todayISO(); },
@@ -45859,13 +45869,17 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
       t: "The + is a lens now", s: function(){ return "Same place, same job. Press it and the plus turns."; }},
     {k: "mo302", el: function(){ var n = $(".gd1-n"); while(n && n.parentElement && !(n.getBoundingClientRect().width >= 140 && (parseFloat(getComputedStyle(n).borderTopLeftRadius) || 0) >= 14)) n = n.parentElement; return n; }, pad: 10,
       t: "Points that count up", s: function(){ return "Your points roll up when you get to them and every time they change."; }},
-    {k: "us303", go: function(){ tab("tasks"); day("day"); }, wait: 700, el: function(){ return $("#dpRoot .us-seg"); }, pad: 8,
+    {k: "us303", id: "dayus", feat: "dayus", go: function(){ tab("tasks"); day("day"); }, wait: 700, el: function(){ return $("#dpRoot .us-seg"); }, pad: 8,
       t: "Your day, together", s: function(){ return "Tap Us to see your day and " + other() + "\u2019s side by side. On a together day or a trip it opens on Us."; }},
-    {k: "us303", go: function(){ tab("tasks"); day("day"); who("us"); }, wait: 600, el: function(){ return $("#dpRoot.us .us-free") || $("#dpRoot.us .us-heads"); }, pad: 6,
+    {k: "us303", feat: "dayus", go: function(){ tab("tasks"); day("day"); who("us"); }, wait: 600, el: function(){ return $("#dpRoot.us .us-free") || $("#dpRoot.us .us-heads"); }, pad: 6,
       t: function(){ return $("#dpRoot.us .us-free") ? "Both free" : "Two lanes"; },
       s: function(){ return $("#dpRoot.us .us-free") ? "Where neither of you has anything for an hour or more. Tap it to add something for both of you, or Plan it for the idea." : "Your plans on the left, " + other() + "\u2019s on the right, shared ones across both."; }},
-    {k: "us303", go: function(){ tab("tasks"); day("list"); }, wait: 700, el: function(){ return $(".w2-line .w2-chip"); }, pad: 6,
-      t: "Your own order", s: function(){ return "Hold a task and drag it up or down. Your list keeps that order, on your phone only."; }}
+    {k: "us303", id: "myorder", feat: "myorder", go: function(){ tab("tasks"); day("list"); }, wait: 700, el: function(){ return $(".w2-line .w2-chip"); }, pad: 6,
+      t: "Your own order", s: function(){ return "Hold a task and drag it up or down. Your list keeps that order, on your phone only."; }},
+    {k: "ad304", go: function(){ tab("today"); }, wait: 500, el: function(){ var k = window.__b304 && window.__b304.top(); return k ? window.__b304.el(k) : null; }, pad: 8, at: "above",
+      t: "Today leads with what you use", s: function(){ return "What you open and tick most now sits right under your list. It keeps learning, on your phone, from you only."; }},
+    {k: "ad304", go: function(){ tab("today"); }, wait: 400, el: function(){ return $("#b304More"); }, pad: 8, at: "above",
+      t: "Tucked away, not gone", s: function(){ return "Things you haven\u2019t used lately wait here. Tap one to bring it back."; }}
   ];
   var ov = null, ring = null, tip = null, steps = [], i = 0, target = null, raf = 0, restore = null, after = null;
   function build(){
@@ -45939,8 +45953,16 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
     return function(){
       if(flipped){ tab("tasks"); day("day"); who("me", 1); flipped = false; }
       try{ if(wv == null) localStorage.removeItem("us-day-who-v1"); else localStorage.setItem("us-day-who-v1", wv); }catch(e){}
-      if(dpv){ tab("tasks"); day(dpv); }
-      tab(t); if(t === "today") scrollTo(0, 0);
+      var dpn = $('#dpSwitch [aria-pressed="true"]'), cur = ($('#w2Dock [aria-selected="true"]') || {getAttribute: function(){ return t; }}).getAttribute("data-place");
+      if(dpv && dpn && dpn.getAttribute("data-v") !== dpv){ tab("tasks"); day(dpv); cur = "tasks"; }
+      /* the dock can ignore a tap while a page is still sliding in: keep asking until we're back */
+      var tries = 0;
+      (function back(){
+        var v = document.documentElement.getAttribute("data-view") || "today";
+        if(v === t){ if(t === "today") scrollTo(0, 0); return; }
+        var b = $('#w2Dock [data-place="' + t + '"]'); if(b) b.click();
+        if(++tries < 12) setTimeout(back, 160);
+      })();
     };
   }
   window.__wnTour = {
@@ -45951,15 +45973,313 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
       if(ov) return;
       var ks = cards ? cards.map(function(c){ return c.k; }) : null;
       steps = STEPS.filter(function(s){ return !ks || ks.indexOf(s.k) >= 0; });
+      /* BUILD 304: an update's tour only points at what this person hasn't used yet */
+      if(cards){ steps = steps.filter(function(s){ try{ return !s.feat || !window.__b304 || !window.__b304.used(s.feat); }catch(e){ return true; } }); }
       if(!steps.length){ if(done) done(cards || []); return; }
       var rest = cards ? cards.filter(function(c){ return !STEPS.some(function(s){ return s.k === c.k; }); }) : [];
       after = done ? function(){ done(rest); } : null;
       restore = snapshot();
       build();
-      var n = 0; if(from){ for(var j = 0; j < steps.length; j++){ if(steps[j].k === from){ n = j; break; } } }
+      var n = 0; if(from){ for(var j = 0; j < steps.length; j++){ if(steps[j].k === from || steps[j].id === from){ n = j; break; } } }
       tr("tour_started", {n: steps.length, from: from || ""});
       go(n);
     }
+  };
+})();
+</script>
+<style id="b304">
+/* BUILD 304 - Today fits you. Order only on Today, only when WeDO is arranging (b304o). */
+html.b304.b304o[data-view="today"] .b304-col{ display:flex; flex-direction:column; }
+html.b304.b304o[data-view="today"] .b304-col > *{ order:12; }
+html.b304.b304o[data-view="today"] .b304-col > .b304-pre{ order:5; }
+/* flex doesn't collapse margins: one gap rule instead, so moving parts never doubles a gap */
+html.b304.b304o[data-view="today"] .b304-col > #w2Over, html.b304.b304o[data-view="today"] .b304-col > #w252DD,
+html.b304.b304o[data-view="today"] .b304-col > #w250Intro, html.b304.b304o[data-view="today"] .b304-col > #w250Nudge,
+html.b304.b304o[data-view="today"] .b304-col > #w2Stack, html.b304.b304o[data-view="today"] .b304-col > #songTicket,
+html.b304.b304o[data-view="today"] .b304-col > #w240Score{ margin-bottom:0 !important; }
+html.b304.b304o[data-view="today"] .b304-col > #w252DD, html.b304.b304o[data-view="today"] .b304-col > #w250Intro,
+html.b304.b304o[data-view="today"] .b304-col > #w250Nudge{ margin-top:16px !important; }
+html.b304.b304o[data-view="today"] .b304-col > #w2Over{ order:10; }
+html.b304.b304o[data-view="today"] .b304-col > #w252DD{ order:var(--b304-dd, 20); }
+html.b304.b304o[data-view="today"] .b304-col > #w250Intro,
+html.b304.b304o[data-view="today"] .b304-col > #w250Nudge{ order:var(--b304-dome, 22); }
+html.b304.b304o[data-view="today"] .b304-col > #songTicket{ order:var(--b304-song, 24); }
+html.b304.b304o[data-view="today"] .b304-col > .n-lbl[data-for="songTicket"]{ order:calc(var(--b304-song, 24) - 1); }
+html.b304.b304o[data-view="today"] .b304-col > #w2Stack{ order:var(--b304-upd, 26); }
+html.b304.b304o[data-view="today"] .b304-col > .n-lbl[data-for="w2Stack"]{ order:calc(var(--b304-upd, 26) - 1); }
+html.b304.b304o[data-view="today"] .b304-col > #w240Score{ order:var(--b304-score, 28); }
+html.b304.b304o[data-view="today"] .b304-col > .n-lbl[data-for="w240Score"]{ order:calc(var(--b304-score, 28) - 1); }
+html.b304.b304o[data-view="today"] .b304-col > #b304More{ order:40; }
+html.b304.b304o[data-view="today"] .b304-col > #view-today{ order:50; }
+html.b304.b304o[data-view="today"] .b304-col > #syncPanel{ order:70; }
+
+/* tucked away (also when the person arranges by hand) */
+html.b304[data-b304-fold~="dd"] #w252DD,
+html.b304[data-b304-fold~="dome"] #w250Intro, html.b304[data-b304-fold~="dome"] #w250Nudge,
+html.b304[data-b304-fold~="song"] #songTicket, html.b304[data-b304-fold~="song"] .n-lbl[data-for="songTicket"],
+html.b304[data-b304-fold~="upd"] #w2Stack, html.b304[data-b304-fold~="upd"] .n-lbl[data-for="w2Stack"],
+html.b304[data-b304-fold~="score"] #w240Score, html.b304[data-b304-fold~="score"] .n-lbl[data-for="w240Score"]{ display:none !important; }
+
+#b304More{ display:none; }
+html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-bottom:4px; padding:16px 16px 14px; border-radius:22px;
+  background:color-mix(in srgb, var(--text) 5%, transparent); border:1px dashed color-mix(in srgb, var(--text) 22%, transparent); box-shadow:none; color:var(--text); }
+.b304-mk{ margin:0 0 10px; font:500 .6875rem/1 var(--b300-mono, var(--mono, ui-monospace, monospace)); letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+.b304-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+#b304More .b304-chip{ display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px 0 12px; border-radius:999px; font:600 .9375rem/1 inherit; }
+.b304-ci{ display:grid; place-items:center; width:20px; height:20px; opacity:.8; }
+.b304-ci svg{ width:16px; height:16px; }
+.b304-why{ margin:10px 0 0; font-size:.8125rem; line-height:1.4; color:var(--muted); }
+
+/* a part brought back glows once where it lands */
+.b304-back{ animation:b304back 1.5s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes b304back{ 0%{ box-shadow:0 0 0 0 color-mix(in srgb, var(--moody, #7B4FD6) 0%, transparent); } 25%{ box-shadow:0 0 0 4px color-mix(in srgb, var(--moody, #7B4FD6) 55%, transparent); } 100%{ box-shadow:0 0 0 14px transparent; } }
+
+/* the nudge: the app's own tip, plus a Show me */
+.b304-tip .w2-tt{ flex:1 1 0; min-width:0; }
+.b304-act{ display:block; margin-top:10px; }
+.b304-tip .b304-show{ min-height:36px; padding:0 16px; border-radius:999px; font:600 .8125rem/1 inherit; white-space:nowrap; }
+@media (prefers-reduced-motion:reduce){ .b304-back{ animation:none; outline:3px solid var(--moody, #7B4FD6); outline-offset:3px; } }
+</style>
+<script id="b304-js">
+/* BUILD 304 - TODAY FITS YOU
+   Each phone learns its own person: which parts of Today they open, tick and use, and which
+   they scroll past. Below the cover and Your list, Today is ordered by that use; parts seen
+   for days and never used are tucked into one row ("Tucked away") until tapped. Also: one
+   quiet nudge at a time for a feature this person has never tried, and usage events so the
+   next build can see all of it per person. Off on one phone: localStorage["us-b304-off"]="1". */
+(function(){
+  if(window.__b304) return;
+  var H = document.documentElement;
+  try{ if(localStorage.getItem("us-b304-off") === "1") return; }catch(e){}
+  H.classList.add("b304");
+
+  var B = function(){ return window.__b300 || null; };
+  function me(){ try{ return B().me(); }catch(e){ return null; } }
+  function other(){ try{ return B().name(B().other()) || "your partner"; }catch(e){ return "your partner"; } }
+  function iso(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function ago(n){ var d = new Date(); d.setDate(d.getDate() - n); return iso(d); }
+  function tr(n, p){ try{ B().track(n, p || {}); }catch(e){} }
+  function $(s){ return document.querySelector(s); }
+  function onToday(){ return (H.getAttribute("data-view") || "today") === "today"; }
+  function shown(e){ if(!e) return false; var r = e.getBoundingClientRect(); return r.height > 4 && getComputedStyle(e).display !== "none"; }
+
+  /* the parts of Today below Your list that can move or tuck away */
+  var MODS = [
+    {k: "dd",    sel: "#w252DD", name: "Discipline December", ico: "check"},
+    {k: "dome",  sel: "#w250Intro, #w250Nudge", name: "DO ME", ico: "heart"},
+    {k: "song",  sel: "#songTicket", lbl: "songTicket", name: "Song of the day", ico: "music"},
+    {k: "upd",   sel: "#w2Stack", lbl: "w2Stack", name: "Updates", ico: "mail"},
+    {k: "score", sel: "#w240Score", lbl: "w240Score", name: "This month", ico: "trophy"}
+  ];
+  function mod(k){ for(var i = 0; i < MODS.length; i++) if(MODS[i].k === k) return MODS[i]; return null; }
+  function el(k){ var m = mod(k); return m ? document.querySelector(m.sel) : null; }
+
+  /* ---------- the use log: per person, per part, per day; kept 28 days, on this phone ---------- */
+  var LK = "us-b304-use-v1";
+  function log(){ try{ return JSON.parse(localStorage.getItem(LK) || "{}") || {}; }catch(e){ return {}; } }
+  function keep(L){
+    var cut = ago(28);
+    for(var p in L) for(var k in L[p]) ["u", "s"].forEach(function(x){ var o = L[p][k][x] || {}; for(var d in o) if(d < cut) delete o[d]; });
+    try{ localStorage.setItem(LK, JSON.stringify(L)); }catch(e){}
+  }
+  function slot(L, p, k){ L[p] = L[p] || {}; L[p][k] = L[p][k] || {u: {}, s: {}}; return L[p][k]; }
+  function mark(k, kind){
+    var p = me(); if(!p) return;
+    var L = log(), s = slot(L, p, k), t = iso(), first = !s[kind][t];
+    s[kind][t] = (s[kind][t] || 0) + 1; keep(L);
+    if(first && kind === "u") tr("mod_use", {k: k});
+  }
+  function days(o, n){ var cut = ago(n), c = 0; for(var d in (o || {})) if(d >= cut) c++; return c; }
+
+  /* what the shared state already says each person did (December ticks, songs picked), so it
+     adapts from day one instead of starting blind */
+  function hist(p){ try{ return B().hist(p) || {}; }catch(e){ return {}; } }
+  function used(k, n){
+    var p = me(), L = log(), s = ((L[p] || {})[k]) || {u: {}, s: {}}, h = hist(p), u = days(s.u, n), cut = ago(n);
+    if(k === "dd") (h.dd || []).forEach(function(d){ if(d >= cut && !(s.u || {})[d]) u++; });
+    if(k === "song") (h.song || []).forEach(function(d){ if(d >= cut && !(s.u || {})[d]) u++; });
+    if(k === "dome"){ try{ var j = JSON.parse(localStorage.getItem("us-w2-dowe-" + p) || "null"); if(j && j.e && j.e.length) u = Math.max(u, 1); }catch(e){} }
+    return u;
+  }
+  function seen(k, n){ var p = me(), L = log(); return days((((L[p] || {})[k]) || {}).s, n); }
+
+  /* ---------- features (for the tour and the nudges) ---------- */
+  function featUsed(f){
+    var p = me();
+    try{
+      if(f === "dayus"){ var w = JSON.parse(localStorage.getItem("us-day-who-v1") || "{}") || {}; for(var d in w) if(w[d] === "us") return true; return !!((log()[p] || {}).f_dayus); }
+      if(f === "myorder"){ var o = (JSON.parse(localStorage.getItem("us-order-v1") || "{}") || {})[p]; return !!(o && Object.keys(o).length); }
+      if(f === "song") return used("song", 14) > 0;
+    }catch(e){}
+    return false;
+  }
+
+  /* ---------- decide: order and what's tucked away ---------- */
+  var SINCE = "us-b304-since";
+  (function(){ try{ if(!localStorage.getItem(SINCE)) localStorage.setItem(SINCE, new Date().toISOString()); }catch(e){} })();
+  function manual(){
+    /* the person arranged Today by hand after 304 arrived: their order stands */
+    var o = null; try{ o = B().order(); }catch(e){}
+    if(!o || !o.at || !o.o) return false;
+    var since = ""; try{ since = localStorage.getItem(SINCE) || ""; }catch(e){}
+    return String(o.at) > since && o.o.join(",") !== "t,p,s,u,c";
+  }
+  var BACK = "us-b304-back-v1";   /* parts brought back by hand: stay out for 7 days */
+  function back(){ try{ return JSON.parse(localStorage.getItem(BACK) || "{}") || {}; }catch(e){ return {}; } }
+  function exempt(k){
+    if(k === "upd"){ var st = $("#w2Stack"); return !!(st && st.querySelector("#w2StackCards > *")); }   /* never hide an unread update */
+    return false;
+  }
+  function plan(){
+    var keys = MODS.map(function(m){ return m.k; });
+    var sc = {}; keys.forEach(function(k, i){ sc[k] = used(k, 14) * 10 + used(k, 3) * 4 - i * .01; });
+    var order = keys.slice().sort(function(a, b){ return sc[b] - sc[a]; });
+    var bk = back(), now = Date.now(), fold = [];
+    keys.forEach(function(k){
+      if(exempt(k) || (bk[k] && now - bk[k] < 7 * 864e5)) return;
+      /* seen on 4+ days in two weeks and not used once: tuck it away */
+      if(seen(k, 14) >= 4 && used(k, 14) === 0) fold.push(k);
+    });
+    return {order: order, fold: fold, manual: manual()};
+  }
+
+  /* ---------- apply: CSS order on Today's column, a tuck row, nothing moved in the DOM ---------- */
+  var last = "";
+  /* the layout is decided once a day, so nothing jumps while you're looking at it; bringing a
+     part back by hand applies at once */
+  var PK = "us-b304-plan-v1";
+  function planToday(){
+    var t = iso(), p = me(), c = null;
+    try{ c = JSON.parse(localStorage.getItem(PK) || "null"); }catch(e){}
+    var P;
+    if(c && c.day === t && c.p === p){ P = {order: c.order, fold: c.fold, manual: manual()}; }
+    else { P = plan(); try{ localStorage.setItem(PK, JSON.stringify({day: t, p: p, order: P.order, fold: P.fold})); }catch(e){} }
+    var bk = back(), now = Date.now();
+    P.fold = P.fold.filter(function(k){ return !(bk[k] && now - bk[k] < 7 * 864e5) && !exempt(k) && !!el(k); });
+    return P;
+  }
+  function apply(){
+    if(!me()) return;
+    var main = $("#w2Over") && $("#w2Over").parentNode; if(!main) return;
+    main.classList.add("b304-col");
+    var pre = true;
+    for(var c = main.firstElementChild; c; c = c.nextElementSibling){ if(c.id === "w2Over") pre = false; c.classList.toggle("b304-pre", pre); }
+    var P = planToday();
+    H.classList.toggle("b304o", !P.manual);
+    P.order.forEach(function(k, i){ H.style.setProperty("--b304-" + k, String(20 + i * 2)); });
+    H.setAttribute("data-b304-fold", P.fold.join(" "));
+    more(main, P.fold);
+    var sig = P.order.join(",") + "|" + P.fold.join(",") + "|" + (P.manual ? 1 : 0);
+    if(sig !== last){
+      last = sig;
+      var dk = "us-b304-lay-" + iso();
+      try{ if(localStorage.getItem(dk) !== sig){ localStorage.setItem(dk, sig); tr("today_layout", {order: P.order.join(","), folded: P.fold.join(","), manual: P.manual}); } }catch(e){}
+    }
+  }
+  function more(main, fold){
+    var box = document.getElementById("b304More");
+    if(!fold.length){ if(box) box.remove(); return; }
+    if(!box){
+      box = document.createElement("section"); box.id = "b304More"; box.className = "b304-more";
+      box.setAttribute("aria-label", "Tucked away");
+      box.addEventListener("click", function(ev){
+        var b = ev.target.closest && ev.target.closest("[data-b304k]"); if(!b) return;
+        var k = b.getAttribute("data-b304k"), bk = back(); bk[k] = Date.now();
+        try{ localStorage.setItem(BACK, JSON.stringify(bk)); }catch(e){}
+        mark(k, "u"); tr("fold_open", {k: k});
+        try{ var c = JSON.parse(localStorage.getItem(PK) || "null"); if(c){ c.order = plan().order; localStorage.setItem(PK, JSON.stringify(c)); } }catch(e){}
+        apply();
+        setTimeout(function(){ var e = el(k); if(e){ e.scrollIntoView({behavior: "smooth", block: "center"}); e.classList.add("b304-back"); setTimeout(function(){ e.classList.remove("b304-back"); }, 1600); } }, 60);
+      });
+    }
+    var sig = fold.join(",");
+    if(box.getAttribute("data-f") !== sig){
+      box.setAttribute("data-f", sig);
+      box.innerHTML = '<p class="b304-mk">Tucked away</p><div class="b304-chips">' + fold.map(function(k){ var m = mod(k);
+        return '<button type="button" class="ghost b304-chip" data-b304k="' + k + '"><span class="b304-ci" aria-hidden="true">' + (B().icon(m.ico, 16) || "") + '</span>' + m.name + '</button>'; }).join("") +
+        '</div><p class="b304-why">You haven\u2019t used ' + (fold.length > 1 ? "these" : "this") + ' lately, so ' + (fold.length > 1 ? "they wait" : "it waits") + ' here. Tap to bring ' + (fold.length > 1 ? "one" : "it") + ' back.</p>';
+    }
+    /* line up with the other parts of Today (they sit to the right of the thread) */
+    var ref = el("song") || el("upd") || el("score");
+    if(ref && shown(ref)){ var cs = getComputedStyle(ref); box.style.marginLeft = cs.marginLeft; box.style.marginRight = cs.marginRight; }
+    var vt = document.getElementById("view-today");
+    /* after the quote in the DOM (the Arrange code re-inserts its parts just before the quote);
+       CSS order shows it above the quote */
+    if(box.parentNode !== main || (vt && vt.parentNode === main && box.previousElementSibling !== vt)){ if(vt && vt.parentNode === main) main.insertBefore(box, vt.nextSibling); else main.appendChild(box); }
+  }
+
+  /* ---------- watch: seen = on screen, half or more, for two checks in a row; used = a tap inside ---------- */
+  var streak = {};
+  setInterval(function(){
+    if(document.visibilityState !== "visible" || !onToday() || !me()) return;
+    MODS.forEach(function(m){
+      var e = el(m.k); if(!shown(e)){ streak[m.k] = 0; return; }
+      var r = e.getBoundingClientRect(), vis = Math.max(0, Math.min(r.bottom, innerHeight) - Math.max(r.top, 0));
+      if(vis >= Math.min(r.height, innerHeight) * .5){ streak[m.k] = (streak[m.k] || 0) + 1; if(streak[m.k] === 2) mark(m.k, "s"); }
+      else streak[m.k] = 0;
+    });
+  }, 1200);
+  document.addEventListener("click", function(ev){
+    var t = ev.target; if(!t || !t.closest) return;
+    MODS.forEach(function(m){ if(t.closest(m.sel)) mark(m.k, "u"); });
+    if(t.closest('[data-dwho="us"]')){ var L = log(), p = me(); if(p){ L[p] = L[p] || {}; L[p].f_dayus = 1; keep(L); } }
+  }, true);
+
+  /* ---------- one nudge at a time for something this person has never tried ---------- */
+  var NK = "us-b304-nudge-v1";
+  var NUDGES = [
+    {f: "dayus", t: function(){ return "Planning a day together? Tasks\u00a0\u203a Day\u00a0\u203a\u00a0Us puts both your days side by side."; }, go: function(){ window.__wnTour.start([{k: "us303"}], null, "dayus"); }},
+    {f: "myorder", t: function(){ return "Want your list in your own order? Hold a task in Tasks and drag it up or down."; }, go: function(){ window.__wnTour.start([{k: "us303"}], null, "myorder"); }},
+    {f: "song", t: function(){ return "No song from you this week. Pick one and it\u2019s on " + other() + "\u2019s Today."; }, go: function(){ var s = $("#songTicket"); if(s){ var bk = back(); bk.song = Date.now(); try{ localStorage.setItem(BACK, JSON.stringify(bk)); }catch(e){} apply(); s.scrollIntoView({behavior: "smooth", block: "center"}); s.classList.add("b304-back"); setTimeout(function(){ s.classList.remove("b304-back"); }, 1600); } }}
+  ];
+  function nState(){ try{ return JSON.parse(localStorage.getItem(NK) || "{}") || {}; }catch(e){ return {}; } }
+  function nSave(o){ try{ localStorage.setItem(NK, JSON.stringify(o)); }catch(e){} }
+  function opens(){ /* days this phone opened Today since 304 arrived */
+    var p = me(), L = log(), c = {}; if(!p) return 0;
+    for(var k in (L[p] || {})){ var s = (L[p][k] || {}).s || {}; for(var d in s) c[d] = 1; }
+    return Object.keys(c).length;
+  }
+  function nudge(){
+    var keepEl = $("#w2Over .gd1-keep"); if(!keepEl || !onToday() || !me()) return;
+    var mine = keepEl.querySelector(".b304-tip");
+    if(mine) return;
+    if(document.querySelector(".w2-tip:not(.bye)")) return;           /* the app's own tip first; one at a time */
+    if(document.querySelector(".b303-tour, .wn, .ar")) return;
+    var S = nState(), t = iso(), p = me(); S[p] = S[p] || {};
+    if(S[p].day === t && S[p].gone) return;                           /* at most one a day */
+    if(opens() < 2) return;                                           /* learn a little first */
+    var pick = null;
+    if(S[p].day === t && S[p].k) pick = NUDGES.filter(function(n){ return n.f === S[p].k; })[0] || null;
+    if(!pick) pick = NUDGES.filter(function(n){ return !(S[p]["x_" + n.f]) && !featUsed(n.f); })[0] || null;
+    if(!pick) return;
+    if(S[p].day !== t || S[p].k !== pick.f){ S[p].day = t; S[p].k = pick.f; S[p].gone = 0; S[p]["x_" + pick.f] = Date.now(); nSave(S); tr("nudge_shown", {f: pick.f}); }
+    var d = document.createElement("div"); d.className = "w2-tip b304-tip"; d.setAttribute("role", "note"); d.setAttribute("data-k", "b304-" + pick.f);
+    d.innerHTML = '<span class="w2-ti">' + (B().icon("bolt", 18) || "") + '</span><span class="w2-tt">' + pick.t() + '<span class="b304-act"><button type="button" class="ghost b304-show">Show me</button></span></span><button type="button" class="w2-tx" aria-label="Not now">' + (B().icon("x", 18) || "\u00d7") + '</button>';
+    function bye(how){ var s = nState(); s[p] = s[p] || {}; s[p].gone = 1; nSave(s); tr(how, {f: pick.f}); d.classList.add("bye"); setTimeout(function(){ d.remove(); }, 260); }
+    d.querySelector(".b304-show").addEventListener("click", function(ev){ ev.stopPropagation(); bye("nudge_tap"); try{ pick.go(); }catch(e){} });
+    d.querySelector(".w2-tx").addEventListener("click", function(ev){ ev.stopPropagation(); bye("nudge_close"); });
+    var all = keepEl.querySelector(".w2-all"); keepEl.insertBefore(d, all || null);
+  }
+
+  /* ---------- the Arrange sheet says who's arranging ---------- */
+  function arNote(){
+    var ar = document.querySelector(".ar .ar-lead"); if(!ar || ar.getAttribute("data-b304")) return;
+    ar.setAttribute("data-b304", "1");
+    ar.textContent = manual() ? "You set this order. Reset hands it back to WeDO, which arranges Today by what you use." : "WeDO arranges Today by what you use most. Drag to set your own order instead; Reset hands it back.";
+  }
+
+  var pend = 0, ran = 0;
+  function soon(){ if(pend) return; var w = Math.max(120, 500 - (Date.now() - ran)); pend = setTimeout(function(){ pend = 0; ran = Date.now(); try{ apply(); nudge(); arNote(); }catch(e){} }, w); }
+  try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  try{ new MutationObserver(soon).observe(H, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+  setTimeout(soon, 900); setTimeout(soon, 2500);
+
+  window.__b304 = {
+    used: featUsed,
+    top: function(){ var P = planToday(); for(var i = 0; i < P.order.length; i++){ var k = P.order[i]; if(P.fold.indexOf(k) < 0 && shown(el(k))) return k; } return null; },
+    el: el,
+    plan: plan,
+    log: log
   };
 })();
 </script>

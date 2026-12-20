@@ -98,6 +98,20 @@ Today is the cover of a weekly issue. `<style id="b300">`, `#b300-list`, `#b300-
 - The 298 stage tagger skips SVG and aria-hidden elements (the icon sprite had been drawn as a cream circle under DO ME).
 - What's new points at things (`#b303-tour-js`, `window.__wnTour`). After an update, cards whose key has tour steps (`dl300`, `mo302`, `us303`) are shown in the app: a spotlight ring, one line, Next; it opens the right tab and view and puts them back after. Cards without steps follow as the usual cards. New features: add steps to `STEPS` with the card's key, and give the card `go: function(){ window.__wnTour.start(null, null, "<key>"); }` so Show me in Settings starts there. A step whose element isn't on screen is skipped.
 
+## Build 304 layer: Today fits you
+
+`<style id="b304">` + `<script id="b304-js">` after the 303 layer, scoped to `html.b304`. Off on one phone: `localStorage["us-b304-off"] = "1"`.
+
+- Each phone keeps a use log for its own person (`us-b304-use-v1`: {person: {part: {u: {day: n}, s: {day: n}}}}, 28 days). Seen = half or more on screen for two 1.2 s checks; used = a tap inside. The shared state adds December ticks and songs picked (`window.__b300.hist`).
+- Parts that move or tuck away: `dd` #w252DD, `dome` #w250Intro/#w250Nudge, `song` #songTicket, `upd` #w2Stack, `score` #w240Score. The cover and Your list (#w2Over) stay on top; the quote and Settings stay at the bottom.
+- Order = days used in 14 (×10) + days used in 3 (×4). Tucked away = seen on 4+ days in 14 and never used. Never tucked: Updates with unread cards. Decided once a day (`us-b304-plan-v1`), so nothing jumps while you look; a tap in "Tucked away" (#b304More) brings a part back for 7 days (`us-b304-back-v1`) and re-ranks at once.
+- Nothing moves in the DOM: Today's column becomes flex and CSS `order` comes from `--b304-<part>` on `<html>` (the Arrange code and the December card re-insert themselves, so DOM moves would fight them). #b304More sits after the quote in the DOM and shows above it by order.
+- Arranged by hand after 304 arrived (a non-default `state.todayOrder[me]` newer than `us-b304-since`): their order stands (`b304o` off); tucking still works. The Arrange sheet says who is arranging.
+- One nudge a day at most, inside Your list, only after the app's own tip is gone and after 2 days of use: features this person never tried (`dayus`, `myorder`, `song`). Show me starts only that feature's tour steps.
+- The What's new tour skips steps whose `feat` this person already uses. Steps can carry `id` for a start point.
+- Events (all carry `who`): `mod_use {k}` once a day per part, `today_layout {order, folded, manual}` when it changes, `fold_open {k}`, `nudge_shown/_tap/_close {f}`, `tour_started/_step/_ended`.
+- Tour fix: after the tour, the tab it started on is asked for again until the page is back (the dock ignores a tap while a page is still sliding in).
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
