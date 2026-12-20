@@ -8,6 +8,15 @@ This is the live app Moody and Rae use every day. `main` is published by GitHub 
 - Bump `BUILD_NUM` on every build that ships, and the `<meta name="wedo-build">` line at the top of `index.html` with it (Build 295+: phones read only that line to see if there's a new build).
 - This repository is public. Anything committed here, in any branch, can be read by anyone and stays in the history.
 
+## Usage first, every build (Moody, 15 Dec, restated 20 Dec 2026)
+
+Every WeDO build starts from how both people actually use the app. It does not start from the idea list.
+
+- Before planning a build, read PostHog (project 765829) for the last 14 days, split by `who` (p1 Moody, p2 Rae): modules and tabs opened, habit ticks, tasks added and done, What's new shown/finished/skipped per build, `tour_step`/`tour_ended`.
+- Open the plan with a short line per person: what's used daily, what's barely used, and what that person has never opened since the last build.
+- Every new feature ships with an event, so the next build can tell whether it was used.
+- If PostHog can't be read (no linked computer, no connector), say so before building. Don't build blind and don't park it as Moody's job.
+
 ## Adding a task from a chat (Build 270 and later)
 
 Each sync reads `wedo-inbox.json` from beside `index.html` and folds it into the shared list. To add a task, add one entry under `tasks`, keyed by its id, and push to `main`:
