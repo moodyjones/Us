@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="304">
+<meta name="wedo-build" content="305">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16802,7 +16802,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 304;
+  var BUILD_NUM = 305;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -22058,6 +22058,8 @@ function buildLiquidLensLogo(root, config) {
   var WHEEL_SLICES = 8;
   function sampleRewards(){
     var pool = (state.rewards || []).slice();
+    /* BUILD 305: the draw never hands you something your partner wished for (that's theirs to earn) */
+    var __sp = state.currentUser; pool = pool.filter(function(r){ return !r.proposedBy || r.proposedBy === __sp; });
     if(pool.length <= WHEEL_SLICES) return pool;
     // always keep at least one of each tier present when the pool has them, so a big
     // reward can never be sampled out of existence for a whole spin
@@ -35121,6 +35123,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var o = nm(otherPerson(me()));
       return [
         {b: 304, k: "ad304", ico: "bolt", go: function(){ try{ window.__wnTour.start(null, null, "ad304"); }catch(e){} }, t: "Today fits you", s: "Today now puts what you use most right under your list and tucks away what you haven\u2019t touched lately. Each phone learns its own person. Tap anything tucked away to bring it back."},
+        {b: 305, k: "cp305", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "cp305"); }catch(e){} }, t: "Rewards are a coupon book", s: "You each write what you\u2019d love from the other. They say yes and set how many tasks it takes, and your tasks earn it. Using a coupon books a day on their list."},
         {b: 303, k: "us303", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "us303"); }catch(e){} }, t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order."},
         {b: 302, k: "mo302", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "mo302"); }catch(e){} }, t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up."},
         {b: 300, k: "dl300", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "dl300"); }catch(e){} }, t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green."},
@@ -41854,6 +41857,141 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
   })();
 
 
+  /* BUILD 305 - THE COUPON BOOK (writes). Lives inside the main script so it uses the app's own
+     state, save, sync and tombstones. The UI layer (#b305-js) calls window.__b305.
+     Model, all on existing synced structures so both phones merge it with the code they already have:
+     - a wish = a reward in state.rewards with proposedBy = the person who wants it (the partner said
+       yes and sized it: common = 5 tasks, uncommon = 10, rare = 20). Waiting wishes are
+       state.rewardRequests, as proposals always were. Rewards with no proposedBy are the old
+       built-in nine, shown as suggestions.
+     - the coupon you're earning toward = the reward whose aim[you] is newest (a time stamp).
+     - progress is worked out, never stored: tasks you finished after that stamp (hard = 2) minus
+       the coupons already earned from it. A coupon earned is a normal rewardsWon entry with a
+       fixed id, so two phones that both notice it make the same entry.
+     - booking = redeemedAt plus a task on the giver's list (rewardWin = the coupon's id) and
+       win.book = {day, taskId}; when that task is done the coupon gets doneAt. */
+  (function(){
+    var SIZE = {common: 5, uncommon: 10, rare: 20};
+    var TIER = {5: "common", 10: "uncommon", 20: "rare"};
+    var EMO = {common: "\uD83C\uDF9F\uFE0F", uncommon: "\uD83C\uDF81", rare: "\uD83C\uDF1F"};
+    function me(){ return deviceOwner() || state.currentUser; }
+    function tr(n, p){ try{ (window.__wedoTrack || track)(n, p || {}); }catch(e){} }
+    function day(d){ d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    function persist(){ var ok = false; try{ ok = save(); }catch(e){} try{ scheduleSync(); }catch(e){} try{ renderAll(); }catch(e){} return ok; }
+    function size(r){ return SIZE[(r && r.tier) || "common"] || 5; }
+    function wishes(pid){ return (state.rewards || []).filter(function(r){ return r && r.proposedBy === pid; }); }
+    function waiting(pid){ return (state.rewardRequests || []).filter(function(r){ return r && r.proposedBy === pid; }); }
+    function builtIn(){ return (state.rewards || []).filter(function(r){ return r && !r.proposedBy; }); }
+    function target(pid){
+      var best = null, at = "";
+      (state.rewards || []).forEach(function(r){ var a = r && r.aim && r.aim[pid]; if(a && a > at){ at = a; best = r; } });
+      return best;
+    }
+    function credit(pid, since){
+      var n = 0;
+      (state.tasks || []).forEach(function(t){
+        if(!t || t.status !== "done" || !t.completedAt || t.completedAt <= since) return;
+        if(t.rewardWin) return;                                   /* giving a coupon doesn't earn one */
+        var mine = t.completedBy === pid || (t.assignedTo === "both");
+        if(mine) n += (t.difficulty === "hard" ? 2 : 1);
+      });
+      return n;
+    }
+    function earned(pid, r, since){
+      return (state.rewardsWon || []).filter(function(w){ return w && w.personId === pid && w.src === "cp" && w.rewardId === r.id && String(w.aimAt) === String(since); });
+    }
+    function progress(pid){
+      var r = target(pid); if(!r) return null;
+      var since = r.aim[pid], s = size(r), got = earned(pid, r, since).length;
+      var have = Math.max(0, credit(pid, since) - got * s);
+      return {r: r, since: since, size: s, have: Math.min(have, s), over: have, got: got};
+    }
+    /* turn finished progress into coupons; only the owner's phone does it, with a fixed id */
+    function settle(){
+      var p = me(); if(!p) return 0;
+      var P = progress(p); if(!P) return 0;
+      var made = 0, n = P.got;
+      while(P.over >= P.size && made < 5){
+        n++; P.over -= P.size;
+        var id = "cp-" + p + "-" + P.r.id + "-" + String(P.since).replace(/[^0-9]/g, "").slice(-10) + "-" + n;
+        if(!(state.rewardsWon || []).some(function(w){ return w && w.id === id; })){
+          state.rewardsWon = state.rewardsWon || [];
+          state.rewardsWon.push({id: id, personId: p, rewardId: P.r.id, name: P.r.name, tier: P.r.tier || "common", emoji: P.r.emoji || EMO[P.r.tier || "common"], date: new Date().toISOString(), src: "cp", aimAt: P.since});
+          made++;
+          try{ announce('earned a coupon: "' + P.r.name + '"'); }catch(e){}
+          tr("coupon_earned", {size: P.size});
+        }
+      }
+      if(made){ persist(); try{ celebrate("big"); }catch(e){} try{ toast("Coupon earned: " + P.r.name); }catch(e){} }
+      return made;
+    }
+    window.__b305 = {
+      SIZE: SIZE,
+      me: me,
+      other: function(){ return otherPerson(me()); },
+      name: function(p){ return personName(p); },
+      wishes: wishes, waiting: waiting, builtIn: builtIn, target: target, progress: progress, settle: settle,
+      wins: function(pid){ return (state.rewardsWon || []).filter(function(w){ return w && w.personId === pid && !w.doneAt; }); },
+      task: function(id){ return (state.tasks || []).filter(function(t){ return t && t.id === id; })[0] || null; },
+      busy: function(d){ return (state.tasks || []).filter(function(t){ return t && t.status !== "done" && t.dueDate === d && (t.time || t.start != null || t.slot); }).length; },
+      aim: function(rid){
+        var p = me(), r = (state.rewards || []).filter(function(x){ return x.id === rid; })[0]; if(!r || !p) return false;
+        (state.rewards || []).forEach(function(x){ if(x !== r && x.aim && x.aim[p]){ x.aim = Object.assign({}, x.aim); delete x.aim[p]; x.mtime = Date.now(); } });
+        r.aim = Object.assign({}, r.aim || {}); r.aim[p] = new Date().toISOString(); r.mtime = Date.now();
+        tr("coupon_target", {size: size(r), own: r.proposedBy === p});
+        persist(); return true;
+      },
+      wish: function(name){
+        name = String(name || "").trim().slice(0, 80); if(!name) return false;
+        var p = me(); state.rewardRequests = state.rewardRequests || [];
+        if(waiting(p).concat(wishes(p)).some(function(r){ return String(r.name).toLowerCase() === name.toLowerCase(); })) return false;
+        state.rewardRequests.push({id: uid(), mtime: Date.now(), name: name, tier: "common", emoji: EMO.common, proposedBy: p, month: monthKey(), date: new Date().toISOString(), wish: 1});
+        try{ announce('wished for: "' + name + '"'); }catch(e){}
+        tr("wish_added", {}); persist(); return true;
+      },
+      size: function(reqId, n){
+        var i = (state.rewardRequests || []).findIndex(function(r){ return r.id === reqId; }); if(i < 0) return false;
+        var r = state.rewardRequests[i];
+        if(!n){ tombstone(r.id); state.rewardRequests.splice(i, 1); tr("wish_sized", {size: 0}); persist(); return true; }
+        var tier = TIER[n] || "common";
+        state.rewards = state.rewards || [];
+        state.rewards.push({id: uid(), mtime: Date.now(), name: r.name, tier: tier, emoji: EMO[tier], proposedBy: r.proposedBy, month: r.month || monthKey()});
+        tombstone(r.id); state.rewardRequests.splice(i, 1);
+        try{ announce('said yes to "' + r.name + '" (' + n + ' tasks)'); }catch(e){}
+        tr("wish_sized", {size: n}); persist(); return true;
+      },
+      withdraw: function(reqId){
+        var i = (state.rewardRequests || []).findIndex(function(r){ return r.id === reqId && r.proposedBy === me(); }); if(i < 0) return false;
+        tombstone(state.rewardRequests[i].id); state.rewardRequests.splice(i, 1); persist(); return true;
+      },
+      book: function(winId, d){
+        var w = (state.rewardsWon || []).filter(function(x){ return x && rewardWinKey(x) === winId; })[0];
+        var p = me(); if(!w || w.personId !== p || w.doneAt || !d) return false;
+        var giver = otherPerson(p);
+        var t = {id: uid(), mtime: Date.now(), createdAt: Date.now(), title: w.name + " for " + personName(p), assignedTo: giver, difficulty: "medium", status: "open",
+          createdMonth: monthKey(), completedBy: null, completedAt: null, repeat: "none", lastCompletedAt: null, listId: "list-todo",
+          link: null, unitPrice: 0, currency: "USD", quantity: 1, dueDate: d, alternatives: [], rewardWin: rewardWinKey(w), addedBy: p};
+        state.tasks = state.tasks || []; state.tasks.push(t);
+        w.redeemedAt = w.redeemedAt || new Date().toISOString(); w.redeemedBy = w.redeemedBy || p;
+        w.book = {day: d, taskId: t.id, at: new Date().toISOString()};
+        try{ announce('booked a coupon for ' + d + ': "' + w.name + '"'); }catch(e){}
+        tr("coupon_booked", {days: Math.round((new Date(d + "T12:00:00") - new Date()) / 864e5)});
+        persist(); return true;
+      },
+      /* a coupon whose booked task is done gets stamped */
+      sweep: function(){
+        var n = 0;
+        (state.rewardsWon || []).forEach(function(w){
+          if(!w || !w.book || w.doneAt) return;
+          var t = (state.tasks || []).filter(function(x){ return x && x.id === w.book.taskId; })[0];
+          if(t && t.status === "done"){ w.doneAt = t.completedAt || new Date().toISOString(); w.doneBy = t.completedBy || null; n++; tr("coupon_done", {}); }
+        });
+        if(n) persist();
+        return n;
+      }
+    };
+  })();
+
 })();
 </script>
 
@@ -45848,6 +45986,7 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
   var reduce = false; try{ reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   function $(s){ return document.querySelector(s); }
   function vis(el){ if(!el) return false; var r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== "hidden"; }
+  function rw(){ tab("us"); setTimeout(function(){ var r = $('#view-rewards .w2-sub [data-go="rewards"]'); if(r && r.getAttribute("aria-checked") !== "true") r.click(); }, 250); }
   function tab(p){ var b = $('#w2Dock [data-place="' + p + '"]'); if(b && b.getAttribute("aria-selected") !== "true") b.click(); }
   function day(v){ var b = $('#dpSwitch [data-v="' + v + '"]'); if(b && b.getAttribute("aria-pressed") !== "true") b.click(); }
   var flipped = false;
@@ -45876,6 +46015,18 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
       s: function(){ return $("#dpRoot.us .us-free") ? "Where neither of you has anything for an hour or more. Tap it to add something for both of you, or Plan it for the idea." : "Your plans on the left, " + other() + "\u2019s on the right, shared ones across both."; }},
     {k: "us303", id: "myorder", feat: "myorder", go: function(){ tab("tasks"); day("list"); }, wait: 700, el: function(){ return $(".w2-line .w2-chip"); }, pad: 6,
       t: "Your own order", s: function(){ return "Hold a task and drag it up or down. Your list keeps that order, on your phone only."; }},
+    {k: "cp305", go: function(){ rw(); }, wait: 900, el: function(){ return $("#b305Earn") || $("#b305Mine"); }, pad: 8, at: "below",
+      t: "Rewards are a coupon book now", s: function(){ return "You earn the things you asked " + other() + " for. Every task you finish counts toward the coupon on top; hard ones count double."; }},
+    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b305Add"); }, pad: 8, at: "above",
+      t: "Write your wishes", s: function(){ return "Add what you\u2019d love from " + other() + ". " + other() + " says yes and sets how many tasks it takes: 5, 10 or 20."; }},
+    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b305Asks"); }, pad: 8, at: "below",
+      t: other() ? "Their wishes, your yes" : "Their wishes, your yes", s: function(){ return other() + " wished for something. Say yes and pick the size, or pass."; }},
+    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b305Mine .cp-go"); }, pad: 10, at: "above",
+      t: "Tear & book", s: function(){ return "Pick a day and it lands on " + other() + "\u2019s list. When it\u2019s ticked off, the coupon is stamped used."; }},
+    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#view-rewards .w2-drawcard"); }, pad: 8, at: "above",
+      t: "The draw is a bonus", s: function(){ return "Every 5 tasks still earns a spin, on top of your coupons."; }},
+    {k: "cp305", go: function(){ tab("today"); }, wait: 800, el: function(){ return $("#w2Over .b305-today"); }, pad: 8, at: "above",
+      t: "Coupons on Today", s: function(){ return "Booked coupons show up in your list, for both of you, so nobody forgets."; }},
     {k: "ad304", go: function(){ tab("today"); }, wait: 500, el: function(){ var k = window.__b304 && window.__b304.top(); return k ? window.__b304.el(k) : null; }, pad: 8, at: "above",
       t: "Today leads with what you use", s: function(){ return "What you open and tick most now sits right under your list. It keeps learning, on your phone, from you only."; }},
     {k: "ad304", go: function(){ tab("today"); }, wait: 400, el: function(){ return $("#b304More"); }, pad: 8, at: "above",
@@ -46281,6 +46432,302 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
     plan: plan,
     log: log
   };
+})();
+</script>
+<style id="b305">
+
+  .b305-wrap, .b305-sheet, .b305-today{ --cp:#FF8466; --cp2:#F26B4F; --ink:#2A120B; --paper:#FFF3DC; --mono:"JetBrains Mono", ui-monospace, monospace; --serif:"Instrument Serif", Georgia, serif; color:#FFF3DC; }
+  .b305-card{ margin:16px 0 0; padding:20px 16px 18px; border-radius:28px; }
+  .b305-wrap h3{ margin:0 0 4px; font-family:inherit; font-weight:800; font-size:1.375rem; line-height:1.15; letter-spacing:-.01em; }
+  .b305-sub{ margin:0 0 16px; font-size:.875rem; line-height:1.4; color:rgba(255,243,220,.66); }
+  .b305-eb{ margin:22px 0 10px; font:500 .6875rem/1 var(--mono); letter-spacing:.14em; text-transform:uppercase; color:rgba(255,243,220,.6); display:flex; justify-content:space-between; }
+  .b305-eb:first-of-type{ margin-top:4px; }
+  .b305-eb b{ color:var(--cp); font-weight:500; }
+  /* the coupon: stub | perforation | body, with notches cut top and bottom at the perforation */
+  .cp{ position:relative; display:grid; grid-template-columns:92px 1fr; min-height:132px; border-radius:18px; color:var(--ink);
+    background:linear-gradient(160deg, #FF9A7E, var(--cp) 45%, var(--cp2));
+    -webkit-mask: radial-gradient(circle 11px at 92px 0, #0000 98%, #000) top/100% 51% no-repeat, radial-gradient(circle 11px at 92px 100%, #0000 98%, #000) bottom/100% 51% no-repeat;
+            mask: radial-gradient(circle 11px at 92px 0, #0000 98%, #000) top/100% 51% no-repeat, radial-gradient(circle 11px at 92px 100%, #0000 98%, #000) bottom/100% 51% no-repeat;
+    box-shadow:0 18px 40px -18px rgba(255,107,79,.55); }
+  .cp::after{ content:""; position:absolute; left:91px; top:14px; bottom:14px; border-left:2px dashed rgba(42,18,11,.35); }
+  .cp-stub{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:12px 6px; }
+  .cp-n{ font:400 2.25rem/1 var(--serif); }
+  .cp-n small{ font-size:1.125rem; opacity:.6; }
+  .cp-dots{ display:grid; grid-template-columns:repeat(5, 9px); gap:5px; }
+  .cp-dots i{ width:9px; height:9px; border-radius:50%; border:1.5px solid rgba(42,18,11,.55); }
+  .cp-dots i.on{ background:var(--ink); border-color:var(--ink); }
+  .cp-k{ font:600 .625rem/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; opacity:.7; text-align:center; }
+  .cp-body{ padding:16px 16px 14px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:10px; }
+  .cp-t{ font:400 1.75rem/1.02 var(--serif); letter-spacing:-.01em; }
+  .cp-m{ font:600 .6875rem/1.3 var(--mono); letter-spacing:.08em; text-transform:uppercase; opacity:.72; }
+  .cp-row{ display:flex; align-items:flex-end; justify-content:space-between; gap:8px; }
+  .cp-link{ font-family:inherit; font-weight:700; font-size:.8125rem; line-height:1; color:var(--ink); text-decoration:underline; text-underline-offset:3px; background:none; border:0; padding:6px 0; }
+  .cp.paper{ background:var(--paper); box-shadow:0 14px 30px -18px rgba(0,0,0,.6); }
+  .cp.paper .cp-stub{ background:linear-gradient(160deg, #FF9A7E, var(--cp)); border-radius:18px 0 0 18px; }
+  .cp-go{ align-self:flex-start; display:inline-flex; align-items:center; min-height:44px; padding:0 18px; border-radius:999px; background:var(--ink); color:var(--paper); font-family:inherit; font-weight:700; font-size:.9375rem; line-height:1; border:0; }
+  .cp.owe{ background:transparent; color:#FFF3DC; border:1.5px dashed rgba(169,139,242,.7); -webkit-mask:none; mask:none; box-shadow:none; grid-template-columns:92px 1fr; }
+  .cp.owe::after{ border-color:rgba(169,139,242,.5); }
+  .cp.owe .cp-n{ color:#A98BF2; }
+  .cp + .cp{ margin-top:10px; }
+  .b305-wl{ list-style:none; margin:0; padding:0; border-radius:18px; border:1px solid rgba(255,243,220,.12); overflow:hidden; }
+  .b305-wl li{ display:flex; align-items:center; gap:12px; min-height:52px; padding:0 14px; border-top:1px solid rgba(255,243,220,.08); font-size:1rem; }
+  .b305-wl li:first-child{ border-top:0; }
+  .b305-wl li span{ flex:1; }
+  .b305-sz{ font:600 .6875rem/1 var(--mono); letter-spacing:.06em; padding:6px 8px; border-radius:8px; border:1px dashed rgba(255,132,102,.7); color:var(--cp); white-space:nowrap; }
+  .b305-wl li.wait{ color:rgba(255,243,220,.6); }
+  .b305-wl li.wait .b305-sz{ border-color:rgba(255,243,220,.3); color:rgba(255,243,220,.6); }
+  .b305-add{ display:flex; gap:8px; margin-top:12px; }
+  .b305-add input{ flex:1; min-width:0; min-height:48px; padding:0 16px; border-radius:999px; border:1px solid rgba(255,243,220,.2); background:rgba(255,243,220,.06); color:#FFF3DC; font-family:inherit; font-weight:500; font-size:1rem; }
+  .b305-add button{ min-height:48px; padding:0 18px; border-radius:999px; border:1px solid rgba(255,243,220,.25); background:rgba(255,243,220,.1); color:#FFF3DC; font-family:inherit; font-weight:700; font-size:.9375rem; }
+  .b305-note{ margin:10px 2px 0; font-size:.8125rem; line-height:1.4; color:rgba(255,243,220,.6); }
+  .b305-ask{ border-radius:18px; border:1px solid rgba(255,132,102,.45); padding:14px; background:rgba(255,132,102,.08); }
+  .b305-ask p{ margin:0 0 4px; font:400 1.5rem/1.1 var(--serif); }
+  .b305-q{ font-size:.875rem; color:rgba(255,243,220,.7); margin-bottom:12px; font-family:inherit; }
+  .b305-chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .b305-chips button{ min-height:44px; padding:0 14px; border-radius:999px; border:1px solid rgba(255,243,220,.25); background:rgba(255,243,220,.08); color:#FFF3DC; font-family:inherit; font-weight:700; font-size:.875rem; }
+  .b305-chips button.b305-pri{ background:#FFF3DC; color:#2A120B; border-color:#FFF3DC; }
+  /* sheet */
+  .b305-veil{ position:fixed; inset:0; z-index:9000; background:rgba(10,6,4,.62); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .b305-sheet{ position:fixed; left:0; right:0; bottom:0; z-index:9001; padding:22px 18px calc(22px + env(safe-area-inset-bottom)); border-radius:30px 30px 0 0; background:#1E140F; border-top:1px solid rgba(255,243,220,.14); box-shadow:0 -20px 60px rgba(0,0,0,.5); max-width:560px; margin:0 auto; }
+  .b305-grab{ width:40px; height:5px; border-radius:3px; background:rgba(255,243,220,.25); margin:0 auto 18px; }
+  .b305-torn{ position:relative; height:120px; margin:0 0 18px; }
+  .b305-torn .cp{ position:absolute; inset:0; }
+  .b305-torn .b305-stub{ position:absolute; left:-6px; top:10px; width:92px; height:112px; border-radius:18px 0 0 18px; background:linear-gradient(160deg, #FF9A7E, var(--cp)); color:#2A120B; transform:rotate(-9deg) translate(-8px, 6px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; box-shadow:0 12px 24px -10px rgba(0,0,0,.6);
+    -webkit-mask: linear-gradient(#000,#000); }
+  .b305-torn .b305-stub::after{ content:""; position:absolute; right:-1px; top:0; bottom:0; width:6px; background:radial-gradient(circle at 100% 50%, #1E140F 3px, transparent 3.5px) 0 0/6px 9px repeat-y; }
+  .b305-torn .cp.paper{ left:96px; grid-template-columns:1fr; -webkit-mask:none; mask:none; border-radius:0 18px 18px 0; }
+  .b305-torn .cp.paper::after{ display:none; }
+  .b305-sheet h4{ margin:0 0 6px; font:400 2rem/1.05 var(--serif); color:#FFF3DC; }
+  .b305-slots{ display:grid; gap:8px; margin:16px 0 12px; }
+  .b305-slot{ display:flex; align-items:center; gap:12px; min-height:60px; padding:0 16px; border-radius:18px; border:1px solid rgba(255,243,220,.16); background:rgba(255,243,220,.05); color:#FFF3DC; text-align:left; font:inherit; }
+  .b305-slot b{ font-family:inherit; font-weight:700; font-size:1rem; }
+  .b305-slot small{ display:block; font:500 .6875rem/1.4 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:#7ED321; }
+  .b305-slot.on{ border-color:var(--cp); background:rgba(255,132,102,.12); }
+  .b305-slot .r{ margin-left:auto; width:22px; height:22px; border-radius:50%; border:2px solid rgba(255,243,220,.4); }
+  .b305-slot.on .r{ border:7px solid var(--cp); }
+  .b305-big{ display:flex; width:100%; justify-content:center; align-items:center; min-height:56px; border-radius:999px; border:0; background:#FFF3DC; color:#2A120B; font-family:inherit; font-weight:800; font-size:1.0625rem; margin-top:14px; }
+  .b305-ghost{ display:block; width:100%; text-align:center; min-height:44px; background:none; border:0; color:rgba(255,243,220,.7); font-family:inherit; font-weight:600; font-size:.9375rem; margin-top:6px; }
+  /* Today */
+  .b305-tc{ display:grid; grid-template-columns:62px 1fr; margin:6px 0 10px; border-radius:14px; overflow:hidden; color:#2A120B; background:#FFF3DC; min-height:62px; position:relative; }
+  .b305-tc .s{ background:linear-gradient(160deg, #FF9A7E, #FF8466); display:flex; flex-direction:column; align-items:center; justify-content:center; font:600 .625rem/1.2 var(--mono); letter-spacing:.1em; text-transform:uppercase; text-align:center; border-right:2px dashed rgba(42,18,11,.3); }
+  .b305-tc .s b{ font:400 1.375rem/1 var(--serif); letter-spacing:0; text-transform:none; }
+  .b305-tc .b{ padding:10px 14px; display:flex; flex-direction:column; justify-content:center; gap:4px; }
+  .b305-tc .b strong{ font:400 1.25rem/1.05 var(--serif); }
+  .b305-tc .b em{ font:600 .625rem/1.2 var(--mono); letter-spacing:.08em; text-transform:uppercase; opacity:.65; }
+  
+  .b305-wrap .cp-t{ margin-top:6px; }
+  .b305-wl li{ gap:10px; }
+  .b305-wl li.wait .b305-sz{ border-color:rgba(255,243,220,.3); color:rgba(255,243,220,.6); }
+  .b305-aim{ flex:none; min-height:36px; padding:0 12px; border-radius:999px; border:1px solid rgba(255,243,220,.25); background:rgba(255,243,220,.08); color:#FFF3DC; font-family:inherit; font-weight:700; font-size:.8125rem; }
+  .b305-on{ font:600 .625rem/1 var(--mono); letter-spacing:.1em; color:#7ED321; font-style:normal; }
+  .b305-sz{ font-style:normal; }
+  .b305-empty{ margin:0; padding:14px; border-radius:18px; border:1px dashed rgba(255,243,220,.22); color:rgba(255,243,220,.72); font-size:.9375rem; line-height:1.4; }
+  .b305-ideas{ display:grid; gap:8px; }
+  .b305-idea{ display:flex; align-items:center; gap:10px; min-height:52px; padding:0 8px 0 14px; border-radius:16px; background:rgba(255,243,220,.05); border:1px solid rgba(255,243,220,.1); }
+  .b305-idea span{ flex:1; font-size:.9375rem; }
+  .b305-bonus{ margin:-2px 0 10px; font-size:.8125rem; line-height:1.4; color:rgba(255,243,220,.66); }
+  .cp.booked .cp-n{ font-size:1.75rem; }
+  .cp.owe .cp-n{ font-size:1.75rem; }
+  .b305-pick{ cursor:pointer; }
+  .b305-pick input{ margin-left:auto; min-height:40px; border-radius:12px; border:1px solid rgba(255,243,220,.25); background:rgba(255,243,220,.08); color:#FFF3DC; padding:0 10px; font:inherit; color-scheme:dark; }
+  .b305-sheet{ animation:b305up .34s cubic-bezier(.2,.9,.25,1.05) both; color:#FFF3DC; }
+  .b305-veil{ animation:b305fade .25s ease both; }
+  .b305-sheet.bye{ animation:b305down .22s ease-in both; } .b305-veil.bye{ animation:b305fade .22s ease reverse both; }
+  .b305-torn .b305-stub{ animation:b305tear .7s .15s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes b305up{ from{ transform:translateY(100%); } to{ transform:none; } }
+  @keyframes b305down{ to{ transform:translateY(100%); } }
+  @keyframes b305fade{ from{ opacity:0; } to{ opacity:1; } }
+  @keyframes b305tear{ from{ transform:none; } to{ transform:rotate(-9deg) translate(-8px, 6px); } }
+  .b305-torn .b305-stub{ transform:rotate(-9deg) translate(-8px, 6px); }
+  .b305-ask + .b305-ask{ margin-top:10px; }
+  .b305-today{ display:grid; gap:8px; margin:8px 0 12px; }
+  .b305-tc{ display:grid; grid-template-columns:62px 1fr; width:100%; padding:0; border:0; border-radius:14px; overflow:hidden; color:#2A120B; background:#FFF3DC; min-height:62px; text-align:left; font:inherit; cursor:pointer; }
+  .b305-tc.b305-tl{ grid-template-columns:1fr; background:rgba(255,132,102,.14); color:#FFF3DC; border:1px dashed rgba(255,132,102,.6); }
+  .b305-tc .b strong{ font:400 1.25rem/1.05 var(--serif); }
+  .b305-tc.b305-tl .b strong{ font-family:inherit; font-weight:700; font-size:.9375rem; line-height:1.3; }
+  .b305-tc .b em{ font:600 .625rem/1.2 var(--mono); letter-spacing:.08em; text-transform:uppercase; opacity:.7; font-style:normal; }
+  html.b305 #rewardPoolCard, html.b305 #rewardRequestsCard{ display:none !important; }
+  html.b305 #view-rewards .card:has(#wonList){ display:none !important; }
+  @media (prefers-reduced-motion:reduce){ .b305-sheet, .b305-veil, .b305-torn .b305-stub{ animation:none !important; } }
+</style>
+<script id="b305-js">
+/* BUILD 305 - THE COUPON BOOK (UI). Writes go through window.__b305 (inside the main script).
+   Us > Rewards: earning toward, ready to use, your wishes, the other person's wishes to answer,
+   and what you owe them. Booking sheet. A coupon line in Your list on Today.
+   Off on one phone: localStorage["us-b305-off"] = "1". */
+(function(){
+  var H = document.documentElement;
+  try{ if(localStorage.getItem("us-b305-off") === "1") return; }catch(e){}
+  H.classList.add("b305");
+  function C(){ return window.__b305 || null; }
+  function $(s, r){ return (r || document).querySelector(s); }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+  function iso(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function dayName(s, long){ var d = new Date(s + "T12:00:00"); return d.toLocaleDateString(undefined, long ? {weekday: "short", month: "short", day: "numeric"} : {weekday: "short"}); }
+  function shortDate(s){ var d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString(undefined, {month: "short", day: "numeric"}); }
+  function toast2(m){ try{ toast(m); }catch(e){ try{ window.toast(m); }catch(z){} } }
+
+  function coupon(o){
+    var dots = "";
+    if(o.dots != null){ for(var i = 0; i < 5; i++) dots += '<i class="' + (i < o.dots ? "on" : "") + '"></i>'; dots = '<div class="cp-dots" aria-hidden="true">' + dots + "</div>"; }
+    return '<div class="cp ' + (o.cls || "") + '"' + (o.attr || "") + '><div class="cp-stub">' + (o.stub || "") + dots + (o.k ? '<div class="cp-k">' + o.k + "</div>" : "") +
+      '</div><div class="cp-body"><div><div class="cp-m">' + o.m + '</div><div class="cp-t">' + esc(o.t) + '</div></div>' + (o.foot ? '<div class="cp-row">' + o.foot + "</div>" : "") + "</div></div>";
+  }
+
+  /* ---------------- Us > Rewards ---------------- */
+  var sig = "";
+  function render(force){
+    var A = C(), V = document.getElementById("view-rewards"); if(!A || !V) return;
+    try{ A.settle(); A.sweep(); }catch(e){}
+    var me = A.me(), ot = A.other(); if(!me || !ot) return;
+    var on = A.name(ot) || "your partner", mn = A.name(me) || "you";
+    var P = A.progress(me), wish = A.wishes(me), wait = A.waiting(me), sugg = A.builtIn();
+    var asks = (A.waiting(ot) || []), mine = A.wins(me), owe = A.wins(ot);
+    var s = JSON.stringify([me, P && [P.r.id, P.have, P.size], wish.map(function(r){ return r.id + r.tier; }), wait.map(function(r){ return r.id; }), asks.map(function(r){ return r.id; }),
+      mine.map(function(w){ return (w.id || w.rewardId) + (w.book ? w.book.day : ""); }), owe.map(function(w){ return (w.id || w.rewardId) + (w.book ? w.book.day : ""); }), sugg.length]);
+    var box = document.getElementById("b305Book");
+    if(box && !force && s === sig && box.parentNode === V){ return; }
+    sig = s;
+    var h = "";
+    /* the other person's wishes, waiting for a yes */
+    if(asks.length){
+      h += '<section class="card b302-glass b305-card" id="b305Asks"><h3>' + esc(on) + ' wished for</h3><p class="b305-sub">Say yes and size it. ' + esc(on) + ' earns it with tasks.</p>' +
+        asks.map(function(r){ return '<div class="b305-ask"><p>' + esc(r.name) + '</p><div class="b305-q">How many tasks should it take?</div><div class="b305-chips">' +
+          '<button type="button" class="b305-pri" data-size="5" data-req="' + r.id + '">Yes \u00b7 5</button><button type="button" data-size="10" data-req="' + r.id + '">Yes \u00b7 10</button><button type="button" data-size="20" data-req="' + r.id + '">Yes \u00b7 20</button><button type="button" data-size="0" data-req="' + r.id + '">Not this one</button></div></div>'; }).join("") + "</section>";
+    }
+    h += '<section class="card b302-glass b305-card" id="b305Mine"><h3>Your coupon book</h3><p class="b305-sub">Things you asked ' + esc(on) + ' for. Finish tasks to earn the next one.</p>';
+    if(P){
+      var left = P.size - P.have;
+      h += '<div class="b305-eb"><span>Earning toward</span><b>' + (left > 0 ? left + (left === 1 ? " task" : " tasks") + " to go" : "Earned") + '</b></div>' +
+        coupon({cls: "earn", attr: ' id="b305Earn"', stub: '<div class="cp-n">' + P.have + '<small>/' + P.size + '</small></div>', dots: Math.round(P.have / P.size * 5), k: left > 0 ? left + " to go" : "done",
+          m: "From " + esc(on) + " \u00b7 " + P.size + " tasks", t: P.r.name, foot: '<span class="cp-m">Hard tasks count double</span><button type="button" class="cp-link" data-switch="1">Switch</button>'});
+    } else {
+      h += '<div class="b305-eb"><span>Earning toward</span><b>Pick one</b></div><div class="b305-empty" id="b305Earn">Pick a coupon below with \u201cEarn this\u201d. Every task you finish from then on counts toward it.</div>';
+    }
+    /* ready to use and booked */
+    if(mine.length){
+      var ready = mine.filter(function(w){ return !w.book; }), booked = mine.filter(function(w){ return !!w.book; });
+      h += '<div class="b305-eb"><span>Ready to use</span><b>' + ready.length + "</b></div>";
+      h += ready.map(function(w){ return coupon({cls: "paper", stub: '<div class="cp-n">' + (w.src === "cp" ? (A.SIZE[w.tier || "common"] || 5) : "\u2605") + '</div>', k: w.src === "cp" ? "Tasks<br>earned" : "From<br>the draw",
+        m: "From " + esc(on) + (w.date ? " \u00b7 won " + shortDate(w.date) : ""), t: w.name, foot: '<button type="button" class="cp-go" data-book="' + esc(w.id || (w.personId + "|" + w.rewardId + "|" + w.date)) + '">Tear &amp; book</button>'}); }).join("");
+      h += booked.map(function(w){ return coupon({cls: "paper booked", stub: '<div class="cp-n">' + esc(dayName(w.book.day)) + '</div>', k: shortDate(w.book.day + "T12:00:00"),
+        m: "Booked \u00b7 " + esc(on) + "\u2019s on it", t: w.name, foot: '<span class="cp-m">Stamped used when ' + esc(on) + ' ticks it off</span>'}); }).join("");
+    }
+    /* your wishes */
+    h += '<div class="b305-eb"><span>Your wishes</span><span>' + esc(on) + " said yes</span></div>";
+    if(wish.length || wait.length){
+      h += '<ul class="b305-wl" id="b305Wishes">' + wish.map(function(r){ var aimed = P && P.r.id === r.id;
+        return '<li><span>' + esc(r.name) + '</span><em class="b305-sz">' + (A.SIZE[r.tier || "common"] || 5) + ' TASKS</em>' + (aimed ? '<em class="b305-on">EARNING</em>' : '<button type="button" class="b305-aim" data-aim="' + r.id + '">Earn this</button>') + "</li>"; }).join("") +
+        wait.map(function(r){ return '<li class="wait"><span>' + esc(r.name) + '</span><em class="b305-sz">WAITING ON ' + esc(on).toUpperCase() + "</em></li>"; }).join("") + "</ul>";
+    } else {
+      h += '<p class="b305-empty" id="b305Wishes">No wishes yet. Write what you\u2019d love from ' + esc(on) + ', or start from one below.</p>';
+    }
+    h += '<form class="b305-add" id="b305Add"><input name="w" maxlength="80" placeholder="Add a wish\u2026" aria-label="Add a wish" autocomplete="off"><button type="submit">Send to ' + esc(on) + "</button></form>" +
+      '<p class="b305-note">' + esc(on) + " says yes and sets the size: 5, 10 or 20 tasks.</p>";
+    if(sugg.length && wish.length + wait.length < 4){
+      h += '<div class="b305-eb"><span>Ideas to start from</span></div><div class="b305-ideas">' + sugg.slice(0, 5).map(function(r){
+        var aimed = P && P.r.id === r.id;
+        return '<div class="b305-idea"><span>' + esc(r.name) + '</span><em class="b305-sz">' + (A.SIZE[r.tier || "common"] || 5) + "</em>" + (aimed ? '<em class="b305-on">EARNING</em>' : '<button type="button" class="b305-aim" data-aim="' + r.id + '">Earn this</button>') + "</div>"; }).join("") + "</div>";
+    }
+    h += "</section>";
+    /* what you owe them */
+    if(owe.length){
+      h += '<section class="card b302-glass b305-card" id="b305Owe"><h3>You owe ' + esc(on) + '</h3><p class="b305-sub">Coupons ' + esc(on) + " earned from you.</p>" +
+        owe.map(function(w){ return coupon({cls: "owe", stub: w.book ? '<div class="cp-n">' + esc(dayName(w.book.day)) + "</div>" : '<div class="cp-n">\u2014</div>', k: w.book ? shortDate(w.book.day + "T12:00:00") : "Not booked",
+          m: w.book ? "Booked \u00b7 it\u2019s on your list" : (w.date ? "Earned " + shortDate(w.date) : "Earned"), t: w.name, foot: w.book ? '<span class="cp-m">Tick it off when it\u2019s done</span>' : '<span class="cp-m">' + esc(on) + " picks the time</span>"}); }).join("") + "</section>";
+    }
+    if(!box){
+      box = document.createElement("div"); box.id = "b305Book"; box.className = "b305-wrap";
+      box.addEventListener("click", click); box.addEventListener("submit", submit);
+    }
+    box.innerHTML = h;
+    var sub = V.querySelector(".w2-sub");
+    if(box.parentNode !== V || box.previousElementSibling !== sub){ if(sub && sub.parentNode === V) V.insertBefore(box, sub.nextSibling); else V.insertBefore(box, V.firstChild); }
+    /* the draw stays, renamed as the bonus it now is */
+    var dc = V.querySelector(".w2-drawcard"); if(dc && !dc.querySelector(".b305-bonus")){ var hh = dc.querySelector("h2, h3"); if(hh){ var t = document.createElement("p"); t.className = "b305-bonus"; t.textContent = "Bonus: every 5 tasks still earns a spin of the draw, on top of your coupons."; hh.parentNode.insertBefore(t, hh.nextSibling); } }
+  }
+  function click(ev){
+    var A = C(), t = ev.target; if(!A || !t.closest) return;
+    var b;
+    if((b = t.closest("[data-size]"))){ A.size(b.getAttribute("data-req"), +b.getAttribute("data-size")); toast2(+b.getAttribute("data-size") ? "Said yes. It\u2019s in " + (A.name(A.other()) || "their") + "\u2019s book." : "Okay, not this one."); render(true); return; }
+    if((b = t.closest("[data-aim]"))){ A.aim(b.getAttribute("data-aim")); toast2("Earning toward it. Tasks from now on count."); render(true); var e = $("#b305Earn"); if(e) e.scrollIntoView({behavior: "smooth", block: "center"}); return; }
+    if((b = t.closest("[data-switch]"))){ var w = $("#b305Wishes"); if(w) w.scrollIntoView({behavior: "smooth", block: "center"}); return; }
+    if((b = t.closest("[data-book]"))){ sheet(b.getAttribute("data-book"), b.closest(".cp")); return; }
+  }
+  function submit(ev){
+    var f = ev.target; if(!f || f.id !== "b305Add") return; ev.preventDefault();
+    var A = C(), v = f.w.value.trim(); if(!v || !A) return;
+    if(A.wish(v)){ toast2("Sent to " + (A.name(A.other()) || "your partner") + " for a yes"); f.w.value = ""; render(true); }
+    else toast2("That one\u2019s already on your list");
+  }
+
+  /* ---------------- booking sheet ---------------- */
+  function sheet(winId, card){
+    var A = C(); if(!A) return;
+    var w = A.wins(A.me()).filter(function(x){ return (x.id || (x.personId + "|" + x.rewardId + "|" + x.date)) === winId; })[0]; if(!w) return;
+    var on = A.name(A.other()) || "your partner";
+    var days = [], d = new Date();
+    for(var i = 0; i < 14 && days.length < 3; i++){ var x = new Date(d); x.setDate(d.getDate() + i); var s = iso(x); if(!A.busy(s)) days.push(s); }
+    var veil = document.createElement("div"); veil.className = "b305-veil";
+    var sh = document.createElement("div"); sh.className = "b305-sheet"; sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "Book " + w.name);
+    sh.innerHTML = '<div class="b305-grab"></div><div class="b305-torn"><div class="cp paper"><div class="cp-body"><div><div class="cp-m">From ' + esc(on) + '</div><div class="cp-t">' + esc(w.name) + '</div></div></div></div><div class="b305-stub"><div class="cp-n">' + (w.src === "cp" ? (A.SIZE[w.tier || "common"] || 5) : "\u2605") + '</div><div class="cp-k">Torn</div></div></div>' +
+      '<h4>When should ' + esc(on) + ' do it?</h4><p class="b305-sub">Days with nothing timed for either of you yet.</p><div class="b305-slots">' +
+      days.map(function(s, k){ return '<button type="button" class="b305-slot' + (k === 0 ? " on" : "") + '" data-day="' + s + '"><span><b>' + esc(dayName(s, true)) + (s === iso(new Date()) ? " \u00b7 today" : "") + '</b><small>Nothing planned yet</small></span><i class="r"></i></button>'; }).join("") +
+      '<label class="b305-slot b305-pick"><span><b>Pick a day</b></span><input type="date" min="' + iso(new Date()) + '" aria-label="Pick a day"></label></div>' +
+      '<p class="b305-note">' + esc(on) + ' gets \u201c' + esc(w.name) + ' for ' + esc(A.name(A.me()) || "you") + '\u201d on that day. When it\u2019s ticked off, the coupon is stamped used.</p>' +
+      '<button type="button" class="b305-big">Book it</button><button type="button" class="b305-ghost">Keep it for later</button>';
+    document.body.appendChild(veil); document.body.appendChild(sh);
+    var pick = days[0] || null;
+    function close(){ sh.classList.add("bye"); veil.classList.add("bye"); setTimeout(function(){ sh.remove(); veil.remove(); }, 240); }
+    sh.addEventListener("click", function(ev){
+      var s = ev.target.closest && ev.target.closest("[data-day]");
+      if(s){ pick = s.getAttribute("data-day"); sh.querySelectorAll(".b305-slot").forEach(function(o){ o.classList.toggle("on", o === s); }); return; }
+      if(ev.target.closest(".b305-ghost")){ close(); return; }
+      if(ev.target.closest(".b305-big")){
+        if(!pick){ toast2("Pick a day first"); return; }
+        if(A.book(winId, pick)){ close(); toast2("Booked for " + dayName(pick, true) + ". It\u2019s on " + on + "\u2019s list."); try{ if(typeof celebrate === "function") celebrate("medium"); }catch(e){} render(true); }
+      }
+    });
+    var di = sh.querySelector('input[type="date"]');
+    di.addEventListener("change", function(){ if(di.value){ pick = di.value; sh.querySelectorAll(".b305-slot").forEach(function(o){ o.classList.toggle("on", o.classList.contains("b305-pick")); }); } });
+    veil.addEventListener("click", close);
+    setTimeout(function(){ var b = sh.querySelector(".b305-big"); try{ b.focus({preventScroll: true}); }catch(e){} }, 300);
+  }
+
+  /* ---------------- Today: coupons in Your list ---------------- */
+  function today(){
+    var A = C(), keep = $("#w2Over .gd1-keep"); if(!A || !keep) return;
+    var me = A.me(), ot = A.other(); if(!me || !ot) return;
+    var t0 = iso(new Date()), wk = new Date(); wk.setDate(wk.getDate() + 7); var t7 = iso(wk);
+    var items = [];
+    A.wins(me).forEach(function(w){ if(w.book && w.book.day >= t0 && w.book.day <= t7) items.push({d: w.book.day, t: w.name, m: "From " + (A.name(ot) || "") + " \u00b7 booked"}); });
+    A.wins(ot).forEach(function(w){ if(w.book && w.book.day >= t0 && w.book.day <= t7) items.push({d: w.book.day, t: w.name, m: "You\u2019re giving " + (A.name(ot) || "") + " this"}); });
+    items.sort(function(a, b){ return a.d < b.d ? -1 : 1; });
+    var ready = A.wins(me).filter(function(w){ return !w.book; }).length;
+    var asks = A.waiting(ot).length;
+    var key = JSON.stringify([items, ready, asks]);
+    var el = keep.querySelector(".b305-today");
+    if(el && el.getAttribute("data-k") === key) return;
+    if(el) el.remove();
+    if(!items.length && !ready && !asks) return;
+    el = document.createElement("div"); el.className = "b305-today"; el.setAttribute("data-k", key);
+    var h = items.slice(0, 2).map(function(i){ return '<button type="button" class="b305-tc"><span class="s"><b>' + esc(i.d === t0 ? "Today" : dayName(i.d)) + '</b>Coupon</span><span class="b"><strong>' + esc(i.t) + "</strong><em>" + esc(i.m) + "</em></span></button>"; }).join("");
+    if(ready || asks) h += '<button type="button" class="b305-tc b305-tl"><span class="b"><strong>' + (ready ? ready + (ready === 1 ? " coupon" : " coupons") + " ready to book" : "") + (ready && asks ? " \u00b7 " : "") + (asks ? (A.name(ot) || "") + " wished for " + (asks === 1 ? "something" : asks + " things") : "") + "</strong><em>Open your coupon book</em></span></button>";
+    el.innerHTML = h;
+    el.addEventListener("click", function(){ go(); });
+    var all = keep.querySelector(".w2-all"); keep.insertBefore(el, all || null);
+  }
+  function go(){
+    var d = $('#w2Dock [data-place="us"]'); if(d) d.click();
+    setTimeout(function(){ var r = $('#view-rewards .w2-sub [data-go="rewards"]'); if(r && r.getAttribute("aria-checked") !== "true") r.click();
+      setTimeout(function(){ var b = $("#b305Book"); if(b) b.scrollIntoView({behavior: "smooth", block: "start"}); }, 300); }, 350);
+  }
+
+  var pend = 0, ran = 0;
+  function soon(){ if(pend) return; var w = Math.max(150, 600 - (Date.now() - ran)); pend = setTimeout(function(){ pend = 0; ran = Date.now(); try{ render(); today(); }catch(e){ try{ console.warn("b305", e); }catch(z){} } }, w); }
+  try{ new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var t = ms[i].target; if(t && t.closest && t.closest("#b305Book, .b305-sheet, .b305-today")) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  setTimeout(soon, 900); setTimeout(soon, 2600);
+  window.__b305ui = {render: render, today: today, go: go};
 })();
 </script>
 

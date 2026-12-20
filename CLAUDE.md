@@ -118,6 +118,25 @@ Today is the cover of a weekly issue. `<style id="b300">`, `#b300-list`, `#b300-
 - Events (all carry `who`): `mod_use {k}` once a day per part, `today_layout {order, folded, manual}` when it changes, `fold_open {k}`, `nudge_shown/_tap/_close {f}`, `tour_started/_step/_ended`.
 - Tour fix: after the tour, the tab it started on is asked for again until the page is back (the dock ignores a tap while a page is still sliding in).
 
+## Build 305 layer: the coupon book (rewards)
+
+Writes live inside the main script (`window.__b305`, appended to the 300 bridge); the UI is `<style id="b305">` + `<script id="b305-js">` after the 304 layer. Off on one phone: `localStorage["us-b305-off"] = "1"`.
+
+- Only existing synced structures are used, so a phone still on an older build merges everything:
+  - a wish is a `state.rewards` entry with `proposedBy` = the person who wants it. The partner's yes sets `tier`: common = 5 tasks, uncommon = 10, rare = 20.
+  - Waiting wishes are `state.rewardRequests` (with `wish: 1`). There is no 3-a-month limit for wishes.
+  - Rewards with no `proposedBy` are the old nine, shown as "Ideas to start from".
+- Earning toward: the reward whose `aim[person]` (ISO time) is newest.
+- Progress is never stored. It is the tasks that person finished after that time (`completedBy` = them, or `assignedTo` "both"; hard = 2; tasks with `rewardWin` don't count), minus coupons already earned from it.
+- A coupon earned is a `rewardsWon` entry with `src: "cp"`, `aimAt`, and a fixed id `cp-<person>-<reward>-<aim digits>-<n>`. Only the owner's phone creates it, so both phones end up with the same entry.
+- Tear & book: `redeemedAt`, plus `win.book = {day, taskId}`, plus a task for the giver ("<coupon> for <name>", due that day, `rewardWin` = the coupon's key). When that task is done, `sweep()` sets `doneAt`, and the coupon leaves both books.
+- Us > Rewards shows: "<Partner> wished for" (Yes 5/10/20, Not this one), Your coupon book (earning toward, ready to use, booked, your wishes, add a wish, ideas), and You owe <partner>.
+- The old pool card, the Rewards won card and the approvals card are hidden. The Draw stays, labelled as a bonus; every 5 tasks still earns a spin, because the spin count is computed in `mergeStates` from totalCompleted.
+- The draw no longer picks a reward the partner wished for (`sampleRewards` filters out `proposedBy` = the other person).
+- Today: booked coupons in the next 7 days (yours and the ones you give), and "N coupons ready to book" or "<partner> wished for something", show in Your list (`.b305-today`). A tap opens the coupon book.
+- What's new `cp305` with 6 tour steps; steps whose element isn't there are skipped.
+- Events (with `who`): `wish_added`, `wish_sized {size}`, `coupon_target {size, own}`, `coupon_earned {size}`, `coupon_booked {days}`, `coupon_done`.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
