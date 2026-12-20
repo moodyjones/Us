@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="302">
+<meta name="wedo-build" content="303">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16790,7 +16790,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 302;
+  var BUILD_NUM = 303;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -44539,7 +44539,7 @@ html.b298:not([data-view="today"]) header{ margin-bottom:var(--b298-head, 0px) !
       /* cards above the stage ride on it */
       var e = o.parentNode.firstElementChild;
       var first = true;
-      while(e && e !== o){ var vis = !!e.getClientRects().length; e.classList.toggle("b298-on-stage", vis); e.classList.toggle("b298-first", vis && first); if(vis) first = false; e = e.nextElementSibling; }
+      while(e && e !== o){ var vis = !!e.getClientRects().length && !(e instanceof SVGElement) && e.getAttribute("aria-hidden") !== "true"; e.classList.toggle("b298-on-stage", vis); e.classList.toggle("b298-first", vis && first); if(vis) first = false; e = e.nextElementSibling; }
       /* where the stage's top would sit with no lift, from where it sits now */
       var cur = parseFloat(R.style.getPropertyValue("--b298-lift")) || 0;
       if(!R.classList.contains("b298-up")) cur = 0;
