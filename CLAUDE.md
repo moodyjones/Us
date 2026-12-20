@@ -68,7 +68,7 @@ Today is the cover of a weekly issue. `<style id="b300">`, `#b300-list`, `#b300-
 - The cover is the app's own `#duoRow`, restyled full bleed, so posting, opening a photo and rub to reveal still work. Names are off the photos: a lilac (Moody, p1) or coral (Rae, p2) rule along the foot and a time chip say whose it is.
 - The issue line replaces the date pill's text: "No. N · date", N = weeks since the Sunday of the week `state.installedAt` falls in. It waits while the motto under the logo is showing, then types in.
 - The headline: the other person's answer today (sealed until you post, as before); else a note they sent today; else one per day, rotating, from their past answers, the next trip, the Discipline December rules (December only) and a short quote.
-- "Your list" is set as "In this issue": numbered serif lines, mono labels. A finished task is crossed out in green where it stood (`.b300-ink`), even though the app lifts the row away.
+- "Your list" keeps its name (Moody, Dec 19: no "In this issue") and is set as numbered serif lines with mono labels. A finished task is crossed out in green where it stood (`.b300-ink`), even though the app lifts the row away.
 - Today's stage stays dark in light mode too. The dock is liquid glass with a sheen that moves with the scroll. Buttons from the 298 system get a spring on press and a glint on release. The + button is untouched.
 
 ## Preview without touching the live app

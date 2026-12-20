@@ -44662,7 +44662,7 @@ html.b298 [data-b298-btn]:not(#b298y) svg{ flex:none; }
 </script>
 <!-- /BUILD 298 · one button system -->
 <!-- BUILD 300 · The Daily. Today is the cover of a weekly issue: your two photos edge to edge
-     under the masthead, a headline, and the list as "In this issue". Every rule is scoped to
+     under the masthead, a headline, and the list set as numbered lines. Every rule is scoped to
      html.b300. Off on one phone: localStorage us-b300-off = 1. -->
 <style id="b300">
 html.b300{
@@ -44836,7 +44836,7 @@ html.b300 #w2Over #duoRow.b300-cover:not(#b300z) .b300-lines{ transform:translat
 }
 </style>
 <style id="b300-list">
-/* ---------- "In this issue": the list, set like a contents page on the dark ground ---------- */
+/* ---------- "Your list": set like a contents page on the dark ground ---------- */
 html.b300 #w2Over:not(#b300z) > .w2-glass.gd1-keep{
   background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important;
   -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
@@ -45184,8 +45184,6 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
     try{ dock(); }catch(e){}
     if(!w) return;
     var g = w.querySelector(":scope > .w2-glass.gd1-keep"); if(!g) return;
-    var h = g.querySelector(":scope > .t3-h > b");
-    if(h && h.textContent !== "In this issue") h.textContent = "In this issue";
     var i = 0;
     Array.prototype.forEach.call(g.children, function(c){
       if(c.style.getPropertyValue("--b300-i") !== String(i)) c.style.setProperty("--b300-i", String(i));
