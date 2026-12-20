@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="301">
+<meta name="wedo-build" content="302">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16790,7 +16790,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 301;
+  var BUILD_NUM = 302;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35070,6 +35070,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
+        {b: 302, k: "mo302", ico: "heart", t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up.", go: null},
         {b: 300, k: "dl300", ico: "heart", t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green.", go: null},
         {b: 299, k: "tg299", ico: "heart", t: "Together today, for real", s: "Turn it on and Today shows what you share, offers one thing from your Experiences list, and shared tasks earn 1.5\u00d7 for both of you. Trips do it on their own, and a trip is now a milestone the day it starts.", go: null},
         {b: 298, k: "ph298", ico: "camera", t: "Your photo, edge to edge", s: "Today's photo now runs all the way to the top of the screen. Every button is new: solid or glass, bigger type, easier to tap. And WeDO opens lighter and rests when you put it down.", go: null},
@@ -45240,6 +45241,246 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
   }, true);
 })();
 </script>
+<!-- BUILD 302 · motion and material across the whole app: tabs glide under a glass lens,
+     things open from where you tap, photos open full screen from their place on the cover,
+     one glass on every tab's cards, the + as a glass lens, numbers that count.
+     Scoped to html.b302. Off on one phone: localStorage us-b302-off = 1. -->
+<style id="b302">
+html.b302{ --b302-spring:cubic-bezier(.34,1.56,.64,1); --b302-out:cubic-bezier(.16,1,.3,1); }
+
+/* ---------- 1 · the dock: a glass lens that glides to the tab you pick ---------- */
+html.b302 #w2Dock .w2-bar > button[role="tab"]{ background:transparent !important; box-shadow:none !important; transition:color .3s ease, transform .45s var(--b302-spring) !important; }
+html.b302 #w2Dock .w2-bar > button[role="tab"]:active{ transform:scale(.9); transition-duration:.1s !important; }
+html.b302 #w2Dock .w2-bar > .b302-lens{
+  position:absolute; z-index:0; top:var(--b302-ly, 7px); left:0; height:var(--b302-lh, 54px); width:var(--b302-lw, 54px); border-radius:999px; pointer-events:none;
+  transform:translate3d(var(--b302-lx, 0px), 0, 0);
+  transition:transform .6s var(--b302-spring), width .45s var(--b302-out);
+  background:
+    radial-gradient(120% 90% at 30% 18%, rgba(255,255,255,.55), rgba(255,255,255,.08) 42%, transparent 62%),
+    linear-gradient(180deg, rgba(190,160,255,.55), rgba(120,86,214,.42));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 6px rgba(40,10,90,.35), inset 0 0 0 1px rgba(255,255,255,.22),
+             0 8px 18px -8px rgba(120,86,214,.8), 0 0 22px -6px rgba(169,139,242,.55);
+}
+html.b302 #w2Dock .w2-bar > .b302-lens.go{ animation:b302-squash .6s var(--b302-out); }
+@keyframes b302-squash{ 0%{ scale:1 1; } 35%{ scale:1.28 .84; } 70%{ scale:.96 1.04; } 100%{ scale:1 1; } }
+html.b302[data-mode="light"] #w2Dock .w2-bar > .b302-lens{
+  background:radial-gradient(120% 90% at 30% 18%, rgba(255,255,255,.9), rgba(255,255,255,.3) 45%, transparent 65%), linear-gradient(180deg, rgba(200,180,255,.7), rgba(150,120,235,.5)); }
+
+/* pages glide in from the side their tab sits on: the app's own slide, made deeper (a touch of blur, a longer settle) */
+html.b302 .view.w2-in-r{ animation:b302-in-r .5s var(--b302-out) both !important; }
+html.b302 .view.w2-in-l{ animation:b302-in-l .5s var(--b302-out) both !important; }
+html.b302 .b302-in-r{ animation:b302-in-r .46s var(--b302-out) both !important; }
+html.b302 .b302-in-l{ animation:b302-in-l .46s var(--b302-out) both !important; }
+@keyframes b302-in-r{ from{ opacity:0; transform:translate3d(34px,0,0); filter:blur(6px); } to{ opacity:1; transform:none; filter:none; } }
+@keyframes b302-in-l{ from{ opacity:0; transform:translate3d(-34px,0,0); filter:blur(6px); } to{ opacity:1; transform:none; filter:none; } }
+
+/* ---------- 2 · things open from where you tap ---------- */
+html.b302 .tmorph.open > .tm-veil{ background:rgba(10,6,4,.58) !important; -webkit-backdrop-filter:blur(16px) saturate(1.3); backdrop-filter:blur(16px) saturate(1.3); }
+html.b302 .tmorph.open > .tm-sheet{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(255,255,255,.08), 0 40px 80px -30px rgba(0,0,0,.85), 0 0 0 .5px rgba(255,255,255,.12) !important; }
+html.b302 .tmorph.open > .tm-sheet.b302-pop{ animation:b302-pop .52s var(--b302-spring) both; transform-origin:var(--b302-ox, 50%) var(--b302-oy, 50%); }
+@keyframes b302-pop{ from{ opacity:0; transform:scale(.86); filter:blur(4px); } to{ opacity:1; transform:none; filter:none; } }
+html.b302 .gd1-pk{ -webkit-backdrop-filter:blur(14px) saturate(1.3); backdrop-filter:blur(14px) saturate(1.3); background:rgba(10,6,4,.5) !important; }
+html.b302 .gd1-pk > *:first-child{ animation:b302-rise .56s var(--b302-spring) both; }
+@keyframes b302-rise{ from{ transform:translate3d(0, 70%, 0); opacity:.4; } to{ transform:none; opacity:1; } }
+html.b302 #m9{ transform-origin:calc(100% - 22px) 0; animation:b302-menu .42s var(--b302-spring) both;
+  -webkit-backdrop-filter:blur(24px) saturate(1.8); backdrop-filter:blur(24px) saturate(1.8);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 24px 50px -20px rgba(0,0,0,.75) !important; }
+@keyframes b302-menu{ from{ opacity:0; transform:scale(.72) translateY(-6px); } to{ opacity:1; transform:none; } }
+
+/* ---------- 3 · a photo opens full screen, from its place on the cover ---------- */
+html.b302 #photoViewBg.show{ background:rgba(8,5,3,.8) !important; -webkit-backdrop-filter:blur(26px) saturate(1.4); backdrop-filter:blur(26px) saturate(1.4); }
+html.b302 #photoViewBg.show #photoViewImg{
+  width:100vw !important; max-width:100vw !important; height:auto !important; max-height:80vh !important; object-fit:contain !important;
+  border-radius:0 !important; box-shadow:0 40px 90px -30px rgba(0,0,0,.9) !important; margin:0 !important; }
+html.b302 #photoViewBg.show #photoViewCap{
+  font:500 12px/1 "JetBrains Mono", "DM Mono", ui-monospace, monospace !important; letter-spacing:.12em !important; text-transform:uppercase; color:#FFF3DC !important;
+  padding:10px 14px !important; border-radius:999px !important; background:rgba(255,255,255,.1) !important; border:1px solid rgba(255,255,255,.2) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3) !important; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+html.b302 #photoViewBg.show #photoViewClose{ border-radius:999px !important; background:rgba(255,255,255,.1) !important; border:1px solid rgba(255,255,255,.22) !important; color:#FFF3DC !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 10px 24px -12px rgba(0,0,0,.8) !important; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+
+/* ---------- 4 · one glass on every tab's cards ---------- */
+html.b302 .b302-glass{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1px rgba(255,255,255,.07), inset 0 -10px 24px -18px rgba(0,0,0,.5),
+             0 22px 44px -26px rgba(0,0,0,.75) !important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.8) !important; backdrop-filter:blur(24px) saturate(1.8) !important;
+}
+html.b302[data-mode="light"] .b302-glass{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 0 0 1px rgba(255,255,255,.5), 0 18px 40px -24px rgba(70,40,20,.45) !important; }
+
+/* ---------- 5 · the + : a lens of the two colours ---------- */
+html.b302 #w2Dock .w2-add{ position:relative; overflow:hidden; isolation:isolate; transition:transform .55s var(--b302-spring), box-shadow .3s ease !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6), inset 0 -4px 10px rgba(90,30,120,.35), inset 0 0 0 1px rgba(255,255,255,.25),
+             0 16px 30px -12px rgba(123,79,214,.75), 0 0 34px -10px rgba(255,132,102,.55) !important; }
+html.b302 #w2Dock .w2-add:active{ transform:scale(.9) !important; transition-duration:.1s !important; }
+html.b302 #w2Dock .w2-add > .b302-spec{ position:absolute; inset:0; border-radius:inherit; pointer-events:none; z-index:2;
+  background:radial-gradient(60% 46% at 32% 22%, rgba(255,255,255,.62), rgba(255,255,255,.1) 60%, transparent 72%); mix-blend-mode:screen; }
+html.b302 #w2Dock .w2-add > .b302-spec::after{ content:""; position:absolute; inset:-40%; background:conic-gradient(from 0deg, transparent 0 70%, rgba(255,255,255,.35) 80%, transparent 90%);
+  animation:b302-orbit 6s linear infinite; opacity:.55; }
+@keyframes b302-orbit{ to{ transform:rotate(1turn); } }
+html.b302 #w2Dock .w2-add > svg{ position:relative; z-index:3; transition:transform .55s var(--b302-spring); }
+html.b302 #w2Dock .w2-add:active > svg{ transform:rotate(90deg) scale(.9); }
+
+/* ---------- 6 · numbers that count, a run that grows ---------- */
+html.b302 .gd1-n, html.b302 .t3-run b{ font-variant-numeric:tabular-nums; }
+html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
+@keyframes b302-grow{ 0%{ transform:scale(1); } 30%{ transform:scale(1.12); filter:drop-shadow(0 0 18px rgba(255,170,60,.65)); } 100%{ transform:scale(1); } }
+
+@media (prefers-reduced-motion:reduce){
+  html.b302 .b302-in-r, html.b302 .b302-in-l, html.b302 .tmorph.open > .tm-sheet.b302-pop, html.b302 .gd1-pk > *:first-child, html.b302 #m9,
+  html.b302 #w2Dock .w2-bar > .b302-lens.go, html.b302 .t3-run.b302-grow, html.b302 #w2Dock .w2-add > .b302-spec::after{ animation:none !important; }
+  html.b302 #w2Dock .w2-bar > .b302-lens{ transition:none !important; }
+}
+@media (prefers-reduced-transparency:reduce){
+  html.b302 .b302-glass, html.b302 #photoViewBg.show, html.b302 .tmorph.open > .tm-veil, html.b302 .gd1-pk{ -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+}
+</style>
+<script id="b302-js">
+(function(){
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-b302-off") === "1") return; }catch(e){}
+  R.classList.add("b302");
+  var reduce = false; try{ reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  var tapX = innerWidth / 2, tapY = innerHeight / 2, tapAt = 0, slot = null;
+  document.addEventListener("pointerdown", function(e){
+    tapX = e.clientX; tapY = e.clientY; tapAt = Date.now();
+    slot = (e.target && e.target.closest) ? e.target.closest("#duoRow .duo-slot") : null;
+  }, true);
+
+  /* ---------- 1 · the lens, and pages that glide ---------- */
+  var lastIdx = -1;
+  function lens(){
+    var bar = document.querySelector("#w2Dock .w2-bar"); if(!bar) return;
+    var l = bar.querySelector(":scope > .b302-lens");
+    if(!l){ l = document.createElement("span"); l.className = "b302-lens"; l.setAttribute("aria-hidden", "true"); bar.insertBefore(l, bar.firstChild); }
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll(':scope > button[role="tab"]'));
+    var on = bar.querySelector(':scope > button[role="tab"][aria-selected="true"]');
+    if(!on || !on.offsetWidth){ l.style.opacity = "0"; return; }
+    l.style.opacity = "1";
+    var br = bar.getBoundingClientRect(), r = on.getBoundingClientRect();
+    var x = Math.round(r.left - br.left - bar.clientLeft) + "px", y = Math.round(r.top - br.top - bar.clientTop) + "px";
+    if(l.style.getPropertyValue("--b302-lx") !== x){
+      if(l.style.getPropertyValue("--b302-lx") && !reduce){ l.classList.remove("go"); void l.offsetWidth; l.classList.add("go"); }
+      l.style.setProperty("--b302-lx", x);
+    }
+    l.style.setProperty("--b302-ly", y);
+    l.style.setProperty("--b302-lw", Math.round(r.width) + "px");
+    l.style.setProperty("--b302-lh", Math.round(r.height) + "px");
+    var idx = tabs.indexOf(on);
+    if(lastIdx >= 0 && idx !== lastIdx && R.getAttribute("data-view") === "today" && !reduce) glide(idx > lastIdx ? "r" : "l");
+    lastIdx = idx;
+  }
+  function glide(dir){
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      var t = document.getElementById("w2Over");
+      if(!t) return;
+      t.classList.remove("b302-in-r", "b302-in-l"); void t.offsetWidth; t.classList.add("b302-in-" + dir);
+      setTimeout(function(){ t.classList.remove("b302-in-r", "b302-in-l"); }, 520);
+      setTimeout(glass, 80);
+    }); });
+  }
+
+  /* ---------- 2 · things open from where you tap ---------- */
+  function opened(){
+    var s = document.querySelector(".tmorph.open > .tm-sheet");
+    if(s && !s.__b302 && !reduce && Date.now() - tapAt < 900){
+      s.__b302 = 1;
+      var r = s.getBoundingClientRect();
+      s.style.setProperty("--b302-ox", Math.round(tapX - r.left) + "px");
+      s.style.setProperty("--b302-oy", Math.round(tapY - r.top) + "px");
+    }
+  }
+
+  /* 3 · the photo already flies from where you tapped (the app's own phFly); 302 only changes what it opens into (CSS) */
+
+  /* ---------- 4 · one glass on every tab's cards ---------- */
+  var gq = 0;
+  function isCard(el){
+    if(el.offsetWidth < 240 || el.offsetHeight < 56) return false;
+    var s = getComputedStyle(el), rad = parseFloat(s.borderTopLeftRadius) || 0;
+    if(rad < 14) return false;
+    if(s.backdropFilter && s.backdropFilter !== "none") return true;
+    if(s.webkitBackdropFilter && s.webkitBackdropFilter !== "none") return true;
+    var m = s.backgroundColor.match(/[\d.]+/g); var a = m && m.length > 3 ? +m[3] : (m ? 1 : 0);
+    return (a > .02 && a < .97) || /gradient/.test(s.backgroundImage);
+  }
+  function glass(){
+    gq = 0;
+    var roots = [];
+    var v = document.querySelector(".view.active"); if(v && R.getAttribute("data-view") !== "today") roots.push(v);
+    roots.forEach(function(root){
+      (function walk(el, depth){
+        Array.prototype.forEach.call(el.children, function(c){
+          if(c.classList.contains("b302-glass") || c.closest("#w2Dock, .gd1-keep, #duoRow")) return;
+          if(isCard(c)){ c.classList.add("b302-glass"); return; }
+          if(depth < 4) walk(c, depth + 1);
+        });
+      })(root, 0);
+    });
+  }
+  function glassSoon(){ if(!gq) gq = setTimeout(glass, 350); }
+
+  /* ---------- 5 · the + gets its lens ---------- */
+  function plus(){
+    var a = document.querySelector("#w2Dock .w2-add"); if(!a || a.querySelector(":scope > .b302-spec")) return;
+    var s = document.createElement("span"); s.className = "b302-spec"; s.setAttribute("aria-hidden", "true"); a.appendChild(s);
+  }
+
+  /* ---------- 6 · numbers count up; the run grows when it ticks over ---------- */
+  var seen = {}, io = null;
+  function count(el, from, to){
+    if(reduce || from === to){ el.textContent = String(to); return; }
+    var t0 = performance.now(), d = 900;
+    el.__b302run = 1;
+    (function f(now){
+      var k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(2, -10 * k);
+      el.textContent = String(Math.round(from + (to - from) * (k >= 1 ? 1 : e)));
+      if(k < 1 && el.isConnected) requestAnimationFrame(f); else el.__b302run = 0;
+    })(t0);
+  }
+  function keyOf(el){ var p = el.closest(".gd1-p"); return "n" + (p ? (p.classList.contains("r") ? "r" : "l") : "x"); }
+  function numbers(){
+    if(!io && "IntersectionObserver" in window){
+      io = new IntersectionObserver(function(es){
+        es.forEach(function(e){
+          if(!e.isIntersecting) return;
+          var el = e.target; if(el.__b302run) return;
+          var n = parseInt(el.getAttribute("data-n") || el.textContent, 10); if(isNaN(n)) return;
+          var k = keyOf(el), from = seen[k] == null ? 0 : seen[k];
+          seen[k] = n; io.unobserve(el);
+          if(from !== n) count(el, from, n);
+        });
+      }, {threshold: .6});
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".gd1-n"), function(el){
+      if(el.__b302o) return; el.__b302o = 1;
+      var n = parseInt(el.getAttribute("data-n") || el.textContent, 10), k = keyOf(el);
+      if(seen[k] === n) return;
+      if(io) io.observe(el);
+    });
+    var run = document.querySelector(".t3-run");
+    if(run){
+      var v = parseInt(run.getAttribute("data-d") || (run.querySelector("b") || {}).textContent, 10), was = NaN;
+      try{ was = parseInt(localStorage.getItem("us-b302-run"), 10); }catch(e){}
+      if(!isNaN(v)){
+        if(!isNaN(was) && v > was && !reduce){ run.classList.remove("b302-grow"); void run.offsetWidth; run.classList.add("b302-grow"); }
+        if(v !== was) try{ localStorage.setItem("us-b302-run", String(v)); }catch(e){}
+      }
+    }
+  }
+
+  var q = 0;
+  function pass(){ q = 0; try{ lens(); plus(); numbers(); glassSoon(); }catch(e){ try{ console.warn("b302", e); }catch(_){} } }
+  function soon(){ if(!q) q = requestAnimationFrame(pass); }
+  try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  try{ new MutationObserver(function(){ soon(); }).observe(document.body, {attributes: true, subtree: true, attributeFilter: ["aria-selected"]}); }catch(e){}
+  try{ new MutationObserver(function(){ soon(); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  addEventListener("resize", soon, {passive: true});
+  soon(); setTimeout(soon, 700); setTimeout(soon, 2000);
+})();
+</script>
+<!-- /BUILD 302 -->
 
 </body>
 </html>

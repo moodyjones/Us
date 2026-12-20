@@ -71,6 +71,17 @@ Today is the cover of a weekly issue. `<style id="b300">`, `#b300-list`, `#b300-
 - "Your list" keeps its name (Moody, Dec 19: no "In this issue") and is set as numbered serif lines with mono labels. A finished task is crossed out in green where it stood (`.b300-ink`), even though the app lifts the row away.
 - Today's stage stays dark in light mode too. The dock is liquid glass with a sheen that moves with the scroll. Buttons from the 298 system get a spring on press and a glint on release. The + button is untouched.
 
+## Build 302 layer: motion and material everywhere
+
+`<style id="b302">` + `<script id="b302-js">` after the 300 layer, scoped to `html.b302`. Off on one phone: `localStorage["us-b302-off"] = "1"`.
+
+- Dock: a glass lens (`.b302-lens`) glides with a spring and a squash to the selected tab; the tabs' own fills are cleared. The app's page slide (`.view.w2-in-r/l`, Build 224) is kept and deepened (blur, longer settle).
+- Already in the app and kept: the task card grows out of its row (`.tmorph`), and a photo flies from where you tapped (`phFly`). 302 only changes what they open into: a blurred veil, a full-width photo, glass caption and close.
+- Add sheet springs up; the "…" menu scales out of its button.
+- Cards on Tasks, Us and Keep are tagged `.b302-glass` (one rim, depth and blur) by measuring radius and translucency.
+- The + keeps its gradient and gets a specular lens (`.b302-spec`) with a slow orbiting glint; the plus turns when pressed.
+- Points (`.gd1-n`) count up when they come into view and when they change; the run pulses when it grows (`us-b302-run`).
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
