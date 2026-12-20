@@ -60,6 +60,17 @@ Build 298 keeps the live look and adds only the parts of 296/297 that were plain
 - One button system (`<style id="b298-buttons">` + script): every `button.primary` / `.o5-lt-ok` / `button.wn-n` is a main button and every `button.ghost` / `.o5-lt-no` / `.ph-test` a second button. The script tags each with `data-b298-btn`, `data-b298-on` (`light`/`dark`, read from the text colour around it) and `data-b298-size` (`compact` in Settings, `hero` for 18px+ type). Main: solid ink on light, top-lit cream on dark. Second: glass. No gradient buttons outside the + add button and the onboarding. New buttons only need the class.
 - Idle rest (`html.b295-rest`, from Build 295) holds only looping animations, through `getAnimations()`, after 6 quiet seconds. Finite animations always run. Do not pause animations with CSS `animation-play-state`: anything that starts while the phone is still would freeze on its first frame.
 
+## Build 300 layer: The Daily
+
+Today is the cover of a weekly issue. `<style id="b300">`, `#b300-list`, `#b300-polish` and the scripts `#b300-js`, `#b300-list-js` just before `</body>`, every rule scoped to `html.b300`. Off on one phone: `localStorage["us-b300-off"] = "1"`.
+
+- Data comes from `window.__b300`, a read-only bridge at the end of the main script (state, `photoNoteFrom`, `photoNoteLocked`, who is who). It never writes.
+- The cover is the app's own `#duoRow`, restyled full bleed, so posting, opening a photo and rub to reveal still work. Names are off the photos: a lilac (Moody, p1) or coral (Rae, p2) rule along the foot and a time chip say whose it is.
+- The issue line replaces the date pill's text: "No. N · date", N = weeks since the Sunday of the week `state.installedAt` falls in. It waits while the motto under the logo is showing, then types in.
+- The headline: the other person's answer today (sealed until you post, as before); else a note they sent today; else one per day, rotating, from their past answers, the next trip, the Discipline December rules (December only) and a short quote.
+- "Your list" is set as "In this issue": numbered serif lines, mono labels. A finished task is crossed out in green where it stood (`.b300-ink`), even though the app lifts the row away.
+- Today's stage stays dark in light mode too. The dock is liquid glass with a sheen that moves with the scroll. Buttons from the 298 system get a spring on press and a glint on release. The + button is untouched.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
