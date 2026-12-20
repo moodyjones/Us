@@ -35120,9 +35120,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function wnCards(){
       var o = nm(otherPerson(me()));
       return [
-        {b: 303, k: "us303", ico: "heart", t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order.", go: null},
-        {b: 302, k: "mo302", ico: "heart", t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up.", go: null},
-        {b: 300, k: "dl300", ico: "heart", t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green.", go: null},
+        {b: 303, k: "us303", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "us303"); }catch(e){} }, t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order."},
+        {b: 302, k: "mo302", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "mo302"); }catch(e){} }, t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up."},
+        {b: 300, k: "dl300", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "dl300"); }catch(e){} }, t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green."},
         {b: 299, k: "tg299", ico: "heart", t: "Together today, for real", s: "Turn it on and Today shows what you share, offers one thing from your Experiences list, and shared tasks earn 1.5\u00d7 for both of you. Trips do it on their own, and a trip is now a milestone the day it starts.", go: null},
         {b: 298, k: "ph298", ico: "camera", t: "Your photo, edge to edge", s: "Today's photo now runs all the way to the top of the screen. Every button is new: solid or glass, bigger type, easier to tap. And WeDO opens lighter and rests when you put it down.", go: null},
         {b: 294, k: "us294", ico: "heart", t: "Us means shared", s: "On Today, Us now shows only the tasks you share. Mine is yours, Work is work.", go: null},
@@ -35236,6 +35236,12 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         if(document.getElementById("splash") || document.querySelector(".fr, .rc, .dw, .modal-bg.show, .sheet-bg.show, .ob-bg.show, #onboard.show, .dd")){ if((tries || 0) < 8) setTimeout(function(){ wnAuto((tries || 0) + 1); }, 2500); return; }
         var from = seen || 242, cards = wnCards().filter(function(c){ return c.b > from && (!c.on || c.on()); }).slice(0, 6);
         if(!cards.length){ localStorage.setItem(WN_KEY, String(BUILD_NUM)); return; }
+        /* BUILD 303: what can be pointed at is shown in the app itself; the rest follows as cards */
+        if(window.__wnTour && window.__wnTour.has(cards)){
+          localStorage.setItem(WN_KEY, String(BUILD_NUM)); track("whatsnew_shown", {build: BUILD_NUM, n: cards.length, tour: true});
+          window.__wnTour.start(cards, function(rest){ if(rest.length) wnShow(rest, false); });
+          return;
+        }
         wnShow(cards, false);
       }catch(e){}
     }
@@ -45789,6 +45795,169 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
 
 @media (prefers-reduced-motion:reduce){ #dpRoot.ag .us-lens{ transition:none; } }
 </style>
+<style id="b303-tour">
+.b303-tour{ position:fixed; inset:0; z-index:9000; opacity:0; transition:opacity .3s ease; }
+.b303-tour.on{ opacity:1; } .b303-tour.bye{ opacity:0; pointer-events:none; }
+.b303-ring{ position:absolute; left:0; top:0; width:80px; height:80px; border-radius:20px; pointer-events:none;
+  box-shadow:0 0 0 2px rgba(255,243,220,.95), 0 0 0 6px rgba(169,139,242,.35), 0 0 34px 6px rgba(255,132,102,.35), 0 0 0 200vmax rgba(8,5,3,.72);
+  transition:transform .55s cubic-bezier(.34,1.3,.64,1), width .55s cubic-bezier(.34,1.3,.64,1), height .55s cubic-bezier(.34,1.3,.64,1), border-radius .4s ease; }
+.b303-ring::after{ content:""; position:absolute; inset:-2px; border-radius:inherit; border:2px solid rgba(255,243,220,.7); animation:b303-pulse 1.8s ease-out infinite; }
+@keyframes b303-pulse{ 0%{ opacity:.9; transform:scale(1); } 100%{ opacity:0; transform:scale(1.08); } }
+.b303-tip{ position:absolute; left:0; top:0; padding:16px 16px 14px; border-radius:22px; color:#FFF3DC;
+  background:linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)), rgba(30,19,13,.82);
+  -webkit-backdrop-filter:blur(24px) saturate(1.8); backdrop-filter:blur(24px) saturate(1.8);
+  border:1px solid rgba(255,255,255,.2); box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 24px 50px -18px rgba(0,0,0,.85);
+  transition:transform .55s cubic-bezier(.34,1.3,.64,1); }
+.b303-tip.in > *:not(.b303-arrow){ animation:b303-in .45s cubic-bezier(.16,1,.3,1) both; }
+@keyframes b303-in{ from{ opacity:0; transform:translateY(6px); } }
+.b303-tt{ display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; }
+.b303-n{ font:500 12px/1 "JetBrains Mono", "DM Mono", ui-monospace, monospace; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.7); }
+.b303-skip{ min-height:32px; padding:0 4px; background:none; border:0; font:700 13px/1 'WeUI', sans-serif; color:rgba(255,243,220,.72); }
+.b303-tip h3{ margin:0 0 6px; font:400 26px/1.02 "Instrument Serif", "Young Serif", Georgia, serif; letter-spacing:-.01em; color:#FFF3DC; }
+.b303-tip p{ margin:0; font:500 14.5px/1.4 'WeUI', sans-serif; color:rgba(255,243,220,.86); }
+.b303-ft{ display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+.b303-ft button{ min-height:44px; padding:0 18px; border-radius:22px; font:800 14.5px/1 'WeUI', sans-serif; }
+.b303-back{ background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.22); color:#FFF3DC; }
+.b303-next{ border:0; color:#22170F; background:linear-gradient(180deg, #FFF7E6, #EAD3A6); box-shadow:inset 0 1px 0 #fff, 0 10px 20px -10px rgba(255,190,110,.7); }
+.b303-next:active, .b303-back:active{ transform:scale(.96); }
+.b303-tip button:focus{ outline:none; } .b303-tip button:focus-visible{ outline:2px solid rgba(255,243,220,.55); outline-offset:3px; }
+.b303-arrow{ position:absolute; width:16px; height:16px; margin-left:-8px; transform:rotate(45deg); background:rgba(38,25,17,.95); border:1px solid rgba(255,255,255,.2); }
+.b303-arrow.up{ top:-8px; border-right:0; border-bottom:0; } .b303-arrow.down{ bottom:-8px; border-left:0; border-top:0; } .b303-arrow.none{ display:none; }
+@media (prefers-reduced-motion:reduce){ .b303-ring, .b303-tip{ transition:none; } .b303-ring::after, .b303-tip.in > *{ animation:none !important; } }
+</style>
+<script id="b303-tour-js">
+/* BUILD 303 · SHOW, DON'T TELL. Moody, 19 Dec: "For the new updates - can we actually point at them and
+   show them instead of just saying what they are??" After an update, What's new walks you to each new
+   thing in the app itself: a spotlight on it, one line about it, Next. It opens the right tab and the
+   right view on the way, and puts things back as they were at the end. A step whose thing isn't on your
+   screen today is skipped. Settings > What's new in WeDO still lists everything; Show me starts here. */
+(function(){
+  var R = document.documentElement;
+  var reduce = false; try{ reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
+  function $(s){ return document.querySelector(s); }
+  function vis(el){ if(!el) return false; var r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== "hidden"; }
+  function tab(p){ var b = $('#w2Dock [data-place="' + p + '"]'); if(b && b.getAttribute("aria-selected") !== "true") b.click(); }
+  function day(v){ var b = $('#dpSwitch [data-v="' + v + '"]'); if(b && b.getAttribute("aria-pressed") !== "true") b.click(); }
+  var flipped = false;
+  function who(v, mine){ var b = $('#dpRoot [data-dwho="' + v + '"]'); if(b && b.getAttribute("aria-pressed") !== "true"){ b.click(); if(!mine) flipped = true; } }
+  function other(){ try{ return window.__b300.name(window.__b300.other()); }catch(e){ return "your partner"; } }
+  var STEPS = [
+    {k: "dl300", go: function(){ tab("today"); scrollTo(0, 0); }, el: function(){ return $("#duoRow.b300-cover"); }, pad: -2, at: "in",
+      t: "Your two photos are the cover", s: function(){ return "No names on them now: lilac is you, coral is " + other() + ". Tap one and it opens full screen."; }},
+    {k: "dl300", go: function(){ scrollTo(0, 0); }, el: function(){ return $(".b300-iss"); }, pad: 10,
+      t: "A new issue every Sunday", s: function(){ var e = $(".b300-iss b"); return "This week is No. " + (e ? e.textContent : "") + ". The date beside it is today."; }},
+    {k: "dl300", go: function(){ scrollTo(0, 0); }, el: function(){ return $(".b300-lines"); }, pad: 12, at: "above",
+      t: "The headline", s: function(){ return "The big line is from " + other() + ": today\u2019s answer (sealed until you post) or a note. On a quiet day it\u2019s an old answer, your next trip, a rule or a quote."; }},
+    {k: "dl300", el: function(){ return $("#w2Over .gd1-keep > .w2-row:not(.w2-qrow) > .w2-rt > .t") ? $("#w2Over .gd1-keep > .w2-row:not(.w2-qrow)") : null; }, pad: 6,
+      t: "Crossed out in green", s: function(){ return "Tick the circle and the task is struck through in green ink where it stood."; }},
+    {k: "mo302", el: function(){ return $("#w2Dock .w2-bar"); }, pad: 6, at: "above", fixed: 1,
+      t: "Glass that follows you", s: function(){ return "The lens glides to the tab you pick, and the page slides in from its side."; }},
+    {k: "mo302", el: function(){ return $("#w2Dock .w2-add"); }, pad: 6, at: "above", fixed: 1,
+      t: "The + is a lens now", s: function(){ return "Same place, same job. Press it and the plus turns."; }},
+    {k: "mo302", el: function(){ var n = $(".gd1-n"); while(n && n.parentElement && !(n.getBoundingClientRect().width >= 140 && (parseFloat(getComputedStyle(n).borderTopLeftRadius) || 0) >= 14)) n = n.parentElement; return n; }, pad: 10,
+      t: "Points that count up", s: function(){ return "Your points roll up when you get to them and every time they change."; }},
+    {k: "us303", go: function(){ tab("tasks"); day("day"); }, wait: 700, el: function(){ return $("#dpRoot .us-seg"); }, pad: 8,
+      t: "Your day, together", s: function(){ return "Tap Us to see your day and " + other() + "\u2019s side by side. On a together day or a trip it opens on Us."; }},
+    {k: "us303", go: function(){ tab("tasks"); day("day"); who("us"); }, wait: 600, el: function(){ return $("#dpRoot.us .us-free") || $("#dpRoot.us .us-heads"); }, pad: 6,
+      t: function(){ return $("#dpRoot.us .us-free") ? "Both free" : "Two lanes"; },
+      s: function(){ return $("#dpRoot.us .us-free") ? "Where neither of you has anything for an hour or more. Tap it to add something for both of you, or Plan it for the idea." : "Your plans on the left, " + other() + "\u2019s on the right, shared ones across both."; }},
+    {k: "us303", go: function(){ tab("tasks"); day("list"); }, wait: 700, el: function(){ return $(".w2-line .w2-chip"); }, pad: 6,
+      t: "Your own order", s: function(){ return "Hold a task and drag it up or down. Your list keeps that order, on your phone only."; }}
+  ];
+  var ov = null, ring = null, tip = null, steps = [], i = 0, target = null, raf = 0, restore = null, after = null;
+  function build(){
+    ov = document.createElement("div"); ov.className = "b303-tour"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "What\u2019s new, shown");
+    ov.innerHTML = '<div class="b303-ring" aria-hidden="true"></div><div class="b303-tip"><div class="b303-tt"><span class="b303-n"></span><button type="button" class="b303-skip">Skip</button></div><h3></h3><p aria-live="polite"></p><div class="b303-ft"><button type="button" class="b303-back">Back</button><button type="button" class="b303-next">Next</button></div><i class="b303-arrow" aria-hidden="true"></i></div>';
+    document.body.appendChild(ov);
+    ring = ov.querySelector(".b303-ring"); tip = ov.querySelector(".b303-tip");
+    ov.querySelector(".b303-next").addEventListener("click", function(){ go(i + 1); });
+    ov.querySelector(".b303-back").addEventListener("click", function(){ go(i - 1, -1); });
+    ov.querySelector(".b303-skip").addEventListener("click", end);
+    ov.addEventListener("click", function(ev){ if(ev.target === ov) go(i + 1); });
+    ov.addEventListener("keydown", function(ev){ if(ev.key === "Escape") end(); if(ev.key === "ArrowRight") go(i + 1); if(ev.key === "ArrowLeft") go(i - 1, -1); });
+    addEventListener("scroll", place, {passive: true}); addEventListener("resize", place, {passive: true});
+  }
+  function place(){
+    if(!ov || !target) return;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(function(){
+      var st = steps[i], r = target.getBoundingClientRect(), p = st.pad == null ? 8 : st.pad, W = innerWidth, H = innerHeight;
+      var x = Math.max(4, r.left - p), y = Math.max(4, r.top - p), w = Math.min(W - 8, r.width + p * 2), h = Math.min(H - 8, r.bottom + p - y);
+      var rad = 18; try{ rad = Math.max(14, (parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0) + Math.max(0, p)); }catch(e){}
+      ring.style.transform = "translate(" + x + "px," + y + "px)"; ring.style.width = w + "px"; ring.style.height = h + "px"; ring.style.borderRadius = Math.min(rad, h / 2, w / 2) + "px";
+      var tw = Math.min(340, W - 32), tx = Math.max(16, Math.min(W - tw - 16, x + w / 2 - tw / 2)), th = tip.offsetHeight || 150;
+      var below = st.at === "in" ? null : (st.at === "above" ? false : (y + h + th + 24 < H || y - th - 24 < 0));
+      var ty = below === null ? Math.min(H - th - 110, y + h - th - 24) : below ? y + h + 16 : y - th - 16;
+      ty = Math.max(16, Math.min(H - th - 16, ty));
+      tip.style.width = tw + "px"; tip.style.transform = "translate(" + tx + "px," + ty + "px)";
+      var ar = tip.querySelector(".b303-arrow"), ax = Math.max(22, Math.min(tw - 22, x + w / 2 - tx));
+      ar.style.left = ax + "px"; ar.className = "b303-arrow " + (below === null ? "none" : below ? "up" : "down");
+    });
+  }
+  function go(n, dir){
+    if(n >= steps.length){ end(); return; }
+    if(n < 0) return;
+    dir = dir || 1; i = n;
+    var st = steps[i];
+    try{ if(st.go) st.go(); }catch(e){}
+    setTimeout(function(){
+      var el = null; try{ el = st.el(); }catch(e){}
+      if(!vis(el)){ if(i + dir >= 0 && i + dir <= steps.length) go(i + dir, dir); else end(); return; }
+      target = el;
+      if(!st.fixed){ try{ var r = el.getBoundingClientRect(); if(r.top < 80 || r.bottom > innerHeight - 140) el.scrollIntoView({block: "center", behavior: reduce ? "auto" : "smooth"}); }catch(e){} }
+      tip.querySelector(".b303-n").textContent = (i + 1) + " of " + steps.length;
+      tip.querySelector("h3").textContent = typeof st.t === "function" ? st.t() : st.t;
+      tip.querySelector("p").textContent = st.s();
+      tip.querySelector(".b303-back").style.visibility = i ? "visible" : "hidden";
+      tip.querySelector(".b303-next").textContent = i === steps.length - 1 ? "Done" : "Next";
+      tip.classList.remove("in"); void tip.offsetWidth; tip.classList.add("in");
+      ov.classList.add("on");
+      place(); setTimeout(place, 380); setTimeout(place, 700);
+      try{ tip.querySelector(".b303-next").focus({preventScroll: true}); }catch(e){}
+      try{ if(typeof haptic === "function") haptic(); }catch(e){}
+    }, st.wait || 420);
+  }
+  function end(){
+    if(!ov) return;
+    var o = ov; ov = null; target = null;
+    removeEventListener("scroll", place); removeEventListener("resize", place);
+    o.classList.add("bye"); setTimeout(function(){ o.remove(); }, 320);
+    try{ if(restore) restore(); }catch(e){}
+    var cb = after; after = null; if(cb) setTimeout(cb, 380);
+  }
+  /* what was on screen before, put back at the end */
+  function snapshot(){
+    var t = ($('#w2Dock [aria-selected="true"]') || {getAttribute: function(){ return "today"; }}).getAttribute("data-place") || "today";
+    var dp = $('#dpSwitch [aria-pressed="true"]'), dpv = dp ? dp.getAttribute("data-v") : null;
+    var wv = null; try{ wv = localStorage.getItem("us-day-who-v1"); }catch(e){}
+    flipped = false;
+    return function(){
+      if(flipped){ tab("tasks"); day("day"); who("me", 1); flipped = false; }
+      try{ if(wv == null) localStorage.removeItem("us-day-who-v1"); else localStorage.setItem("us-day-who-v1", wv); }catch(e){}
+      if(dpv){ tab("tasks"); day(dpv); }
+      tab(t); if(t === "today") scrollTo(0, 0);
+    };
+  }
+  window.__wnTour = {
+    has: function(cards){ return (cards || []).some(function(c){ return STEPS.some(function(s){ return s.k === c.k; }); }); },
+    keys: function(){ return STEPS.map(function(s){ return s.k; }); },
+    /* cards: the What's new cards due (null = all); done(rest) gets the cards the tour doesn't cover; from: a card key to start at */
+    start: function(cards, done, from){
+      if(ov) return;
+      var ks = cards ? cards.map(function(c){ return c.k; }) : null;
+      steps = STEPS.filter(function(s){ return !ks || ks.indexOf(s.k) >= 0; });
+      if(!steps.length){ if(done) done(cards || []); return; }
+      var rest = cards ? cards.filter(function(c){ return !STEPS.some(function(s){ return s.k === c.k; }); }) : [];
+      after = done ? function(){ done(rest); } : null;
+      restore = snapshot();
+      build();
+      var n = 0; if(from){ for(var j = 0; j < steps.length; j++){ if(steps[j].k === from){ n = j; break; } } }
+      try{ if(typeof track === "function") track("tour_started", {n: steps.length}); }catch(e){}
+      go(n);
+    }
+  };
+})();
+</script>
 
 </body>
 </html>
