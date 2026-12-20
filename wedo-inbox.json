@@ -520,6 +520,25 @@
       "mtime": 1797651893818,
       "source": "chat",
       "doneWhen": "Back from Puerto Vallarta after 5 days together (Dec 22–26)"
+    },
+    "chat-20261220-posthog-connector": {
+      "id": "chat-20261220-posthog-connector",
+      "title": "Connect PostHog to Claude (one time, on a computer)",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1797757166601,
+      "mtime": 1797757166601,
+      "dueDate": "2026-12-20",
+      "source": "chat",
+      "link": "https://posthog.com/docs/model-context-protocol",
+      "doneWhen": "PostHog is a connector in Claude and a chat can read WeDO usage for each of you."
     }
   },
   "tombstones": {
