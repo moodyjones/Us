@@ -82,6 +82,12 @@ Today is the cover of a weekly issue. `<style id="b300">`, `#b300-list`, `#b300-
 - The + keeps its gradient and gets a specular lens (`.b302-spec`) with a slow orbiting glint; the plus turns when pressed.
 - Points (`.gd1-n`) count up when they come into view and when they change; the run pulses when it grows (`us-b302-run`).
 
+## Build 303 layer: the day for both of you, and your own order
+
+- Tasks > Day (agenda) has Me | Us at the top (`[data-dwho]`, stored per day in `us-day-who-v1`; a together day or trip opens on Us). `usPaint` runs after `drawAgenda` and moves the agenda's own cards (yours and shared) into two lanes, so tick, open, swipe and hold-and-drag still work; the other person's own blocks are drawn read-only (`.us-ro`). Rows where nobody has anything for an hour or more are "Both free" (`.us-free`, an `.ag-free` so drops and taps work), with one idea a day from Experiences (`[data-uidea]` makes a shared task at that time). A task typed in Us is shared (`assignedTo: "both"`).
+- List: "My order" in the sort menu. Hold a task and move it up or down in its column (the old hold-and-slide still hands across). The order lives on each phone in `us-order-v1` ({person: {taskId: n}}), never on the task, so reordering can't bump a task's mtime and undo the other phone's tick.
+- The 298 stage tagger skips SVG and aria-hidden elements (the icon sprite had been drawn as a cream circle under DO ME).
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
