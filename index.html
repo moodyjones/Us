@@ -41782,6 +41782,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function hasText(n){ return n && typeof n.text === "string" && n.text.trim().length > 1; }
     window.__b300 = {
       me: who,
+      /* usage counts for the layers outside this script (the What's new tour) */
+      track: function(n, p){ try{ (window.__wedoTrack || track)(n, p || {}); }catch(e){} },
       other: function(){ return otherPerson(who()); },
       name: function(pid){ return personName(pid); },
       today: function(){ return todayISO(); },
@@ -45840,6 +45842,7 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
   function day(v){ var b = $('#dpSwitch [data-v="' + v + '"]'); if(b && b.getAttribute("aria-pressed") !== "true") b.click(); }
   var flipped = false;
   function who(v, mine){ var b = $('#dpRoot [data-dwho="' + v + '"]'); if(b && b.getAttribute("aria-pressed") !== "true"){ b.click(); if(!mine) flipped = true; } }
+  function tr(n, p){ try{ window.__b300.track(n, p); }catch(e){} }
   function other(){ try{ return window.__b300.name(window.__b300.other()); }catch(e){ return "your partner"; } }
   var STEPS = [
     {k: "dl300", go: function(){ tab("today"); scrollTo(0, 0); }, el: function(){ return $("#duoRow.b300-cover"); }, pad: -2, at: "in",
@@ -45915,10 +45918,12 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
       place(); setTimeout(place, 380); setTimeout(place, 700);
       try{ tip.querySelector(".b303-next").focus({preventScroll: true}); }catch(e){}
       try{ if(typeof haptic === "function") haptic(); }catch(e){}
+      tr("tour_step", {k: st.k, at: i + 1, of: steps.length, t: typeof st.t === "function" ? st.t() : st.t});
     }, st.wait || 420);
   }
   function end(){
     if(!ov) return;
+    tr("tour_ended", {at: i + 1, of: steps.length, done: i === steps.length - 1});
     var o = ov; ov = null; target = null;
     removeEventListener("scroll", place); removeEventListener("resize", place);
     o.classList.add("bye"); setTimeout(function(){ o.remove(); }, 320);
@@ -45952,7 +45957,7 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
       restore = snapshot();
       build();
       var n = 0; if(from){ for(var j = 0; j < steps.length; j++){ if(steps[j].k === from){ n = j; break; } } }
-      try{ if(typeof track === "function") track("tour_started", {n: steps.length}); }catch(e){}
+      tr("tour_started", {n: steps.length, from: from || ""});
       go(n);
     }
   };
