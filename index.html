@@ -44794,6 +44794,7 @@ html.b300 #w2Over:not(#b300z) .b300-head{ margin:0; font:400 var(--b300-hs, 42px
   display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
 html.b300 .b300-head.q::before{ content:"\201C"; } html.b300 .b300-head.q::after{ content:"\201D"; }
 html.b300 #w2Over:not(#b300z) .b300-by{ display:flex; align-items:center; gap:8px; margin:16px 0 0; font:500 12px/1 var(--b300-mono); letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.86); }
+html.b300 #w2Over:not(#b300z) .b300-by[hidden]{ display:none !important; }
 html.b300 .b300-by i{ width:8px; height:8px; border-radius:50%; background:var(--b300-c, #FFF3DC); }
 html.b300 .b300-by u{ text-decoration:none; color:#FFF3DC; box-shadow:0 1px 0 rgba(255,243,220,.5); }
 
@@ -44817,8 +44818,8 @@ html.b300 #w2Over #duoRow.b300-in:not(#b300z) > .duo-heart{ animation-name:b300-
 @keyframes b300-ink{ from{ opacity:0; transform:translateY(22px); filter:blur(8px); letter-spacing:.02em; } }
 @keyframes b300-type{ from{ clip-path:inset(0 100% 0 0); } to{ clip-path:inset(0 0 0 0); } }
 
-/* scrolling: the photos sink slower than the page and the headline lifts away */
-html.b300 #w2Over #duoRow.b300-cover:not(#b300z) .b300-lines{ transform:translate3d(0, calc(var(--b300-y, 0) * -.12px), 0); opacity:calc(1 - var(--b300-y, 0) / 420); }
+/* scrolling: the photos sink slower than the page; the headline stays on its baseline and fades (lifting it opened a gap under it, Moody Dec 19) */
+html.b300 #w2Over #duoRow.b300-cover:not(#b300z) .b300-lines{ opacity:calc(1 - var(--b300-y, 0) / 520); }
 
 /* wide windows: the chips and the headline come in to the reading column */
 @media (min-width:700px){
@@ -44840,7 +44841,7 @@ html.b300 #w2Over #duoRow.b300-cover:not(#b300z) .b300-lines{ transform:translat
 html.b300 #w2Over:not(#b300z) > .w2-glass.gd1-keep{
   background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important;
   -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
-  padding:28px 8px 8px !important; column-gap:0 !important; counter-reset:b300n; color:var(--b300-ink) !important;
+  padding:20px 8px 8px !important; column-gap:0 !important; counter-reset:b300n; color:var(--b300-ink) !important;
 }
 html.b300 #w2Over:not(#b300z) > .w2-glass.gd1-keep::before, html.b300 #w2Over:not(#b300z) > .w2-glass.gd1-keep::after{ display:none !important; }
 html.b300 #w2Over:not(#b300z) > .w2-glass.gd1-keep > .t3-h{
