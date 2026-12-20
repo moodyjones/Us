@@ -45039,9 +45039,18 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
     /* height, and pull the cover up to the top of the stage, under the masthead */
     var H = Math.round(Math.max(520, Math.min(innerHeight * .76, 720)));
     setVar(duo, "--b300-h", H + "px");
-    var pull = parseFloat(duo.style.getPropertyValue("--b300-pull")) || 0;
-    var delta = duo.getBoundingClientRect().top - w.getBoundingClientRect().top;
-    if(Math.abs(delta) > .5) setVar(duo, "--b300-pull", Math.round(pull + delta) + "px");
+    /* measured from scratch each time (not added up), so a half-loaded layout can't leave it wrong */
+    var was = duo.style.getPropertyValue("--b300-pull");
+    if(R.classList.contains("b298-up") && R.getAttribute("data-view") === "today"){
+      /* the 298 stage pads Today by 106px + its lift: cancel exactly that, in CSS, so it follows the lift in the same frame */
+      var v298 = "calc(106px + var(--b298-lift, 0px))";
+      if(was !== v298) duo.style.setProperty("--b300-pull", v298);
+    } else {
+    duo.style.setProperty("--b300-pull", "0px");
+    var natural = Math.round(duo.getBoundingClientRect().top - w.getBoundingClientRect().top);
+    var want = (natural > 0 && natural < 400 ? natural : 0) + "px";
+    if(was !== want) duo.style.setProperty("--b300-pull", want); else duo.style.setProperty("--b300-pull", was);
+    }
     if(scrollY < 8){
       var h = document.querySelector("header .brand-row") || document.querySelector("header");
       if(h){ var v = Math.round(h.getBoundingClientRect().bottom - w.getBoundingClientRect().top + 16); if(v > 40 && v < 260) otop = v; }
