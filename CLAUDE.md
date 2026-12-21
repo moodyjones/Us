@@ -181,6 +181,13 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - Tasks › Day hours view: a block under 45 minutes is 26–38px tall but its title and time took two lines, so the time ran into the next block. Short blocks (`.dp-blk.short`, height < 50px) put the title and time on one line; the title keeps up to 64% and the time truncates first.
 - Build 313's theme-color change did not reach the strip under the clock on Moody's phone (21 Dec 08:59): on Rewards, which turns the whole page dark, the strip did go dark, so iOS takes that strip from the page, not from theme-color. Not fixed yet; waits on his choice of one look for the app.
 
+## Build 316: milestones and celebrations in the month's book and recap (Moody, 21 Dec: "Why is the 5000 points milestone and image not in our December book?")
+
+- The flip book (Keep › Memories cover, `bookDays`/`pageFor`) only listed a milestone as a text line on a day that already had a photo page, never showed its photo, and cut its closing list at 6 with experiences first. Now every milestone except trips (which have their own pages) gets its own page (`ms:<key>` in `bk.days`, `msPage`): its photo (`memSrc(m.photo)`, fetched with the month in `loadAlbumMonth`) or the number set big, the day, the line, and how many days it took. The count reads "Milestone" on those pages; the closing page counts days without them.
+- Closing page "This month you did": milestones first, then Our normal's wins, then experiences, up to 8.
+- The recap's Milestones section never had the milestones themselves. It now leads with them (points, things done, anniversaries), then Our normal: "Just us now: <kindness>" when both said yes, and "Level N: <name>" on every third (`normalWins(mk)`, from `state.notes` kind "ours", the later of the two yeses, local day).
+- `milestoneName(m)`: "5,000 points", "50 things done", "1 year".
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).

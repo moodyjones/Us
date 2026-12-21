@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="314">
+<meta name="wedo-build" content="316">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -13610,6 +13610,24 @@ function buildLiquidLensLogo(root, config) {
       return String(a.at || "") < String(b.at || "") ? -1 : 1;
     });
   }
+  /* BUILD 316: how a milestone reads on its own: "5,000 points", "1,000 things done", "1 year" */
+  function milestoneName(m){ return !m ? "" : m.kind === "pts" ? m.label + " points" : m.kind === "task" ? m.label + " things done" : m.label; }
+  /* BUILD 316: Our normal's celebrations for a month: a kindness that became yours (both said yes), and a level reached */
+  function normalWins(mkey){
+    var by = {}, out = [], NAMES = ["Getting in sync", "Taking care of each other", "Building something", "Power couple"];
+    (state.notes || []).forEach(function(n){
+      if(!n || n.kind !== "ours" || !n.nk) return;
+      var b = by[n.nk] || (by[n.nk] = {nn: n.nn || n.nk, who: {}, at: ""});
+      b.who[n.fromId] = 1; var d = n.date ? todayISO(new Date(n.date)) : ""; if(d > b.at) b.at = d;
+    });
+    var ours = Object.keys(by).map(function(k){ return by[k]; }).filter(function(b){ return Object.keys(b.who).length >= 2 && b.at; })
+      .sort(function(a, b){ return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
+    ours.forEach(function(b, i){
+      if(b.at.slice(0, 7) === mkey) out.push({at: b.at, kind: "ours", text: "Just us now: " + b.nn});
+      if((i + 1) % 3 === 0 && b.at.slice(0, 7) === mkey){ var lv = (i + 1) / 3 + 1; out.push({at: b.at, kind: "level", text: "Level " + lv + ": " + (NAMES[Math.min(lv, NAMES.length) - 1])}); }
+    });
+    return out;
+  }
   function milestoneByKey(key){
     return (state.milestones || []).filter(function(m){ return m.key === key; })[0] || null;
   }
@@ -16810,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 314;
+  var BUILD_NUM = 316;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -24941,6 +24959,17 @@ function buildLiquidLensLogo(root, config) {
       "<b>" + escapeHtml(personName(w.personId)) + "</b> won " + escapeHtml(w.name)); });
     if(st.bothDays) ms += recapLine("💞", "<b>" + st.bothDays + "</b> " +
       (st.bothDays === 1 ? "day" : "days") + " you both posted a photo");
+    /* BUILD 316: the milestones themselves (points, things done, anniversaries) were never in the recap's Milestones */
+    try{
+      var msTop = "";
+      milestonesList().forEach(function(m){
+        if(m.kind === "trip" || String(m.at || "").slice(0, 7) !== mk) return;
+        var g = milestoneGapDays(m);
+        msTop += recapLine("\u2b50", "<b>" + escapeHtml(m.label) + "</b> " + escapeHtml(m.blurb || "") + (g ? " \u00b7 " + g + (g === 1 ? " day" : " days") + " in the making" : ""));
+      });
+      normalWins(mk).forEach(function(w){ msTop += recapLine(w.kind === "level" ? "\ud83c\udfc6" : "\ud83d\udc9e", "<b>" + escapeHtml(w.text) + "</b>"); });
+      ms = msTop + ms;
+    }catch(e){}
     if(ms) html += '<div class="recap-sec"><h4>Milestones</h4>' + ms + '</div>';
 
     // songs of the month: the aux verdict
@@ -25295,6 +25324,8 @@ function buildLiquidLensLogo(root, config) {
     var tp = state.tripPhotos || {};
     for(var td in tp){ if(tripDateOf(td).slice(0,7) === mk && tp[td]) need(tp[td].photo); }
     trophyPhotos().forEach(function(x){ if(x.date.slice(0,7) === mk) need(x.task.photo); });
+    /* BUILD 316: a milestone's photo is in the month's book too */
+    (state.milestones || []).forEach(function(m){ if(m && m.photo && String(m.at || "").slice(0, 7) === mk) need(m.photo); });
     var ids = Object.keys(want);
     if(!ids.length) return;
     // 265: what this phone's photo store has comes from there, then the rest from the gist
@@ -31553,11 +31584,14 @@ function buildLiquidLensLogo(root, config) {
       var out = [], total = daysInMonth(mkey);
       for(var n = 1; n <= total; n++){
         var ds = mkey + "-" + (n < 10 ? "0" + n : String(n));
+        /* BUILD 316: a milestone gets its own page, before that day's photos (Moody, 21 Dec: the 5,000 wasn't in December's book) */
+        try{ milestonesList().forEach(function(m){ if(m.kind !== "trip" && String(m.at || "").slice(0, 10) === ds) out.push("ms:" + m.key); }); }catch(e){}
         if(memDayHasAnything(ds)) out.push(ds);
       }
       return out;
     }
     function printsFor(ds){
+      if(String(ds).indexOf("ms:") === 0) return [];
       var data = memDayData(ds), out = [];
       if(data.trips.length){
         data.trips.slice(0, 2).forEach(function(t){ out.push({src: memSrc(t.photo.photo), cap: tripHalfLabel(t.half), dot: "linear-gradient(118deg,#8A62E0 50%,#F2684A 50%)", has: true}); });
@@ -31576,7 +31610,27 @@ function buildLiquidLensLogo(root, config) {
       data.trophies.slice(0, 2).forEach(function(x){ out.push({src: memSrc(x.task.photo), cap: x.task.title, dot: "#7ED321", has: true}); });
       return out;
     }
+    /* BUILD 316: the milestone page: what you hit, its photo, the day, and how long it took */
+    function msPage(key){
+      var m = milestoneByKey(key), pg = mk("article", "w2-pg w2-ms");
+      if(!m) return pg;
+      pg.appendChild(mk("div", "day", "Milestone"));
+      pg.appendChild(mk("div", "dt", escapeHtml(dayOf(String(m.at).slice(0, 10), {weekday: "long", day: "numeric", month: "long"}))));
+      var src = memSrc(m.photo), wrap = mk("div", "prints one");
+      if(src){
+        var f = mk("figure"), im = mk("div", "im"); im.style.backgroundImage = 'url("' + src + '")';
+        f.appendChild(im); f.appendChild(mk("figcaption", "", '<b style="background:#7ED321"></b><span>' + escapeHtml(milestoneName(m)) + '</span>'));
+        wrap.appendChild(f);
+      } else {
+        wrap.appendChild(mk("div", "ms-big", '<b>' + escapeHtml(m.label) + '</b><span>' + escapeHtml(m.kind === "pts" ? "points" : m.kind === "task" ? "things done" : "") + '</span>' + (m.photo ? '<em>Photo still coming from the other phone</em>' : "")));
+      }
+      pg.appendChild(wrap);
+      var g = null; try{ g = milestoneGapDays(m); }catch(e){}
+      pg.appendChild(mk("div", "foot", '<div class="said">' + escapeHtml(m.label + " " + (m.blurb || "")) + '</div>' + (g ? '<div class="by">' + g + (g === 1 ? " day" : " days") + ' in the making</div>' : "")));
+      return pg;
+    }
     function pageFor(ds){
+      if(String(ds).indexOf("ms:") === 0) return msPage(String(ds).slice(3));
       var pg = mk("article", "w2-pg");
       pg.appendChild(mk("div", "day", escapeHtml(dayOf(ds, {weekday: "long"}))));
       pg.appendChild(mk("div", "dt", escapeHtml(dayOf(ds, {day: "numeric", month: "long", year: "numeric"}))));
@@ -31627,7 +31681,7 @@ function buildLiquidLensLogo(root, config) {
         void pg.offsetWidth; pg.classList.add("settle");
         setTimeout(function(){ if(old.parentNode) old.remove(); pg.classList.remove("back"); pg.classList.remove("settle"); }, 600);
       }
-      $("w2BkCount").textContent = atEnd ? "The end" : "Day " + (i + 1) + " of " + bk.days.length;
+      $("w2BkCount").textContent = atEnd ? "The end" : (String(bk.days[i]).indexOf("ms:") === 0 ? "Milestone" : "Day " + (i + 1) + " of " + bk.days.length);
       $("w2BkBar").style.width = (bk.days.length ? (Math.min(i + 1, bk.days.length) / bk.days.length * 100) : 0) + "%";
       $("w2BkPrev").disabled = i <= 0;
       $("w2BkNext").setAttribute("aria-label", atEnd ? "Start again" : "Next day");
@@ -31643,16 +31697,18 @@ function buildLiquidLensLogo(root, config) {
       var name = monthLabel(bk.mk).replace(/\s+\d{4}$/, "");
       pg.appendChild(mk("div", "day", "That was " + escapeHtml(name) + "."));
       pg.appendChild(mk("div", "facts",
-        '<span><b>' + bk.days.length + '</b>' + (bk.days.length === 1 ? "day" : "days") + '</span>' +
+        '<span><b>' + bk.days.filter(function(x){ return String(x).indexOf("ms:") !== 0; }).length + '</b>' + (bk.days.filter(function(x){ return String(x).indexOf("ms:") !== 0; }).length === 1 ? "day" : "days") + '</span>' +
         '<span><b>' + photos + '</b>' + (photos === 1 ? "photo" : "photos") + '</span>' +
         (both ? '<span><b>' + both + '</b>with both of you</span>' : "")));
       /* everything you did and hit this month, including days with no photo page */
       try{
-        var did = expsOn(bk.mk).map(function(t){ return t.title; })
-          .concat(milestonesList().filter(function(ms){ return String(ms.at || "").slice(0, 7) === bk.mk; }).map(function(ms){ return ms.label; }));
+        /* BUILD 316: milestones first, so a busy month of experiences can't push them off the page */
+        var did = milestonesList().filter(function(ms){ return ms.kind !== "trip" && String(ms.at || "").slice(0, 7) === bk.mk; }).map(function(ms){ return milestoneName(ms); })
+          .concat(normalWins(bk.mk).map(function(w){ return w.text; }))
+          .concat(expsOn(bk.mk).map(function(t){ return t.title; }));
         if(did.length){
           var dl = mk("div", "did", '<p>This month you did</p>');
-          did.slice(0, 6).forEach(function(x){ dl.appendChild(mk("div", "got", '<i class="w2-tick" aria-hidden="true"></i>' + escapeHtml(x))); });
+          did.slice(0, 8).forEach(function(x){ dl.appendChild(mk("div", "got", '<i class="w2-tick" aria-hidden="true"></i>' + escapeHtml(x))); });
           pg.appendChild(dl);
         }
       }catch(e){ warn("did", e); }
@@ -42487,6 +42543,11 @@ body:has(.sheet-bg.show, .modal-bg.show, .album-bg.show, .tmorph.open, .w2-book.
 .w2-book .bk-stage::after{ inset:12px -12px 12px 12px; background:#CFC6BE; z-index:-1; }
 .w2-book .bk-stage::before{ z-index:0; }
 .w2-pg.end{ justify-content:center; }
+/* BUILD 316: a milestone page with no photo yet: the number, set big */
+.w2-pg .ms-big{ display:grid; place-items:center; align-content:center; height:100%; text-align:center; gap:6px; }
+.w2-pg .ms-big b{ font-family:var(--display); font-weight:400; font-size:4.5rem; line-height:1; letter-spacing:-.02em; color:#231B22; font-variant-numeric:lining-nums; }
+.w2-pg .ms-big span{ font:500 .8125rem/1.3 var(--mono); letter-spacing:.12em; text-transform:uppercase; color:#4A3D46; }
+.w2-pg .ms-big em{ font-style:normal; font-size:.8125rem; color:#4A3D46; margin-top:10px; }
 .w2-pg.end .day{ font-size:2.25rem; text-wrap:balance; }
 .w2-pg.end .facts{ display:flex; gap:24px; flex-wrap:wrap; margin-top:24px; font:500 .75rem/1.3 var(--mono); color:#4A3D46; }
 .w2-pg.end .facts b{ display:block; margin-bottom:4px; font-family:var(--display); font-weight:400; font-size:2.25rem; line-height:1; letter-spacing:-.005em; font-variant-numeric:lining-nums; color:#231B22; }
