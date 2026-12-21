@@ -208,6 +208,17 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - "Plan my day" is a main button; the sort control is a pill; a cover photo from an earlier day is dimmed (`.duo-slot.b300-old`, set in `#b300-js`); DO ME's first card on the stage has ink text.
 - Not changed: Today still shows today's points and the month's score (they are different numbers); the dock tip still shows for 9 seconds.
 
+## Build 319: trip days (Moody, 21 Dec: "So fix live today" / "And trip day"; they fly 22 Dec)
+
+`<style id="b319">` + `<script id="b319-js">` after the 318 layer. No off switch: it only applies to `#duoRow.b300-cover.together`.
+
+- Since the 300 cover, a trip day (Together mode: `#duoRow.together` holds `.trip-banner`, `.trip-pair` with two `button.duo-slot.us.half`, `.trip-strip`) was laid out as cells of the two-photo grid: the shared Morning and Evening frames were two 91px tiles off the top right, under the logo. They are now the two halves of the cover, full bleed, like the everyday cover.
+- The trip name and day sit on one line under the issue line, with "Not there" as a glass button (still the app's own `.tb271`). Each half's label is a glass chip (Morning / Evening) with "by <name>" under it; a half with no photo reads as an invitation in the cover's serif. The trip strip (days so far) sits above the headline; `--b319-lh` is the headline's measured height. The foot rule runs lilac to coral.
+- `activeOn(pid, day)` now also returns true when `togetherCoveredDays(month)[day]` is set: a shared trip photo counts as both people showing up, so a trip day can't break the day run (`coupleStreak`). Before, only your own photo or a finished task counted, and a trip photo lives in `state.tripPhotos`, which was never read there.
+- The label's emoji heart is dropped on the cover chip (type only).
+- What's new `tr319` (no tour steps). Event `trip_cover` once per open on a trip day.
+- Rule from this build: every new part is drawn and checked in day and night, and compared with the live screen in the same state, before it is shown or built.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).

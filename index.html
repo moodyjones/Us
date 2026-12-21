@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="318">
+<meta name="wedo-build" content="319">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 318;
+  var BUILD_NUM = 319;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -27225,6 +27225,9 @@ function buildLiquidLensLogo(root, config) {
 
   function activeOn(pid, day){
     if(((state.dailyCompletions || {})[pid] || {})[day]) return true;
+    /* BUILD 319: on a trip the day's photo is one shared frame (state.tripPhotos), which this never read, so a trip day with
+       only that photo broke the day run. The same rule that already excuses the photo miss now counts here. */
+    try{ if(togetherCoveredDays(String(day).slice(0, 7))[day]) return true; }catch(e){}
     return !!((state.album || {})[day] || {})[pid] ||
            !!(((state.dailyPhotos || {})[pid] || {}).date === day && (state.dailyPhotos[pid] || {}).photo);
   }
@@ -35190,6 +35193,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 305, k: "cp305", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "cp305"); }catch(e){} }, t: "Rewards are a coupon book", s: "You each write what you\u2019d love from the other. They say yes and set how many tasks it takes, and your tasks earn it. Using a coupon books a day on their list."},
         {b: 306, k: "dy306", ico: "check", go: function(){ try{ window.__wnTour.start(null, null, "dy306"); }catch(e){} }, t: "Plan tomorrow, tonight", s: "The days at the top of Tasks \u203a Day now run past Sunday. Tap the last one to keep going, a week ahead or more."},
         {b: 307, k: "on307", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "on307"); }catch(e){} }, t: "Our normal", s: "The little things you do for each other become yours, not rewards. Thank each other for them, and every 3 that become just-you-two level you up, with bigger coupons to earn."},
+        {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 303, k: "us303", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "us303"); }catch(e){} }, t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order."},
         {b: 302, k: "mo302", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "mo302"); }catch(e){} }, t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up."},
         {b: 300, k: "dl300", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "dl300"); }catch(e){} }, t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green."},
@@ -47696,6 +47700,103 @@ html.b318 #sortTasks:not(#b318z){ width:auto !important; min-height:36px; paddin
   try{ new MutationObserver(soon).observe(document.body || R, {childList: true, subtree: true}); }catch(e){}
   try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
   setTimeout(run, 600); setTimeout(run, 2500);
+})();
+</script>
+<style id="b319">
+/* BUILD 319: Today's cover on a trip day (Together mode). Since the 300 cover, the shared Morning and Evening frames were laid
+   out as cells of the two-photo grid: two small tiles off the top right, under the logo. They are now the two halves of the cover. */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z){ display:block !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair{
+  position:absolute !important; inset:0 !important; display:grid !important; grid-template-columns:1fr 1fr !important; gap:2px !important;
+  margin:0 !important; padding:0 !important; width:auto !important; max-width:none !important; z-index:1; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot{
+  position:relative !important; display:block !important; width:auto !important; height:100% !important; min-height:0 !important; max-width:none !important;
+  margin:0 !important; padding:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  background:#120B08 !important; overflow:hidden !important; transform:none !important; outline-offset:-3px; text-align:left; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot::before,
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot::after,
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot > .duo-frame::before,
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot > .duo-frame::after{ display:none !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot > .duo-frame{
+  position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important;
+  aspect-ratio:auto !important; margin:0 !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; background:transparent !important; }
+/* a half with no photo yet: an invitation, like the everyday cover */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot:not(:has(.duo-frame img)){
+  background:radial-gradient(120% 70% at 50% 40%, rgba(255,132,102,.18), transparent 70%), #140C09 !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair .duo-empty{
+  position:absolute !important; left:16px !important; right:12px !important; top:40% !important; bottom:auto !important; display:block !important;
+  background:none !important; border:0 !important; text-align:left !important; color:rgba(255,243,220,.8) !important;
+  font:500 12px/1.4 var(--b300-mono) !important; letter-spacing:.12em !important; text-transform:uppercase !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair .duo-empty .plus{ display:none !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair .duo-empty::before{
+  content:attr(data-b319); display:block; margin-bottom:12px; font:400 34px/.95 var(--b300-serif); letter-spacing:-.02em; text-transform:none; color:#FFF3DC; }
+/* which half, and who posted: the app's own two lines, set as one glass chip */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot > .duo-name{
+  display:inline-flex !important; align-items:center; position:absolute !important; z-index:4; left:12px !important; right:auto !important; bottom:auto !important;
+  top:calc(var(--b300-otop, 100px) + 96px) !important; height:34px; padding:0 13px !important; margin:0 !important; border-radius:999px !important; box-sizing:border-box;
+  font:500 12px/1 var(--b300-mono) !important; letter-spacing:.08em !important; text-transform:uppercase; color:#FFF3DC !important; white-space:nowrap;
+  background:linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 52%, rgba(255,255,255,.08)) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.9) brightness(1.05); backdrop-filter:blur(20px) saturate(1.9) brightness(1.05);
+  border:1px solid rgba(255,255,255,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.22), 0 10px 28px -12px rgba(0,0,0,.65) !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot:not(:has(.duo-frame img)) > .duo-name{ display:none !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot > .duo-when{
+  display:block !important; position:absolute !important; z-index:4; left:16px !important; right:8px !important; bottom:auto !important;
+  top:calc(var(--b300-otop, 100px) + 138px) !important; margin:0 !important;
+  font:500 11px/1.3 var(--b300-mono) !important; letter-spacing:.1em !important; text-transform:uppercase; color:rgba(255,243,220,.82) !important;
+  text-shadow:0 1px 8px rgba(0,0,0,.7); background:none !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-pair > .duo-slot:not(:has(.duo-frame img)) > .duo-when{ top:calc(40% + 78px) !important; color:rgba(255,243,220,.62) !important; }
+/* the foot rule runs lilac to coral: this photo is both of yours */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z){ border-bottom:3px solid transparent !important; border-image:linear-gradient(90deg, var(--b300-lilac), var(--b300-coral)) 1 !important; box-sizing:border-box !important; }
+/* trip name and day: one glass chip under the issue line. "Not there" keeps its own button. */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-banner{
+  position:absolute !important; z-index:5; left:12px !important; right:12px !important; top:calc(var(--b300-otop, 100px) + 44px) !important;
+  display:flex !important; align-items:center; justify-content:center; gap:8px; margin:0 !important; padding:0 !important; min-height:44px;
+  font:500 10.5px/1 var(--b300-mono) !important; letter-spacing:.06em !important; white-space:nowrap; text-transform:uppercase; color:#FFF3DC !important; text-align:center; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-banner > svg{ flex:none; color:#FFF3DC; opacity:.9; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-banner > .tb271{
+  flex:none; min-height:44px; padding:0 12px !important; margin:0 0 0 4px !important; border-radius:999px !important; color:#FFF3DC !important;
+  font:500 11px/1 var(--b300-mono) !important; letter-spacing:.08em !important; text-transform:uppercase;
+  background:linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 52%, rgba(255,255,255,.08)) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.9); backdrop-filter:blur(20px) saturate(1.9); border:1px solid rgba(255,255,255,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42), 0 10px 28px -12px rgba(0,0,0,.65) !important; background-clip:padding-box; height:32px; min-height:32px; position:relative; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-banner > .tb271::after{ content:""; position:absolute; inset:-6px -4px; }
+/* the trip so far: small frames above the headline */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-strip{
+  position:absolute !important; z-index:4; left:24px !important; right:0 !important; bottom:calc(var(--b319-lh, 190px) + 44px) !important; top:auto !important;
+  margin:0 !important; padding:0 24px 0 0 !important; max-width:none !important; gap:8px !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-strip .trip-thumb{ width:44px !important; min-height:44px; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-strip .tt-img{
+  width:44px !important; height:44px !important; border-radius:12px !important; overflow:hidden; border:1px solid rgba(255,255,255,.3) !important;
+  background:rgba(255,255,255,.1) !important; color:rgba(255,243,220,.7) !important; display:grid; place-items:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 8px 16px -8px rgba(0,0,0,.7) !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-strip .trip-thumb.is-today .tt-img{ border-color:#FFF3DC !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-strip .tt-img img{ position:static !important; width:100% !important; height:100% !important; object-fit:cover !important; transform:none !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-strip .tt-day{
+  margin-top:5px !important; font:500 9.5px/1 var(--b300-mono) !important; letter-spacing:.06em !important; text-transform:uppercase; color:rgba(255,243,220,.75) !important; text-align:center; }
+</style>
+<script id="b319-js">
+(function(){
+  "use strict";
+  var R = document.documentElement;
+  function fit(){
+    try{
+      var duo = document.querySelector("#w2Over #duoRow.b300-cover.together"); if(!duo) return;
+      var L = duo.querySelector(":scope > .b300-lines"), h = (L ? L.offsetHeight : 190) + "px";
+      if(duo.style.getPropertyValue("--b319-lh") !== h) duo.style.setProperty("--b319-lh", h);
+      Array.prototype.forEach.call(duo.querySelectorAll(".trip-pair > .duo-slot"), function(s, i){
+        var e = s.querySelector(".duo-empty"), n = i === 0 ? "Morning" : "Evening";
+        if(e && e.getAttribute("data-b319") !== n) e.setAttribute("data-b319", n);
+        /* the chip is type only: the app's label carries an emoji heart, which the cover's mono chip drops */
+        var nm = s.querySelector(":scope > .duo-name");
+        if(nm){ var c = nm.textContent.replace(/[\u2600-\u27BF\uFE0F]|[\uD83C-\uD83E][\uDC00-\uDFFF]/g, "").replace(/\s+$/, ""); if(c !== nm.textContent) nm.textContent = c; }
+      });
+      if(!fit._sent && window.__b300 && window.__b300.track){ fit._sent = 1; window.__b300.track("trip_cover", {}); }
+    }catch(e){}
+  }
+  var t = 0; function soon(){ if(t) return; t = setTimeout(function(){ t = 0; fit(); }, 120); }
+  try{ new MutationObserver(soon).observe(document.body, {childList:true, subtree:true}); }catch(e){}
+  addEventListener("resize", soon); setTimeout(fit, 400); setTimeout(fit, 1500);
 })();
 </script>
 
