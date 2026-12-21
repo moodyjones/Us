@@ -137,6 +137,10 @@ Writes live inside the main script (`window.__b305`, appended to the 300 bridge)
 - What's new `cp305` with 6 tour steps; steps whose element isn't there are skipped.
 - Events (with `who`): `wish_added`, `wish_sized {size}`, `coupon_target {size, own}`, `coupon_earned {size}`, `coupon_booked {days}`, `coupon_done`.
 
+## Build 306: the Day strip moves with you
+
+The date strip in Tasks › Day used to be this week's Monday to Sunday, so on a Sunday tomorrow was unreachable. It now shows 2 days back and 4 ahead of today; picking a day more than 3 ahead (or before yesterday) re-centres the strip on it, so any day can be reached by tapping the edge. What's new `dy306` with one tour step on `.dp-wk`.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).

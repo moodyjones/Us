@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="305">
+<meta name="wedo-build" content="306">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16802,7 +16802,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 305;
+  var BUILD_NUM = 306;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35124,6 +35124,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       return [
         {b: 304, k: "ad304", ico: "bolt", go: function(){ try{ window.__wnTour.start(null, null, "ad304"); }catch(e){} }, t: "Today fits you", s: "Today now puts what you use most right under your list and tucks away what you haven\u2019t touched lately. Each phone learns its own person. Tap anything tucked away to bring it back."},
         {b: 305, k: "cp305", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "cp305"); }catch(e){} }, t: "Rewards are a coupon book", s: "You each write what you\u2019d love from the other. They say yes and set how many tasks it takes, and your tasks earn it. Using a coupon books a day on their list."},
+        {b: 306, k: "dy306", ico: "check", go: function(){ try{ window.__wnTour.start(null, null, "dy306"); }catch(e){} }, t: "Plan tomorrow, tonight", s: "The days at the top of Tasks \u203a Day now run past Sunday. Tap the last one to keep going, a week ahead or more."},
         {b: 303, k: "us303", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "us303"); }catch(e){} }, t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order."},
         {b: 302, k: "mo302", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "mo302"); }catch(e){} }, t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up."},
         {b: 300, k: "dl300", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "dl300"); }catch(e){} }, t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green."},
@@ -39877,7 +39878,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       (state.people || []).forEach(function(p, i){ if(p.id === w) idx = i; });
       root.className = (idx === 0 ? "p0" : "p1") + (agOn() ? " ag" : "");
       if(armed && !trayFor(sel).some(function(t){ return t.id === armed; })) armed = null;
-      var n = new Date(), mon = new Date(n.getFullYear(), n.getMonth(), n.getDate() - ((n.getDay() + 6) % 7));
+      var n = new Date(), mon; (function(){ /* BUILD 306: 2 days back and 4 ahead of today; pick an edge day and it moves on, so tomorrow and next week are always reachable */ var t0 = dOf(today), s0 = dOf(sel), dl = Math.round((s0 - t0) / 864e5), st = (dl >= -2 && dl <= 3) ? -2 : dl - 3; mon = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + st); })();
       var wk = "";
       for(var i = 0; i < 7; i++){
         var dd = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + i), iso = todayISO(dd);
@@ -46015,6 +46016,8 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
       s: function(){ return $("#dpRoot.us .us-free") ? "Where neither of you has anything for an hour or more. Tap it to add something for both of you, or Plan it for the idea." : "Your plans on the left, " + other() + "\u2019s on the right, shared ones across both."; }},
     {k: "us303", id: "myorder", feat: "myorder", go: function(){ tab("tasks"); day("list"); }, wait: 700, el: function(){ return $(".w2-line .w2-chip"); }, pad: 6,
       t: "Your own order", s: function(){ return "Hold a task and drag it up or down. Your list keeps that order, on your phone only."; }},
+    {k: "dy306", go: function(){ tab("tasks"); day("day"); }, wait: 800, el: function(){ return $("#dpRoot .dp-wk"); }, pad: 6, at: "below",
+      t: "Plan tomorrow, tonight", s: function(){ return "These days now run past Sunday. Tap the last one and it moves on, so you can plan a week ahead."; }},
     {k: "cp305", go: function(){ rw(); }, wait: 900, el: function(){ return $("#b305Earn") || $("#b305Mine"); }, pad: 8, at: "below",
       t: "Rewards are a coupon book now", s: function(){ return "You earn the things you asked " + other() + " for. Every task you finish counts toward the coupon on top; hard ones count double."; }},
     {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b305Add"); }, pad: 8, at: "above",
