@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="316">
+<meta name="wedo-build" content="317">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 316;
+  var BUILD_NUM = 317;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -45461,6 +45461,10 @@ html.b300 .b300-rrow button{ flex:1; min-height:52px; border-radius:999px; font-
 @keyframes b300rd{ to{ transform:translateY(100%); } }
 @keyframes b300rf{ from{ opacity:0; } to{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ html.b300 .b300-read, html.b300 .b300-rveil{ animation:none !important; } }
+/* BUILD 317: the strip under the clock is filled with the page's own background (html), not theme-color: the viewport has
+   no viewport-fit=cover, so the page never reaches under the clock. On Today the root is the cover's near-black, so the strip
+   matches the cover in light mode too. Everything you see sits on .app-ground above it, so nothing else changes. */
+html.b300[data-view="today"]{ background:#0D0806 !important; }
 </style>
 <style id="b300-list">
 /* ---------- "Your list": set like a contents page on the dark ground ---------- */

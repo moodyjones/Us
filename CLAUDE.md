@@ -188,6 +188,12 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - The recap's Milestones section never had the milestones themselves. It now leads with them (points, things done, anniversaries), then Our normal: "Just us now: <kindness>" when both said yes, and "Level N: <name>" on every third (`normalWins(mk)`, from `state.notes` kind "ours", the later of the two yeses, local day).
 - `milestoneName(m)`: "5,000 points", "50 things done", "1 year".
 
+## Build 317: the strip under the clock on Today
+
+- Real cause, found 21 Dec: the viewport meta has no `viewport-fit=cover`, so on the phone the page never reaches under the clock, and iOS fills that strip with the page's root background (`html{background:var(--bg)}`): cream in light mode, dark on Rewards (u10 drops light mode there), not theme-color (313's change did nothing there). Everything visible sits on `.app-ground` above the root.
+- On Today with the 300 layer on, `html` is `#0D0806` (the cover's near-black), so the strip matches the cover in light mode. Other tabs keep their own root colour.
+- Adding `viewport-fit=cover` would let the photo run under the clock, but the status bar text style is fixed when the icon was added, and white clock text on cream pages would be unreadable; not done.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
