@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="312">
+<meta name="wedo-build" content="313">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16810,7 +16810,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 312;
+  var BUILD_NUM = 313;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -45275,10 +45275,15 @@ html.b300 #w2Over:not(#b300z) .b300-post{
 }
 html.b300 #w2Over:not(#b300z) .b300-post b{ display:block; font:400 34px/.95 var(--b300-serif); letter-spacing:-.02em; }
 html.b300 #w2Over:not(#b300z) .b300-post span{ display:block; margin-top:12px; font:500 12px/1.4 var(--b300-mono); letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.8); }
+/* BUILD 313: "−5 until midnight" sat on the same line as the time chip, so the two overlapped. It now sits under the chip, as its own small pill. */
 html.b300 #w2Over #duoRow.b300-cover:not(#b300z) > .duo-slot > .duo-cost{
-  position:absolute !important; z-index:3; left:16px !important; top:calc(var(--b300-otop, 100px) + 52px) !important; right:auto !important; bottom:auto !important;
-  margin:0 !important; font:500 12px/1 var(--b300-mono) !important; letter-spacing:.08em; text-transform:uppercase;
+  position:absolute !important; z-index:3; top:calc(var(--b300-otop, 100px) + 96px) !important; right:auto !important; bottom:auto !important;
+  display:inline-flex !important; align-items:center; height:26px; padding:0 10px !important; border-radius:999px !important; box-sizing:border-box;
+  background:rgba(13,8,6,.55) !important; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); border:1px solid rgba(255,243,220,.18) !important;
+  margin:0 !important; font:500 11px/1 var(--b300-mono) !important; letter-spacing:.06em; text-transform:uppercase; color:#FFF3DC !important; white-space:nowrap; pointer-events:none;
 }
+html.b300 #w2Over #duoRow.b300-cover:not(#b300z) > .duo-slot[data-side="left"] > .duo-cost{ left:12px !important; }
+html.b300 #w2Over #duoRow.b300-cover:not(#b300z) > .duo-slot[data-side="right"] > .duo-cost{ left:auto !important; right:12px !important; }
 
 /* ---------- liquid glass: one recipe for chips, the issue line's buttons and the dock ---------- */
 html.b300 .b300-glass, html.b300 #w2Over #duoRow.b300-cover:not(#b300z) > .duo-heart, html.b300 #w2Over:not(#b300z) > .w2-otop.b300-otop .j-door{
@@ -45751,6 +45756,26 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
     });
   }, {passive: true});
   soon(); setTimeout(soon, 600); setTimeout(soon, 1800);
+})();
+
+/* BUILD 313: iOS paints the strip under the clock from the theme colour (cream in light mode), not from the
+   page, so on Today it sat as a cream band above a dark full-bleed cover. On Today it takes the cover's own
+   near-black; leaving Today puts back whatever the app had set. */
+(function(){
+  var R = document.documentElement, mt = document.querySelector('meta[name="theme-color"]'); if(!mt) return;
+  var CO = "#0D0806", keep = null, busy = false;
+  function fit(){
+    if(busy) return; busy = true;
+    try{
+      var on = R.classList.contains("b300") && R.getAttribute("data-view") === "today", c = mt.getAttribute("content");
+      if(on){ if(c !== CO){ keep = c; mt.setAttribute("content", CO); } }
+      else if(c === CO && keep){ mt.setAttribute("content", keep); keep = null; }
+    }catch(e){}
+    busy = false;
+  }
+  try{ new MutationObserver(fit).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode", "class"]}); }catch(e){}
+  try{ new MutationObserver(fit).observe(mt, {attributes: true, attributeFilter: ["content"]}); }catch(e){}
+  fit(); setTimeout(fit, 600);
 })();
 </script>
 <!-- /BUILD 300 · The Daily -->

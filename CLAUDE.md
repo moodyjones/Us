@@ -170,6 +170,11 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - `load()`: saved data that throws while loading used to fall through to a fresh start, and the first save replaced it. Now the original is copied once to `us-tasks-rewards-v1-rescue` and the error to `us-load-err-v1`, sent as `load_failed {msg}`.
 - 20 Dec 22:16: Moody's Home Screen app opened as a fresh install ("Partner 2") with its onboarded and owner keys still there, so the saved state was lost or failed to load. Cause not found; nothing changed since 306 touches the stored state.
 
+## Build 313: Today's top edge and the photo-miss pill
+
+- iOS paints the strip under the clock from `meta[name="theme-color"]`, not from the page (cream in light mode), so a cream band sat above the dark full-bleed cover. While Today shows with the 300 layer on, `#b300-js` sets it to the cover's `#0D0806` and puts the app's own colour back on leaving Today.
+- `.duo-cost` ("−5 until midnight") sat on the same line as the time chip; it is now a small pill under the chip, on your own side.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
