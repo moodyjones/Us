@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="309">
+<meta name="wedo-build" content="310">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -12478,7 +12478,12 @@ function buildLiquidLensLogo(root, config) {
         });
         return parsed;
       }
-    }catch(e){}
+    }catch(e){
+      /* BUILD 310: saved data that won't load is never written over. It used to fall through to a
+         fresh start, and the first save replaced it. Keep the original once, and say why. */
+      try{ var rr0 = localStorage.getItem(STORAGE_KEY); if(rr0 && !localStorage.getItem(STORAGE_KEY + "-rescue")) localStorage.setItem(STORAGE_KEY + "-rescue", rr0); }catch(_){}
+      try{ localStorage.setItem("us-load-err-v1", String(e && (e.name + ": " + e.message) || e)); }catch(_){}
+    }
     /* Nothing was saved on this phone, so this is somebody's first ever open - unless
        "Reset & reload starter lists" put it in this state a second ago, which is a
        reload and not a first install. That button names the starter lists in its own
@@ -16805,7 +16810,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 309;
+  var BUILD_NUM = 310;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -47211,6 +47216,62 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
   try{ new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var t = ms[i].target; if(t && t.closest && t.closest("#b307Normal, #b307Level, .b307-sheet, .b307-grad, .b307-tl")) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
   setTimeout(soon, 1000); setTimeout(soon, 2800);
   window.__b307ui = {render: render, today: today, grad: grad, sheet: sheet};
+})();
+</script>
+<!-- BUILD 310 · Rejoin without the link opening in Safari. On an iPhone a link always opens in Safari,
+     which keeps its own copy, so the Home Screen app could never be reached by an invite. Paste the
+     invite link here instead: it goes through the same join as opening the link. Always on. -->
+<style id="b310">
+.b310-join{ margin:6px 0 4px; }
+.b310-open{ background:none; border:0; padding:10px 0; min-height:44px; color:rgba(255,243,220,.86); font:600 .9375rem/1.3 inherit; text-decoration:underline; text-underline-offset:3px; text-align:left; }
+.b310-box{ display:grid; gap:8px; margin-top:4px; padding:14px; border-radius:18px; background:rgba(255,243,220,.06); border:1px solid rgba(255,243,220,.16); }
+.b310-box p{ margin:0; font-size:.875rem; line-height:1.45; color:rgba(255,243,220,.78); }
+.b310-box input{ width:100%; box-sizing:border-box; min-height:48px; padding:0 14px; border-radius:14px; border:1px solid rgba(255,243,220,.22); background:rgba(0,0,0,.25); color:#FFF3DC; font:inherit; font-size:1rem; }
+.b310-row{ display:flex; gap:8px; }
+.b310-row button{ flex:1; min-height:48px; border-radius:999px; font:700 .9375rem/1 inherit; }
+.b310-err{ color:#FF9B85 !important; }
+</style>
+<script id="b310-js">
+(function(){
+  var RE = /pair=([a-f0-9]{32})\.(wedo1_[A-Za-z0-9]{20,})/i;
+  function tr(n, p){ try{ if(window.__wedoTrack) window.__wedoTrack(n, p || {}); }catch(e){} }
+  /* why the last load fell back to a fresh start, if it did (see load(): BUILD 310) */
+  setTimeout(function(){ try{ var m = localStorage.getItem("us-load-err-v1"); if(m && window.__wedoTrack){ tr("load_failed", {msg: m.slice(0, 160)}); localStorage.removeItem("us-load-err-v1"); } }catch(e){} }, 8000);
+  function join(txt, say){
+    var m = String(txt || "").match(RE);
+    if(!m){ say("That isn\u2019t a WeDO invite link. In Messages, press and hold the link, tap Copy, then paste it here.", true); return; }
+    tr("rejoin_paste", {});
+    say("Joining your private space\u2026");
+    try{ sessionStorage.removeItem("us-update-try-v1"); }catch(e){}
+    location.hash = "pair=" + m[1].toLowerCase() + "." + m[2];   /* the app reloads on this and joins, exactly as when the link is opened */
+    setTimeout(function(){ location.reload(); }, 700);
+  }
+  function box(host, before){
+    if(host.querySelector(".b310-join")) return;
+    var w = document.createElement("div"); w.className = "b310-join";
+    w.innerHTML = '<button type="button" class="b310-open">Already on WeDO together? Paste your invite link</button>' +
+      '<div class="b310-box" hidden><p>Copy the invite link from Messages (press and hold it, then Copy) and paste it here. This phone picks everything back up.</p>' +
+      '<input type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://moodyjones.github.io/Us/#pair=\u2026" aria-label="Invite link">' +
+      '<div class="b310-row"><button type="button" class="ghost b310-paste">Paste</button><button type="button" class="primary b310-go">Reconnect</button></div><p class="b310-say" aria-live="polite"></p></div>';
+    if(before && before.parentNode === host) host.insertBefore(w, before.nextSibling); else host.insertBefore(w, host.firstChild);
+    var bx = w.querySelector(".b310-box"), inp = w.querySelector("input"), s = w.querySelector(".b310-say");
+    function say(t, bad){ s.textContent = t; s.classList.toggle("b310-err", !!bad); }
+    w.querySelector(".b310-open").addEventListener("click", function(ev){ ev.stopPropagation(); bx.hidden = !bx.hidden; if(!bx.hidden) setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 50); tr("rejoin_open", {}); });
+    w.querySelector(".b310-paste").addEventListener("click", function(ev){ ev.stopPropagation();
+      if(navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function(t){ inp.value = t || ""; if(RE.test(inp.value)) join(inp.value, say); else say("Nothing to paste yet. Copy the link in Messages first.", true); }, function(){ say("Press and hold in the box above, then Paste.", true); });
+      else say("Press and hold in the box above, then Paste.", true); });
+    w.querySelector(".b310-go").addEventListener("click", function(ev){ ev.stopPropagation(); join(inp.value, say); });
+    inp.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); join(inp.value, say); } });
+    w.addEventListener("click", function(ev){ ev.stopPropagation(); });
+  }
+  function scan(){
+    try{
+      var fr = document.querySelector(".fr"); if(fr){ var top = fr.querySelector(".fr-top"); box(fr, top); }
+      var ob = document.querySelector("#obBg.show .ob, #obBg.show"); if(ob && !ob.querySelector(".b310-join")){ var c = ob.querySelector(".ob-card, .ob") || ob; box(c, null); }
+    }catch(e){}
+  }
+  try{ new MutationObserver(function(){ scan(); }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  setTimeout(scan, 300); setTimeout(scan, 1500);
 })();
 </script>
 
