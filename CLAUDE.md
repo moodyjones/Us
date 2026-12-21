@@ -163,6 +163,12 @@ Writes in the main script (`window.__b307`, after the 305 core); UI `<style id="
 
 A card swiped off Today stays away till its date (`state.hiddenCards`, synced), and Undo was the only way back. `window.__b309` (in the main script, after the 307 core): `away()` lists the put-away cards that would show now, `back(id)` writes the same record Undo does (`sig: "shown", until: "0000-00-00"`) and re-renders. The Tucked away row (#b304More) lists them first ("You put this away. Tap to bring it back."), then the parts tucked for not being used. Events `card_back {id}`, `card_away_shown {n}`.
 
+## Builds 310–311: rejoin from the Home Screen app, and never write over data that won't load
+
+- On an iPhone an invite link always opens in Safari, which keeps its own copy, so the Home Screen app can't be reached by a link. `#b310-js` (always on) shows "Already on WeDO together? Paste your invite link." with a box, Paste and Reconnect: on the first-run screen (`.fr`), in onboarding, and (311) as a card pinned above the tab bar (`#b310Card`) on every screen while this phone isn't connected (`__b309.linked()` = `autoSyncOn()`). Reconnect sets `#pair=<room>.<code>` and reloads, so the app's own invite join runs. Events `rejoin_paste`, `rejoin_card` (never the link).
+- `load()`: saved data that throws while loading used to fall through to a fresh start, and the first save replaced it. Now the original is copied once to `us-tasks-rewards-v1-rescue` and the error to `us-load-err-v1`, sent as `load_failed {msg}`.
+- 20 Dec 22:16: Moody's Home Screen app opened as a fresh install ("Partner 2") with its onboarded and owner keys still there, so the saved state was lost or failed to load. Cause not found; nothing changed since 306 touches the stored state.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
