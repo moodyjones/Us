@@ -154,6 +154,11 @@ Writes in the main script (`window.__b307`, after the 305 core); UI `<style id="
 - The cover's "note sent today" now compares the local day (it used the UTC day, so evening notes in SF counted as tomorrow).
 - What's new `on307` with 3 tour steps. Events: `normal_logged`, `normal_confirm`, `normal_graduated`, `couple_level {n}`, `normal_moment`, `normal_later`.
 
+## Build 308: two fixes from Moody's phone (20 Dec)
+
+- Undo in a toast was never tappable: `.toast` has `pointer-events:none` (so it never blocks what's under it) and nothing gave its `.undo-btn` taps back. Now `.toast.show .undo-btn` takes taps and has a 44px target. This covers every `showUndoToast` (deleted task, Today card put away, Day skip, December habits).
+- "Read it all" on the cover clicked the old `.duo-note` toggle, which the 300 layer hides. It now opens a sheet (`.b300-read`): their question and answer, yours under it, "See <name>'s photo" and Close. Bridge `exchange()` (read only; theirs only once unsealed). Event `cover_read {mine}`.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).

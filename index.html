@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="307">
+<meta name="wedo-build" content="308">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -910,6 +910,9 @@
     z-index:var(--z-toast);max-width:80%;text-align:center;
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(-6px);}
+  /* BUILD 308: the toast ignores taps (so it never blocks what is under it), and nothing gave its Undo button taps back:
+     every Undo in a toast (deleted task, card put away, day skip, December habits) was dead on the phone. */
+  .toast.show .undo-btn{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;margin:-12px -14px -12px 2px;padding:0 14px;}
   .modal-bg{
     position:fixed;inset:0;background:color-mix(in srgb, var(--bg) 72%, transparent);
     -webkit-backdrop-filter:blur(5px) saturate(.85); backdrop-filter:blur(5px) saturate(.85);
@@ -16802,7 +16805,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 307;
+  var BUILD_NUM = 308;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -41802,6 +41805,14 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       other: function(){ return otherPerson(who()); },
       name: function(pid){ return personName(pid); },
       today: function(){ return todayISO(); },
+      /* BUILD 308: "Read it all" — both of today's answers, for the sheet (read only; theirs only once it's unsealed) */
+      exchange: function(){
+        var me = who(), o = otherPerson(me), t = todayISO(), out = {on: personName(o), mn: personName(me), o: o, me: me, theirs: null, mine: null};
+        try{ var a = photoNoteFrom(o, t); if(hasText(a) && !photoNoteLocked(o, t)) out.theirs = {q: a.q || "", text: a.text}; }catch(e){}
+        try{ var b = photoNoteFrom(me, t); if(hasText(b)) out.mine = {q: b.q || "", text: b.text}; }catch(e){}
+        try{ var d = (state.dailyPhotos || {})[o]; if(d && d.at) out.at = d.at; }catch(e){}
+        return out;
+      },
       photo: function(pid){ var d = (state.dailyPhotos || {})[pid]; return d ? {date: d.date, at: d.at} : null; },
       /* weekly issue: a new one every Sunday, counted from the week WeDO started in */
       issue: function(){
@@ -45320,6 +45331,28 @@ html.b300 #w2Over #duoRow.b300-cover:not(#b300z) .b300-lines{ opacity:calc(1 - v
   html.b300 .b300-glass, html.b300 #w2Over #duoRow.b300-cover:not(#b300z) > .duo-heart, html.b300 #w2Over:not(#b300z) > .w2-otop.b300-otop .j-door{
     -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:#2A1C14 !important; }
 }
+/* BUILD 308: "Read it all" sheet */
+html.b300 .b300-rveil{ position:fixed; inset:0; z-index:9000; background:rgba(10,6,4,.62); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); animation:b300rf .25s ease both; }
+html.b300 .b300-read{ position:fixed; left:0; right:0; bottom:0; z-index:9001; max-width:560px; margin:0 auto; box-sizing:border-box; max-height:86vh; overflow:auto;
+  padding:14px 22px calc(24px + env(safe-area-inset-bottom, 0px)); border-radius:30px 30px 0 0; background:#1E140F; border-top:1px solid rgba(255,243,220,.14); color:#FFF3DC;
+  animation:b300ru .34s cubic-bezier(.2,.9,.25,1.05) both; }
+html.b300 .b300-read.bye{ animation:b300rd .2s ease-in both; } html.b300 .b300-rveil.bye{ animation:b300rf .2s ease reverse both; }
+html.b300 .b300-rgrab{ width:40px; height:5px; border-radius:3px; background:rgba(255,243,220,.25); margin:0 auto 18px; }
+html.b300 .b300-rx{ padding:0 0 18px; }
+html.b300 .b300-rx.you{ padding-top:18px; border-top:1px solid rgba(255,243,220,.12); }
+html.b300 .b300-rwho{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font:600 .6875rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.72); }
+html.b300 .b300-rwho::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--b300-coral, #FF8466); }
+html.b300 .b300-rx.you .b300-rwho::before{ background:var(--b300-lilac, #A98BF2); }
+html.b300 .b300-rq{ margin:0 0 8px; font:600 .75rem/1.45 "JetBrains Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,243,220,.8); }
+html.b300 .b300-ra{ margin:0; font:400 2rem/1.08 "Instrument Serif", Georgia, serif; letter-spacing:-.01em; overflow-wrap:anywhere; }
+html.b300 .b300-rx.you .b300-ra{ font-size:1.5rem; }
+html.b300 .b300-rnone{ margin:0; font-size:.9375rem; line-height:1.45; color:rgba(255,243,220,.72); }
+html.b300 .b300-rrow{ display:flex; gap:10px; padding-top:6px; }
+html.b300 .b300-rrow button{ flex:1; min-height:52px; border-radius:999px; font-family:inherit; font-weight:700; font-size:1rem; }
+@keyframes b300ru{ from{ transform:translateY(100%); } to{ transform:none; } }
+@keyframes b300rd{ to{ transform:translateY(100%); } }
+@keyframes b300rf{ from{ opacity:0; } to{ opacity:1; } }
+@media (prefers-reduced-motion:reduce){ html.b300 .b300-read, html.b300 .b300-rveil{ animation:none !important; } }
 </style>
 <style id="b300-list">
 /* ---------- "Your list": set like a contents page on the dark ground ---------- */
@@ -45507,6 +45540,37 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
   var reduce = false; try{ reduce = matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
   var printed = false, otop = 0, q = 0;
   function B(){ return window.__b300; }
+  /* BUILD 308: "Read it all" opens today's exchange: their question and answer in full, yours under it, and their photo */
+  function readAll(duo, b){
+    if(document.querySelector(".b300-read")) return;
+    var x = b.exchange && b.exchange(); if(!x || !x.theirs) return;
+    var veil = el("div", "b300-rveil"), sh = el("div", "b300-read");
+    sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", x.on + "\u2019s answer");
+    var tm = ""; try{ if(x.at) tm = " \u00b7 " + new Date(x.at).toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); }catch(e){}
+    function block(who, cls, a, empty){
+      var w = el("div", "b300-rx " + cls);
+      w.appendChild(el("p", "b300-rwho", who));
+      if(a){ if(a.q) w.appendChild(el("p", "b300-rq", a.q)); w.appendChild(el("p", "b300-ra", "\u201C" + a.text + "\u201D")); }
+      else w.appendChild(el("p", "b300-rnone", empty));
+      return w;
+    }
+    sh.appendChild(el("div", "b300-rgrab"));
+    sh.appendChild(block(x.on + tm, "them", x.theirs));
+    sh.appendChild(block("You", "you", x.mine, "Your answer isn\u2019t in yet. Post your photo to answer yours."));
+    var row = el("div", "b300-rrow"), ph = el("button", "ghost", "See " + x.on + "\u2019s photo"), cl = el("button", "primary", "Close");
+    ph.type = "button"; cl.type = "button"; row.appendChild(ph); row.appendChild(cl); sh.appendChild(row);
+    document.body.appendChild(veil); document.body.appendChild(sh);
+    try{ b.track("cover_read", {mine: !!x.mine}); }catch(e){}
+    var back = document.activeElement;
+    function close(then){ sh.classList.add("bye"); veil.classList.add("bye"); document.removeEventListener("keydown", key, true);
+      setTimeout(function(){ sh.remove(); veil.remove(); try{ if(then) then(); else if(back && back.focus) back.focus(); }catch(e){} }, 220); }
+    function key(ev){ if(ev.key === "Escape"){ ev.preventDefault(); close(); } }
+    document.addEventListener("keydown", key, true);
+    veil.addEventListener("click", function(){ close(); });
+    cl.addEventListener("click", function(){ close(); });
+    ph.addEventListener("click", function(){ close(function(){ var s = duo.querySelector('.duo-slot[data-pid="' + x.o + '"]'); if(s) s.click(); }); });
+    setTimeout(function(){ try{ cl.focus({preventScroll: true}); }catch(e){} }, 60);
+  }
   function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
   function setVar(e, k, v){ if(e.style.getPropertyValue(k) !== v) e.style.setProperty(k, v); }
   function setText(e, t){ if(e.textContent !== t) e.textContent = t; }
@@ -45579,7 +45643,7 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
         var k = lines.getAttribute("data-tap"); if(!k) return;
         ev.stopPropagation();
         var o = b.other(), m = b.me();
-        if(k === "note"){ var n = duo.querySelector('.duo-slot[data-pid="' + o + '"] .duo-note'); if(n) n.click(); }
+        if(k === "note"){ readAll(duo, b); return; }   /* BUILD 308: the old note under the photo is hidden by this layer, so its toggle showed nothing */
         if(k === "post"){ var s = duo.querySelector('.duo-slot[data-pid="' + m + '"]'); if(s) s.click(); }
       });
       lines.addEventListener("keydown", function(ev){ if((ev.key === "Enter" || ev.key === " ") && lines.getAttribute("data-tap")){ ev.preventDefault(); lines.click(); } });
