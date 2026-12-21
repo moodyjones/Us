@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="311">
+<meta name="wedo-build" content="312">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16810,7 +16810,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 311;
+  var BUILD_NUM = 312;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -42137,6 +42137,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         return out;
       },
       /* BUILD 311: is this phone connected to the shared space? (the rejoin box shows on Today while it isn't) */
+      gist: function(){ try{ return !!gistIdFromUrl(); }catch(e){ return false; } },
       linked: function(){ try{ return !!autoSyncOn(); }catch(e){ return true; } },
       back: function(id){
         if(!state.hiddenCards) state.hiddenCards = {};
@@ -47240,10 +47241,22 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
 <script id="b310-js">
 (function(){
   var RE = /pair=([a-f0-9]{32})\.(wedo1_[A-Za-z0-9]{20,})/i;
+  /* BUILD 312: couples on the older sync share a Gist link instead (gist.github.com/<user>/<id>) */
+  var RG = /gist\.github(?:usercontent)?\.com\/[^\/\s]+\/([a-f0-9]{20,})/i;
+  function ok(t){ return RE.test(t) || RG.test(t); }
+  function hasTok(){ try{ return !!localStorage.getItem("us-gh-token-v1"); }catch(e){ return false; } }
   function tr(n, p){ try{ if(window.__wedoTrack) window.__wedoTrack(n, p || {}); }catch(e){} }
   /* why the last load fell back to a fresh start, if it did (see load(): BUILD 310) */
   setTimeout(function(){ try{ var m = localStorage.getItem("us-load-err-v1"); if(m && window.__wedoTrack){ tr("load_failed", {msg: m.slice(0, 160)}); localStorage.removeItem("us-load-err-v1"); } }catch(e){} }, 8000);
   function join(txt, say){
+    var g = String(txt || "").match(RG);
+    if(g && !RE.test(txt)){
+      tr("rejoin_paste", {kind: "gist", tok: hasTok()});
+      say("Reconnecting\u2026");
+      try{ sessionStorage.setItem("us-b312-gist", "1"); }catch(e){}
+      location.replace(location.pathname + "?gist=" + g[1].toLowerCase());   /* the app's own Gist setup link: fills the Gist, then syncs with this phone's token */
+      return;
+    }
     var m = String(txt || "").match(RE);
     if(!m){ say("That isn\u2019t a WeDO invite link. In Messages, press and hold the link, tap Copy, then paste it here.", true); return; }
     tr("rejoin_paste", {});
@@ -47263,7 +47276,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
     var bx = w.querySelector(".b310-box"), inp = w.querySelector("input"), s = w.querySelector(".b310-say");
     function say(t, bad){ s.textContent = t; s.classList.toggle("b310-err", !!bad); }
     w.querySelector(".b310-paste").addEventListener("click", function(ev){ ev.stopPropagation();
-      if(navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function(t){ inp.value = t || ""; if(RE.test(inp.value)) join(inp.value, say); else say("Nothing to paste yet. Copy the link in Messages first.", true); }, function(){ say("Press and hold in the box above, then Paste.", true); });
+      if(navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function(t){ inp.value = t || ""; if(ok(inp.value)) join(inp.value, say); else say("Nothing to paste yet. Copy the link in Messages first.", true); }, function(){ say("Press and hold in the box above, then Paste.", true); });
       else say("Press and hold in the box above, then Paste.", true); });
     w.querySelector(".b310-go").addEventListener("click", function(ev){ ev.stopPropagation(); join(inp.value, say); });
     inp.addEventListener("keydown", function(ev){ if(ev.key === "Enter"){ ev.preventDefault(); join(inp.value, say); } });
@@ -47282,6 +47295,17 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
           document.body.appendChild(card);
           box(card, card.querySelector("h3"));
           var q0 = card.querySelector(".b310-q"); if(q0) q0.remove();
+          if(L.gist && L.gist() && !hasTok()){
+            /* BUILD 312: the Gist is back but this phone has no sync key: ask for it here */
+            var bx1 = card.querySelector(".b310-box");
+            bx1.innerHTML = '<p>Last step: paste the sync token (it starts with ghp_). It\u2019s the GitHub token WeDO was set up with; GitHub can make a new one with Gist access.</p>' +
+              '<input type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ghp_\u2026" aria-label="Sync token">' +
+              '<div class="b310-row"><button type="button" class="primary b310-tok">Save and sync</button></div><p class="b310-say" aria-live="polite"></p>';
+            var ti = bx1.querySelector("input"), ts = bx1.querySelector(".b310-say");
+            bx1.querySelector(".b310-tok").addEventListener("click", function(ev){ ev.stopPropagation(); var v = ti.value.trim();
+              if(!/^(ghp_|github_pat_)[A-Za-z0-9_]{20,}$/.test(v)){ ts.textContent = "That doesn\u2019t look like a token. It starts with ghp_."; ts.classList.add("b310-err"); return; }
+              try{ localStorage.setItem("us-gh-token-v1", v); }catch(e){} tr("rejoin_token", {}); ts.textContent = "Saved. Syncing\u2026"; ts.classList.remove("b310-err"); setTimeout(function(){ location.reload(); }, 400); });
+          }
           tr("rejoin_card", {});
         }
       } else if(!off && card) card.remove();
