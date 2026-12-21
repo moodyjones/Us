@@ -141,6 +141,19 @@ Writes live inside the main script (`window.__b305`, appended to the 300 bridge)
 
 The date strip in Tasks › Day used to be this week's Monday to Sunday, so on a Sunday tomorrow was unreachable. It now shows 2 days back and 4 ahead of today; picking a day more than 3 ahead (or before yesterday) re-centres the strip on it, so any day can be reached by tapping the edge. What's new `dy306` with one tour step on `.dp-wk`.
 
+## Build 307 layer: Our normal + couple levels
+
+Writes in the main script (`window.__b307`, after the 305 core); UI `<style id="b307">` + `<script id="b307-js">`. Off on one phone: `localStorage["us-b307-off"] = "1"`.
+
+- Everything rides on `state.notes` (merged as a union on both phones): a thank-you is a note `{kind: "thanks", nk, nn}` with text "<name> — thank you."; a yes is `{kind: "ours", nk, nn}` with text "Just us now: <name>.". Thank-yous become the cover headline on the other phone through the existing "a note they sent today" rule.
+- A kindness thanked 3 times (either direction) asks both; when both said yes it is "ours". Every 3 ours = a level: Getting in sync, Taking care of each other, Building something, Power couple. Coupon sizes stay 5/10/20 (Moody, 20 Dec).
+- Built-in kindnesses map to the old rewards (drinks, movie, chore, back rub, dessert); once ours, that reward leaves the coupon book ideas and the draw (`oursName`).
+- Level 2+ shows "Level N coupons": bigger ideas; "Earn this" creates a reward with a fixed id `lv-<slug>` and aims at it.
+- On the day a level is reached the cover reads "Level up · you two / Level N. <name>." (bridge `cover()`). A one-time moment per phone when something becomes ours or levels up (`us-b307-seen-v1`).
+- Today: "<kindness> · Thanked 3 times. Just you two now?" in Your list when it's your turn to say yes.
+- The cover's "note sent today" now compares the local day (it used the UTC day, so evening notes in SF counted as tomorrow).
+- What's new `on307` with 3 tour steps. Events: `normal_logged`, `normal_confirm`, `normal_graduated`, `couple_level {n}`, `normal_moment`, `normal_later`.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
