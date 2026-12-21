@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="308">
+<meta name="wedo-build" content="309">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16805,7 +16805,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 308;
+  var BUILD_NUM = 309;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -42112,6 +42112,35 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     };
   })();
 
+  /* BUILD 309: cards swiped off Today stay away till their date (synced). Undo was the only way back;
+     these let the Tucked away row list them and bring one back. Same record as Undo writes. */
+  (function(){
+    function hash(t){ var h = 0; t = String(t || "").replace(/\s+/g, " ").trim(); for(var i = 0; i < t.length; i++){ h = (h * 31 + t.charCodeAt(i)) | 0; } return String(h); }
+    window.__b309 = {
+      away: function(){
+        var out = [], hc = state.hiddenCards || {}, t = todayISO();
+        Object.keys(hc).forEach(function(id){
+          var h = hc[id], el = document.getElementById(id); if(!h || !el || el.hidden) return;
+          if(el.closest && el.closest(".w2-reset")) return;
+          var on = h.until ? t <= h.until : h.sig === hash(el.textContent);
+          if(!on || !String(el.textContent || "").trim()) return;
+          var title = (el.querySelector("h2, .w2r-eye, .setup-title, .dry-head, .ms-kicker") || {}).textContent || "A card";
+          title = String(title).replace(/\s+/g, " ").trim().slice(0, 32);
+          var e = el.querySelector(".w2r-eye"); if(id === "w2Reset" && e) title = e.textContent.trim();
+          out.push({id: id, title: title, until: h.until || ""});
+        });
+        return out;
+      },
+      back: function(id){
+        if(!state.hiddenCards) state.hiddenCards = {};
+        state.hiddenCards[id] = {at: new Date().toISOString(), sig: "shown", until: "0000-00-00"};
+        try{ if(save() !== false) scheduleSync(); }catch(e){}
+        try{ (window.__wedoTrack || track)("card_back", {id: id}); }catch(e){}
+        try{ renderAll(); }catch(e){}
+      }
+    };
+  })();
+
 })();
 </script>
 
@@ -46510,11 +46539,17 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
   }
   function more(main, fold){
     var box = document.getElementById("b304More");
-    if(!fold.length){ if(box) box.remove(); return; }
+    /* BUILD 309: cards you swiped off Today this week are listed here too, with Bring back */
+    var away = []; try{ away = (window.__b309 && window.__b309.away()) || []; }catch(e){}
+    if(!fold.length && !away.length){ if(box) box.remove(); return; }
     if(!box){
       box = document.createElement("section"); box.id = "b304More"; box.className = "b304-more";
       box.setAttribute("aria-label", "Tucked away");
       box.addEventListener("click", function(ev){
+        var bb = ev.target.closest && ev.target.closest("[data-b309]");
+        if(bb){ var id = bb.getAttribute("data-b309"); try{ window.__b309.back(id); }catch(e){}
+          setTimeout(function(){ var e = document.getElementById(id); if(e){ e.scrollIntoView({behavior: "smooth", block: "center"}); e.classList.add("b304-back"); setTimeout(function(){ e.classList.remove("b304-back"); }, 1600); } }, 120);
+          return; }
         var b = ev.target.closest && ev.target.closest("[data-b304k]"); if(!b) return;
         var k = b.getAttribute("data-b304k"), bk = back(); bk[k] = Date.now();
         try{ localStorage.setItem(BACK, JSON.stringify(bk)); }catch(e){}
@@ -46524,12 +46559,23 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
         setTimeout(function(){ var e = el(k); if(e){ e.scrollIntoView({behavior: "smooth", block: "center"}); e.classList.add("b304-back"); setTimeout(function(){ e.classList.remove("b304-back"); }, 1600); } }, 60);
       });
     }
-    var sig = fold.join(",");
+    var sig = fold.join(",") + "|" + away.map(function(a){ return a.id + ":" + a.title; }).join(",");
     if(box.getAttribute("data-f") !== sig){
       box.setAttribute("data-f", sig);
-      box.innerHTML = '<p class="b304-mk">Tucked away</p><div class="b304-chips">' + fold.map(function(k){ var m = mod(k);
-        return '<button type="button" class="ghost b304-chip" data-b304k="' + k + '"><span class="b304-ci" aria-hidden="true">' + (B().icon(m.ico, 16) || "") + '</span>' + m.name + '</button>'; }).join("") +
-        '</div><p class="b304-why">You haven\u2019t used ' + (fold.length > 1 ? "these" : "this") + ' lately, so ' + (fold.length > 1 ? "they wait" : "it waits") + ' here. Tap to bring ' + (fold.length > 1 ? "one" : "it") + ' back.</p>';
+      function esc9(x){ return String(x).replace(/[&<>"]/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+      var h = '<p class="b304-mk">Tucked away</p>';
+      if(away.length){
+        h += '<div class="b304-chips">' + away.map(function(a){
+          return '<button type="button" class="ghost b304-chip" data-b309="' + esc9(a.id) + '"><span class="b304-ci" aria-hidden="true">' + (B().icon("refresh", 16) || "") + '</span>' + esc9(a.title) + '</button>'; }).join("") +
+          '</div><p class="b304-why">You put ' + (away.length > 1 ? "these" : "this") + ' away. Tap to bring ' + (away.length > 1 ? "one" : "it") + ' back.</p>';
+      }
+      if(fold.length){
+        h += '<div class="b304-chips">' + fold.map(function(k){ var m = mod(k);
+          return '<button type="button" class="ghost b304-chip" data-b304k="' + k + '"><span class="b304-ci" aria-hidden="true">' + (B().icon(m.ico, 16) || "") + '</span>' + m.name + '</button>'; }).join("") +
+          '</div><p class="b304-why">You haven\u2019t used ' + (fold.length > 1 ? "these" : "this") + ' lately, so ' + (fold.length > 1 ? "they wait" : "it waits") + ' here. Tap to bring ' + (fold.length > 1 ? "one" : "it") + ' back.</p>';
+      }
+      box.innerHTML = h;
+      try{ if(away.length && box.getAttribute("data-a") !== String(away.length)){ box.setAttribute("data-a", String(away.length)); B().track("card_away_shown", {n: away.length}); } }catch(e){}
     }
     /* line up with the other parts of Today (they sit to the right of the thread) */
     var ref = el("song") || el("upd") || el("score");

@@ -159,6 +159,10 @@ Writes in the main script (`window.__b307`, after the 305 core); UI `<style id="
 - Undo in a toast was never tappable: `.toast` has `pointer-events:none` (so it never blocks what's under it) and nothing gave its `.undo-btn` taps back. Now `.toast.show .undo-btn` takes taps and has a 44px target. This covers every `showUndoToast` (deleted task, Today card put away, Day skip, December habits).
 - "Read it all" on the cover clicked the old `.duo-note` toggle, which the 300 layer hides. It now opens a sheet (`.b300-read`): their question and answer, yours under it, "See <name>'s photo" and Close. Bridge `exchange()` (read only; theirs only once unsealed). Event `cover_read {mine}`.
 
+## Build 309: bring back a card you swiped away
+
+A card swiped off Today stays away till its date (`state.hiddenCards`, synced), and Undo was the only way back. `window.__b309` (in the main script, after the 307 core): `away()` lists the put-away cards that would show now, `back(id)` writes the same record Undo does (`sig: "shown", until: "0000-00-00"`) and re-renders. The Tucked away row (#b304More) lists them first ("You put this away. Tap to bring it back."), then the parts tucked for not being used. Events `card_back {id}`, `card_away_shown {n}`.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
