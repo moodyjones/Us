@@ -175,6 +175,12 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - iOS paints the strip under the clock from `meta[name="theme-color"]`, not from the page (cream in light mode), so a cream band sat above the dark full-bleed cover. While Today shows with the 300 layer on, `#b300-js` sets it to the cover's `#0D0806` and puts the app's own colour back on leaving Today.
 - `.duo-cost` ("−5 until midnight") sat on the same line as the time chip; it is now a small pill under the chip, on your own side.
 
+## Build 314: lime green means done; short Day blocks on one line
+
+- Lime green (`#7ED321`) is for done only (Moody, 21 Dec). In 307, progress dots and "N more to level" are cream and a picked option is lilac; green stays for a kindness that became ours and the level-up moment.
+- Tasks › Day hours view: a block under 45 minutes is 26–38px tall but its title and time took two lines, so the time ran into the next block. Short blocks (`.dp-blk.short`, height < 50px) put the title and time on one line; the title keeps up to 64% and the time truncates first.
+- Build 313's theme-color change did not reach the strip under the clock on Moody's phone (21 Dec 08:59): on Rewards, which turns the whole page dark, the strip did go dark, so iOS takes that strip from the page, not from theme-color. Not fixed yet; waits on his choice of one look for the app.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).

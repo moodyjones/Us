@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="313">
+<meta name="wedo-build" content="314">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16810,7 +16810,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 313;
+  var BUILD_NUM = 314;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -39761,6 +39761,11 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       "#dpRoot .dp-t{display:block;width:100%;text-align:left;padding-top:3px;font:700 15.5px/1.2 'WeUI',sans-serif;color:#FFF3D1}",
       "#dpRoot .dp-t b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}",
       "#dpRoot .dp-t small{display:block;font:500 12px/1.3 'WeUI',sans-serif;color:rgba(255,243,209,.7);margin-top:3px}",
+      /* BUILD 314: a block under 45 minutes is 26-38px tall, but its title and time took two lines, so the time ran into the next block (Moody, 21 Dec: "Wakey wakey" over "Work"). Short blocks put both on one line. */
+      "#dpRoot#dpRoot .dp-blk.short:not(.open) .dp-t{display:flex !important;align-items:baseline;gap:8px;padding-top:2px !important;min-width:0;overflow:hidden;white-space:nowrap}",
+      "#dpRoot#dpRoot .dp-blk.short:not(.open) .dp-t b{flex:0 0 auto;max-width:64%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px !important;line-height:1.2 !important}",
+      "#dpRoot#dpRoot .dp-blk.short:not(.open) .dp-t small{flex:0 1 auto;min-width:0;margin-top:0 !important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
+      "#dpRoot#dpRoot .dp-blk.short:not(.open) .dp-tk{height:30px;margin-top:-2px}",
       "#dpRoot .dp-tk{width:46px;height:46px;display:grid;place-items:center;margin-top:-6px}",
       "#dpRoot .dp-tick{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(255,243,209,.6);display:grid;place-items:center}",
       "#dpRoot .dp-tick svg{width:16px;height:16px}",
@@ -39922,7 +39927,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var fixNote = b.fix ? (b.t.repeat === "daily" ? " · every day" : " · every week") : "";
         var sw = ""; if(isOpen) ORDER.forEach(function(k){ sw += '<button type="button" class="dp-sw" data-cat="' + k + '" style="--c:' + CATS[k].c + '" aria-pressed="' + (c === k ? "true" : "false") + '" aria-label="' + CATS[k].n + '">' + ico(k) + "</button>"; });
         var isNew = fresh && fresh[b.id];
-        layer += '<div class="dp-blk' + (b.fix ? " fix" : "") + (b.done ? " done" : "") + (later ? " later" : "") + (isOpen ? " open" : "") + (isNew ? " drop" : "") + '" data-b="' + esc(b.id) + '" style="--c:' + CATS[c].c + ";top:" + (top + 3) + "px;" + (isOpen ? "" : "height:" + ht + "px;") + (isNew ? "animation-delay:" + isNew + "ms" : "") + '">' +
+        layer += '<div class="dp-blk' + (ht < 50 ? " short" : "") + (b.fix ? " fix" : "") + (b.done ? " done" : "") + (later ? " later" : "") + (isOpen ? " open" : "") + (isNew ? " drop" : "") + '" data-b="' + esc(b.id) + '" style="--c:' + CATS[c].c + ";top:" + (top + 3) + "px;" + (isOpen ? "" : "height:" + ht + "px;") + (isNew ? "animation-delay:" + isNew + "ms" : "") + '">' +
           '<span class="dp-pill" aria-hidden="true" style="height:' + ht + 'px">' + ico(c) + (b.fix ? '<span class="dp-fixb">' + LOOP + "</span>" : "") + (canEdit ? '<span class="dp-grip" data-grip="' + esc(b.id) + '"></span>' : "") + "</span>" +
           '<div class="dp-mid"><button type="button" class="dp-t" data-open="' + esc(b.id) + '" aria-expanded="' + (isOpen ? "true" : "false") + '"><b>' + esc(b.title) + "</b><small>" + lab(b.start) + " to " + lab(b.start + b.len) + fixNote + (b.done ? (onTimeToday(b) ? " · done on time" : " · done") : late ? " · <em>late</em>" : "") + "</small></button>" +
           '<div class="dp-acts">' + (late ? '<button type="button" data-act="next">Move to next free hour</button>' : "") + '<button type="button" data-act="longer">Longer</button><button type="button" data-act="shorter">Shorter</button><button type="button" data-act="back">' + (b.fix ? "Remove the time" : "Back to tray") + "</button>" + sw + "</div></div>" +
@@ -46993,6 +46998,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
 </script>
 <style id="b307">
 
+  /* BUILD 314: lime green means done (Moody, 21 Dec). Progress dots and "N more to level" are cream; a picked option is lilac. Green stays for a kindness that became ours and the level-up moment. */
   .b307, .b307-sheet, .b307-grad, .b307-today{ --cp:#FF8466; --ink:#2A120B; --paper:#FFF3DC; --lilac:#A98BF2; --green:#7ED321; --mono:"JetBrains Mono", ui-monospace, monospace; --serif:"Instrument Serif", Georgia, serif; color:#FFF3DC; }
   .b307-card{ margin:16px 0 0; padding:20px 16px 18px; border-radius:28px; }
   .b307 h3{ margin:0 0 4px; font-family:inherit; font-weight:800; font-size:1.375rem; line-height:1.15; }
@@ -47007,7 +47013,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
   .b307-ring .n i{ font:600 .5625rem/1 var(--mono); letter-spacing:.12em; text-transform:uppercase; font-style:normal; opacity:.7; margin-top:2px; }
   .b307-lvt{ font:400 1.75rem/1.02 var(--serif); }
   .b307-lvm{ margin-top:6px; font:600 .6875rem/1.4 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:rgba(255,243,220,.66); }
-  .b307-lvm b{ color:var(--green); font-weight:600; }
+  .b307-lvm b{ color:var(--paper); font-weight:700; }
   .b307-norm{ display:flex; flex-wrap:wrap; gap:8px; }
   .b307-chip{ position:relative; display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 14px 0 12px; border-radius:14px; background:var(--paper); color:var(--ink); font-weight:700; font-size:.9375rem; overflow:hidden; }
   .b307-chip .st{ font:700 .5625rem/1 var(--mono); letter-spacing:.12em; color:#3E8E0B; border:1.5px solid #3E8E0B; border-radius:6px; padding:4px 5px; transform:rotate(-8deg); }
@@ -47016,7 +47022,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
   .b307-chip.soon{ background:transparent; color:#FFF3DC; border:1.5px dashed rgba(255,243,220,.35); }
   .b307-chip.soon .dots{ display:inline-flex; gap:3px; }
   .b307-chip.soon .dots i{ width:7px; height:7px; border-radius:50%; border:1.5px solid rgba(255,243,220,.6); }
-  .b307-chip.soon .dots i.on{ background:var(--green); border-color:var(--green); }
+  .b307-chip.soon .dots i.on{ background:var(--paper); border-color:var(--paper); }
   .b307-row{ display:flex; gap:8px; margin-top:14px; }
   .b307-btn{ flex:1; min-height:48px; border-radius:999px; border:0; background:#FFF3DC; color:#2A120B; font-family:inherit; font-weight:800; font-size:.9375rem; }
   .b307-btn.g{ background:rgba(255,243,220,.1); color:#FFF3DC; border:1px solid rgba(255,243,220,.25); }
@@ -47048,11 +47054,11 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
   .b307-sheet h4{ margin:0 0 6px; font:400 2rem/1.05 var(--serif); }
   .b307-opts{ display:grid; gap:8px; margin:16px 0 12px; }
   .b307-opt{ display:flex; align-items:center; gap:12px; min-height:56px; padding:0 16px; border-radius:18px; border:1px solid rgba(255,243,220,.16); background:rgba(255,243,220,.05); color:#FFF3DC; font-family:inherit; font-size:1rem; text-align:left; }
-  .b307-opt.on{ border-color:var(--green); background:rgba(126,211,33,.10); }
+  .b307-opt.on{ border-color:var(--lilac); background:rgba(169,139,242,.14); }
   .b307-opt small{ margin-left:auto; font:600 .625rem/1 var(--mono); letter-spacing:.08em; color:rgba(255,243,220,.6); }
   .b307-opt .dots{ display:inline-flex; gap:3px; margin-left:auto; }
   .b307-opt .dots i{ width:7px; height:7px; border-radius:50%; border:1.5px solid rgba(255,243,220,.6); }
-  .b307-opt .dots i.on{ background:var(--green); border-color:var(--green); }
+  .b307-opt .dots i.on{ background:var(--paper); border-color:var(--paper); }
   .b307-sheet input{ width:100%; min-height:52px; padding:0 16px; border-radius:16px; border:1px solid rgba(255,243,220,.2); background:rgba(255,243,220,.06); color:#FFF3DC; font-family:inherit; font-size:1rem; box-sizing:border-box; }
   .b307-tl{ margin:8px 0 12px; padding:12px 14px; border-radius:14px; background:rgba(126,211,33,.10); border:1px solid rgba(126,211,33,.4); color:#FFF3DC; }
   .b307-tl b{ display:block; font:400 1.25rem/1.1 var(--serif); }
