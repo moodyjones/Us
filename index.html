@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="314">
+<meta name="wedo-build" content="315">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -69,6 +69,8 @@
   if(m==="auto"){
     m = (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
   }
+  /* BUILD 315: one look, dark everywhere (Moody, 21 Dec). Light mode mixed a dark Today and Rewards with cream pages. */
+  m = "dark";
   if(m==="light"){ document.documentElement.setAttribute("data-mode","light"); }
   /* iOS paints the status bar and the overscroll area from this, not from the body.
      Set here rather than after boot, or the top inch of a Daylight screen is black
@@ -10621,6 +10623,7 @@ function buildLiquidLensLogo(root, config) {
          of you decide together once, not a thing either of you changes often. Original is
          always the first swatch: nothing here is a one-way door. -->
     <p style="font-size:0.75rem;color:var(--muted);margin-bottom:2px;"><strong>Theme.</strong> Daylight is the default. Auto follows your phone, so it goes dark when your phone does.</p>
+    <style>/* BUILD 315: the Daylight / Night / Auto choice is gone: WeDO is dark everywhere (Moody, 21 Dec) */ #syncPanel p:has(+ #modeRow), #modeRow{ display:none !important; }</style>
     <div class="look-row" id="modeRow">
       <div class="look-opt" data-mode="light"><span class="look-a" data-ico="sun" data-ico-size="20"></span>Daylight</div>
       <div class="look-opt" data-mode="dark"><span class="look-a" data-ico="moon" data-ico-size="20"></span>Night</div>
@@ -16810,7 +16813,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 314;
+  var BUILD_NUM = 315;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -27756,6 +27759,7 @@ function buildLiquidLensLogo(root, config) {
     try{ return localStorage.getItem(MODE_KEY) || "light"; }catch(e){ return "light"; }
   }
   function resolveMode(m){
+    return "dark";   /* BUILD 315: dark everywhere (Moody, 21 Dec) */
     if(m !== "auto") return m;
     try{
       return (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches)

@@ -179,7 +179,11 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 
 - Lime green (`#7ED321`) is for done only (Moody, 21 Dec). In 307, progress dots and "N more to level" are cream and a picked option is lilac; green stays for a kindness that became ours and the level-up moment.
 - Tasks › Day hours view: a block under 45 minutes is 26–38px tall but its title and time took two lines, so the time ran into the next block. Short blocks (`.dp-blk.short`, height < 50px) put the title and time on one line; the title keeps up to 64% and the time truncates first.
-- Build 313's theme-color change did not reach the strip under the clock on Moody's phone (21 Dec 08:59): on Rewards, which turns the whole page dark, the strip did go dark, so iOS takes that strip from the page, not from theme-color. Not fixed yet; waits on his choice of one look for the app.
+- Build 313's theme-color change did not reach the strip under the clock on Moody's phone (21 Dec 08:59): on Rewards, which turns the whole page dark, the strip did go dark, so iOS takes that strip from the page, not from theme-color.
+
+## Build 315: dark everywhere (Moody, 21 Dec: "Dark everywhere")
+
+- One look: the head script and `resolveMode()` always resolve to dark, so `data-mode="light"` is never set, whatever `us-mode-v1` holds. The Daylight / Night / Auto row in Settings is hidden (its saved value is kept, unused). The strip under the clock is dark on every page because every page is.
 
 ## Preview without touching the live app
 
