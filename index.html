@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="317">
+<meta name="wedo-build" content="318">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 317;
+  var BUILD_NUM = 318;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -41408,9 +41408,11 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function fit(){
       var on = !!VIEWS[root.getAttribute("data-view")] && root.hasAttribute("data-t3");
       if(on){
-        if(root.getAttribute("data-mode") === "light"){ forced = true; root.removeAttribute("data-mode"); }
+        /* BUILD 318: light mode stays light here too (Moody, 21 Dec: each mode consistent on every tab); the b318 layer turns the glass to its light counterpart */
+        var keepLight = root.classList.contains("b318");
+        if(!keepLight && root.getAttribute("data-mode") === "light"){ forced = true; root.removeAttribute("data-mode"); }
         if(root.getAttribute("data-u10") !== "1") root.setAttribute("data-u10", "1");
-        var mt = document.querySelector('meta[name="theme-color"]'); if(mt && mt.getAttribute("content") !== "#1E1713") mt.setAttribute("content", "#1E1713");
+        var mt = document.querySelector('meta[name="theme-color"]'); if(!(keepLight && root.getAttribute("data-mode") === "light") && mt && mt.getAttribute("content") !== "#1E1713") mt.setAttribute("content", "#1E1713");
       } else {
         if(root.hasAttribute("data-u10")) root.removeAttribute("data-u10");
         if(forced){ forced = false; try{ applyMode(currentMode()); }catch(e){} }
@@ -45730,6 +45732,7 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
         setText(chip.lastChild, t);
         chip.setAttribute("aria-hidden", "true");
       } else if(chip) chip.remove();
+      s.classList.toggle("b300-old", !!t && !!ph && ph.date !== today);   /* BUILD 318: a photo from an earlier day sits back, so it doesn't read as today's */
       var empty = !has && pid === me;
       s.classList.toggle("b300-empty", empty);
       var post = s.querySelector(":scope > .b300-post");
@@ -47411,6 +47414,288 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
   }
   try{ new MutationObserver(function(){ scan(); }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
   setTimeout(scan, 300); setTimeout(scan, 1500);
+})();
+</script>
+<!-- BUILD 318 · the visual run-through of 21 Dec (claude/wedo-visual-audit-21dec.md). Off on one phone: localStorage["us-b318-off"] = "1". -->
+<style id="b318">
+/* ---------- 1. Light mode is cream on every tab (Moody, 21 Dec: Auto stays, each mode consistent).
+   The dark-glass parts (Today's stage under the photos, Us, the Day card) are drawn exactly as in dark
+   mode and turned to their light counterpart in one step: invert + half-turn of hue keeps every hue
+   (lilac stays lilac, coral stays coral) and swaps light for dark. Photos are turned back. ---------- */
+html.b318[data-mode="light"][data-view="today"] #w2Over:not(#b318z){ background:var(--bg) !important; box-shadow:none !important; }
+html.b318[data-mode="light"][data-view="today"] #w2Over > *:not(#duoRow):not(.w2-otop),
+html.b318[data-mode="light"][data-u10="1"] :is(#view-rewards, #view-board) > *,
+html.b318[data-mode="light"][data-u10="1"] #w240Score,
+html.b318[data-mode="light"][data-u10="1"] main > .w2-sub,
+html.b318[data-mode="light"] #dpRoot{
+  filter:invert(1) hue-rotate(180deg);
+  -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+}
+html.b318[data-mode="light"] :is(#w2Over > *:not(#duoRow):not(.w2-otop), #view-rewards, #view-board, #w240Score, #dpRoot) :is(img, video, .b318-keep, .w2-dz, .avatar, .av){ filter:invert(1) hue-rotate(180deg); }
+/* inside those parts the theme variables are the dark ones, so every rule paints as it does at night before the turn */
+html.b318[data-mode="light"][data-u10="1"] :is(#view-rewards, #view-board, #w240Score, main > .w2-sub),
+html.b318[data-mode="light"][data-view="today"] #w2Over > *:not(#duoRow):not(.w2-otop),
+html.b318[data-mode="light"][data-u10="1"] :is(#view-rewards, #view-board) :is(.card, .card > *, .sc-p, .stat):not(#b318z):not(#b318y),
+html.b318[data-mode="light"][data-view="today"] #w2Over > *:not(#duoRow):not(.w2-otop) :is(.card, .w2-glass, .gd1-sb):not(#b318z):not(#b318y),
+html.b318[data-mode="light"] #dpRoot{
+  --bg:#1E1713;
+  --card:#29201A;
+  --card2:#31271F;
+  --s1:#29201A;
+  --s2:#31271F;
+  --s3:#3B3027;
+  --ground-hatch:rgba(242,237,230,.06);
+  --line:#42362C;
+  --line-2:#54463A;
+  --border:#42362C;
+  --night:#1E1713;
+  --ink:#1E1713;
+  --text:#FFF3DC;
+  --muted:#D2BFA8;
+  --faint:#B8A48E;
+  --rose:#E5383B;
+  --rose-deep:#C42B2E;
+  --moody:#A98BF2;
+  --pink:#A98BF2;
+  --pink-dim:#7A95B1;
+  --plum:#FF8466;
+  --rae:#FF8466;
+  --purple:#FF8466;
+  --jade:#A6E86A;
+  --teal:#A6E86A;
+  --jade-lift:#8FD058;
+  --gold:#D9A75A;
+  --grad-primary-a:#FF6F58;
+  --grad-primary-b:#E85A44;
+  --on-primary:#1A0B07;
+  --grad-gold-b:#d19a24;
+  --on-gold:#2a1f14;
+  --on-teal:#0c2b25;
+  --tint-1:rgba(255,255,255,.03);
+  --tint-2:rgba(255,255,255,.05);
+  --tint-3:rgba(255,255,255,.09);
+  --tint-edge:rgba(255,255,255,.08);
+  --tick-ring:rgba(255,255,255,.28);
+  --field-bg:rgba(255,255,255,.025);
+  --field-bg-focus:rgba(255,255,255,.04);
+  --blur-bg:rgba(20,12,19,.84);
+  --blur-bg-solid:rgba(20,12,19,.96);
+  --sh-1:none;
+  --sh-2:0 1px 0 rgba(255,255,255,.03);
+  --sh-3:0 20px 60px rgba(0,0,0,.6);
+  --chip-easy-bg:#2E2430;
+  --chip-easy-fg:#CBBFD4;
+  --chip-med-bg:#3A2A2C;
+  --chip-med-fg:#E5B9A6;
+  --chip-hard-bg:#45222A;
+  --chip-hard-fg:#FF9D8D;
+  --chip-common-bg:#2E2430;
+  --chip-common-fg:#BBAFC6;
+  --chip-uncommon-bg:#3e2c4b;
+  --chip-uncommon-fg:#c99bff;
+  --chip-rare-bg:#4b3a1e;
+  --chip-rare-fg:#D9A75A;
+  --chip-live-bg:#263612;
+  --chip-live-fg:#A4E662;
+  --chip-over-bg:#4a2020;
+  --chip-over-fg:#FF9D8D;
+  --chal-ink:#E4DAE6;
+  --chal-ink-hi:#F2EAF2;
+  --chal-dim:#A294A8;
+  --chal-eyebrow:#A294A8;
+  --chal-rail:#352939;
+  --chal-ring:#2A2030;
+  --chal-num:#978AA0;
+  --chal-date:#BBAFC2;
+  --chal-future:#8E8197;
+  --chal-bg-a:#2B2133;
+  --chal-bg-b:#221b29;
+  --chal-bg-lock:#253318;
+  --chal-bg-warn:#3A2522;
+  --chal-bg-warn-b:#231c29;
+  --chal-badge:#3C7A14;
+  --chal-badge-dim:#9A8DA2;
+  --overlay-ink:#fdf1f0;
+  --quest-bg-a:#2a2a52;
+  --quest-ok-bg:#1e3d38;
+  --grad-deep-a:#221f3d;
+  --grad-deep-b:#1f2542;
+  --grad-deep-c:#241d2c;
+  --chart-p1:#A98BF2;
+  --chart-p2:#FF8466;
+  --on-accent:#140C13;
+  --scrim:rgba(0,0,0,.6);
+  --glow-primary:rgba(255,122,94,.26);
+  --glow-primary-sm:rgba(255,122,94,.3);
+  --sheen:rgba(255,255,255,.022);
+  --sheen-hi:rgba(255,255,255,.04);
+  --surface-lift:linear-gradient(180deg,#29201A,#31271F);
+  --wash-a:rgba(255,111,88,.15);
+  --wash-b:rgba(195,168,240,.14);
+  --wash-c:rgba(111,217,180,.05);
+  --grain:.035;
+  --sh-shadow:rgba(0,0,0,.35);
+  --coral:#E5383B;
+  --menu-ink:#000000;
+  --menu-sel-edge:#000000;
+  --menu-sel-shadow:0 3px 0 #000000;
+  --menu-bar-shadow:0 4px 0 #000000;
+  --el-card:inset 0 1px 0 rgba(255,255,255,.045), 0 12px 28px -14px rgba(0,0,0,.5);
+  --el-float:inset 0 1px 0 rgba(255,255,255,.055), 0 16px 34px -14px rgba(0,0,0,.85);
+  --el-sunk:inset 0 2px 10px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.05), inset 0 0 0 1px rgba(255,255,255,.07);
+  --dock-bg:rgba(40,26,38,.86);
+  --dock-rim:rgba(255,255,255,.07);
+  --dock-shadow:inset 0 1px 0 rgba(255,255,255,.26), inset 0 -1px 0 rgba(0,0,0,.30), 0 8px 10px -8px rgba(0,0,0,.55), 0 30px 44px -20px rgba(0,0,0,.80);
+  --dock-ink:#D2BFA8;
+  --dock-sel-fill:linear-gradient(118deg, #A98BF2, #FF8466);
+  --task-fill-a:#4A3346;
+  --task-fill-b:#382534;
+  --dock-sel-ink:#1E1713;
+  --dock-glass:linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.02) 46%, rgba(0,0,0,.12)), rgba(44,28,42,.74);
+  --ground-0:rgba(26,18,32,0);
+  --reel-0:rgba(10,6,13,0);
+  --mat-rim:inset 0 0 0 1px #42362C;
+  --moody-ink:#D9C7F8;
+  --rae-ink:#FFA393;
+  --late-fill:#D7263D;
+  --late-ink:#FF7A87;
+  --w3-fade-w:28px;
+  --w3-fade-a:.35;
+  --w3-fade-w2:40px;
+  --w3-clear-wash:linear-gradient(160deg,rgba(97,224,0,.14),rgba(167,139,250,.08) 60%,transparent);
+  --w2-red:#E5383B;
+  --w2-tl:15%;
+  --w2-tr:13%;
+  --w2-lilac:#A98BF2;
+  --w2-coral:#FF8466;
+  --done-text:#A6E86A;
+  color:var(--text);
+}
+/* Us in light: the page behind is the ordinary cream ground, not the dimmed photo */
+html.b318[data-mode="light"][data-u10="1"] .app-ground i:not(#b318z){ filter:blur(26px) saturate(.8) contrast(.68) brightness(1.06) !important; }
+html.b318[data-mode="light"][data-u10="1"] .app-ground::after{ background:linear-gradient(176deg, var(--bg) 0%, var(--ground-0) 18%, var(--ground-0) 80%, var(--bg) 100%) !important; }
+html.b318[data-mode="light"][data-u10="1"] .n-ground{ opacity:1; }
+html.b318[data-mode="light"][data-u10="1"] :is(.app-ground i, .n-ground):not(#b318z){ display:none !important; }
+html.b318[data-mode="light"][data-u10="1"] .app-ground:not(#b318z){ background:var(--bg) !important; background-image:none !important; }
+html.b318[data-mode="light"][data-u10="1"] .app-ground:not(#b318z)::after{ background:none !important; }
+html.b318[data-mode="light"][data-u10="1"] :is(#view-rewards, #view-board, #w240Score) :is(.spin-expiry, .sc-sub, .sc-all, .stat .label, .fair-label, .fair-label span, .note-arch-count, .w2-sh-row div > span, .card > div:not([class]):not([id]), .card h2 + span, .card h2 span, .race-days, small):not(#b318z):not(#b318y):not(#b318x):not(#b318w){ color:var(--muted) !important; }
+html.b318[data-mode="light"][data-u10="1"] #view-rewards .spin-expiry:not(#b318z){ background:rgba(255,243,220,.08) !important; }
+html.b318[data-mode="light"] #tkAdd:not(#b318z){ background:#2B1D14 !important; color:#FFF6EA !important; }
+
+/* ---------- 2. DO ME's first card on the stage: cream card, so ink text (it was cream on cream at night) ---------- */
+html.b298.b298-up.b298-up.b298-up[data-view="today"] main > .b298-on-stage.b298-on-stage :is(.dwc-e, .dwc-s):not(#b318x){ color:rgba(43,29,20,.74) !important; -webkit-text-fill-color:currentColor !important; }
+
+/* ---------- 3. Lime green means done, nothing else (Moody, 21 Dec) ---------- */
+html.b318 .w2-tip:not(#b318z), html.b318:root:root #w2Over .w2-glass > .w2-tip:not(#b318z){ background:rgba(169,139,242,.16) !important; border:1px solid rgba(169,139,242,.42) !important; }
+html.b318:root:root #w2Over .w2-glass > .w2-tip:not(#b318z), html.b318:root:root #w2Over .w2-glass > .w2-tip:not(#b318z) *{ color:#FFF3DC !important; }
+html.b318 .w2-tip .w2-ti:not(#b318z){ background:#A98BF2 !important; color:#1B1230 !important; }
+html.b318 .w2-tip .w2-ti:not(#b318z) svg{ color:#1B1230 !important; stroke:currentColor; }
+html.b318 #tkAdd:not(#b318z){ background:linear-gradient(#FFF6E2,#F2DDB4) !important; color:#22170F !important; box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 8px 16px -10px rgba(12,6,2,.6) !important; }
+html.b318:root:root .w2-sh-n.on:not(#b318z){ background:linear-gradient(#C9B8FF,#8F6FF0) !important; color:#1B1230 !important; box-shadow:0 10px 22px -10px rgba(143,111,240,.8) !important; }
+html.b318:root:root .sc-verdict.win:not(#b318z){ color:var(--text) !important; }
+html.b318[data-u10="1"]:root .sc-verdict.win:not(#b318z){ color:#FFF3DC !important; }
+html.b318:root:root #monthRaceCard :is(.sd-lead, .sd-win, .sc-tick, .lead-tick):not(#b318z){ color:inherit !important; }
+
+/* ---------- 4. Content dissolves before it reaches the floating bars ---------- */
+#b318Scrim, #b318ScrimTop{ position:fixed; left:0; right:0; pointer-events:none; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+#b318Scrim{ bottom:0; height:calc(env(safe-area-inset-bottom, 0px) + 118px); z-index:39;
+  -webkit-mask-image:linear-gradient(to bottom, transparent, #000 55%); mask-image:linear-gradient(to bottom, transparent, #000 55%); }
+#b318ScrimTop{ top:0; height:76px; z-index:59; opacity:0; transition:opacity .2s ease;
+  -webkit-mask-image:linear-gradient(to top, transparent, #000 60%); mask-image:linear-gradient(to top, transparent, #000 60%); }
+html:has(.hb.on) #b318ScrimTop{ opacity:1; }
+html.b318 .hb.on .hb-in:not(#b318z){ background:color-mix(in srgb, var(--card) 88%, transparent) !important; }
+@media (prefers-reduced-transparency:reduce){ #b318Scrim, #b318ScrimTop{ display:none; } }
+
+/* ---------- 6/7. Today speaks in one headline voice: the cover's serif ---------- */
+html.b318.b300 #view-today ~ #w240Score .us-caption, html.b318.b300 #w240Score .us-caption:not(#b318z),
+html.b318.b300 #w252DD .d4t:not(#b318z), html.b318.b300 #setupCard .setup-title:not(#b318z), html.b318.b300 #w250Intro .dwc-s:not(#b318z){ font-family:var(--b300-serif) !important; font-weight:400 !important; letter-spacing:-.01em !important; }
+html.b318.b300 #w240Score .us-caption:not(#b318z){ font-size:1.5rem !important; line-height:1.1 !important; }
+html.b318.b300 #w240Score .us-caption:not(#b318z) b{ font-weight:400 !important; }
+html.b318.b300 #w252DD .d4t:not(#b318z){ font-size:2rem !important; line-height:1 !important; }
+html.b318.b300 #setupCard .setup-title:not(#b318z){ font-size:1.625rem !important; line-height:1.05 !important; }
+html.b318.b300 #w250Intro .dwc-s:not(#b318z){ font-size:1.25rem !important; line-height:1.2 !important; }
+
+/* ---------- 8. One ask at a time on Today ---------- */
+html.b318 .b318-wait{ display:none !important; }
+
+/* ---------- 9. Memories: the days you pictured, not a wall of blanks ---------- */
+html.b318 #memGrid.b318-few .mem-cell.empty{ display:none; }
+.b318-days{ display:block; margin:12px auto 0; min-height:44px; padding:0 16px; border:0; background:none; color:var(--muted, #7a6a5c); font:600 .875rem/1 var(--ui, inherit); text-decoration:underline; text-underline-offset:3px; }
+
+/* ---------- 10. Coupon book: no empty boxes; four ideas, the rest behind one tap ---------- */
+html.b318 #b305Mine .b305-empty:not(#b318z){ border:0 !important; padding:2px 0 6px !important; background:none !important; }
+html.b318 #b305Mine .b318-more-hide{ display:none !important; }
+.b318-ideas{ width:100%; min-height:44px; margin-top:8px; border-radius:999px; border:1px solid rgba(255,243,220,.22); background:rgba(255,243,220,.06); color:#FFF3DC; font:700 .875rem/1 inherit; }
+html.b318 .b307-lock:not(#b318z){ color:rgba(255,243,220,.78) !important; }
+
+/* ---------- 11. Plan my day is a main button like every other ---------- */
+html.b318 #dpRoot .dp-plan:not(#b318z){ background:linear-gradient(#FFF6E2,#F2DDB4) !important; color:#22170F !important; border-color:transparent !important; box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 8px 16px -10px rgba(12,6,2,.7); }
+
+/* ---------- 12. A photo from an earlier day sits back ---------- */
+html.b318.b300 #duoRow .duo-slot.b300-old .duo-frame img{ filter:saturate(.45) brightness(.72); transition:filter .4s ease; }
+
+/* ---------- 13. Sort is a pill, not a form field ---------- */
+html.b318 #taskFilterBar:not(#b318z){ display:flex; justify-content:flex-end; }
+html.b318 #sortTasks:not(#b318z){ width:auto !important; min-height:36px; padding:0 34px 0 14px !important; border-radius:999px !important; font:600 .8125rem/1 var(--ui, inherit) !important; letter-spacing:0 !important; text-transform:none !important; }
+</style>
+<script id="b318-js">
+(function(){
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-b318-off") === "1") return; }catch(e){}
+  R.classList.add("b318");
+  function tr(n, p){ try{ if(window.__wedoTrack) window.__wedoTrack(n, p || {}); }catch(e){} }
+  /* 4. the two scrims */
+  function scrims(){ if(document.getElementById("b318Scrim") || !document.body) return;
+    var a = document.createElement("div"); a.id = "b318Scrim"; a.setAttribute("aria-hidden", "true");
+    var b = document.createElement("div"); b.id = "b318ScrimTop"; b.setAttribute("aria-hidden", "true");
+    document.body.appendChild(a); document.body.appendChild(b); }
+  /* 8. one ask at a time: the first card that asks something shows; the next waits until it's answered or put away */
+  var ASKS = ["#w252DD.offer", "#o5Later", "#w250Intro"], lastAsk = "";
+  function asks(){
+    if(R.getAttribute("data-view") !== "today") return;
+    var first = null;
+    ASKS.forEach(function(q){ var e = document.querySelector(q); if(!e) return;
+      e.classList.remove("b318-wait");
+      var shown = !!e.getClientRects().length && e.textContent.trim().length > 0;
+      if(!shown) return;
+      if(!first) first = q; else e.classList.add("b318-wait"); });
+    [].forEach.call(document.querySelectorAll(".b318-wait"), function(e){ if(!ASKS.some(function(q){ return e.matches(q); })) e.classList.remove("b318-wait"); });
+    if(first && first !== lastAsk){ lastAsk = first; tr("ask_shown", {k: first.replace(/[#.]/g, "").slice(0, 12)}); }
+  }
+  /* 9. Memories: hide blank days when few are pictured */
+  var showAll = false;
+  function mem(){
+    var g = document.getElementById("memGrid"); if(!g || !g.children.length) return;
+    var n = g.children.length, has = g.querySelectorAll(".mem-cell:not(.empty)").length;
+    var few = !showAll && has > 0 && has * 3 < n;
+    g.classList.toggle("b318-few", few);
+    var b = document.getElementById("b318Days");
+    if(has > 0 && has * 3 < n){
+      if(!b){ b = document.createElement("button"); b.type = "button"; b.id = "b318Days"; b.className = "b318-days"; g.parentNode.insertBefore(b, g.nextSibling);
+        b.addEventListener("click", function(){ showAll = !showAll; tr("mem_days", {all: showAll}); mem(); }); }
+      var t = showAll ? "Only the days with photos" : "Show all " + n + " days"; if(b.textContent !== t) b.textContent = t;
+    } else if(b) b.remove();
+  }
+  /* 10. coupon ideas: four, then "More ideas" */
+  var ideasOpen = false;
+  function ideas(){
+    var m = document.getElementById("b305Mine"); if(!m) return;
+    var box = m.querySelector(".b305-ideas"); if(!box) return;
+    var rows = [].filter.call(box.children, function(n){ return n.id !== "b318Ideas"; });
+    var btn = document.getElementById("b318Ideas");
+    if(rows.length <= 5){ if(btn) btn.remove(); rows.forEach(function(r){ r.classList.remove("b318-more-hide"); }); return; }
+    rows.forEach(function(r, i){ r.classList.toggle("b318-more-hide", !ideasOpen && i >= 4); });
+    if(!btn){ btn = document.createElement("button"); btn.type = "button"; btn.id = "b318Ideas"; btn.className = "b318-ideas";
+      btn.addEventListener("click", function(ev){ ev.stopPropagation(); ideasOpen = !ideasOpen; tr("ideas_more", {open: ideasOpen}); ideas(); }); }
+    var last = rows[rows.length - 1]; if(btn.previousElementSibling !== last) last.parentNode.insertBefore(btn, last.nextSibling);
+    var t = ideasOpen ? "Fewer ideas" : "More ideas (" + (rows.length - 4) + ")"; if(btn.textContent !== t) btn.textContent = t;
+  }
+  var busy = false;
+  function run(){ if(busy) return; busy = true; try{ scrims(); asks(); mem(); ideas(); }catch(e){} busy = false; }
+  var q = 0; function soon(){ clearTimeout(q); q = setTimeout(run, 180); }
+  try{ new MutationObserver(soon).observe(document.body || R, {childList: true, subtree: true}); }catch(e){}
+  try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+  setTimeout(run, 600); setTimeout(run, 2500);
 })();
 </script>
 

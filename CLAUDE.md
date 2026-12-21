@@ -194,6 +194,20 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - On Today with the 300 layer on, `html` is `#0D0806` (the cover's near-black), so the strip matches the cover in light mode. Other tabs keep their own root colour.
 - Adding `viewport-fit=cover` would let the photo run under the clock, but the status bar text style is fixed when the icon was added, and white clock text on cream pages would be unreadable; not done.
 
+## Build 318 layer: the visual run-through (Moody, 21 Dec: "Let's make all the fixes"; list in claude/wedo-visual-audit-21dec.md)
+
+`<style id="b318">` + `<script id="b318-js">` after the 310 layer, scoped to `html.b318`. Off on one phone: `localStorage["us-b318-off"] = "1"`.
+
+- **Light mode is cream on every tab** (Moody, 21 Dec: Auto stays; each mode is consistent across the app. This replaces "Today's stage stays dark in light mode" (300) and "Us is drawn dark in both modes" (290)). The dark-glass parts are still drawn as at night, then turned: `filter:invert(1) hue-rotate(180deg)` on `#w2Over > *` (not `#duoRow`, not `.w2-otop`), on the children of `#view-rewards` / `#view-board`, `#w240Score`, the Rewards/Scores switch and `#dpRoot`. Inside them the theme variables are set to the dark values (the generated block at the top of the style), so rules paint the night look before the turn; images are turned back. The photos and the cover stay as they are. Build 290's `fit()` no longer drops `data-mode="light"` on Us when `html.b318`. New dark-glass UI inside these parts needs nothing; a hard-coded light colour inside them will come out dark.
+- Lime green is for done only: tips are lilac, the Song "+" is a main button, "N spins ready" is lilac, "leads by" is text colour.
+- `#b318Scrim` / `#b318ScrimTop`: fixed blur bands (masked) under the dock and the sticky bar, so content dissolves instead of reading through the glass.
+- Today's lower headlines use the cover's serif (`--b300-serif`): month score line, Discipline December, Get set up, DO ME's line.
+- One ask at a time on Today: of `#w252DD.offer`, `#o5Later`, `#w250Intro`, the first one showing stays; the others get `.b318-wait` until it is answered or put away. Event `ask_shown {k}`.
+- Keep › Memories: when under a third of the days have photos, blank days are hidden (`#memGrid.b318-few`) behind "Show all N days". Event `mem_days`.
+- Coupon book: empty states are plain lines, not dashed boxes; more than 5 ideas shows 4 and "More ideas (N)". Event `ideas_more`.
+- "Plan my day" is a main button; the sort control is a pill; a cover photo from an earlier day is dimmed (`.duo-slot.b300-old`, set in `#b300-js`); DO ME's first card on the stage has ink text.
+- Not changed: Today still shows today's points and the month's score (they are different numbers); the dock tip still shows for 9 seconds.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
