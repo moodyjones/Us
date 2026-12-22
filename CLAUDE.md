@@ -275,3 +275,17 @@ Read `DESIGN.md` first. It is the contract for every look change from here on. B
   - `Instrument Serif` ships inside the build (`@font-face` in `#wg-tokens`), so headlines never fall back.
 - `<style id="wg-day">` is generated at build time from the Day card's own colour rules (cream ink to dark ink, dark fills to day glass, `#9BFF3D` and `#8BE03A` to `#7ED321`), because un-turning the card left the booked blocks and the hours view unreadable in day mode.
 - On Tasks the old blurred photo ground is hidden in both modes; it made grey patches under the day glow.
+
+## Build 324: swipe any card away, readable coupons, ticks on the left, Keep on WeDO Glass (Moody, 22 Dec 09:45, from his phone on 323)
+
+`<style id="b324">` + `<style id="wg-keep">` + `<script id="b324-js">` after the 323 layer. Off on one phone: `localStorage["us-b324-off"] = "1"` (swiping and Today; the Keep look goes with `us-wg-off`).
+
+- **Swipe.** `PARTS` in `#b324-js` lists every card on Today that a sideways swipe puts away: till tomorrow, or a week once swiped on 3 days of 14. Kept per person on this phone (`us-b324-away-v1`), never synced, hidden through `html[data-b324-away~=…]`. A tip's swipe is its own X. The Updates pile keeps its own synced swipe (236). A new wish brings the coupon line back early; the day strip's "habits" step brings the December card back. New cards on Today get a line in `PARTS`.
+- **Put-away row.** `#b304More` is one line ("3 put away") that opens; no dashed box.
+- **Ideas for today** (`window.lightExp`, used by Together today and Day > Us): nothing sized Hard, no countries (from `Intl.DisplayNames`), no trips, flights or big buys. Swiped away = not offered for 30 days (`us-b324-noidea-v1`).
+- **`#w2Over .gd1-keep` matches the day strip first** since 320. Anything that goes in Your list uses `#w2Over > .w2-glass.gd1-keep`. (304, 305 and 307 were putting their lines inside the strip; 323 then made them cream on cream.)
+- **Coupons.** Build 318's dark variables reached inside `.cp` and turned its ink cream. Coupons carry their own ink and are turned back in day mode. Same-name coupons stack (×N), 3 show, "Show all N". The booking sheet follows day and night, and has no lime.
+- **Your list ticks on the left** (44px), like Tasks. The 01/02/03 numbers are gone.
+- **Keep** (Notes, Memories, Saved) uses the system: 3 faces became one job each, one card, one inset, no lime badge. "Notes to you" shows 3, then "Show all N". `#noteArchiveMore` really hides when there is nothing older.
+- Check: `contrast.py` measures every visible text on all tabs from the picture, day and night, on a state with coupons, wishes, trips and late tasks in it. An empty sample state is what let the blank coupons ship.
+- What's new `sw324`, `kp324`, `lf324`. Events `snooze {k, days}`, `snooze_back {k}`, `notes_all`.

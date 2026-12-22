@@ -50,6 +50,8 @@ Glow drift 16s. Glare sweep every 7s, staggered per card. Cards rise in on arriv
 - One thing speaks first: the top of a tab says where you stand in one sentence.
 - Goal gradient: progress shows what is already done, never an empty bar with a lime start.
 - One hint at a time.
+- Every card on Today can be swiped away.
+- Ticks are on the left.
 - Things you tap are at least 44px tall.
 - Done rows stay visible, struck through in lime, with the tick orb.
 - One tick in the whole app: the logo's Brush path as inline SVG, about 54% of its orb, `#7ED321`. Never a stroke check, a typed check, a background picture, or a lime disc. The done moment shows it on the row, with a round halo, before the row leaves.
@@ -82,4 +84,4 @@ Plus a yes/no for each of: glass, glow, layered shadow, motion present on the ta
 
 ## Order of work
 
-Tasks (323), then Keep, Us, Today. One tab per build. Each tab's old look rules are overridden by one token-driven block now, and deleted from the stylesheet once all four tabs are on the system.
+Tasks (323), Keep (324), then Us, Today. One tab per build. Each tab's old look rules are overridden by one token-driven block now, and deleted from the stylesheet once all four tabs are on the system.
