@@ -307,6 +307,8 @@ Read `DESIGN.md` first. It is the contract for every look change from here on. B
 
 ## Build 325: Today, one step at a time (Moody, 22 Dec 12:30: "Ok we can build and test his one out")
 
+LIVE, published 22 Dec with 324 on Moody's go (15:08 in Puerto Vallarta: "Let's do it now since we just started our trip"). His call over the one-a-day rule.
+
 Core `window.__b325` (appended to the bridge in the main script; also `window.__dd325`, `__wy325`, `__score325` beside the code they read). UI: `<style id="b325-css">` + `<script id="b325-js">` after the 324 layer, scoped to `html.b325[data-view="today"]`. Off on one phone: `localStorage["us-b325-off"] = "1"` (the old Today comes back whole).
 
 - **One card carries the next step** (`#b325 .b325-deck`). Order: photo, his tasks due (late first, in the open view), habits, today's question, the song when it is his to pick or rate; then one light Together idea; then "Us is done, one left in Mine" or "Day done." Tick or swipe right = done. Swipe left = not now: to the back, today only, this phone (`us-b325-day-v1`), with Undo. Before 325 a left swipe on Today handed the task over; that is now "Give to <name>" in the task's sheet (under More), and still a hold-and-slide in Tasks.
@@ -321,4 +323,4 @@ Core `window.__b325` (appended to the bridge in the main script; also `window.__
 - What's new `td325`, `ls325`, `mr325`. Events (with `who`): `today_deck_shown {left, done, front}`, `today_step {k, how}`, `today_tile {k}`, `today_part_open {k}`, `today_day_done {n}`, `today_view`.
 - The task sheet's "More" is two buttons to a row (six in one row cut their own labels).
 - Also fixed: "Change my list" in the December sheet was off the right edge late in the month; December ticks are the lime tick on the dark orb.
-
+- On a trip the first card asks for one photo of the two of them; either phone's photo counts for both. The big moments ("You just hit it") use the lime tick on the dark orb, not a green disc.
