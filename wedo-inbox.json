@@ -539,6 +539,25 @@
       "source": "chat",
       "link": "https://posthog.com/docs/model-context-protocol",
       "doneWhen": "PostHog is a connector in Claude and a chat can read WeDO usage for each of you."
+    },
+    "chat-20261222-try-new-today": {
+      "id": "chat-20261222-try-new-today",
+      "title": "WeDO: try the new Today (Build 325 preview)",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1797972975318,
+      "mtime": 1797972975318,
+      "dueDate": "2026-12-23",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-325-moodyknows.vercel.app/preview.html",
+      "doneWhen": "You have told Claude in the WEDO project to publish it, or what to change."
     }
   },
   "tombstones": {
