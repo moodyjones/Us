@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="320">
+<meta name="wedo-build" content="321">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 320;
+  var BUILD_NUM = 321;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -45827,13 +45827,21 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
     var b = B(); if(!b) return;
     try{
       var w = document.getElementById("w2Over"), duo = document.getElementById("duoRow");
-      if(w && duo){ cover(w, duo, b); motto(w); }
+      if(w && duo){ cover(w, duo, b); motto(w);
+        /* BUILD 321: the scroll number was only written on a scroll event. Scroll down, open another tab and come back: the page
+           is at the top again with no scroll event, the number stayed at its last value, and the photos sat 200px low with
+           the headline gone (Moody, 21 Dec). It is now set whenever the cover is fitted. */
+        if(!reduce){ var yv = Math.max(0, Math.min(scrollY, 700)).toFixed(0); if(duo.style.getPropertyValue("--b300-y") !== yv) duo.style.setProperty("--b300-y", yv); }
+      }
       if(window.__b300list) window.__b300list(w, b);
     }catch(e){ try{ console.warn("b300", e); }catch(_){} }
   }
   function soon(){ if(!q) q = requestAnimationFrame(pass); }
   try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); }catch(e){}
-  try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  /* BUILD 321: a tab change slides the page in; fit again once it has settled, so the masthead height isn't read mid-slide */
+  function later(){ soon(); setTimeout(soon, 380); setTimeout(soon, 900); }
+  try{ new MutationObserver(later).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  addEventListener("pageshow", later); document.addEventListener("visibilitychange", function(){ if(!document.hidden) later(); });
   addEventListener("resize", soon, {passive: true});
 
   /* scroll: one number, read by CSS for the parallax */
@@ -48043,6 +48051,42 @@ html.b320[data-mode="light"][data-view="today"] #b320More small{ color:#7b6756; 
   function soon(){ if(t) return; t = setTimeout(function(){ t = 0; try{ wrap(); strip(); settings(); }catch(e){} }, 140); }
   try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["data-view", "data-b304-fold"]}); }catch(e){}
   addEventListener("storage", soon); setTimeout(soon, 300); setTimeout(soon, 1600); wrap();
+})();
+</script>
+<style id="b321">
+/* BUILD 321: the strip under the clock. iOS 26 no longer reads theme-color (Build 313) or the root's background (317): it takes
+   the colour from a fixed element touching the top edge, else from <body>. WeDO's ground (.app-ground, fixed, full screen) and
+   <body> are both cream, so the strip was cream above the dark cover. While Today's cover is at the top, their background
+   COLOUR is the cover's near-black; the ground's own picture still covers it, so nothing on the page changes.
+   Day mode only: at night the ground is already dark and its colour does show, so it is left alone. */
+html.b321-top[data-mode="light"] body:not(#b321z){ background-color:#0D0806 !important; }
+html.b321-top[data-mode="light"] :is(.app-ground, #appGround, .n-ground):not(#b321z){ background-color:#0D0806 !important; }
+#b321Bar{ display:none; }
+html.b321-top[data-mode="light"] #b321Bar{ display:block; position:fixed; left:0; right:0; top:0; height:4px; z-index:2147483000; background-color:#0D0806; pointer-events:none; }
+
+/* Tasks > Day in day mode: the card was a cool grey-pink (the night card's lilac lights, turned). One warm ground, like the rest. */
+html.b318[data-mode="light"] #dpRoot:not(#b321z){ background:rgb(24,14,0) !important; background-image:none !important; }
+html.b318[data-mode="light"] #dpRoot:not(#b321z)::before, html.b318[data-mode="light"] #dpRoot:not(#b321z)::after{ background:none !important; }
+</style>
+<script id="b321-js">
+(function(){
+  "use strict";
+  var R = document.documentElement, bar = null, t = 0;
+  function fit(){
+    t = 0;
+    try{
+      var duo = document.getElementById("duoRow");
+      var on = R.classList.contains("b300") && R.getAttribute("data-view") === "today" && !!duo && duo.classList.contains("b300-cover");
+      if(on){ var r = duo.getBoundingClientRect(); on = r.bottom > 90 && r.top < 40; }   /* the cover is what sits under the clock */
+      if(on !== R.classList.contains("b321-top")) R.classList.toggle("b321-top", on);
+      if(!bar && document.body){ bar = document.createElement("div"); bar.id = "b321Bar"; bar.setAttribute("aria-hidden", "true"); document.body.appendChild(bar); }
+    }catch(e){}
+  }
+  function soon(){ if(!t) t = requestAnimationFrame(fit); }
+  addEventListener("scroll", soon, {passive: true}); addEventListener("resize", soon); addEventListener("pageshow", soon);
+  try{ new MutationObserver(function(){ soon(); setTimeout(soon, 400); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode", "class"]}); }catch(e){}
+  try{ new MutationObserver(soon).observe(document.body, {childList: true}); }catch(e){}
+  fit(); setTimeout(fit, 500); setTimeout(fit, 1800);
 })();
 </script>
 
