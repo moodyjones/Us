@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="319">
+<meta name="wedo-build" content="320">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 319;
+  var BUILD_NUM = 320;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35194,6 +35194,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 306, k: "dy306", ico: "check", go: function(){ try{ window.__wnTour.start(null, null, "dy306"); }catch(e){} }, t: "Plan tomorrow, tonight", s: "The days at the top of Tasks \u203a Day now run past Sunday. Tap the last one to keep going, a week ahead or more."},
         {b: 307, k: "on307", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "on307"); }catch(e){} }, t: "Our normal", s: "The little things you do for each other become yours, not rewards. Thank each other for them, and every 3 that become just-you-two level you up, with bigger coupons to earn."},
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
+        {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
+        {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
         {b: 303, k: "us303", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "us303"); }catch(e){} }, t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order."},
         {b: 302, k: "mo302", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "mo302"); }catch(e){} }, t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up."},
         {b: 300, k: "dl300", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "dl300"); }catch(e){} }, t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green."},
@@ -36022,6 +36024,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }catch(e){}
 
     /* ---------- pushes booked ahead for this phone's owner ---------- */
+    W245.ddToday = function(pid){ try{ var p = ddP(pid); if(!p || !p.join || !ddStarted()) return null; return ddCount(p, todayISO()); }catch(e){ return null; } };
     W245.pushWant = function(out, at, ok){
       try{
         var m = me(), today = todayISO(), now = Date.now(), dow = new Date().getDay();
@@ -41886,6 +41889,17 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         return out;
       },
       photo: function(pid){ var d = (state.dailyPhotos || {})[pid]; return d ? {date: d.date, at: d.at} : null; },
+      /* BUILD 320: what one person has in for today (read only): the same parts the day ring counts, plus the song */
+      day: function(pid){
+        var t = todayISO(), out = {photo: false, answered: false, done: 0, left: 0, song: false, trip: false};
+        try{ var dp = (state.dailyPhotos || {})[pid]; out.photo = !!(dp && dp.date === t); }catch(e){}
+        try{ if(activeTrip()){ out.trip = true; out.photo = !!(tripPhotoFor(t) || tripPhotoFor(t + "~pm")); } }catch(e){}
+        try{ var qa = ((state.qa || {})[t] || {}).answers || {}; out.answered = !!qa[pid] || !!photoNoteFrom(pid, t); }catch(e){}
+        try{ out.done = (((state.dailyCompletions || {})[pid]) || {})[t] || 0;
+          out.left = (state.tasks || []).filter(function(x){ return x && x.status === "open" && (x.assignedTo === pid || x.assignedTo === "both") && x.dueDate && x.dueDate <= t; }).length; }catch(e){}
+        try{ out.song = !!((state.songs || {})[t]); }catch(e){}
+        return out;
+      },
       /* weekly issue: a new one every Sunday, counted from the week WeDO started in */
       issue: function(){
         var start = state.installedAt ? day(String(state.installedAt).slice(0, 10)) : new Date();
@@ -47797,6 +47811,238 @@ html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-strip .tt-day{
   var t = 0; function soon(){ if(t) return; t = setTimeout(function(){ t = 0; fit(); }, 120); }
   try{ new MutationObserver(soon).observe(document.body, {childList:true, subtree:true}); }catch(e){}
   addEventListener("resize", soon); setTimeout(fit, 400); setTimeout(fit, 1500);
+})();
+</script>
+<style id="b320">
+/* BUILD 320: the day strip. It sits inside the stage (#w2Over), which Build 318 draws as night and turns for day,
+   so it is written once, in the night look. The orbs carry .b318-keep: the tick stays the logo's neon green in both. */
+html.b320 #b320Strip{ display:block; margin:14px 8px 0; padding:0; }
+html.b320 #b320Strip[hidden]{ display:none !important; }
+html.b320 #b320Strip .b320-pill{
+  display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:10px 10px 10px 14px; margin:0; text-align:left; cursor:pointer;
+  border:0; border-radius:999px; color:#FFF3DC; font:inherit; -webkit-tap-highlight-color:transparent; position:relative; overflow:hidden;
+  background:linear-gradient(160deg, rgba(96,58,30,.58), rgba(40,24,18,.66));
+  -webkit-backdrop-filter:blur(30px) saturate(1.7); backdrop-filter:blur(30px) saturate(1.7);
+  box-shadow:inset 0 1px 0 rgba(255,226,180,.5), inset 0 0 0 1px rgba(255,214,160,.16), inset 0 -10px 18px -14px rgba(0,0,0,.6),
+             0 8px 12px -6px rgba(10,4,0,.5), 0 26px 40px -22px rgba(10,4,0,.75);
+  transition:transform .32s cubic-bezier(.3,1.5,.5,1); }
+html.b320 #b320Strip .b320-pill:active{ transform:scale(.975); }
+html.b320 #b320Strip .b320-pill:focus-visible{ outline:2px solid #B69CFF; outline-offset:3px; }
+html.b320 #b320Strip .b320-pill::before{ content:""; position:absolute; left:-30%; top:-120%; width:60%; height:340%; transform:rotate(20deg);
+  background:linear-gradient(90deg, transparent, rgba(255,240,215,.14), transparent); pointer-events:none; }
+html.b320 #b320Strip .b320-track{ position:relative; flex:none; display:flex; align-items:center; gap:7px; }
+html.b320 #b320Strip .b320-track::before{ content:""; position:absolute; left:14px; right:14px; top:50%; height:8px; margin-top:-4px; border-radius:99px;
+  background:rgba(0,0,0,.42); box-shadow:inset 0 2px 3px rgba(0,0,0,.7), 0 1px 0 rgba(255,226,180,.16); }
+html.b320 #b320Strip .b320-orb{ position:relative; z-index:1; flex:none; width:28px; height:28px; border-radius:99px; display:grid; place-items:center; }
+html.b320 #b320Strip .b320-orb.on{
+  background:radial-gradient(circle at 34% 24%, #57423a 0, #261913 45%, #0b0605 100%);
+  box-shadow:inset 0 -4px 7px rgba(0,0,0,.7), inset 0 1.5px 1px rgba(255,226,180,.5), 0 0 0 1px rgba(255,214,160,.2), 0 6px 10px -4px rgba(0,0,0,.8); }
+html.b320 #b320Strip .b320-orb.on svg{ width:15px; height:14px; filter:drop-shadow(0 0 4px rgba(126,211,33,.85)); }
+html.b320 #b320Strip .b320-orb.on svg path{ fill:#7ED321; }
+html.b320 #b320Strip .b320-orb.off{ background:linear-gradient(180deg, rgba(0,0,0,.5), rgba(255,226,180,.08));
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,226,180,.22); }
+html.b320 #b320Strip .b320-orb.next{ box-shadow:inset 0 3px 6px rgba(0,0,0,.8), inset 0 -1px 0 rgba(255,226,180,.22), 0 0 0 2.5px rgba(182,156,255,.75), 0 0 14px rgba(182,156,255,.6); }
+html.b320 #b320Strip .b320-orb.pop{ animation:b320-pop .55s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes b320-pop{ 0%{ transform:scale(.5); } 60%{ transform:scale(1.14); } 100%{ transform:scale(1); } }
+html.b320 #b320Strip .b320-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:5px; }
+html.b320 #b320Strip .b320-k{ font:500 10.5px/1 var(--b300-mono); letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.7); }
+html.b320 #b320Strip .b320-l{ font:600 14.5px/1.15 inherit; color:#FFF3DC; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.b320 #b320Strip .b320-pill.done .b320-l{ font:400 24px/1 var(--b300-serif); letter-spacing:-.01em; }
+html.b320 #b320Strip .b320-go{ flex:none; width:20px; height:44px; display:grid; place-items:center; color:rgba(255,243,220,.8); }
+html.b320 #b320Strip .b320-pill.done .b320-go{ display:none; }
+html.b320 #b320Strip .b320-big{ flex:none; width:44px; height:44px; border-radius:99px; display:grid; place-items:center;
+  background:radial-gradient(circle at 34% 22%, #5d473d 0, #261913 42%, #0b0605 100%);
+  box-shadow:inset 0 -6px 9px rgba(0,0,0,.72), inset 0 2px 1px rgba(255,226,180,.55), 0 0 0 1px rgba(255,214,160,.22), 0 10px 16px -6px rgba(0,0,0,.85); }
+html.b320 #b320Strip .b320-big svg{ width:25px; height:24px; filter:drop-shadow(0 0 7px rgba(126,211,33,.9)); }
+html.b320 #b320Strip .b320-big svg path{ fill:#7ED321; }
+html.b320 .b320-flash{ animation:b320-flash 1.3s ease-out 1; }
+@keyframes b320-flash{ 0%, 55%{ box-shadow:0 0 0 3px rgba(182,156,255,.85), 0 0 26px rgba(182,156,255,.55); } 100%{ box-shadow:0 0 0 3px rgba(182,156,255,0), 0 0 26px rgba(182,156,255,0); } }
+
+/* once the day is in, the parts with nothing left in them fold into one row (same parts Build 304 can tuck) */
+html.b320[data-b320-fold~="dd"] #w252DD,
+html.b320[data-b320-fold~="song"] #songTicket, html.b320[data-b320-fold~="song"] .n-lbl[data-for="songTicket"],
+html.b320[data-b320-fold~="upd"] #w2Stack, html.b320[data-b320-fold~="upd"] .n-lbl[data-for="w2Stack"],
+html.b320[data-b320-fold~="score"] #w240Score, html.b320[data-b320-fold~="score"] .n-lbl[data-for="w240Score"]{ display:none !important; }
+#b320More{ display:none; }
+html.b320[data-view="today"] #b320More{ display:flex; order:12; align-items:center; gap:10px; width:calc(100% - 16px); min-height:60px; margin:22px 8px 6px; padding:0 8px 0 22px;
+  border:0; border-radius:999px; font:600 15.5px/1 inherit; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent; color:#FFF3DC;
+  background:linear-gradient(160deg, rgba(96,58,30,.58), rgba(40,24,18,.66));
+  -webkit-backdrop-filter:blur(24px) saturate(1.8); backdrop-filter:blur(24px) saturate(1.8);
+  box-shadow:inset 0 1px 0 rgba(255,226,180,.5), inset 0 0 0 1px rgba(255,214,160,.16), 0 8px 12px -6px rgba(10,4,0,.5), 0 26px 36px -20px rgba(10,4,0,.8);
+  transition:transform .32s cubic-bezier(.3,1.5,.5,1); }
+html.b320[data-view="today"] #b320More:active{ transform:scale(.975); }
+html.b320[data-view="today"] #b320More small{ margin-left:auto; font:500 10.5px/1 var(--b300-mono); letter-spacing:.1em; text-transform:uppercase; color:rgba(255,243,220,.66); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+html.b320[data-view="today"] #b320More i{ flex:none; width:44px; height:44px; border-radius:99px; display:grid; place-items:center; color:#fff;
+  background:radial-gradient(circle at 34% 26%, #efe4ff, #b89cff 45%, #7a5cc9); box-shadow:inset 0 -4px 7px rgba(50,20,110,.45), inset 0 2px 2px rgba(255,255,255,.8), 0 8px 12px -5px rgba(40,20,90,.7); }
+html.b320[data-mode="light"][data-view="today"] #b320More{ color:#241812;
+  background:linear-gradient(160deg, rgba(255,252,242,.85), rgba(255,236,204,.6));
+  box-shadow:inset 0 1.5px 0 #fff, inset 0 0 0 1px rgba(160,110,60,.18), inset 0 -8px 14px -10px rgba(150,90,40,.3), 0 6px 10px -6px rgba(43,29,20,.2), 0 26px 36px -20px rgba(43,29,20,.5); }
+html.b320[data-mode="light"][data-view="today"] #b320More small{ color:#7b6756; }
+
+/* Settings: a reminder that has gone quiet */
+#b320Pause{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:10px 0 4px; padding:12px 12px 12px 16px; border-radius:20px; border:1px solid var(--border); background:var(--card); }
+#b320Pause b{ display:block; font-weight:700; } #b320Pause span{ display:block; margin-top:3px; font-size:.8125rem; color:var(--muted); }
+#b320Pause button{ flex:none; min-height:44px; }
+@media (prefers-reduced-motion: reduce){ html.b320 #b320Strip .b320-orb.pop, html.b320 .b320-flash{ animation:none !important; } }
+</style>
+<script id="b320-js">
+(function(){
+  "use strict";
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-b320-off") === "1") return; }catch(e){}
+  R.classList.add("b320");
+  var TICK = '<svg viewBox="7 6 91 86" aria-hidden="true"><path d="M12 50 C16 44 24 45 28 51 L40 67 C52 44 70 24 90 9 C95 6 99 11 94 16 C75 35 59 59 47 86 C45 91 37 92 34 87 L9 60 C6 56 8 52 12 50 Z"/></svg>';
+  var CHEV = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>';
+  var DOWN = '<svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>';
+  function B(){ return window.__b300; }
+  function tr(n, p){ try{ B().track(n, p || {}); }catch(e){} }
+  function ls(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+
+  /* ---------- the day, as steps ---------- */
+  function steps(pid, mine){
+    var b = B(), d = b.day(pid), h = null, out = [];
+    try{ h = window.__w245.ddToday(pid); }catch(e){}
+    out.push({k: "photo", l: "photo", ok: d.photo});
+    if(h && h[1] > 0) out.push({k: "habits", l: "habits", ok: h[0] >= h[1]});
+    out.push({k: "list", l: "list", ok: d.left === 0});
+    if(!mine || d.answered || document.querySelector("#w2Over .w2-qrow")) out.push({k: "q", l: "question", ok: d.answered});
+    return {s: out, d: d, n: out.filter(function(x){ return x.ok; }).length, all: out.every(function(x){ return x.ok; })};
+  }
+  function goTo(k){
+    var el = null;
+    if(k === "photo") el = document.querySelector("#duoRow .duo-slot.b300-empty") || document.querySelector("#duoRow .trip-pair .duo-slot.is-now") || document.querySelector("#duoRow");
+    else if(k === "habits") el = document.getElementById("dh2") || document.getElementById("w252DD");
+    else if(k === "q") el = document.querySelector("#w2Over .w2-qrow");
+    else el = document.querySelector("#w2Over .w2-glass.gd1-keep .w2-row:not(.w2-qrow)") || document.querySelector("#w2Over .w2-glass.gd1-keep");
+    if(!el) return;
+    try{ el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center"}); }catch(e){ try{ el.scrollIntoView(); }catch(e2){} }
+    el.classList.remove("b320-flash"); void el.offsetWidth; el.classList.add("b320-flash");
+    setTimeout(function(){ el.classList.remove("b320-flash"); }, 1500);
+    if(k === "q"){ var btn = el.querySelector("button") || el; setTimeout(function(){ try{ btn.click(); }catch(e){} }, 380); }
+  }
+  var lastSig = "", lastOk = {};
+  function strip(){
+    var b = B(), over = document.getElementById("w2Over"); if(!b || !b.day || !over) return;
+    var keep = over.querySelector(":scope > .w2-glass.gd1-keep"), me = b.me(); if(!keep || !me) return;
+    var box = document.getElementById("b320Strip");
+    if(box && (!box.classList.contains("gd1-keep") || box.classList.contains("gd1-hid"))){ box.className = "gd1-keep"; }
+    if(!box || box.parentNode !== over || box.nextElementSibling !== keep){
+      if(!box){ box = document.createElement("div"); box.id = "b320Strip"; }
+      box.className = "gd1-keep";   /* the Today code hides any child of the stage without this (.gd1-hid) */
+      over.insertBefore(box, keep); lastSig = "";
+    }
+    var S = steps(me, true), o = b.other(), on = "", P = null;
+    try{ if(o){ P = steps(o, false); on = b.name(o); } }catch(e){}
+    var left = S.s.filter(function(x){ return !x.ok; });
+    var line, kick = "Today \u00b7 " + S.n + " of " + S.s.length;
+    if(S.all){
+      line = "Day done.";
+      kick = P && on ? (P.all ? on + "\u2019s in too" : on + " has " + (P.s.length - P.n) + " left") : "All " + S.s.length + " in";
+    } else {
+      var nm = left[0].k === "q" ? "the question" : left[0].k === "list" ? "your list" : left[0].k === "photo" ? "your photo" : "habits";
+      line = (left.length === 1 ? "One left: " : "Next: ") + nm;
+    }
+    var sig = S.s.map(function(x){ return x.k + (x.ok ? 1 : 0); }).join("") + "|" + kick + "|" + line;
+    if(sig !== lastSig){
+      lastSig = sig;
+      var next = left[0] ? left[0].k : "";
+      var h = '<button type="button" class="b320-pill' + (S.all ? " done" : "") + '" aria-label="' + esc(S.all ? "Day done. " + kick : kick + ". " + line + ". Go to it") + '">';
+      if(S.all) h += '<span class="b320-big b318-keep">' + TICK + '</span>';
+      else h += '<span class="b320-track" aria-hidden="true">' + S.s.map(function(x){
+        var pop = x.ok && lastOk[x.k] === false ? " pop" : "";
+        return '<span class="b320-orb b318-keep ' + (x.ok ? "on" : "off" + (x.k === next ? " next" : "")) + pop + '">' + (x.ok ? TICK : "") + '</span>'; }).join("") + '</span>';
+      h += '<span class="b320-txt"><span class="b320-k">' + esc(kick) + '</span><span class="b320-l">' + esc(line) + '</span></span>';
+      h += (S.all ? "" : '<span class="b320-go" aria-hidden="true">' + CHEV + '</span>') + '</button>';
+      box.innerHTML = h;
+      box.firstChild.addEventListener("click", function(){
+        if(S.all){ tr("day_strip_tap", {k: "done"}); return; }
+        tr("day_strip_tap", {k: next, left: left.length}); goTo(next);
+      });
+      S.s.forEach(function(x){ lastOk[x.k] = x.ok; });
+      try{ var dk = "us-b320-seen"; if(ls(dk) !== b.today() + me){ localStorage.setItem(dk, b.today() + me); tr("day_strip_shown", {n: S.n, of: S.s.length}); } }catch(e){}
+    }
+    fold(S, me);
+  }
+
+  /* ---------- fold what has nothing left in it ---------- */
+  var NAMES = {dd: "Habits", song: "Song", upd: "Updates", score: "This month"};
+  function shown(el){ return !!(el && el.offsetParent !== null); }
+  function fold(S, me){
+    var b = B(), t = b.today(), col = document.getElementById("w2Over"); col = col && col.parentNode;
+    var btn = document.getElementById("b320More"), list = [];
+    var opened = ls("us-b320-open") === t + me, already = (R.getAttribute("data-b304-fold") || "").split(" ");
+    if(S.all && !opened && R.getAttribute("data-view") === "today"){
+      var was = R.getAttribute("data-b320-fold"); R.removeAttribute("data-b320-fold");   /* measure with nothing folded */
+      var dd = document.getElementById("w252DD");
+      if(shown(dd) && !dd.classList.contains("offer") && S.s.some(function(x){ return x.k === "habits"; }) && already.indexOf("dd") < 0) list.push("dd");
+      if(shown(document.getElementById("songTicket")) && S.d.song && already.indexOf("song") < 0) list.push("song");
+      var st = document.getElementById("w2Stack");
+      if(shown(st) && !st.querySelector("#w2StackCards > *") && already.indexOf("upd") < 0) list.push("upd");
+      if(shown(document.getElementById("w240Score")) && already.indexOf("score") < 0) list.push("score");
+      if(was && !list.length) lastFold = "";
+    }
+    var sig = list.join(" ");
+    if(sig){ if(R.getAttribute("data-b320-fold") !== sig) R.setAttribute("data-b320-fold", sig); }
+    else if(R.hasAttribute("data-b320-fold")) R.removeAttribute("data-b320-fold");
+    if(!sig || !col){ if(btn) btn.remove(); lastFold = ""; return; }
+    if(!btn){ btn = document.createElement("button"); btn.type = "button"; btn.id = "b320More";
+      btn.addEventListener("click", function(){ try{ localStorage.setItem("us-b320-open", B().today() + B().me()); }catch(e){} tr("day_fold_open", {n: (R.getAttribute("data-b320-fold") || "").split(" ").length}); lastSig = ""; strip(); }); }
+    var over = document.getElementById("w2Over");
+    if(btn.parentNode !== col || btn.previousElementSibling !== over) col.insertBefore(btn, over.nextSibling);
+    if(lastFold !== sig){ lastFold = sig; btn.innerHTML = '<span>More for today</span><small>' + list.map(function(k){ return NAMES[k]; }).join(" \u00b7 ") + '</small><i aria-hidden="true">' + DOWN + '</i>';
+      btn.setAttribute("aria-label", "More for today: " + list.map(function(k){ return NAMES[k]; }).join(", ") + ". Show them");
+      try{ var fk = "us-b320-folded"; if(ls(fk) !== t + me){ localStorage.setItem(fk, t + me); tr("day_folded", {parts: sig}); } }catch(e){} }
+  }
+  var lastFold = "";
+
+  /* ---------- reminders that go quiet: DO ME (9 pm) and ME TIME ---------- */
+  var QK = "us-b320-quiet-v1", LAST = "We\u2019ll stop reminding you about DO ME for now. It\u2019s here when you want it.";
+  function qAll(){ try{ return JSON.parse(ls(QK) || "{}") || {}; }catch(e){ return {}; } }
+  function qGet(me){ var a = qAll()[me]; return a && a.days ? a : {days: [], last: null, paused: null}; }
+  function qSet(me, st){ try{ var a = qAll(); a[me] = st; localStorage.setItem(QK, JSON.stringify(a)); }catch(e){} }
+  function shift(iso, n){ var p = iso.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2] + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function lastUse(me){ var t = 0; try{ var d = JSON.parse(ls("us-w2-dowe-" + me) || "null"); (d && d.e || []).forEach(function(e){ var x = Date.parse(e.at) || 0; if(x > t) t = x; }); }catch(e){} return t; }
+  function dayStart(iso){ var p = iso.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]).getTime(); }
+  function quiet(out){
+    var b = B(); if(!b) return; var me = b.me(), today = b.today(); if(!me) return;
+    var st = qGet(me), k = "dome-" + today, mk = "metime-" + today, changed = false;
+    var ref = st.paused || st.last || (st.days.length ? st.days[st.days.length - 1] : null);
+    if(ref && lastUse(me) >= dayStart(ref)){ if(st.paused || st.last) tr("push_resume", {k: "dome", how: "used"}); st = {days: [], last: null, paused: null}; changed = true; }
+    if(st.last && st.last < today && !st.paused){ st.paused = st.last; changed = true; tr("push_paused", {k: "dome"}); }
+    if(st.paused){ delete out[k]; delete out[mk]; if(changed) qSet(me, st); return; }
+    if(out[k]){
+      if(st.days.indexOf(today) < 0){ st.days.push(today); st.days = st.days.slice(-6); changed = true; }
+      var run = 1, d = today; while(st.days.indexOf(shift(d, -1)) >= 0){ run++; d = shift(d, -1); }
+      if(st.last === today || run >= 4){
+        out[k].title = "WeDO"; out[k].body = LAST; out[k].sig = "last";
+        if(st.last !== today){ st.last = today; changed = true; tr("push_last", {k: "dome"}); }
+      }
+    }
+    if(changed) qSet(me, st);
+  }
+  function wrap(){
+    var w = window.__w245; if(!w || !w.pushWant || w.pushWant.__b320) return;
+    var orig = w.pushWant;
+    w.pushWant = function(out, at, ok){ var r = orig.apply(this, arguments); try{ quiet(out); }catch(e){} return r; };
+    w.pushWant.__b320 = 1;
+  }
+  function settings(){
+    var row = document.getElementById("jPrefRow"), b = B(); if(!b) return; var me = b.me(), box = document.getElementById("b320Pause");
+    var st = me ? qGet(me) : null, paused = !!(st && st.paused);
+    if(!row || !paused){ if(box) box.remove(); return; }
+    if(box && box.previousElementSibling === row) return;
+    if(!box){ box = document.createElement("div"); box.id = "b320Pause";
+      box.innerHTML = '<div><b>DO ME reminders are resting</b><span>They stopped after three quiet nights.</span></div><button type="button" class="primary">Turn back on</button>';
+      box.querySelector("button").addEventListener("click", function(){ qSet(B().me(), {days: [], last: null, paused: null}); tr("push_resume", {k: "dome", how: "settings"}); box.remove(); }); }
+    row.parentNode.insertBefore(box, row.nextSibling);
+  }
+  window.__b320 = {quiet: quiet, state: function(){ var b = B(); return b ? qGet(b.me()) : null; }};
+
+  var t = 0;
+  function soon(){ if(t) return; t = setTimeout(function(){ t = 0; try{ wrap(); strip(); settings(); }catch(e){} }, 140); }
+  try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["data-view", "data-b304-fold"]}); }catch(e){}
+  addEventListener("storage", soon); setTimeout(soon, 300); setTimeout(soon, 1600); wrap();
 })();
 </script>
 

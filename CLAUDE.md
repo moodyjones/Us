@@ -219,6 +219,16 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - What's new `tr319` (no tour steps). Event `trip_cover` once per open on a trip day.
 - Rule from this build: every new part is drawn and checked in day and night, and compared with the live screen in the same state, before it is shown or built.
 
+## Build 320 layer: the day strip, and DO ME reminders that rest (Moody, 21 Dec: "Build")
+
+`<style id="b320">` + `<script id="b320-js">` after the 319 layer, scoped to `html.b320`. Off on one phone: `localStorage["us-b320-off"] = "1"`.
+
+- **Day strip** (`#b320Strip`, inside `#w2Over` between the cover and Your list). The day ring's parts made visible: photo, habits (only while Discipline December is joined: `window.__w245.ddToday(pid)` = [done, due]), list (nothing of yours due today is open), question (only while its row exists). Data from the bridge `window.__b300.day(pid)`. One glass pill, 64px: an orb per step, "Today · N of M" and "Next: …" / "One left: …". A tap goes to the first step left (scrolls, lilac flash; the question opens). When all are in it reads "Day done." with the partner's state ("Rae's in too" / "Rae has N left"). The full-screen "Day done." moment (Build 237) is unchanged.
+- It is drawn once, in the night look: `#w2Over`'s children are turned for day by Build 318. Orbs carry `.b318-keep`, so the tick stays the logo's neon green (`#7ED321`, the app's Brush tick path) on a dark orb in both modes. The box has class `gd1-keep`: the Today code hides any child of the stage without it (`.gd1-hid`).
+- **Fold.** When all steps are in, parts with nothing left in them are hidden through `html[data-b320-fold~="…"]` (same elements Build 304 tucks) behind one row, `#b320More` ("More for today"): `dd` only when joined and full, `song` only when today's song is picked, `upd` only with no unread card, `score` always. A tap opens them for the rest of the day (`us-b320-open`). Parts 304 has already tucked are left to 304.
+- **Reminders that rest.** `window.__w245.pushWant` is wrapped. DO ME's 9 pm push (`dome-<day>`) on the fourth night running without DO ME being used becomes one last push ("We'll stop reminding you about DO ME for now. It's here when you want it.", sig `last`); from the next day `dome-` and `metime-` are dropped. Using DO ME (a newer entry in `us-w2-dowe-<me>`) or Settings turns them back on. State per phone and person: `us-b320-quiet-v1` {days, last, paused}. Settings shows `#b320Pause` under the DO ME switch while resting. Tasks 6 pm, habits 8 pm and the photo at 10 pm never rest: they only fire when something is still open that day.
+- What's new `dn320`, `rm320` (no tour steps). Events: `day_strip_shown {n, of}`, `day_strip_tap {k, left}`, `day_folded {parts}`, `day_fold_open {n}`, `push_last`, `push_paused`, `push_resume {how}`.
+
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
