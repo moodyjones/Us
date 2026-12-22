@@ -8,6 +8,19 @@ This is the live app Moody and Rae use every day. `main` is published by GitHub 
 - Bump `BUILD_NUM` on every build that ships, and the `<meta name="wedo-build">` line at the top of `index.html` with it (Build 295+: phones read only that line to see if there's a new build).
 - This repository is public. Anything committed here, in any branch, can be read by anyone and stays in the history.
 
+## Read this before anything else (Moody, 22 Dec 2026, after a week of repeat mistakes)
+
+Thirty Error Ledger entries in four days came from the same few causes. These rules apply to every chat that touches this repo:
+
+1. **Settled decisions stay settled.** Read DESIGN.md and the build sections below before any design or build work. Never remove, tone down or reopen a decision unless Moody asks. "Make it consistent" means unify what exists, not simplify or remove.
+2. **Check the real thing before saying fixed, done or ready.** The live build, filled with real content (coupons, wishes, tips, photos, a trip day), every tab and sub-tab, day and night, after scrolling and switching tabs, with real taps. If it can only be confirmed on his phone, say that instead of "fixed".
+3. **Fix the rule, not the instance.** When he flags a defect, find every place it occurs, fix them all, and add a check that fails the build next time.
+4. **Every "done" report lists four things:** what was asked, what was done, what was left out, what wasn't checked.
+5. **When a build breaks something, stop adding features.** Fix and verify first, one change at a time. Never stack a new build on an unverified one.
+6. **Start of every session:** read the latest handoff and the last week of WeDO entries in the Error Ledger before touching anything.
+7. **Anything waiting on Moody** gets an inbox task (with link and doneWhen) and a dated follow-up from Claude. Never leave it as "waiting on Moody" in a note.
+8. **One build a day at most** (Moody, 22 Dec: about 45 builds in a week produced patch on patch). Batch the day's changes into one build on a branch, test it by rule 2, and publish on his go. A second build the same day is only for fixing something the first one broke.
+
 ## Usage first, every build (Moody, 15 Dec, restated 20 Dec 2026)
 
 Every WeDO build starts from how both people actually use the app. It does not start from the idea list.
