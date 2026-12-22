@@ -1,0 +1,75 @@
+# WeDO Glass: the design system
+
+Locked by Moody, 22 Dec 2026. This file is the contract. A build that breaks it does not ship.
+
+## Never remove
+
+Amber glass, glow, layered shadows, 3D depth and animation stay on every tab, in day and in night. "Consistent" means one glass recipe everywhere. It never means flatter, quieter or fewer effects. If something has to go for a real reason (speed on the phone, legibility), name it and Moody decides.
+
+Also fixed: the logo as supplied; lilac is Moody, coral is Rae; lime `#7ED321` is done only, as the logo's Brush tick on a dark orb (never a green disc, never a typed check); photos full bleed on Today; theme Auto, with day and night each drawn on purpose (no colour-flipped night); the + button stays the app's own.
+
+## Tokens
+
+All in `<style id="wg-tokens">`, as `--wg-*` on `html.wg`, with day values on `html.wg[data-mode="light"]`. Use the tokens. Do not hard-code a colour, radius or shadow.
+
+| Role | Token | Notes |
+|---|---|---|
+| Card | `--wg-fill`, `--wg-bd`, `--wg-sh`, `--wg-blur`, radius `--wg-r-card` (30) | Six layers: fill, grain, rim light, moving glare, tight shadow, soft shadow with a warm glow |
+| Inset | `--wg-in`, `--wg-in-bd`, `--wg-in-sh`, radius `--wg-r-in` (20) | Rows and tiles inside a card. No blur of its own |
+| Pill | radius `--wg-r-pill` | Controls, chips, the done row |
+| Main button | `--wg-btn`, `--wg-btn-ink`, `--wg-btn-sh` | Parchment at night, ink by day, lit from above with a glow under it |
+| Second button | `--wg-btn2`, `--wg-btn2-bd`, `--wg-btn2-sh` | Glass |
+| Well | `--wg-well` | Fields and tracks, pressed in |
+| Ink | `--wg-ink`, `--wg-ink2`, `--wg-ink3` | Three tiers of text |
+| People | `--wg-lilac`, `--wg-coral` | Meaning, not decoration |
+| Done | `--wg-done`, `--wg-orb`, `--wg-orb-sh` | The tick orb |
+| Ground | `--wg-glow`, `#wgGlow` | Slow drifting glow behind the glass |
+
+## Type: one job per face, nine roles
+
+| Role | Face | Size / weight |
+|---|---|---|
+| Headline | Instrument Serif | 34 / 400 |
+| Summary | Instrument Serif | 28 / 400 |
+| Section | Instrument Serif | 23 / 400 |
+| Name, big number | WeDisplay | 18 / 800 |
+| Row title | WeUI | 15 / 650 |
+| Control, tile | WeUI | 14 / 650 |
+| Body | WeUI | 14 / 450 |
+| Meta | WeUI | 12 / 600 |
+| Label | WeUI | 11 / 650, caps, tracked .12em |
+
+No mono. No other sizes.
+
+## Motion
+
+Glow drift 16s. Glare sweep every 7s, staggered per card. Cards rise in on arrival. Tick pops in. Main button breathes. Press: scale to .965 with a spring. Everything stops under Reduce Motion. Looping animation is held by the app's idle rest (Build 295); never pause with CSS `animation-play-state`.
+
+## UX rules every screen is checked against
+
+- One thing speaks first: the top of a tab says where you stand in one sentence.
+- Goal gradient: progress shows what is already done, never an empty bar with a lime start.
+- One hint at a time.
+- Things you tap are at least 44px tall.
+- Done rows stay visible, struck through and dimmed, with the tick orb.
+- Text on glass passes AA against the busiest part behind it.
+- Nothing disappears without Moody's yes.
+
+## The counted gate
+
+Run per tab, both modes, before a build is shown (`m325/gate.py` in the chat workspace; port it into the repo's tools when the last tab is done):
+
+| | Target per tab | Tasks on live 321 | Tasks on 323 |
+|---|---|---|---|
+| Typefaces | 3, one job each | 2 | 3 |
+| Text styles | 9 to 13 | 21 | 13 |
+| Surface recipes | 3 (card, inset, pill) | 7 | 3 |
+| Corner sizes | 3 | 4 | 3 |
+| Button recipes | under 10 | 14 | 9 |
+| Tap targets under 44px | 0 | 16 | 3 |
+
+Plus a yes/no for each of: glass, glow, layered shadow, motion present on the tab.
+
+## Order of work
+
+Tasks (323), then Keep, Us, Today. One tab per build. Each tab's old look rules are overridden by one token-driven block now, and deleted from the stylesheet once all four tabs are on the system.

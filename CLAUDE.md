@@ -250,3 +250,21 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - **Photo sharpness is not changed.** Daily photos are saved at 620px (`readAndCompress`, `maxDim: 620, quality: 0.7`) because they live in each phone's browser storage and ride in the sync; on a 3x phone a half is about 585x1920 device px, so they are soft. Saving bigger is a storage decision for Moody, not done here.
 - **Spins retired.** The "Spin unlocked!" pop-up, the "spins waiting" nudge and the Draw card on Us (`#view-rewards .card:has(#spinBtn)`) are off while `html.b322`. The count (`spinsAvailable`, computed in `mergeStates`) is left alone so both phones still agree. Rewards already won from the draw stay in the coupon book (they show with a star). Unused spins are not turned into anything; they ended with the month anyway.
 - What's new `th322`, `ph322`, `sp322` (no tour steps).
+
+## Build 323: WeDO Glass, the design system; Tasks rebuilt from it (Moody, 22 Dec: "Ok / make sure this theme is locking is with a real upgrade to the design in terms of visuals and UX principles")
+
+Read `DESIGN.md` first. It is the contract for every look change from here on. Build 322 was never published; its theme layer (`b322-theme`) is dropped and replaced by this. 322's photo and spin parts ride along unchanged (`<style id="b322">`, `#b322-js`).
+
+`<style id="wg-tokens">` + `<style id="wg-tasks">` + `<script id="wg-js">` after the 322 layer, scoped to `html.wg`. Off on one phone: `localStorage["us-wg-off"] = "1"`.
+
+- **Never remove glass, glow, shadows, depth or motion** (Moody, 22 Dec, after it happened repeatedly). Consistency work unifies the glass; it does not simplify it.
+- Tokens are `--wg-*`. Night on `html.wg`, day on `html.wg[data-mode="light"]`. Day is drawn as day glass: on Tasks, Build 318's turn of `#dpRoot` is undone (`filter:none`, its dark variables set back to `inherit`).
+- `#wgGlow` (fixed, after `#appGround`, z-index -1) is the drifting glow; shown on Tasks only for now. On Tasks `<body>` is transparent so it shows, as Us has been since 290.
+- Tasks: one card recipe on `#syncFailCard`, `.w2-line`, `#dpRoot`, `#doneTasks .task`, `#wgSum`; one inset on `.w2-chip`, `.ag-un > button`, `.dp-say`, `.w2-hint`, `.ag-sug`. The glare is a background layer animated by `wg-glare` (no pseudo-elements, so nothing of the app's is displaced). The lilac and coral lanes are a background layer of `.w2-line` (`--wg-lanes`).
+- Done: `.task.done .check` is the dark orb with the Brush tick in lime (it was a lime disc with a typed check). The name pills' counts are dark glass (they were dark green).
+- `#wgSum` (a button above the list pills, List only): "Two left today, 1 done." with a lime bar that only fills for what is done. Reads `window.__b300.day(me)`; never writes. A tap scrolls to the next task. Events `tasks_sum_shown {left, done}` once a day, `tasks_sum_tap`.
+- One hint at a time: `.w2-hint` is hidden while `.w2-tip` is showing.
+- Day: the title and helper line get a full row; Me / Us and Hours sit under them.
+- Type on Tasks follows the nine roles in DESIGN.md. Controls are at least 44px tall (Me / Us stay 34px because the lens is measured from them).
+- What's new `wg323`, `ph322`, `sp322`.
+- Still a layer: the old Tasks rules are overridden, not yet deleted. Delete them when Keep, Us and Today are on the system.

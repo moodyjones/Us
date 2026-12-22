@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="322">
+<meta name="wedo-build" content="323">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 322;
+  var BUILD_NUM = 323;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35196,9 +35196,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
-        {b: 322, k: "th322", ico: "spark", t: "One look on every tab", s: "Tasks and Keep now wear the same glass as Today and Us, day and night."},
-        {b: 322, k: "ph322", ico: "camera", t: "Clearer photos you can frame", s: "Less shade over the photos on Today. Drag a photo sideways to choose what shows. The framing stays on this phone."},
-        {b: 322, k: "sp322", ico: "ticket", t: "Spins are retired", s: "Rewards are the coupon book now. Coupons you already have are still yours."},
+        {b: 323, k: "wg323", ico: "spark", t: "Tasks, in the new glass", s: "One glass on every card, day and night, with glow and motion. A line up top says what is left today and what is already done. Keep, Us and Today follow."},
+        {b: 323, k: "ph322", ico: "camera", t: "Clearer photos you can frame", s: "Less shade over the photos on Today. Drag a photo sideways to choose what shows. The framing stays on this phone."},
+        {b: 323, k: "sp322", ico: "ticket", t: "Spins are retired", s: "Rewards are the coupon book now. Coupons you already have are still yours."},
         {b: 303, k: "us303", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "us303"); }catch(e){} }, t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order."},
         {b: 302, k: "mo302", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "mo302"); }catch(e){} }, t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up."},
         {b: 300, k: "dl300", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "dl300"); }catch(e){} }, t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green."},
@@ -48092,65 +48092,6 @@ html.b318[data-mode="light"] #dpRoot:not(#b321z)::before, html.b318[data-mode="l
   fit(); setTimeout(fit, 500); setTimeout(fit, 1800);
 })();
 </script>
-<style id="b322-theme">
-/* BUILD 322: one look on every tab (Moody, 21 Dec: "why is the theme different on the third tab still?").
-   Today and Us have been amber glass over the day's photo since 267 / 290; Tasks and Keep still had the older flat cards.
-   Same ground, same glass, same switches here. Night first; day is the same glass turned light. */
-
-/* ---- night ---- */
-html.b322:not([data-mode="light"]):is([data-view="tasks"],[data-view="notes"]) .app-ground i{ filter:blur(30px) saturate(1.12) contrast(.9) brightness(.62) !important; }
-html.b322:not([data-mode="light"]):is([data-view="tasks"],[data-view="notes"]) .app-ground::after{ background:linear-gradient(180deg,rgba(21,14,10,.3),rgba(21,14,10,.5) 40%,rgba(21,14,10,.72)) !important; }
-html.b322:not([data-mode="light"]):is([data-view="tasks"],[data-view="notes"]) .n-ground{ opacity:.5; }
-html.b322:not([data-mode="light"]):is([data-view="tasks"],[data-view="notes"]):root body{ background:transparent !important; }
-
-html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) .card:not(#openTasksCard):not(#doneCard):not(#b322z),
-html.b322:not([data-mode="light"]) #view-tasks .w2-line:not(#b322z),
-html.b322:not([data-mode="light"]) #dpRoot:not(#b322z){
-  background:linear-gradient(126deg,rgba(255,214,150,.15),rgba(120,70,30,.18) 34%,rgba(40,24,14,.5) 72%),rgba(34,22,14,.52) !important;
-  border:1px solid rgba(255,226,180,.2) !important; border-radius:30px !important;
-  box-shadow:0 1px 0 rgba(255,240,214,.22) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 26px 44px -26px rgba(12,6,2,.9) !important;
-  -webkit-backdrop-filter:blur(22px) saturate(1.35); backdrop-filter:blur(22px) saturate(1.35); }
-html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) .card h2{ color:#FFF3DC !important; }
-/* switches: the same pill as Rewards / Scores */
-html.b322:not([data-mode="light"]) #view-notes .w2-sub:not(#b322z),
-html.b322:not([data-mode="light"]) #view-notes #jSw:not(#b322z),
-html.b322:not([data-mode="light"]) #view-tasks .dp-seg:not(#b322z){
-  background:rgba(20,12,7,.46) !important; border:1px solid rgba(255,236,200,.16) !important;
-  -webkit-backdrop-filter:blur(18px) saturate(1.3); backdrop-filter:blur(18px) saturate(1.3); }
-html.b322:not([data-mode="light"]) #view-notes .w2-sub button{ color:rgba(255,243,220,.78) !important; font-weight:700 !important; }
-html.b322:not([data-mode="light"]) #view-notes .w2-sub button[aria-checked="true"],
-html.b322:not([data-mode="light"]) #view-notes .w2-sub button[aria-selected="true"]{ color:#22170F !important; }
-html.b322:not([data-mode="light"]) #view-notes .w2-sub .w2-ind{ background:linear-gradient(#FFF6E2,#F2DDB4) !important; box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 16px -10px rgba(12,6,2,.9) !important; }
-html.b322:not([data-mode="light"]) #view-notes #jSw button.on{ background:linear-gradient(#FFF6E2,#F2DDB4) !important; color:#22170F !important; box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 16px -10px rgba(12,6,2,.9) !important; }
-html.b322:not([data-mode="light"]) #view-notes #jSw button.on svg{ color:#6A4CC0 !important; }
-/* fields and second buttons */
-html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) :is(input, textarea, select, .w2-search):not(#b322z){
-  background:rgba(20,12,7,.46) !important; border:1px solid rgba(255,236,200,.22) !important; color:#FFF3DC !important; }
-html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) :is(input, textarea)::placeholder{ color:rgba(255,243,220,.6) !important; }
-html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) .ghost:not(#b322z){ background:rgba(255,243,220,.1) !important; border:1px solid rgba(255,236,200,.24) !important; color:#FFF3DC !important; }
-
-/* ---- day: the same glass, light ---- */
-html.b322[data-mode="light"] :is(#view-tasks, #view-notes) .card:not(#openTasksCard):not(#doneCard):not(#b322z),
-html.b322[data-mode="light"] #view-tasks .w2-line:not(#b322z){
-  background:linear-gradient(126deg,rgba(255,250,240,.7),rgba(240,224,198,.66) 40%,rgba(229,208,178,.7)),rgba(238,222,198,.6) !important;
-  border:1px solid rgba(140,96,50,.22) !important; border-radius:30px !important;
-  box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 -1px 0 rgba(140,96,50,.12) inset,0 26px 44px -28px rgba(90,56,24,.5) !important;
-  -webkit-backdrop-filter:blur(22px) saturate(1.35); backdrop-filter:blur(22px) saturate(1.35); }
-html.b322[data-mode="light"] #view-notes .w2-sub:not(#b322z),
-html.b322[data-mode="light"] #view-notes #jSw:not(#b322z){ background:rgba(214,190,156,.4) !important; border:1px solid rgba(140,96,50,.18) !important; }
-html.b322[data-mode="light"] #view-notes .w2-sub button[aria-checked="true"],
-html.b322[data-mode="light"] #view-notes .w2-sub button[aria-selected="true"]{ color:#FFF6E2 !important; }
-html.b322[data-mode="light"] #view-notes .w2-sub .w2-ind{ background:linear-gradient(180deg,#3a2a20,#1d130e) !important; box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 8px 16px -10px rgba(40,20,5,.7) !important; }
-html.b322[data-mode="light"] #view-notes #jSw button.on{ background:linear-gradient(180deg,#3a2a20,#1d130e) !important; color:#FFF6E2 !important; box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 8px 16px -10px rgba(40,20,5,.7) !important; }
-html.b322[data-mode="light"] #view-notes #jSw button.on svg{ color:#C9B6FF !important; }
-html.b322[data-mode="light"] :is(#view-tasks, #view-notes) .card :is(input, textarea):not(#b322z),
-html.b322[data-mode="light"] #view-tasks :is(select, .w2-search):not(#b322z){ background:rgba(255,252,244,.7) !important; border:1px solid rgba(140,96,50,.24) !important; }
-@media (prefers-reduced-transparency:reduce){
-  html.b322 :is(#view-tasks, #view-notes) .card, html.b322 #view-tasks .w2-line{ -webkit-backdrop-filter:none; backdrop-filter:none; } }
-/* the sort menu keeps its arrow (the field rule's background shorthand had dropped it) */
-html.b322:not([data-mode="light"]) #view-tasks select:not(#b322z):not(#b322y){ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF3DC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat:no-repeat !important; background-position:right 14px center !important; background-size:16px !important; }
-html.b322[data-mode="light"] #view-tasks select:not(#b322z):not(#b322y){ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322170F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat:no-repeat !important; background-position:right 14px center !important; background-size:16px !important; }
-</style>
 <script id="b322-on">(function(){ try{ if(localStorage.getItem("us-b322-off") === "1") return; }catch(e){} document.documentElement.classList.add("b322"); })();</script>
 <style id="b322">
 /* BUILD 322: the cover's photos, clearer. The top shade is lighter and the bottom shade is only as tall as the headline it
@@ -48243,6 +48184,194 @@ html.b322 #view-rewards .card:has(#spinBtn){ display:none !important; }
   try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); }catch(e){}
   try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
   addEventListener("resize", soon); setTimeout(soon, 300); setTimeout(soon, 1500);
+})();
+</script>
+
+<!-- BUILD 323: WeDO Glass. One design system (DESIGN.md), Tasks rebuilt from it first. Off on one phone: localStorage us-wg-off = 1. -->
+<style id="wg-tokens">
+html.wg{
+  --wg-serif:"Instrument Serif","Young Serif",Georgia,serif; --wg-disp:"WeDisplay",var(--display,system-ui),sans-serif; --wg-ui:"WeUI",system-ui,sans-serif;
+  --wg-r-card:30px; --wg-r-in:20px; --wg-r-pill:999px;
+  --wg-ink:#FFF3DC; --wg-ink2:rgba(255,243,220,.8); --wg-ink3:rgba(255,243,220,.6);
+  --wg-fill:linear-gradient(126deg,rgba(255,220,160,.22),rgba(150,88,36,.2) 30%,rgba(44,26,14,.5) 70%,rgba(255,200,130,.1)),rgba(34,22,14,.46);
+  --wg-glare:rgba(255,255,255,.17);
+  --wg-bd:rgba(255,232,190,.3);
+  --wg-sh:inset 0 1.5px 0 rgba(255,246,224,.42), inset 0 -1px 0 rgba(0,0,0,.35), inset 0 0 24px rgba(255,190,110,.07), 0 8px 16px -8px rgba(0,0,0,.7), 0 34px 60px -26px rgba(0,0,0,.9), 0 18px 50px -20px rgba(240,150,60,.28);
+  --wg-blur:blur(26px) saturate(1.8);
+  --wg-in:linear-gradient(180deg,rgba(255,240,210,.13),rgba(255,240,210,.05));
+  --wg-in-bd:rgba(255,236,200,.17);
+  --wg-in-sh:inset 0 1px 0 rgba(255,246,224,.24), 0 8px 14px -10px rgba(0,0,0,.7);
+  --wg-btn:linear-gradient(180deg,#FFFDF6,#FFE9C4 55%,#F1CF9C); --wg-btn-ink:#23170E;
+  --wg-btn-sh:inset 0 1.5px 0 #fff, inset 0 -3px 6px rgba(190,130,60,.35), 0 10px 18px -8px rgba(0,0,0,.75), 0 16px 36px -10px rgba(255,196,110,.5);
+  --wg-btn2:linear-gradient(180deg,rgba(255,240,210,.17),rgba(255,240,210,.06)); --wg-btn2-bd:rgba(255,236,200,.3);
+  --wg-btn2-sh:inset 0 1px 0 rgba(255,255,255,.3), 0 8px 14px -10px rgba(0,0,0,.6);
+  --wg-well:inset 0 2px 6px rgba(0,0,0,.3), inset 0 -1px 0 rgba(255,255,255,.16);
+  --wg-amber:#FFC978; --wg-lilac:#A98BF2; --wg-coral:#FF8466; --wg-done:#7ED321;
+  --wg-glow:radial-gradient(circle at 18% 20%,#c26a1e,transparent 46%),radial-gradient(circle at 90% 52%,#7a3cc4,transparent 42%),radial-gradient(circle at 28% 92%,#9a5320,transparent 44%); --wg-glow-o:.6;
+  --wg-orb:radial-gradient(circle at 34% 24%,#5a4334,#1a100a 62%,#070403);
+  --wg-orb-sh:inset 0 1.5px 0 rgba(255,255,255,.4), inset 0 -3px 6px rgba(0,0,0,.6), 0 6px 12px -4px rgba(0,0,0,.7), 0 0 16px rgba(126,211,33,.5);
+  --wg-rule:rgba(255,243,220,.14); --wg-lane:.2;
+}
+html.wg[data-mode="light"]{
+  --wg-ink:#2B1D14; --wg-ink2:rgba(43,29,20,.8); --wg-ink3:rgba(43,29,20,.62);
+  --wg-fill:linear-gradient(126deg,rgba(255,255,255,.88),rgba(255,246,226,.52) 34%,rgba(255,232,196,.44) 72%,rgba(255,255,255,.62));
+  --wg-glare:rgba(255,255,255,.8);
+  --wg-bd:rgba(255,255,255,.98);
+  --wg-sh:inset 0 1.5px 0 #fff, inset 0 -1px 0 rgba(170,120,60,.16), inset 0 0 24px rgba(255,255,255,.4), 0 0 0 1px rgba(160,110,56,.12), 0 8px 16px -8px rgba(130,84,30,.35), 0 34px 56px -26px rgba(130,84,30,.6), 0 18px 46px -20px rgba(255,170,70,.4);
+  --wg-blur:blur(26px) saturate(1.7);
+  --wg-in:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,250,238,.62)); --wg-in-bd:rgba(255,255,255,.96);
+  --wg-in-sh:inset 0 1px 0 #fff, 0 0 0 1px rgba(160,110,56,.1), 0 10px 16px -10px rgba(130,84,30,.45);
+  --wg-btn:linear-gradient(180deg,#5a3f2b,#2B1D14 55%,#1a110b); --wg-btn-ink:#FFF3DC;
+  --wg-btn-sh:inset 0 1.5px 0 rgba(255,235,200,.4), inset 0 -3px 6px rgba(0,0,0,.4), 0 10px 18px -8px rgba(60,36,14,.7), 0 16px 34px -10px rgba(190,120,40,.45);
+  --wg-btn2:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,246,228,.72)); --wg-btn2-bd:rgba(255,255,255,.98);
+  --wg-btn2-sh:inset 0 1px 0 #fff, 0 0 0 1px rgba(160,110,56,.1), 0 8px 14px -10px rgba(130,84,30,.5);
+  --wg-well:inset 0 2px 5px rgba(130,84,30,.2), inset 0 -1px 0 #fff;
+  --wg-amber:#A9650F; --wg-lilac:#7B4FD6; --wg-coral:#F2684A;
+  --wg-glow:radial-gradient(circle at 16% 18%,#ffc56e,transparent 46%),radial-gradient(circle at 92% 50%,#d9b6ff,transparent 42%),radial-gradient(circle at 26% 94%,#ffb09a,transparent 44%); --wg-glow-o:.62;
+  --wg-rule:rgba(43,29,20,.12); --wg-lane:.2;
+}
+/* the glow that drifts behind the glass */
+#wgGlow{ display:none; position:fixed; inset:-70px; z-index:-1; pointer-events:none; background:var(--wg-glow); opacity:var(--wg-glow-o); filter:blur(54px); animation:wg-drift 16s ease-in-out infinite alternate; }
+html.wg[data-view="tasks"] #wgGlow{ display:block; }
+html.wg[data-view="tasks"] body{ background:transparent !important; }
+html.wg[data-view="tasks"]:not([data-mode="light"]) :is(.app-ground, #appGround, .n-ground){ background-color:#0E0704 !important; }
+html.wg[data-view="tasks"]:not([data-mode="light"]) #appGround{ background-image:none !important; }
+html.wg[data-view="tasks"]:not([data-mode="light"]) #appGround > *{ opacity:0 !important; }
+@keyframes wg-drift{ to{ transform:translate(26px,-34px) scale(1.12) rotate(6deg); } }
+@keyframes wg-glare{ 0%,58%{ background-position:190% 0, 0 0, 0 0; } 92%,100%{ background-position:-90% 0, 0 0, 0 0; } }
+@keyframes wg-pop{ 0%{ transform:scale(.2) rotate(-18deg); opacity:0; } 100%{ transform:none; opacity:1; } }
+@keyframes wg-breathe{ 50%{ transform:translateY(-1.5px); filter:brightness(1.05); } }
+@keyframes wg-in{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){ #wgGlow, html.wg #view-tasks *{ animation:none !important; } }
+</style>
+<style id="wg-tasks">
+/* ---------- the card: fill, grain, rim light, moving glare, tight shadow, soft shadow + glow ---------- */
+html.wg #view-tasks :is(#syncFailCard, .w2-line, #dpRoot, #doneTasks .task, #wgSum):not(#wgz):not(#wgy){
+  background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"), var(--wg-fill) !important;
+  border:1px solid var(--wg-bd) !important; border-radius:var(--wg-r-card) !important; box-shadow:var(--wg-sh) !important;
+  -webkit-backdrop-filter:var(--wg-blur) !important; backdrop-filter:var(--wg-blur) !important; color:var(--wg-ink) !important;
+  animation:wg-glare 7s cubic-bezier(.4,0,.2,1) infinite, wg-in .5s cubic-bezier(.2,.9,.3,1.1) both;
+}
+html.wg{ --wg-lanes:linear-gradient(90deg,color-mix(in srgb,var(--wg-lilac) 30%,transparent) 0 50%,color-mix(in srgb,var(--wg-coral) 30%,transparent) 50% 100%); }
+html.wg[data-mode="light"]{ --wg-lanes:linear-gradient(90deg,color-mix(in srgb,var(--wg-lilac) 34%,transparent) 0 50%,color-mix(in srgb,var(--wg-coral) 36%,transparent) 50% 100%); }
+html.wg #view-tasks .w2-line:not(#wgz):not(#wgy):not(#wgx){ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"), var(--wg-lanes), var(--wg-fill) !important; animation-delay:1.1s, .06s; }
+html.wg #view-tasks #doneTasks .task:not(#wgz):not(#wgy){ animation-delay:2.2s, .12s; border-radius:var(--wg-r-pill) !important; }
+html.wg #view-tasks #dpRoot:not(#wgz):not(#wgy)::before, html.wg #view-tasks #dpRoot:not(#wgz):not(#wgy)::after{ background:none !important; }
+html.wg #view-tasks :is(#openTasksCard, #doneCard):not(#wgz):not(#wgy){ background:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+/* ---------- the inset: rows and tiles inside a card ---------- */
+html.wg #view-tasks :is(.w2-chip, .ag-un > button, .dp-say, .w2-hint, .ag-free, .ag-sug):not(#wgz):not(#wgy){
+  background:var(--wg-in) !important; border:1px solid var(--wg-in-bd) !important; border-radius:var(--wg-r-in) !important; box-shadow:var(--wg-in-sh) !important; color:var(--wg-ink) !important;
+}
+html.wg #view-tasks .ag-free:not(#wgz):not(#wgy){ border-style:dashed !important; box-shadow:none !important; background:none !important; }
+html.wg #view-tasks .ag-sug:not(#wgz):not(#wgy){ border-radius:var(--wg-r-pill) !important; }
+html.wg #view-tasks :is(.w2-chip, .ag-un > button):not(#wgz):not(#wgy){ transition:transform .28s cubic-bezier(.3,1.5,.5,1), box-shadow .28s; }
+html.wg #view-tasks :is(.w2-chip, .ag-un > button):not(#wgz):not(#wgy):active{ transform:scale(.965); }
+html.wg #view-tasks :is(.w2-chip .t, .w2-chip .m, .w2-chip svg, .ag-un > button span, .dp-say, .w2-hint, .ag-free span, .ag-sug span, .ag-sug em, #dpRoot h2, #dpRoot h3, #dpRoot p, #dpRoot time, #dpRoot .dp-wk button, #dpRoot .dp-cal span, #doneTasks .title, #doneTasks .meta, #syncFailCard, #syncFailCard *):not(.ghost):not(#wgz):not(#wgy){ color:var(--wg-ink) !important; -webkit-text-fill-color:currentColor; background-image:none; }
+html.wg #view-tasks :is(.w2-chip .m, .dp-say, .w2-hint, #dpRoot .dp-date, #dpRoot time, #dpRoot .dp-cal span, #doneTasks .meta, .ag-sug em):not(#wgz):not(#wgy){ color:var(--wg-ink3) !important; }
+html.wg #view-tasks #syncFailCard .inline-warn + strong, html.wg #view-tasks #syncFailCard #syncFailWho{ color:var(--wg-amber) !important; }
+/* ---------- lanes keep their colours ---------- */
+html.wg #view-tasks .w2-col:not(#wgz){ border-radius:22px; padding-top:6px; padding-bottom:6px; }
+
+
+html.wg #view-tasks .w2-heads .nm:not(#wgz){ box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45), inset 0 -3px 6px rgba(0,0,0,.2), 0 10px 22px -8px var(--wgw) !important; font-family:var(--wg-disp) !important; }
+html.wg #view-tasks .w2-heads > div:first-child .nm{ --wgw:var(--wg-lilac); background:linear-gradient(180deg,color-mix(in srgb,var(--wg-lilac) 78%,#fff),var(--wg-lilac)) !important; }
+html.wg #view-tasks .w2-heads > div:last-child .nm{ --wgw:var(--wg-coral); background:linear-gradient(180deg,color-mix(in srgb,var(--wg-coral) 78%,#fff),var(--wg-coral)) !important; }
+html.wg #view-tasks .w2-heads .nm .ct:not(#wgz){ background:rgba(20,10,4,.34) !important; color:#fff !important; box-shadow:inset 0 1px 2px rgba(0,0,0,.4); }
+html.wg #view-tasks .w2-col.l .w2-ring:not(#wgz){ filter:drop-shadow(0 0 7px color-mix(in srgb,var(--wg-lilac) 70%,transparent)); }
+html.wg #view-tasks .w2-col.r .w2-ring:not(#wgz){ filter:drop-shadow(0 0 7px color-mix(in srgb,var(--wg-coral) 70%,transparent)); }
+/* one hint at a time: the tip first, the standing hint once the tip is closed */
+html.wg #view-tasks .w2-line:has(.w2-tip) .w2-hint{ display:none !important; }
+html.wg #view-tasks .w2-tip:not(#wgz):not(#wgy){ background:var(--wg-in) !important; border:1px solid var(--wg-in-bd) !important; border-radius:var(--wg-r-in) !important; box-shadow:var(--wg-in-sh) !important; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+html.wg #view-tasks .w2-tip .w2-tt{ color:var(--wg-ink) !important; }
+/* ---------- done: the logo's tick in lime on a dark orb, never a green disc ---------- */
+html.wg #view-tasks #doneTasks .task.done .check:not(#wgz):not(#wgy){ width:32px !important; height:32px !important; font-size:0 !important; color:transparent !important; border:0 !important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='7 6 91 86'%3E%3Cpath fill='%237ED321' d='M12 50 C16 44 24 45 28 51 L40 67 C52 44 70 24 90 9 C95 6 99 11 94 16 C75 35 59 59 47 86 C45 91 37 92 34 87 L9 60 C6 56 8 52 12 50 Z'/%3E%3C/svg%3E") center / 17px 17px no-repeat, var(--wg-orb) !important; box-shadow:var(--wg-orb-sh) !important; animation:wg-pop .5s cubic-bezier(.3,1.6,.5,1) .35s both; }
+html.wg #view-tasks #doneTasks .task.done .title:not(#wgz){ color:var(--wg-ink3) !important; }
+html.wg #view-tasks #doneTasks .task-actions:not(#wgz){ background:none !important; }
+/* ---------- controls: one set ---------- */
+html.wg #view-tasks :is(.dp-seg, .us-seg, #sortTasks, .w2-search, .list-pills > button:not(.active), .w2-sbtn, .ag-mode):not(#wgz):not(#wgy){
+  background:var(--wg-btn2) !important; border:1px solid var(--wg-btn2-bd) !important; box-shadow:var(--wg-btn2-sh) !important; color:var(--wg-ink) !important; -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5); border-radius:var(--wg-r-pill) !important; }
+html.wg #view-tasks #sortTasks:not(#wgz):not(#wgy){ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9A489' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px, var(--wg-btn2) !important; }
+html.wg #view-tasks .w2-search:not(#wgz):not(#wgy){ box-shadow:var(--wg-well) !important; }
+html.wg #view-tasks .w2-search input{ color:var(--wg-ink) !important; background:none !important; }
+html.wg #view-tasks :is(.dp-seg > button, .us-seg > button, .list-pills > button, .ag-mode):not(#wgz){ color:var(--wg-ink2) !important; font-family:var(--wg-ui) !important; }
+html.wg #view-tasks :is(.dp-seg > button[aria-pressed="true"], .list-pills > button.active, #dpRoot .dp-plan, #dpRoot .dp-cal .go):not(#wgz):not(#wgy){
+  background:var(--wg-btn) !important; color:var(--wg-btn-ink) !important; border-color:transparent !important; box-shadow:var(--wg-btn-sh) !important; }
+html.wg #view-tasks :is(.list-pills > button.active, .dp-seg > button[aria-pressed="true"], .us-seg > button[aria-pressed="true"]):not(#wgz):not(#wgy), html.wg #view-tasks .list-pills > button.active :is(svg, span){ color:var(--wg-btn-ink) !important; -webkit-text-fill-color:var(--wg-btn-ink) !important; }
+html.wg #view-tasks #dpRoot .dp-plan:not(#wgz):not(#wgy){ animation:wg-breathe 3.4s ease-in-out infinite; border-radius:var(--wg-r-pill) !important; }
+html.wg #view-tasks .us-seg .us-lens:not(#wgz){ background:var(--wg-btn) !important; box-shadow:var(--wg-btn-sh) !important; }
+html.wg #view-tasks #dpRoot .dp-wk button:not(.now) b{ color:var(--wg-ink) !important; }
+html.wg #view-tasks #dpRoot .dp-wk button:not(.now){ color:var(--wg-ink3) !important; }
+html.wg #view-tasks #dpRoot .dp-wk button.now:not(#wgz){ background:linear-gradient(180deg,color-mix(in srgb,var(--wg-lilac) 78%,#fff),var(--wg-lilac)) !important; color:#fff !important; box-shadow:inset 0 1.5px 0 rgba(255,255,255,.45), 0 10px 20px -8px var(--wg-lilac) !important; border-radius:16px !important; }
+html.wg #view-tasks #dpRoot .dp-wk button.now *{ color:#fff !important; }
+/* ---------- type: one job per face ---------- */
+html.wg #view-tasks #dpRoot h2:not(#wgz){ font-family:var(--wg-serif) !important; font-weight:400 !important; font-size:34px !important; letter-spacing:-.015em !important; line-height:1 !important; }
+html.wg #view-tasks #dpRoot .ag-sec h3:not(#wgz){ font-family:var(--wg-serif) !important; font-weight:400 !important; font-size:23px !important; letter-spacing:-.01em !important; }
+html.wg #view-tasks #doneTasksHeader:not(#wgz){ font-family:var(--wg-ui) !important; }
+/* ---------- the type scale: nine roles, nothing in between ---------- */
+html.wg #view-tasks :is(#doneTasksHeader, .meta-for, .diff-lvl, .diff-lvl b, #dpRoot time i):not(#wgz):not(#wgy){ font-family:var(--wg-ui) !important; font-size:11px !important; font-weight:650 !important; letter-spacing:.12em !important; text-transform:uppercase !important; }
+html.wg #view-tasks :is(.w2-chip .m, .w2-chip .p, .w2-lbl, #dpRoot time, .ag-sug em, .nm .ct, #dpRoot .dp-wk button, .cc-count, .dp-date, .dp-say, .w2-hint, .dp-cal span, #doneTasks .meta, .w2-tip .w2-tt):not(#wgz):not(#wgy){ font-family:var(--wg-ui) !important; font-size:12px !important; font-weight:600 !important; letter-spacing:0 !important; }
+html.wg #view-tasks :is(.list-pills > button:not(.add-list), .dp-seg > button, .us-seg > button, .ag-mode, .dp-plan, .dp-cal .go, #syncFailCard .ghost, .ag-un > button span, .ag-sug span, #sortTasks, #syncFailDetail strong, .w2-chip .t):not(#wgz):not(#wgy){ font-family:var(--wg-ui) !important; font-size:14px !important; font-weight:650 !important; letter-spacing:0 !important; }
+html.wg #view-tasks #syncFailDetail:not(#wgz):not(#wgy){ font-size:14px !important; font-weight:450 !important; }
+html.wg #view-tasks :is(#doneTasks .title, #syncFailCard > div > strong, #syncFailWho):not(#wgz):not(#wgy){ font-family:var(--wg-ui) !important; font-size:15px !important; font-weight:650 !important; letter-spacing:0 !important; }
+html.wg #view-tasks :is(.w2-heads .nm > span:not(.w2-av), #dpRoot .dp-wk button b):not(#wgz):not(#wgy){ font-family:var(--wg-disp) !important; font-size:18px !important; font-weight:800 !important; letter-spacing:-.01em !important; }
+/* ---------- targets: nothing you tap is under 44px tall ---------- */
+html.wg #view-tasks :is(.dp-seg > button, .list-pills > button, #sortTasks, .dp-plan, .ag-mode, .dp-cal .go):not(#wgz):not(#wgy){ min-height:44px !important; }
+html.wg #view-tasks .ag-sug:not(#wgz):not(#wgy){ min-height:40px !important; }
+html.wg #view-tasks :is(.w2-tx, .w2-sx):not(#wgz){ min-width:44px !important; min-height:44px !important; }
+/* Day: the title keeps a full line; the switches sit under it */
+html.wg #view-tasks #dpRoot .ag-top:not(#wgz){ flex-wrap:wrap !important; row-gap:12px; }
+html.wg #view-tasks #dpRoot .ag-top > div:first-child{ flex:1 1 100%; }
+html.wg #view-tasks #dpRoot .ag-top .us-right{ margin-left:0 !important; width:100%; justify-content:space-between; }
+/* ---------- the line at the top: where you stand, with what's done already counted ---------- */
+#wgSum{ display:none; }
+html.wg #view-tasks #wgSum{ display:block; margin:14px 0 14px; padding:16px 18px 15px !important; text-align:left; width:100%; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+html.wg #wgSum .wg-s1{ font-family:var(--wg-serif); font-size:28px; line-height:1.04; letter-spacing:-.015em; color:var(--wg-ink); }
+html.wg #wgSum .wg-s1 b{ font-family:var(--wg-disp); font-weight:800; font-size:.86em; letter-spacing:-.02em; }
+html.wg #wgSum .wg-s2{ display:flex; align-items:center; gap:10px; margin-top:12px; font:600 12px var(--wg-ui); color:var(--wg-ink3); }
+html.wg #wgSum .wg-bar{ flex:1; height:8px; border-radius:99px; box-shadow:var(--wg-well); background:rgba(0,0,0,.18); overflow:hidden; }
+html.wg[data-mode="light"] #wgSum .wg-bar{ background:rgba(130,84,30,.12); }
+html.wg #wgSum .wg-bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#9ee84a,#7ED321); box-shadow:0 0 12px rgba(126,211,33,.7); transition:width .9s cubic-bezier(.2,.9,.3,1); }
+/* ---------- day mode: Day is drawn as day glass, not the night card turned over ---------- */
+html.wg.b318[data-mode="light"] #view-tasks #dpRoot:not(#wgz):not(#wgy){ filter:none !important; --bg:inherit; --card:inherit; --card2:inherit; --s1:inherit; --s2:inherit; --s3:inherit; --ground-hatch:inherit; --line:inherit; --line-2:inherit; --border:inherit; --night:inherit; --ink:inherit; --text:inherit; --muted:inherit; --faint:inherit; --rose:inherit; --rose-deep:inherit; --moody:inherit; --pink:inherit; --pink-dim:inherit; --plum:inherit; --rae:inherit; --purple:inherit; --jade:inherit; --teal:inherit; --jade-lift:inherit; --gold:inherit; --grad-primary-a:inherit; --grad-primary-b:inherit; --on-primary:inherit; --grad-gold-b:inherit; --on-gold:inherit; --on-teal:inherit; --tint-1:inherit; --tint-2:inherit; --tint-3:inherit; --tint-edge:inherit; --tick-ring:inherit; --field-bg:inherit; --field-bg-focus:inherit; --blur-bg:inherit; --blur-bg-solid:inherit; --sh-1:inherit; --sh-2:inherit; --sh-3:inherit; --chip-easy-bg:inherit; --chip-easy-fg:inherit; --chip-med-bg:inherit; --chip-med-fg:inherit; --chip-hard-bg:inherit; --chip-hard-fg:inherit; --chip-common-bg:inherit; --chip-common-fg:inherit; --chip-uncommon-bg:inherit; --chip-uncommon-fg:inherit; --chip-rare-bg:inherit; --chip-rare-fg:inherit; --chip-live-bg:inherit; --chip-live-fg:inherit; --chip-over-bg:inherit; --chip-over-fg:inherit; --chal-ink:inherit; --chal-ink-hi:inherit; --chal-dim:inherit; --chal-eyebrow:inherit; --chal-rail:inherit; --chal-ring:inherit; --chal-num:inherit; --chal-date:inherit; --chal-future:inherit; --chal-bg-a:inherit; --chal-bg-b:inherit; --chal-bg-lock:inherit; --chal-bg-warn:inherit; --chal-bg-warn-b:inherit; --chal-badge:inherit; --chal-badge-dim:inherit; --overlay-ink:inherit; --quest-bg-a:inherit; --quest-ok-bg:inherit; --grad-deep-a:inherit; --grad-deep-b:inherit; --grad-deep-c:inherit; --chart-p1:inherit; --chart-p2:inherit; --on-accent:inherit; --scrim:inherit; --glow-primary:inherit; --glow-primary-sm:inherit; --sheen:inherit; --sheen-hi:inherit; --surface-lift:inherit; --wash-a:inherit; --wash-b:inherit; --wash-c:inherit; --grain:inherit; --sh-shadow:inherit; --coral:inherit; --menu-ink:inherit; --menu-sel-edge:inherit; --menu-sel-shadow:inherit; --menu-bar-shadow:inherit; --el-card:inherit; --el-float:inherit; --el-sunk:inherit; --dock-bg:inherit; --dock-rim:inherit; --dock-shadow:inherit; --dock-ink:inherit; --dock-sel-fill:inherit; --task-fill-a:inherit; --task-fill-b:inherit; --dock-sel-ink:inherit; --dock-glass:inherit; --ground-0:inherit; --reel-0:inherit; --mat-rim:inherit; --moody-ink:inherit; --rae-ink:inherit; --late-fill:inherit; --late-ink:inherit; --w3-fade-w:inherit; --w3-fade-a:inherit; --w3-fade-w2:inherit; --w3-clear-wash:inherit; --w2-red:inherit; --w2-tl:inherit; --w2-tr:inherit; --w2-lilac:inherit; --w2-coral:inherit; --done-text:inherit; }
+html.wg.b318[data-mode="light"] #view-tasks #dpRoot :is(img, video, .b318-keep, .w2-dz, .avatar, .av){ filter:none !important; }
+</style>
+<script id="wg-js">
+(function(){
+  "use strict";
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-wg-off") === "1") return; }catch(e){}
+  R.classList.add("wg");
+  function B(){ return window.__b300; }
+  function tr(n, p){ try{ B().track(n, p || {}); }catch(e){} }
+  function glow(){ if(document.getElementById("wgGlow")) return; var g = document.createElement("div"); g.id = "wgGlow"; g.setAttribute("aria-hidden", "true"); var a = document.getElementById("appGround"); if(a && a.parentNode) a.parentNode.insertBefore(g, a.nextSibling); else document.body.insertBefore(g, document.body.firstChild); }
+  var WORD = ["Nothing", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+  function w(n){ return n < WORD.length ? WORD[n] : String(n); }
+  var said = "";
+  function sum(){
+    var v = document.getElementById("view-tasks"), b = B(); if(!v || !b || R.getAttribute("data-view") !== "tasks") return;
+    var me = b.me(), d; try{ d = b.day(me); }catch(e){ return; }
+    var el = document.getElementById("wgSum");
+    if(!el){ el = document.createElement("button"); el.type = "button"; el.id = "wgSum"; el.innerHTML = '<div class="wg-s1"></div><div class="wg-s2"><span class="wg-bar"><i></i></span><span class="wg-n"></span></div>';
+      var anchor = v.querySelector(".w2-pillrow"); if(!anchor || !anchor.parentNode) return; anchor.parentNode.insertBefore(el, anchor);
+      el.addEventListener("click", function(){ var t = v.querySelector(".w2-col.l .w2-chip, .w2-col .w2-chip, .w2-both .w2-chip"); if(t){ t.scrollIntoView({behavior: "smooth", block: "center"}); } tr("tasks_sum_tap", {left: d.left, done: d.done}); }); }
+    var left = d.left || 0, done = d.done || 0, tot = left + done, line;
+    if(left === 0 && done === 0) line = "Nothing due today.";
+    else if(left === 0) line = "All <b>" + done + "</b> done today.";
+    else line = w(left) + " left today" + (done ? ", <b>" + done + "</b> done." : ".");
+    var key = left + "|" + done;
+    if(key !== el.getAttribute("data-k")){ el.setAttribute("data-k", key); el.querySelector(".wg-s1").innerHTML = line; el.querySelector(".wg-n").textContent = done + " of " + tot;
+      el.querySelector(".wg-s2").style.display = tot ? "" : "none"; el.querySelector(".wg-bar i").style.width = (tot && done ? Math.max(8, Math.round(done / tot * 100)) : 0) + "%";
+      el.setAttribute("aria-label", (left ? left + " left today, " : "") + done + " done. Go to your next task."); }
+    var day = ""; try{ day = b.today(); }catch(e){}
+    if(said !== day){ said = day; tr("tasks_sum_shown", {left: left, done: done}); }
+    /* the List summary belongs to List: hide it on Day */
+    el.style.display = v.querySelector("#dpRoot") && v.querySelector("#dpRoot").offsetParent ? "none" : "";
+  }
+  var t = 0; function soon(){ if(t) return; t = setTimeout(function(){ t = 0; try{ glow(); sum(); }catch(e){} }, 160); }
+  try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  setTimeout(soon, 300); setTimeout(soon, 1600);
 })();
 </script>
 
