@@ -289,3 +289,5 @@ Read `DESIGN.md` first. It is the contract for every look change from here on. B
 - **Keep** (Notes, Memories, Saved) uses the system: 3 faces became one job each, one card, one inset, no lime badge. "Notes to you" shows 3, then "Show all N". `#noteArchiveMore` really hides when there is nothing older.
 - Check: `contrast.py` measures every visible text on all tabs from the picture, day and night, on a state with coupons, wishes, trips and late tasks in it. An empty sample state is what let the blank coupons ship.
 - What's new `sw324`, `kp324`, `lf324`. Events `snooze {k, days}`, `snooze_back {k}`, `notes_all`.
+- **Two typefaces (Moody, 22 Dec 10:28: "Isn't this still so many different fonts?").** `<style id="wg-type">`: Instrument Serif for headings, the cover line, coupon names and the quote; WeUI for everything else (tasks, notes, numbers, labels). No mono, no italic, no WeDisplay. The font samples in Settings' look picker are the only others. `fonts.py` counts them on every tab.
+- **Late wears a colour (Moody, 22 Dec 10:29).** `.b324-l1` amber for 1-2 days, `.b324-l3` red from 3, on Today and Tasks. The coupon line sits after the late tasks.

@@ -31136,7 +31136,7 @@ function buildLiquidLensLogo(root, config) {
         row.appendChild(ringFor(t, cls));
         var dl = dueLabel(t);
         var right = dl.late ? dl.text : kind === "next" ? dl.text : (t.assignedTo !== m && t.assignedTo !== "both" ? personName(t.assignedTo) : ptsLabel(t));
-        var b = mk("button", "w2-rt", '<span class="t">' + escapeHtml(t.title) + '</span><span class="m' + (dl.late ? " late" : kind === "next" ? " next" : "") + '">' + escapeHtml(right) + '</span>' + CHEV);
+        var b = mk("button", "w2-rt", '<span class="t">' + escapeHtml(t.title) + '</span><span class="m' + (dl.late ? " late b324-l" + (parseInt(dl.text, 10) >= 3 ? 3 : 1) : kind === "next" ? " next" : "") + '">' + escapeHtml(right) + '</span>' + CHEV);
         b.type = "button";
         b.addEventListener("click", function(){ try{ tmOpen(t, row); }catch(e){ goTab("tasks"); } });
         row.appendChild(b);
@@ -31191,7 +31191,7 @@ function buildLiquidLensLogo(root, config) {
       var dl = dueLabel(t);
       var b = mk("button", "w2-chip-b",
         '<span class="t">' + escapeHtml(t.title) + '</span>' +
-        '<span class="m">' + (dl.text ? '<span' + (dl.late ? ' class="late"' : '') + '>' + escapeHtml(dl.text) + '</span>' : '') +
+        '<span class="m">' + (dl.text ? '<span' + (dl.late ? ' class="late b324-l' + (parseInt(dl.text, 10) >= 3 ? 3 : 1) + '"' : '') + '>' + escapeHtml(dl.text) + '</span>' : '') +
         '<span class="p">' + escapeHtml(ptsLabel(t)) + '</span></span>' + CHEV);
       b.type = "button";
       b.addEventListener("click", function(){ if(Date.now() < noClickUntil) return; try{ tmOpen(t, chip); }catch(e){ warn("open", e); } });
@@ -35212,8 +35212,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
         {b: 324, k: "sw324", ico: "clock", t: "Swipe any card away", s: "On Today, swipe a card left or right and it is gone till tomorrow. Do it three days and it rests for a week. Undo, or open “put away” near the bottom, to bring it back."},
-        {b: 324, k: "kp324", ico: "bookmark", t: "Keep, in the new glass", s: "Notes, Memories and Saved now match Tasks, day and night."},
-        {b: 324, k: "lf324", ico: "check", t: "Tick on the left, everywhere", s: "Your list on Today now ticks on the same side as Tasks."},
+        {b: 324, k: "kp324", ico: "bookmark", t: "Keep, in the new glass", s: "Notes, Memories and Saved now match Tasks, day and night. And the whole app is down to two typefaces."},
+        {b: 324, k: "lf324", ico: "check", t: "Tick on the left, everywhere", s: "Your list on Today now ticks on the same side as Tasks. Late is amber for a day or two, red from three."},
         {b: 323, k: "wg323", ico: "spark", t: "Tasks, in the new glass", s: "One glass on every card, day and night, with glow and motion. A line up top says what is left today and what is already done. Keep, Us and Today follow."},
         {b: 323, k: "ph322", ico: "camera", t: "Clearer photos you can frame", s: "Less shade over the photos on Today. Drag a photo sideways to choose what shows. The framing stays on this phone."},
         {b: 323, k: "sp322", ico: "ticket", t: "Spins are retired", s: "Rewards are the coupon book now. Coupons you already have are still yours."},
@@ -45308,7 +45308,7 @@ html.b298 [data-b298-btn]:not(#b298y) svg{ flex:none; }
 <style id="b300">
 html.b300{
   --b300-serif:"Instrument Serif", "Young Serif", Georgia, serif;
-  --b300-mono:"JetBrains Mono", "DM Mono", ui-monospace, monospace;
+  --b300-mono:"WeUI", "DM Mono", ui-monospace, monospace;
   --b300-ink:#FFF3DC; --b300-ink2:rgba(255,243,220,.8); --b300-ink3:rgba(255,243,220,.66);
   --b300-rule:rgba(255,243,220,.14); --b300-ground:#150D09; --b300-done:#7ED321;
   --b300-lilac:#A98BF2; --b300-coral:#FF8466;
@@ -45490,10 +45490,10 @@ html.b300 .b300-read.bye{ animation:b300rd .2s ease-in both; } html.b300 .b300-r
 html.b300 .b300-rgrab{ width:40px; height:5px; border-radius:3px; background:rgba(255,243,220,.25); margin:0 auto 18px; }
 html.b300 .b300-rx{ padding:0 0 18px; }
 html.b300 .b300-rx.you{ padding-top:18px; border-top:1px solid rgba(255,243,220,.12); }
-html.b300 .b300-rwho{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font:600 .6875rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.72); }
+html.b300 .b300-rwho{ display:flex; align-items:center; gap:8px; margin:0 0 10px; font:600 .6875rem/1 "WeUI", ui-monospace, monospace; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.72); }
 html.b300 .b300-rwho::before{ content:""; width:8px; height:8px; border-radius:50%; background:var(--b300-coral, #FF8466); }
 html.b300 .b300-rx.you .b300-rwho::before{ background:var(--b300-lilac, #A98BF2); }
-html.b300 .b300-rq{ margin:0 0 8px; font:600 .75rem/1.45 "JetBrains Mono", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,243,220,.8); }
+html.b300 .b300-rq{ margin:0 0 8px; font:600 .75rem/1.45 "WeUI", ui-monospace, monospace; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,243,220,.8); }
 html.b300 .b300-ra{ margin:0; font:400 2rem/1.08 "Instrument Serif", Georgia, serif; letter-spacing:-.01em; overflow-wrap:anywhere; }
 html.b300 .b300-rx.you .b300-ra{ font-size:1.5rem; }
 html.b300 .b300-rnone{ margin:0; font-size:.9375rem; line-height:1.45; color:rgba(255,243,220,.72); }
@@ -46025,7 +46025,7 @@ html.b302 #photoViewBg.show #photoViewImg{
   width:100vw !important; max-width:100vw !important; height:auto !important; max-height:80vh !important; object-fit:contain !important;
   border-radius:0 !important; box-shadow:0 40px 90px -30px rgba(0,0,0,.9) !important; margin:0 !important; }
 html.b302 #photoViewBg.show #photoViewCap{
-  font:500 12px/1 "JetBrains Mono", "DM Mono", ui-monospace, monospace !important; letter-spacing:.12em !important; text-transform:uppercase; color:#FFF3DC !important;
+  font:500 12px/1 "WeUI", "DM Mono", ui-monospace, monospace !important; letter-spacing:.12em !important; text-transform:uppercase; color:#FFF3DC !important;
   padding:10px 14px !important; border-radius:999px !important; background:rgba(255,255,255,.1) !important; border:1px solid rgba(255,255,255,.2) !important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.3) !important; -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
 html.b302 #photoViewBg.show #photoViewClose{ border-radius:999px !important; background:rgba(255,255,255,.1) !important; border:1px solid rgba(255,255,255,.22) !important; color:#FFF3DC !important;
@@ -46317,7 +46317,7 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
 .b303-tip.in > *:not(.b303-arrow){ animation:b303-in .45s cubic-bezier(.16,1,.3,1) both; }
 @keyframes b303-in{ from{ opacity:0; transform:translateY(6px); } }
 .b303-tt{ display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; }
-.b303-n{ font:500 12px/1 "JetBrains Mono", "DM Mono", ui-monospace, monospace; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.7); }
+.b303-n{ font:500 12px/1 "WeUI", "DM Mono", ui-monospace, monospace; letter-spacing:.12em; text-transform:uppercase; color:rgba(255,243,220,.7); }
 .b303-skip{ min-height:32px; padding:0 4px; background:none; border:0; font:700 13px/1 'WeUI', sans-serif; color:rgba(255,243,220,.72); }
 .b303-tip h3{ margin:0 0 6px; font:400 26px/1.02 "Instrument Serif", "Young Serif", Georgia, serif; letter-spacing:-.01em; color:#FFF3DC; }
 .b303-tip p{ margin:0; font:500 14.5px/1.4 'WeUI', sans-serif; color:rgba(255,243,220,.86); }
@@ -46823,7 +46823,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
 </script>
 <style id="b305">
 
-  .b305-wrap, .b305-sheet, .b305-today{ --cp:#FF8466; --cp2:#F26B4F; --ink:#2A120B; --paper:#FFF3DC; --mono:"JetBrains Mono", ui-monospace, monospace; --serif:"Instrument Serif", Georgia, serif; color:#FFF3DC; }
+  .b305-wrap, .b305-sheet, .b305-today{ --cp:#FF8466; --cp2:#F26B4F; --ink:#2A120B; --paper:#FFF3DC; --mono:"WeUI", ui-monospace, monospace; --serif:"Instrument Serif", Georgia, serif; color:#FFF3DC; }
   .b305-card{ margin:16px 0 0; padding:20px 16px 18px; border-radius:28px; }
   .b305-wrap h3{ margin:0 0 4px; font-family:inherit; font-weight:800; font-size:1.375rem; line-height:1.15; letter-spacing:-.01em; }
   .b305-sub{ margin:0 0 16px; font-size:.875rem; line-height:1.4; color:rgba(255,243,220,.66); }
@@ -47125,7 +47125,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
 <style id="b307">
 
   /* BUILD 314: lime green means done (Moody, 21 Dec). Progress dots and "N more to level" are cream; a picked option is lilac. Green stays for a kindness that became ours and the level-up moment. */
-  .b307, .b307-sheet, .b307-grad, .b307-today{ --cp:#FF8466; --ink:#2A120B; --paper:#FFF3DC; --lilac:#A98BF2; --green:#7ED321; --mono:"JetBrains Mono", ui-monospace, monospace; --serif:"Instrument Serif", Georgia, serif; color:#FFF3DC; }
+  .b307, .b307-sheet, .b307-grad, .b307-today{ --cp:#FF8466; --ink:#2A120B; --paper:#FFF3DC; --lilac:#A98BF2; --green:#7ED321; --mono:"WeUI", ui-monospace, monospace; --serif:"Instrument Serif", Georgia, serif; color:#FFF3DC; }
   .b307-card{ margin:16px 0 0; padding:20px 16px 18px; border-radius:28px; }
   .b307 h3{ margin:0 0 4px; font-family:inherit; font-weight:800; font-size:1.375rem; line-height:1.15; }
   .b307-sub{ margin:0 0 16px; font-size:.875rem; line-height:1.4; color:rgba(255,243,220,.66); }
@@ -47392,7 +47392,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
 .b310-err{ color:#FF9B85 !important; }
 .b310-q{ margin:8px 0 6px; font-weight:700; color:#FFF3DC; }
 .b310-card{ position:fixed; left:12px; right:12px; bottom:calc(env(safe-area-inset-bottom, 0px) + 112px); z-index:9500; max-width:560px; margin:0 auto; max-height:70vh; overflow:auto; padding:14px 16px 6px; border-radius:22px; background:#2A1C14; border:1px solid rgba(255,132,102,.6); color:#FFF3DC; box-shadow:0 18px 40px rgba(0,0,0,.55); }
-.b310-card .b310-k{ margin:0 0 6px; font:600 .6875rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing:.12em; text-transform:uppercase; color:#FF9B85; }
+.b310-card .b310-k{ margin:0 0 6px; font:600 .6875rem/1 "WeUI", ui-monospace, monospace; letter-spacing:.12em; text-transform:uppercase; color:#FF9B85; }
 .b310-card h3{ margin:0; font-size:1.0625rem; line-height:1.35; font-weight:700; }
 </style>
 <script id="b310-js">
@@ -48816,6 +48816,51 @@ html.wg #view-notes .empty:not(#wgz){ padding:4px 0 !important; text-align:left 
   window.__b324 = {back: back, away: function(){ var m = mine(all()); return PARTS.filter(function(p){ return live(p.k, m[p.k]) && document.querySelector(p.s); }).map(function(p){ return {id: "b324:" + p.k, title: p.n}; }); }};
 })();
 </script>
+<style id="wg-type">
+/* ---------- Two typefaces, everywhere (Moody, 22 Dec: "Isn't this still so many different fonts?") ----------
+   Instrument Serif: headings only. WeUI: everything else, tasks, notes, numbers, labels. No mono, no italic, no third face. */
+html.b324:not(#b324z){ --display:"WeUI",system-ui,sans-serif !important; --mono:"WeUI",system-ui,sans-serif !important; --b300-mono:"WeUI",system-ui,sans-serif !important; --wg-disp:"WeUI",system-ui,sans-serif !important; --cpm:"WeUI",system-ui,sans-serif; }
+html.b324 :is(.b305-wrap, .b305-sheet, .b305-today){ --mono:"WeUI",system-ui,sans-serif; }
+html.b324 :is(#w2Over, #view-tasks, #view-rewards, #view-board, #view-notes, #view-memories, #view-saved, #view-today, #w2Stack, #w252DD, #w240Score) :is(*, *::before, *::after):not(.look-a){ font-style:normal !important; }
+/* headings */
+html.b324 :is(#view-rewards, #view-board) :is(.b305-card > h3, #b307Normal h3, .card > h2, .card h2, .card h3, #monthLabel):not(#b324z):not(#b324y),
+html.b324 #w252DD:not(#b324z) .d4h h2:not(#b324y){ font:400 1.625rem/1.08 var(--wg-serif) !important; letter-spacing:-.012em !important; text-transform:none !important; }
+/* what you wrote and what you have to do: one voice, the same on Today and Tasks */
+html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep > .w2-row:not(.w2-qrow) > .w2-rt > .t{ font:650 1.0625rem/1.25 var(--wg-ui) !important; letter-spacing:0 !important; }
+html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep .wy-t b{ font:650 1.0625rem/1.25 var(--wg-ui) !important; letter-spacing:0 !important; }
+html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep .wy-t small{ font:450 .875rem/1.4 var(--wg-ui) !important; }
+html.wg.b324 #view-notes:not(#wgw) #notesList .note .text:not(.locked):not(#wgz):not(#wgy):not(#wgx){ font:600 1.0625rem/1.35 var(--wg-ui) !important; letter-spacing:0 !important; }
+html.b324 .hero-quote:not(#b324z){ font:400 1.4375rem/1.2 var(--wg-serif) !important; letter-spacing:-.01em !important; }
+/* labels: one style */
+html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep > .w2-qrow .w2-qk, html.b324 #b320Strip .b320-k:not(#b324z), html.b324 .b300-kick:not(#b324z), html.b324 .b305-eb:not(#b324z), html.b324 .b307-lvm:not(#b324z),
+html.b324 .n-lbl:not(#b324z), html.b324 .cp-k:not(#b324z), html.b324 .b304-mk:not(#b324z){ font-family:var(--wg-ui) !important; font-size:11px !important; font-weight:650 !important; letter-spacing:.1em !important; }
+html.b324 .b305-eb b{ font-weight:650; }
+/* small facts: plain, not typewriter caps */
+html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep > .t3-h > small, html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep > .w2-row > .w2-rt > .m,
+html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep > .w2-all, html.b324 .cp-m:not(#b324z), html.b324 .b305-sz:not(#b324z), html.b324 .b305-on:not(#b324z), html.b324 .b300-iss:not(#b324z){ font:600 13px/1.3 var(--wg-ui) !important; letter-spacing:0 !important; text-transform:none !important; }
+html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep > .t9-seg > button{ font:650 15px/1 var(--wg-ui) !important; letter-spacing:0 !important; text-transform:none !important; min-height:44px !important; }
+/* ---------- late: amber for a day or two, red from three ---------- */
+html.b324:not(#b324q){ --late1:#FFC04D; --late3:#FF7A74; }
+html.b324[data-mode="light"]:not(#b324q){ --late1:#8F5200; --late3:#C21F2C; }
+html.b324 #view-tasks:not(#b324z):not(#b324y):not(#b324x):not(#b324w) .b324-l1:not(#wgz){ color:var(--late1) !important; font-weight:700 !important; }
+html.b324 #view-tasks:not(#b324z):not(#b324y):not(#b324x):not(#b324w) .b324-l3:not(#wgz){ color:var(--late3) !important; font-weight:700 !important; }
+html.b324.b300 #w2Over:not(#b300z):not(#b324z):not(#b324y) > .w2-glass.gd1-keep .b324-l1{ color:#FFC04D !important; font-weight:700 !important; }
+html.b324.b300 #w2Over:not(#b300z):not(#b324z):not(#b324y) > .w2-glass.gd1-keep .b324-l3{ color:#FF7A74 !important; font-weight:700 !important; }
+html.b324.b300.b318[data-mode="light"] #w2Over:not(#b300z):not(#b324z):not(#b324y) > .w2-glass.gd1-keep .b324-l1{ color:rgb(220,160,65) !important; }
+html.b324.b300.b318[data-mode="light"] #w2Over:not(#b300z):not(#b324z):not(#b324y) > .w2-glass.gd1-keep .b324-l3{ color:rgb(255,135,105) !important; }
+html.b324[data-mode="light"] #w2Over .t9-sub.late:not(#b324z){ color:rgb(255,135,105) !important; }
+html.b324 #w2Over .b324-l1:not(#b324z), html.b324 #w2Over .b324-l3:not(#b324z), html.b324 #view-tasks .b324-l1, html.b324 #view-tasks .b324-l3{ -webkit-text-fill-color:currentColor !important; opacity:1 !important; }
+/* the coupon line comes after every task, late ones too (it was landing between "Running late" and the late tasks) */
+html.b324 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep > :is(.b305-today, .b307-tl){ order:10 !important; }
+/* the last strays */
+html.b324 #w2Over :is(.gd1-n, .gd1-sb b, .w2-glass b):not(#b324z):not(#b324y), html.b324 #dpRoot .us-free :is(b, span):not(#b324z):not(#b324y):not(#b324x), html.b324 .tk-title:not(#b324z){ font-family:var(--wg-ui) !important; }
+html.b324.b300 #w2Over:not(#b300z):not(#b324z):not(#b324y) > .w2-glass.gd1-keep > .t3-h > b{ font-family:var(--wg-serif) !important; }
+html.b324.b300 #w2Over:not(#b300z):not(#b324z) > .w2-glass.gd1-keep > .w2-qrow .w2-rt .t{ font-style:normal !important; }
+html.b324 #view-tasks:not(#b324z):not(#b324y) :is(.b324-l1, .b324-l3):not(#wgz){ background:none !important; padding:0 !important; box-shadow:none !important; border:0 !important; }
+html.b324 #w2Over .gd1-sb:not(#b324z):not(#b324y) *{ font-family:var(--wg-ui) !important; }
+html.b324:not([data-mode="light"]) #view-tasks:not(#b324z):not(#b324y):not(#b324x):not(#b324w) .b324-l3:not(#wgz){ color:#FFB9B2 !important; }
+html.b324:root:root #w2Over:not(#b324z):not(#b324y):not(#b324x) .gd1 :is(b, span, strong), html.b324:root:root #w2Over:not(#b324z):not(#b324y):not(#b324x) [class*="gd1-"] :is(b, strong){ font-family:var(--wg-ui) !important; }
+</style>
 
 </body>
 </html>

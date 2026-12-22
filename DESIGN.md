@@ -25,21 +25,13 @@ All in `<style id="wg-tokens">`, as `--wg-*` on `html.wg`, with day values on `h
 | Done | `--wg-done`, `--wg-orb`, `--wg-orb-sh` | The tick orb |
 | Ground | `--wg-glow`, `#wgGlow` | Slow drifting glow behind the glass |
 
-## Type: one job per face, nine roles
+## Type: two faces
 
-| Role | Face | Size / weight |
-|---|---|---|
-| Headline | Instrument Serif | 34 / 400 |
-| Summary | Instrument Serif | 28 / 400 |
-| Section | Instrument Serif | 23 / 400 |
-| Name, big number | WeDisplay | 18 / 800 |
-| Row title | WeUI | 15 / 650 |
-| Control, tile | WeUI | 14 / 650 |
-| Body | WeUI | 14 / 450 |
-| Meta | WeUI | 12 / 600 |
-| Label | WeUI | 11 / 650, caps, tracked .12em |
+Instrument Serif: headings only (34, 28, 26, 23), plus the cover line, coupon names and the quote. Never italic.
+WeUI: everything else. Tasks and notes 17 / 650 or 600, controls 14 / 650, body 14 / 450, small facts 12 to 13 / 600, labels 11 / 650 caps.
+No mono, no third face. The same thing looks the same on every tab: a task on Today and a task in Tasks use one face.
 
-No mono. No other sizes.
+Late is amber for 1 to 2 days and red from 3.
 
 ## Motion
 
@@ -65,7 +57,7 @@ Run per tab, both modes, before a build is shown (`m325/gate.py` in the chat wor
 
 | | Target per tab | Tasks on live 321 | Tasks on 323 |
 |---|---|---|---|
-| Typefaces | 3, one job each | 2 | 3 |
+| Typefaces | 2, one job each | 2 | 3 |
 | Text styles | 9 to 13 | 21 | 13 |
 | Surface recipes | 3 (card, inset, pill) | 7 | 3 |
 | Corner sizes | 3 | 4 | 3 |
