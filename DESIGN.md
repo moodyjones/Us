@@ -42,6 +42,8 @@ Glow drift 16s. Glare sweep every 7s, staggered per card. Cards rise in on arriv
 - One thing speaks first: the top of a tab says where you stand in one sentence.
 - Goal gradient: progress shows what is already done, never an empty bar with a lime start.
 - One hint at a time.
+- Today has one main action at a time, on the card. Nothing is listed twice; anything the app wants to say waits behind one line.
+- Buttons fit their words: 44px tall, 18px at the sides. No full-width button for a two-word label.
 - Every card on Today can be swiped away.
 - Ticks are on the left.
 - Things you tap are at least 44px tall.

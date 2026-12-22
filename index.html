@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="324">
+<meta name="wedo-build" content="325">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 324;
+  var BUILD_NUM = 325;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -27267,7 +27267,7 @@ function buildLiquidLensLogo(root, config) {
      bumps as it lands (cause, then effect). */
   function flyPoints(origin, text, pid){
     if(!origin || motionOff() || !document.body.animate) return;
-    var tgtEl = document.querySelector(".us-end." + (pid === "p2" ? "r" : "l") + " .us-pts");
+    var tgtEl = document.querySelector('.b325-sc [data-pid="' + pid + '"]') || document.querySelector(".us-end." + (pid === "p2" ? "r" : "l") + " .us-pts");
     var tr = tgtEl && tgtEl.getBoundingClientRect();
     var onScreen = tr && tr.width && tr.bottom > 0 && tr.top < window.innerHeight;
     var tx = onScreen ? tr.left + tr.width / 2 : (pid === "p2" ? window.innerWidth - 40 : 40), ty = onScreen ? tr.top + tr.height / 2 : 18;
@@ -34994,6 +34994,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       wyPulse = false;
       glass.appendChild(box);
     }
+    window.__wy325 = {set: wySet, idea: wyIdea, plan: wyPlan};
     /* reorder only: nothing is hidden */
     try{
       var _sp248 = window.__w240.split, _ch248 = window.__w240.chips;
@@ -35211,6 +35212,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
+        {b: 325, k: "td325", ico: "check", t: "Today, one step at a time", s: "One card shows the next thing. Tick it or swipe right and the next one comes up. Swipe left for not now: it goes to the back."},
+        {b: 325, k: "ls325", ico: "heart", t: "One menu for your list", s: "Mine, Us, Work and Together today are behind one button beside Your list. Tap any tile to bring it up to the card."},
+        {b: 325, k: "mr325", ico: "spark", t: "Less on the page", s: "Points and your run are one tile, the song is another. Updates, thanks and wishes wait behind one line under them."},
         {b: 324, k: "sw324", ico: "clock", t: "Swipe any card away", s: "On Today, swipe a card left or right and it is gone till tomorrow. Do it three days and it rests for a week. Undo, or open “put away” near the bottom, to bring it back."},
         {b: 324, k: "kp324", ico: "bookmark", t: "Keep, in the new glass", s: "Notes, Memories and Saved now match Tasks, day and night. And the whole app is down to two typefaces."},
         {b: 324, k: "lf324", ico: "check", t: "Tick on the left, everywhere", s: "Your list on Today now ticks on the same side as Tasks. Late is amber for a day or two, red from three."},
@@ -36646,6 +36650,22 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         ddCard(); var nb = el.querySelector('.d4w[data-i="' + i + '"]'); if(nb && !s.today) tickFx(nb, ev);
       }); });
     };
+    /* BUILD 325: today's habits, for the habits card on Today */
+    window.__dd325 = function(){
+      var p = ddP(me()); if(!ddMk() || !p || !p.join || !ddStarted()) return null;
+      var t = todayISO(), all = ddIsAll(p), ids = all ? DD_ALL.map(function(_, i){ return i; }).filter(function(i){ return DD_ALL[i][3] === "d" && ddOnI(p, i); }) : [0, 1, 2], wk = "";
+      if(all){ var W = DD_ALL.map(function(_, i){ return i; }).filter(function(i){ return /^(w3|w1|sun)$/.test(DD_ALL[i][3]) && ddOnI(p, i); }); if(W.length) wk = "This week " + W.filter(function(i){ var s = d4Wk(p, i); return s.n >= s.tg; }).length + " of " + W.length; }
+      var items = ids.map(function(i){ return {i: i, on: all ? !!ddAT(p, t, i) : !!ddTicks(p, t)[i], label: all ? DD3_ALL[i][1] : (DD3_SHORT[(p.g || [])[i]] || (p.g || [])[i] || ""), icon: icon(all ? DD3_ALL[i][0] : DD_ICO[DD_G[i][0]], 23)}; }).filter(function(x){ return x.label; });
+      return {items: items, done: items.filter(function(x){ return x.on; }).length, week: wk};
+    };
+    window.__dd325.tick = function(i){
+      var p = ddP(me()); if(!p || !p.join || !ddStarted()) return; var all = ddIsAll(p), t = todayISO(), was, told = false;
+      if(all){ was = ddAT(p, t, i); ddW(function(x){ if(!x.a) x.a = {}; if(!x.a[t]) x.a[t] = {}; if(was) delete x.a[t][i]; else x.a[t][i] = 1; var c = ddDayAll(x, t); if(c.due && c.done === c.due && x.all !== t){ x.all = t; told = true; } }); }
+      else { var now = ddTicks(p, t); was = !!now[i]; now[i] = was ? 0 : 1; ddW(function(x){ if(!x.t) x.t = {}; x.t[t] = now; if(ddSum(now) === 3 && x.all !== t){ x.all = t; told = true; } }); }
+      var cc = ddCount(ddP(me()), t); track("dd_tick", {n: cc[0], of: cc[1], on: !was, day: ddDay(), mode: all ? "all" : "three", from: "card"}); buzz(was ? 4 : 10); if(!was){ try{ chime(); }catch(e){} }
+      if(told){ try{ announce("did everything for today. Discipline December, day " + ddDay()); }catch(e){} }
+      ddCard();
+    };
     /* the first thing on opening: day one */
     function d4Launch(){
       try{
@@ -36824,6 +36844,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
                    ["What’s new", function(){ try{ var b = [].slice.call(document.querySelectorAll("button")).filter(function(x){ return /what.s new/i.test(x.textContent); })[0]; if(b) b.click(); }catch(e){} }],
                    ["Tell Moody", function(){ try{ var b = [].slice.call(document.querySelectorAll("button")).filter(function(x){ return /tell moody/i.test(x.textContent); })[0]; if(b) b.click(); }catch(e){} }]];
       var bb = bd9(); if(bb && bb.pid !== me9()) items.splice(1, 0, ["Preview " + personName(bb.pid) + "\u2019s birthday", function(){ bdShow9(bb, true); }]);
+      if(document.documentElement.classList.contains("b325")) items = items.filter(function(it){ return it[0] !== "Arrange Today"; });
       items.forEach(function(it){ var b = mk("button", "", esc9(it[0])); b.type = "button"; b.setAttribute("role", "menuitem"); b.addEventListener("click", function(){ m.remove(); it[1](); }); m.appendChild(b); });
       var rb = btn.getBoundingClientRect(); m.style.setProperty("--m9top", Math.round(rb.bottom + 8) + "px"); document.body.appendChild(m);
       setTimeout(function(){ document.addEventListener("click", function off(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener("click", off); } }); }, 0);
@@ -37230,6 +37251,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function credit(t, pid){ return t.completedBy === pid || (t.assignedTo === "both" && t.status === "done"); }
     function doneOn(pid, from, to){ var n = 0; (state.tasks || []).forEach(function(t){ if(t.status !== "done" || !t.completedAt || !credit(t, pid)) return; var d = t.completedDate || localDay(t.completedAt); if(d >= from && d <= to) n += (typeof t.awardedPoints === "number" ? t.awardedPoints : (PTS[t.difficulty] || 10)); }); return n; }
     function ticksOn(pid, from, to){ var n = 0; try{ var p = ddP(pid); if(!p || !p.join) return 0; for(var d = from; d <= to; d = shiftISO(d, 1)) n += (ddDayAll(p, d).done || 0); }catch(e){} return n * TICK_PTS; }
+    window.__score325 = function(a, b, c){ return score(a, b, c); };
     function score(pid, from, to){ var sg = 0; try{ sg = songDayNet(pid, from, to); }catch(e){} return doneOn(pid, from, to) + ticksOn(pid, from, to) + sg; }
     function num271(n){ return n < 0 ? "\u2212" + Math.abs(n) : String(n); }
     function weekStart(){ var t = todayISO(), d = new Date(+t.slice(0,4), +t.slice(5,7) - 1, +t.slice(8,10)), k = (d.getDay() + 6) % 7; return shiftISO(t, -k); }
@@ -38337,9 +38359,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }
     function o5LaterSet(k){ var d = o5LaterDone(); d[k] = 1; o5p(O5L, JSON.stringify(d)); }
     function o5Later(){
-      var g = $("gd1"), k = o5LaterNext(), el = $("o5Later");
+      var g = document.documentElement.classList.contains("b325") && $("w2Over") ? $("w2Over").parentNode : $("gd1"), k = o5LaterNext(), el = $("o5Later");
       if(!g || !k){ if(el) el.remove(); return; }
-      if(el && el.getAttribute("data-k") === k){ if(el.parentNode !== g) g.insertBefore(el, $("dh2")); return; }
+      if(el && el.getAttribute("data-k") === k){ if(el.parentNode !== g) g.insertBefore(el, g.id === "gd1" ? $("dh2") : null); return; }
       if(el) el.remove();
       el = mk("div", "o5-lt t3g"); el.id = "o5Later"; el.setAttribute("data-k", k);
       var o = esc(nm(otherPerson(me())));
@@ -38347,7 +38369,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
                wish: ["Three things you want to do together", "Small or ridiculous. They go on your Experiences list, and " + o + " adds three too.", [0, 1, 2].map(function(i){ return '<label class="o5-vh" for="o5LW' + i + '">Thing ' + (i + 1) + '</label><input id="o5LW' + i + '" type="text" maxlength="60" placeholder="' + ["Learn to make pasta", "See the northern lights", "Finally do that hike"][i] + '">'; }).join("")],
                place: ["A place you want to go this year", "It becomes a trip card with its own checklist and photo.", '<label class="o5-vh" for="o5LP">Where?</label><input id="o5LP" type="text" maxlength="40" placeholder="Lisbon">']}[k];
       el.innerHTML = '<span class="o5-lt-ey">One quick thing</span><b>' + Q[0] + '</b><p>' + Q[1] + '</p><div class="o5-lt-in">' + Q[2] + '</div><div class="o5-lt-f"><button type="button" class="o5-lt-no">Not now</button><button type="button" class="o5-lt-ok">Save</button></div>';
-      g.insertBefore(el, $("dh2"));
+      g.insertBefore(el, g.id === "gd1" ? $("dh2") : null);
       el.querySelector(".o5-lt-no").addEventListener("click", function(){ o5LaterSet(k); try{ track("welcome_later", {q: k, saved: false}); }catch(e){} o5Later(); });
       el.querySelector(".o5-lt-ok").addEventListener("click", function(){
         var m = me(), now = Date.now(), mkk = todayISO().slice(0, 7), any = false;
@@ -42252,6 +42274,74 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     };
   })();
 
+  /* BUILD 325: the new Today, one step at a time. What the layer (#b325) reads and the few things it writes, through the app's own functions. */
+  (function(){
+    var VK = "us-w2-view-v1", NAMES = {mine: "Mine", us: "Us", work: "Work"};
+    function who(){ return deviceOwner() || state.currentUser; }
+    function plain(id){ var l = listById(id); return !!l && !l.priceBased && !l.experienceBased && id !== "list-trips"; }
+    function view(){ try{ var v = localStorage.getItem(VK); return v === "us" || v === "work" ? v : "mine"; }catch(e){ return "mine"; } }
+    function open(){ return (state.tasks || []).filter(function(t){ return t && t.status === "open" && !t.trip && plain(t.listId); }); }
+    function inView(t, v, m){ return v === "work" ? !!t.work && (t.assignedTo === m || t.assignedTo === "both") : v === "us" ? !t.work && t.assignedTo === "both" : !t.work && t.assignedTo === m; }
+    function byDue(a, b){ return String(a.dueDate).localeCompare(String(b.dueDate)) || (a.createdAt || 0) - (b.createdAt || 0); }
+    function together(){ try{ if(activeTrip()) return true; }catch(e){} var w = state.withYou; return !!(w && w.on && w.date === todayISO()); }
+    function info(t){
+      var today = todayISO(), d = t.dueDate ? daysBetweenISO(today, t.dueDate) : null, m = who(), p = DIFF_POINTS[t.difficulty] || 10, both = t.assignedTo === "both";
+      if(both && together()) p = Math.round(p * 1.5);
+      var when = d === null ? "" : d < 0 ? (-d) + (d === -1 ? " day late" : " days late") : d === 0 ? "" : d === 1 ? "Tomorrow" : new Date(t.dueDate + "T12:00:00").toLocaleDateString(undefined, d < 7 ? {weekday: "long"} : {day: "numeric", month: "short"});
+      var with_ = both ? "With " + personName(otherPerson(m)) : t.addedBy === otherPerson(m) ? personName(t.addedBy) + " asked" : "";
+      return {id: t.id, title: t.title, c: both ? "ab" : t.assignedTo === "p1" ? "a" : "b", late: d !== null && d < 0 ? -d : 0, when: when, with_: with_, pts: p, link: !!t.link};
+    }
+    window.__b325 = {
+      names: NAMES, view: view,
+      setView: function(v){ try{ localStorage.setItem(VK, v); }catch(e){} try{ track("today_view", {view: v}); }catch(e){} try{ renderAll(); }catch(e){} },
+      /* what is due (today or late) in the view that is open, late first; how much waits in the other views; what comes next this week */
+      list: function(){
+        var m = who(), t = todayISO(), v = view(), o = open(), due = o.filter(function(x){ return x.dueDate && x.dueDate <= t; }).sort(byDue), out = {due: due.filter(function(x){ return inView(x, v, m); }), other: [], next: []};
+        if(v === "us" && together()){
+          var ex = o.filter(function(x){ return x.assignedTo === "both" && !x.work && !(x.dueDate && x.dueDate <= t); }).sort(function(a, b){ return String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")); }).slice(0, Math.max(0, 2 - out.due.length));
+          out.due = out.due.concat(ex);
+        }
+        ["mine", "us", "work"].forEach(function(k){ if(k === v) return; var n = due.filter(function(x){ return inView(x, k, m) && out.due.indexOf(x) < 0; }).length; if(n) out.other.push({v: k, n: n}); });
+        var end = shiftISO(t, 7); out.next = o.filter(function(x){ return x.dueDate && x.dueDate > t && x.dueDate <= end && inView(x, v, m) && out.due.indexOf(x) < 0; }).sort(byDue).map(info);
+        out.due = out.due.map(info); out.done = (((state.dailyCompletions || {})[m]) || {})[t] || 0;
+        return out;
+      },
+      task: function(id){ var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; return t && t.status === "open" ? info(t) : null; },
+      done: function(id, o){ try{ completeTask(id, o); }catch(e){ try{ console.warn("b325", e); }catch(_){} } },
+      open: function(id, el){ var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; if(t) try{ tmOpen(t, el); }catch(e){} },
+      sound: function(){ try{ var ac = sfxCtx(); if(ac && ac.state === "suspended") ac.resume(); }catch(e){} },
+      question: function(){ return todaysQuestion(); },
+      theyAnswered: function(){ return !!(((state.qa || {})[todayISO()] || {}).answers || {})[otherPerson(who())]; },
+      answer: function(txt){
+        var me = who(), today = todayISO(), partner = otherPerson(me); txt = String(txt || "").trim(); if(!txt) return false;
+        if(!state.qa) state.qa = {}; if(!state.qa[today]) state.qa[today] = {question: todaysQuestion(), answers: {}};
+        state.qa[today].question = state.qa[today].question || todaysQuestion(); state.qa[today].answers = state.qa[today].answers || {};
+        if(state.qa[today].answers[me]) return true;
+        state.qa[today].answers[me] = {text: txt, at: new Date().toISOString()};
+        ensurePerson(state, me); state.points[me].personal += 5;
+        if(save() === false) return false;
+        try{ scheduleSync(); }catch(e){} try{ sfx("answer"); }catch(e){}
+        toast(state.qa[today].answers[partner] ? "Sealed. You can both read it now, in Keep. +5" : "Sealed. It opens once " + personName(partner) + " answers. +5");
+        try{ renderAll(); }catch(e){} return true;
+      },
+      score: function(){ var m = who(), o = otherPerson(m), t = todayISO(), f = window.__score325; if(!f || !o) return null; return {me: f(m, t, t), them: f(o, t, t), days: coupleStreak().days, on: personName(o), m: m}; },
+      song: function(){
+        var me = who(), t = todayISO(), e = todaysSong(), j = null; try{ j = songJobToday(); }catch(x){}
+        var turn = e ? e.picker : songTurnFor(t);
+        return {has: !!e, title: e ? e.title || "Today\u2019s song" : "", art: e && e.art || "", mine: turn === me, on: personName(turn), done: !!(j && j.done), job: j && !j.done ? (turn === me ? "pick" : "rate") : "", rating: e && e.rating || 0};
+      },
+      together: function(){ return together(); },
+      trip: function(){ try{ return !!activeTrip(); }catch(e){ return false; } },
+      setTogether: function(on){ try{ window.__wy325.set(on); }catch(e){} },
+      idea: function(){ try{ var i = together() && window.__wy325.idea(); return i && i.exp ? {id: i.exp.id, title: i.exp.title} : null; }catch(e){ return null; } },
+      plan: function(){ try{ var i = window.__wy325.idea(); if(i && i.exp) window.__wy325.plan(i.exp); }catch(e){} },
+      thanks: function(){ try{ return thankable(who()).length; }catch(e){ return 0; } },
+      go: function(tab){ var b = document.querySelector('.tabs button[data-tab="' + tab + '"]'); if(b) b.click(); },
+      paint: null
+    };
+    var ra = renderAll; renderAll = function(){ var r = ra.apply(this, arguments); try{ if(window.__b325.paint) window.__b325.paint(); }catch(e){ try{ console.warn("b325", e); }catch(_){} } return r; };
+  })();
+
 })();
 </script>
 
@@ -45839,6 +45929,7 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
     var on = !!(t && t.offsetParent && parseFloat(getComputedStyle(t).opacity) > .05 && t.getBoundingClientRect().height > 2);
     if(on !== w.classList.contains("b300-motto")) w.classList.toggle("b300-motto", on);
     if(mottoWas === true && !on && !reduce){ w.classList.add("b300-type"); setTimeout(function(){ w.classList.remove("b300-type"); }, 1300); }
+    if(mottoWas === true && !on){ soon(); setTimeout(soon, 420); }   /* BUILD 325: the masthead is shorter once the motto has gone; fit again */
     mottoWas = on;
   }
   var polls = 0;
@@ -46670,6 +46761,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
     if(c && c.day === t && c.p === p){ P = {order: c.order, fold: c.fold, manual: manual()}; }
     else { P = plan(); try{ localStorage.setItem(PK, JSON.stringify({day: t, p: p, order: P.order, fold: P.fold})); }catch(e){} }
     var bk = back(), now = Date.now();
+    if(H.classList.contains("b325")) P.fold = [];   /* BUILD 325: the new Today has nothing to tuck away */
     P.fold = P.fold.filter(function(k){ return !(bk[k] && now - bk[k] < 7 * 864e5) && !exempt(k) && !!el(k); });
     return P;
   }
@@ -48862,6 +48954,418 @@ html.b324:not([data-mode="light"]) #view-tasks:not(#b324z):not(#b324y):not(#b324
 html.b324:root:root #w2Over:not(#b324z):not(#b324y):not(#b324x) .gd1 :is(b, span, strong), html.b324:root:root #w2Over:not(#b324z):not(#b324y):not(#b324x) [class*="gd1-"] :is(b, strong){ font-family:var(--wg-ui) !important; }
 html.b324:root:root #w2Over:not(#b324z):not(#b324y):not(#b324x):not(#b324w) .b305-tc:not(.b305-tl) :is(.b strong, .s b){ font:400 1.375rem/1.05 var(--wg-serif) !important; letter-spacing:-.01em !important; }
 </style>
+<!-- BUILD 325: Today, one step at a time. One card carries the next step; finishing it brings the next one up. Off on one phone: localStorage us-b325-off = 1. -->
+<style id="b325-css">
+html:not(.b325) #b325, html:not([data-view="today"]) :is(#b325, #b325Open, #o5Later:not(#gd1 > *)){ display:none !important; }
+/* ---------- what the new Today replaces, by name. Anything not named here still shows where it did. ---------- */
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y) > :is(#b320Strip, .w2-glass, #gd1, .w2-hello, .w2-shot, .w2-scrim),
+html.b325[data-view="today"] :is(#b320More, #w240Score, #arLink, #songTicket, #w2Stack, #w252DD, #o5Later, #w250Intro, #w250Nudge, #thanksCard):not(#b325z):not(#b325y),
+html.b325[data-view="today"] main:not(#b325z) :is(.n-lbl, .n-line, .n-node), html.b325[data-view="today"] #view-today .hero:not(#b325z):not(#b325y),
+html.b325[data-view="today"] #syncPanel:not([open]):not(#b325z), html.b325[data-view="today"] .hb .hb-s{ display:none !important; }
+/* ---------- one thing opened on request: the song, the extras, the whole December card ---------- */
+html.b325[data-view="today"][data-b325-open="song"] #songTicket:not(#b325z):not(#b325y):not(#b325x),
+html.b325[data-view="today"][data-b325-open="more"] :is(#w2Stack.has, #w252DD.offer, #w252DD.b325-one, #o5Later, #w250Intro, #w250Nudge, #thanksCard:not([style*="none"])):not(#b325z):not(#b325y):not(#b325x),
+html.b325.dh2-open[data-view="today"] #w252DD:not(#b325z):not(#b325y):not(#b325x){ display:block !important; }
+html.b325[data-view="today"] main > *{ order:30 !important; }
+html.b325[data-view="today"] main > .b304-pre{ order:5 !important; }
+html.b325[data-view="today"] main > #w2Over{ order:10 !important; } html.b325[data-view="today"] main > #b325{ order:11 !important; }
+html.b325[data-view="today"] main > #b325Open{ order:12 !important; } html.b325[data-view="today"] main > #view-today{ order:13 !important; }
+html.b325[data-view="today"] main > :is(#songTicket, #w2Stack, #w252DD, #o5Later, #w250Intro, #w250Nudge){ order:14 !important; margin-bottom:14px !important; }
+html.b325[data-view="today"] main > #b304More{ order:40 !important; } html.b325[data-view="today"] main > #syncPanel{ order:70 !important; }
+html.b325[data-view="today"] #view-today{ min-height:0 !important; padding:0 !important; margin:0 !important; }
+
+/* ---------- the cover: shorter, and it melts into the page ---------- */
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y){ min-height:0 !important; --b325-h:clamp(430px, 63svh, 560px); --b325-lap:calc(var(--b325-h) * .245); background:none !important; box-shadow:none !important; border-radius:0 !important; padding-bottom:0 !important; margin-bottom:0 !important; overflow:visible !important; }
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y):has(#duoRow.together){ --b325-h:clamp(560px, 76svh, 680px); --b325-lap:96px; }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y){ height:var(--b325-h) !important; margin-bottom:calc(-1 * var(--b325-lap)) !important; background:#0D0806 !important; border-bottom:0 !important; -webkit-mask:linear-gradient(#000 calc(100% - var(--b325-lap) - 6px), rgba(0,0,0,.5) calc(100% - var(--b325-lap) * .5), transparent); mask:linear-gradient(#000 calc(100% - var(--b325-lap) - 6px), rgba(0,0,0,.5) calc(100% - var(--b325-lap) * .5), transparent); }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y)::after{ height:calc(var(--b322-lh, 120px) + var(--b325-lap) + 110px) !important; background:linear-gradient(transparent, rgba(14,9,6,.42) 34%, rgba(14,9,6,.84) 62%, rgba(14,9,6,.9)) !important; }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y) > .duo-slot::after{ display:none !important; }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(.together) > .duo-heart{ top:calc(var(--b300-otop, 100px) + 2px) !important; }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(.together) .b300-t:not(#b325z):not(#b325y){ top:calc(var(--b300-otop, 100px) + 2px); font-family:var(--wg-ui); font-weight:650; letter-spacing:0; }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(.together):not(#b325z):not(#b325y) > .duo-slot > .duo-cost{ top:calc(var(--b300-otop, 100px) + 42px) !important; }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y) .lq-badge{ top:calc(var(--b300-otop, 100px) + 58px) !important; }
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y) > .w2-otop :is(.b300-iss, .w2-dayring){ display:none !important; }
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y) > .w2-otop.b300-otop{ pointer-events:none; }
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y) > .w2-otop.b300-otop .j-door{ position:absolute !important; left:4px !important; right:auto !important; top:calc(var(--b325-door, 22px) - var(--b300-otop, 100px)) !important; width:44px !important; height:44px !important; margin:0 !important; pointer-events:auto; }
+html.b325[data-view="today"] header{ pointer-events:none; } html.b325[data-view="today"] header :is(button, a, [role="button"], .brand-row > *){ pointer-events:auto; }
+html.b325[data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y){ left:20px; right:20px; bottom:calc(var(--b325-lap) + 24px); display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:14px; }
+html.b325[data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y) > :is(.b300-kick, .b325-iss){ margin:0 0 8px !important; font:600 13px/1.3 var(--wg-ui) !important; letter-spacing:0 !important; text-transform:none !important; color:rgba(255,243,220,.9); text-shadow:0 1px 10px rgba(0,0,0,.6); }
+.b325-iss{ white-space:nowrap; }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover.together:not(#b325z):not(#b325y):not(#b325x) :is(.trip-banner, .trip-banner *, .duo-name, .duo-when, .duo-empty, .tt-day){ text-transform:none !important; letter-spacing:0 !important; }
+html.b325[data-view="today"] #w2Over #duoRow.b300-cover.together:not(#b325z):not(#b325y) > .trip-strip{ left:20px !important; bottom:calc(var(--b319-lh, 100px) + var(--b325-lap) + 38px) !important; }
+#duoRow .b325-rd:not(#b325z){ position:relative; min-height:0; margin:10px 0 0; padding:0 0 2px; border:0; border-bottom:1px solid rgba(255,243,220,.5); border-radius:0; background:none; box-shadow:none; color:#FFF3DC; font:650 14px/1.1 var(--wg-ui); } .b325-rd::after{ content:""; position:absolute; inset:-14px -12px; }
+html.b325[data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y) > .b300-head{ flex:1 0 100%; text-shadow:0 2px 24px rgba(0,0,0,.5); line-height:1.04; padding-bottom:.13em; }
+html.b325[data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y) > .b300-by{ flex:1 0 100%; margin-top:10px; font:650 14px/1 var(--wg-ui); letter-spacing:0; text-transform:none; }
+html.b325[data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y) > .b300-by:not(:has(u)), html.b325[data-view="today"] #w2Over #duoRow .b300-lines[data-tap="post"]:not(#b325z):not(#b325y) > .b300-by{ display:none !important; }
+/* your half before you post: a quiet camera; the words and the button are on the card below */
+html.b325[data-view="today"] #w2Over .b300-post:not(#b325z):not(#b325y){ top:40%; left:0; right:0; display:grid; place-items:center; } html.b325[data-view="today"] #w2Over .b300-post:not(#b325z):not(#b325y) > *{ display:none; }
+html.b325[data-view="today"] #w2Over .b300-post:not(#b325z):not(#b325y)::before{ content:""; width:64px; height:64px; border-radius:50%; border:1px solid rgba(255,236,200,.3); box-shadow:inset 0 1px 0 rgba(255,255,255,.36), 0 12px 26px -12px #000;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF3DC' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z'/%3E%3Ccircle cx='12' cy='13.4' r='3.4'/%3E%3C/svg%3E") center/28px no-repeat, linear-gradient(180deg, rgba(255,240,210,.2), rgba(255,240,210,.06)); }
+
+/* ---------- the ground: the same as Tasks and Keep ---------- */
+html.b325[data-view="today"]:not([data-mode="light"]) :is(.app-ground, #appGround, .n-ground):not(#b325z){ background:#0E0704 !important; }
+html.b325[data-view="today"][data-mode="light"] :is(.app-ground, #appGround, .n-ground):not(#b325z){ background-image:linear-gradient(#FCF0D8, #FCF0D8) !important; }
+html.b325[data-view="today"][data-mode="light"] body:not(#b325z):not(#b325y){ background-image:linear-gradient(#FCF0D8, #FCF0D8) !important; }
+html.b325[data-view="today"] :is(#appGround, .n-ground) > *{ opacity:0 !important; }
+html.b325[data-view="today"] :is(#appGround, .n-ground):not(#b325z)::before, html.b325[data-view="today"] :is(#appGround, .n-ground):not(#b325z)::after{ opacity:0 !important; }
+#b325{ position:relative; z-index:1; margin:0 -4px; color:var(--wg-ink); font:500 14px/1.35 var(--wg-ui); -webkit-tap-highlight-color:transparent; }
+#b325 *{ box-sizing:border-box; } #b325 :is(h2, h3, h4, p){ margin:0; }
+#b325 button{ font-family:var(--wg-ui); color:inherit; background:none; border:0; padding:0; margin:0; min-height:0; box-shadow:none; text-align:inherit; }
+.b325-glow{ position:absolute; z-index:-1; left:-12px; right:-12px; top:-40px; height:max(calc(100% + 200px), 760px); pointer-events:none; opacity:.62; -webkit-mask:linear-gradient(transparent, #000 170px, #000 72%, transparent); mask:linear-gradient(transparent, #000 170px, #000 72%, transparent);
+  background:radial-gradient(70% 46% at 12% 22%, #c26a1e, transparent 72%), radial-gradient(62% 40% at 96% 46%, #7a3cc4, transparent 74%), radial-gradient(70% 42% at 20% 84%, #9a5320, transparent 74%); animation:b325-drift 16s ease-in-out infinite alternate; }
+html[data-mode="light"] .b325-glow{ opacity:.7; background:radial-gradient(70% 46% at 10% 20%, #ffc56e, transparent 72%), radial-gradient(60% 38% at 96% 44%, #f3c9ee, transparent 74%), radial-gradient(72% 44% at 18% 84%, #ffc09a, transparent 74%); }
+@keyframes b325-drift{ from{ transform:translate3d(-10px, -8px, 0) scale(1); } to{ transform:translate3d(14px, 16px, 0) scale(1.08); } }
+
+/* ---------- glass ---------- */
+#b325 .b325-g{ position:relative; border-radius:26px; border:1px solid var(--wg-bd); box-shadow:var(--wg-sh); color:var(--wg-ink); overflow:hidden; }
+#b325 .b325-g:not(.b325-card){ background:linear-gradient(105deg, transparent 42%, var(--wg-glare) 50%, transparent 58%) no-repeat 190% 0/240% 100%, var(--wg-fill); }
+.b325-g{ -webkit-backdrop-filter:var(--wg-blur); backdrop-filter:var(--wg-blur); animation:wg-glare 7s cubic-bezier(.4,0,.2,1) infinite; }
+
+/* ---------- the deck ---------- */
+.b325-deck{ position:relative; height:188px; margin:0 0 50px; transition:height .5s cubic-bezier(.3,1.1,.4,1); }
+#b325 .b325-card{ position:absolute; inset:0; border-radius:30px; transform-origin:50% 100%; will-change:transform; transition:transform .62s cubic-bezier(.3,1.36,.46,1), opacity .4s; --y:46px; --s:.8; --x:0px; --r:0deg; transform:translate3d(var(--x), var(--y), 0) scale(var(--s)) rotate(var(--r)); opacity:0; }
+html:not([data-mode="light"]) .b325-card{ background:linear-gradient(105deg, transparent 42%, var(--wg-glare) 50%, transparent 58%) no-repeat 190% 0/240% 100%, linear-gradient(126deg, rgba(130,86,46,.88), rgba(78,46,24,.9) 34%, rgba(40,23,13,.95) 74%, rgba(92,60,34,.9)); }
+html[data-mode="light"] .b325-card{ background:linear-gradient(105deg, transparent 42%, var(--wg-glare) 50%, transparent 58%) no-repeat 190% 0/240% 100%, linear-gradient(126deg, rgba(255,255,255,.97), rgba(255,245,224,.92) 40%, rgba(255,236,206,.9)); }
+#b325 .b325-card[data-p="0"]{ --y:0px; --s:1; opacity:1; z-index:4; } #b325 .b325-card[data-p="1"]{ --y:17px; --s:.93; opacity:1; z-index:3; } #b325 .b325-card[data-p="2"]{ --y:33px; --s:.86; opacity:.78; z-index:2; }
+#b325 .b325-card:not([data-p="0"]){ -webkit-backdrop-filter:none; backdrop-filter:none; animation:none; }
+#b325 .b325-card.up{ z-index:6; --y:-116px; --s:.92; --r:-4deg; opacity:0; transition:transform .44s cubic-bezier(.5,0,.75,.4), opacity .4s .04s; pointer-events:none; }
+#b325 .b325-card.away{ z-index:6; --x:-120vw; --r:-9deg; --y:0px; --s:1; opacity:0; transition:transform .42s cubic-bezier(.4,0,.7,.5), opacity .42s; pointer-events:none; }
+#b325 .b325-card.drag{ transition:none; animation:none; }
+#b325 .b325-card.late1{ box-shadow:var(--wg-sh), inset 0 0 0 1.5px rgba(255,192,77,.6), inset 0 -50px 60px -30px rgba(255,170,50,.36); }
+#b325 .b325-card.late3{ box-shadow:var(--wg-sh), inset 0 0 0 1.5px rgba(255,110,100,.6), inset 0 -50px 60px -30px rgba(240,60,60,.42); }
+.b325-in{ position:relative; display:flex; flex-direction:column; min-height:186px; padding:17px 18px 33px; transition:opacity .28s .1s; }
+.b325-card:not([data-p="0"]):not(.up):not(.away) .b325-in{ opacity:0; pointer-events:none; }
+.b325-tap{ position:absolute; inset:0; z-index:0; width:100%; height:100%; border-radius:30px; }
+.b325-in > :not(.b325-tap){ position:relative; z-index:1; } .b325-in > :is(h3, .b325-m, .b325-pt){ pointer-events:none; }
+.b325-card h3{ font:700 26px/1.1 var(--wg-ui); letter-spacing:-.018em; margin-top:auto; padding-top:16px; overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+.b325-m{ font:650 14px/1.25 var(--wg-ui); color:var(--wg-ink2); margin-top:6px; }
+.b325-l1{ color:#FFC04D !important; } .b325-l3{ color:#FFB3AD !important; } html[data-mode="light"] .b325-l1{ color:#8F5200 !important; } html[data-mode="light"] .b325-l3{ color:#B3141F !important; }
+#b325 .b325-pt{ position:absolute; right:18px; top:20px; font:650 15px/1 var(--wg-ui); color:var(--wg-ink2); }
+/* the ring you tap, and the tick that lands */
+#b325 .b325-ring{ position:relative; width:52px; height:52px; border-radius:50%; flex:none; } #b325 .b325-ring::before{ content:""; position:absolute; inset:-10px; }
+.b325-ring i{ position:absolute; inset:0; border-radius:50%; }
+.b325-ring .r{ border:4.5px solid var(--c); box-shadow:0 0 16px color-mix(in srgb, var(--c) 60%, transparent), inset 0 2px 4px rgba(0,0,0,.25); transition:opacity .2s; }
+.b325-ring.a{ --c:var(--wg-lilac); } .b325-ring.b{ --c:var(--wg-coral); }
+.b325-ring.ab .r{ border:0; box-shadow:none; background:conic-gradient(from 180deg, var(--wg-lilac), var(--wg-coral), var(--wg-lilac)); -webkit-mask:radial-gradient(circle, transparent 21px, #000 21.8px); mask:radial-gradient(circle, transparent 21px, #000 21.8px); }
+.b325-orb{ display:grid; place-items:center; border-radius:50%; background:var(--wg-orb); box-shadow:var(--wg-orb-sh), 0 0 30px rgba(126,211,33,.5); } .b325-orb svg{ width:56%; height:56%; filter:drop-shadow(0 0 5px rgba(126,211,33,.8)); }
+.b325-ring .b325-orb{ opacity:var(--pk, 0); transform:scale(calc(.4 + .6 * var(--pk, 0))) rotate(calc(-24deg * (1 - var(--pk, 0)))); transition:transform .42s cubic-bezier(.3,1.8,.5,1), opacity .12s; }
+.tick .b325-ring .b325-orb{ opacity:1; transform:none; } .tick .b325-ring .r{ opacity:0; }
+.b325-ring .h{ border:3px solid #7ED321; opacity:0; } .tick .b325-ring .h{ animation:b325-halo .72s .06s cubic-bezier(.1,.7,.3,1); }
+@keyframes b325-halo{ 0%{ opacity:.9; transform:none; } 100%{ opacity:0; transform:scale(2.7); } }
+/* where the day stands: lime only for what is done */
+.b325-segs{ position:absolute; z-index:8; left:19px; right:19px; bottom:15px; display:flex; gap:5px; pointer-events:none; } .b325-segs i{ flex:1; height:5px; border-radius:9px; background:color-mix(in srgb, var(--wg-ink) 18%, transparent); overflow:hidden; }
+.b325-segs b{ display:block; height:100%; border-radius:9px; background:#7ED321; box-shadow:0 0 12px #7ED321; transform-origin:left; transform:scaleX(var(--v, 0)); transition:transform .7s cubic-bezier(.2,.8,.2,1); }
+/* serif cards: the question, the photo, the song, day done */
+.b325-card p.q{ font:400 28px/1.06 var(--wg-serif); letter-spacing:-.015em; text-wrap:pretty; }
+.b325-f{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:auto; padding-top:16px; } .b325-f small{ font:600 13px/1.25 var(--wg-ui); color:var(--wg-ink2); }
+#b325 .b325-btn{ min-height:44px; padding:0 18px; border-radius:99px; font:700 15px/1 var(--wg-ui); white-space:nowrap; background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); transition:transform .28s cubic-bezier(.3,1.6,.5,1); } #b325 .b325-btn:active{ transform:scale(.94); }
+#b325 .b325-btn.two{ background:var(--wg-btn2); color:var(--wg-ink); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); padding:0 15px; font-weight:650; }
+#b325 textarea{ width:100%; min-height:84px; margin-top:12px; padding:12px 14px; resize:none; border-radius:18px; border:1px solid var(--wg-in-bd); background:rgba(0,0,0,.2); box-shadow:var(--wg-well); color:var(--wg-ink); font:450 16px/1.35 var(--wg-ui); outline:0; } html[data-mode="light"] #b325 textarea{ background:rgba(130,84,30,.07); }
+#b325 textarea::placeholder{ color:var(--wg-ink3); opacity:1; }
+.b325-done{ align-items:center; text-align:center; justify-content:center; } .b325-done .b325-orb{ width:66px; height:66px; } .b325-done p.q{ font-size:34px; margin-top:9px; } .b325-done .b325-m{ margin-top:5px; }
+.b325-card[data-p="0"] .b325-done .b325-orb{ animation:b325-land .7s .22s cubic-bezier(.3,1.7,.5,1) both; } @keyframes b325-land{ from{ transform:scale(.1) rotate(-30deg); opacity:0; } }
+/* habits */
+.b325-hh{ display:flex; align-items:center; justify-content:space-between; min-height:28px; } .b325-hh h4{ font:650 17px/1.1 var(--wg-ui); }
+#b325 .b325-hh button{ display:flex; align-items:center; gap:5px; min-height:44px; margin:-10px -8px -10px 0; padding:0 8px; font:650 14px/1 var(--wg-ui); color:var(--wg-ink2); }
+.b325-hs{ display:grid; grid-template-columns:repeat(var(--n, 3), minmax(0, 1fr)); gap:14px 4px; margin-top:auto; padding-top:14px; }
+#b325 .b325-hs button{ display:block; text-align:center; font:650 13px/1.15 var(--wg-ui); min-width:0; } .b325-hs span{ display:block; margin-top:8px; overflow-wrap:break-word; }
+.b325-hs i{ display:grid; place-items:center; width:62px; height:62px; margin:0 auto; border-radius:50%; background:var(--wg-in); box-shadow:var(--wg-well), 0 0 0 1px var(--wg-in-bd); color:var(--wg-ink2); transition:transform .3s cubic-bezier(.3,1.7,.5,1); } .b325-hs button:active i{ transform:scale(.9); }
+.b325-hs.many i{ width:52px; height:52px; } .b325-hs i.b325-orb{ background:var(--wg-orb); box-shadow:var(--wg-orb-sh); } .b325-hs i.pop{ animation:b325-land .5s cubic-bezier(.3,1.8,.5,1); }
+.b325-hs i svg:not(.wg-tick){ width:23px; height:23px; }
+.b325-deck.pull .b325-card[data-p="1"]:not(#b325z) .b325-in{ opacity:1; }
+html.b325[data-view="today"] .toast .undo-btn:not(#b325z){ height:44px; margin:-6px -10px -6px 12px; padding:0 18px; border-radius:99px; background:linear-gradient(180deg,#FFFDF6,#FFE9C4 55%,#F1CF9C); color:#23170E; font:700 15px/1 var(--wg-ui); text-decoration:none; }
+/* what a swipe will do, while the finger is down */
+.b325-cue{ position:absolute; z-index:9; top:18px; left:50%; transform:translateX(-50%) scale(var(--k, .8)); opacity:var(--o, 0); padding:9px 14px; border-radius:99px; font:700 14px/1 var(--wg-ui); background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); pointer-events:none; }
+
+/* ---------- your list ---------- */
+.b325-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 4px 10px; min-height:44px; } .b325-bar h2{ font:400 30px/1 var(--wg-serif); letter-spacing:-.015em; color:var(--wg-ink); }
+#b325 .b325-pill{ position:relative; display:flex; align-items:center; gap:6px; height:38px; padding:0 13px 0 15px; border-radius:99px; font:650 14px/1 var(--wg-ui); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); } #b325 .b325-pill::before{ content:""; position:absolute; inset:-4px; }
+.b325-pill .hh{ display:flex; margin-right:2px; } .b325-pill .hh i{ width:11px; height:11px; border:2.5px solid var(--wg-lilac); border-radius:50%; margin-right:-4px; } .b325-pill .hh i + i{ border-color:var(--wg-coral); margin-right:2px; }
+.b325-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#b325 .b325-tile{ display:flex; flex-direction:column; justify-content:center; gap:5px; min-height:78px; padding:13px 15px; border-radius:24px; transition:transform .3s cubic-bezier(.3,1.5,.5,1), opacity .25s; } #b325 .b325-tile:active{ transform:scale(.965); }
+.b325-tile b{ font:650 16px/1.18 var(--wg-ui); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; } .b325-tile span{ font:650 13px/1.2 var(--wg-ui); color:var(--wg-ink2); }
+.b325-tile.wide{ grid-column:1/-1; } .b325-none{ grid-column:1/-1; padding:2px 4px 4px; font:500 14px/1.4 var(--wg-ui); color:var(--wg-ink2); }
+.b325-tile.out{ position:absolute !important; opacity:0; transform:translateY(-46px) scale(.9) !important; pointer-events:none; }
+/* ---------- the score and the song ---------- */
+.b325-two{ display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:10px; margin-top:22px; }
+#b325 .b325-sc{ display:block; min-height:138px; padding:14px; transition:transform .3s cubic-bezier(.3,1.5,.5,1); } #b325 .b325-sc:active, #b325 .b325-song:active{ transform:scale(.975); }
+.b325-sc .n{ display:flex; justify-content:space-between; align-items:baseline; font:800 46px/1 var(--wg-ui); letter-spacing:-.04em; font-variant-numeric:tabular-nums; } .b325-sc .n b{ font:inherit; } .b325-sc .n b:first-child{ color:var(--me); text-shadow:0 0 26px color-mix(in srgb, var(--me) 55%, transparent); } .b325-sc .n b:last-child{ font-size:30px; color:var(--th); }
+.b325-sc .w{ display:flex; justify-content:space-between; font:600 12px/1 var(--wg-ui); color:var(--wg-ink2); } .b325-sc .bar{ display:flex; gap:3px; height:12px; margin:9px 0 11px; border-radius:9px; }
+.b325-sc .bar i{ height:100%; min-width:7px; border-radius:9px; background:linear-gradient(90deg, var(--me), color-mix(in srgb, var(--me) 66%, #fff)); box-shadow:inset 0 2px 3px rgba(255,255,255,.45), 0 0 18px color-mix(in srgb, var(--me) 45%, transparent); flex:var(--f, 1) 1 0; transition:flex-grow .9s cubic-bezier(.2,.8,.2,1); } .b325-sc .bar i + i{ background:linear-gradient(90deg, color-mix(in srgb, var(--th) 66%, #fff), var(--th)); box-shadow:inset 0 2px 3px rgba(255,255,255,.45); }
+.b325-sc .d{ font:650 13px/1.2 var(--wg-ui); color:var(--wg-ink2); }
+#b325 .b325-song{ position:relative; min-height:138px; border-radius:26px; transition:transform .3s cubic-bezier(.3,1.5,.5,1); } .b325-song b{ position:absolute; left:12px; right:8px; bottom:12px; font:650 13px/1.2 var(--wg-ui); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.b325-vin{ position:absolute; left:50%; top:-44px; width:132px; height:132px; margin-left:-66px; border-radius:50%; background:conic-gradient(rgba(255,255,255,.28), transparent 12% 40%, rgba(255,255,255,.22) 50%, transparent 62% 92%, rgba(255,255,255,.28)), repeating-radial-gradient(circle, #1b1210 0 2px, #0a0605 2.5px 4px); box-shadow:0 14px 24px -8px rgba(0,0,0,.9); animation:b325-spin 5s linear infinite; }
+.b325-vin::before{ content:""; position:absolute; inset:45px; border-radius:50%; background:var(--art, none) center/cover, var(--wg-coral); } .b325-vin::after{ content:""; position:absolute; inset:61px; border-radius:50%; background:#120b08; } @keyframes b325-spin{ to{ transform:rotate(360deg); } }
+html[data-mode="light"] .b325-sc .n b:last-child{ color:color-mix(in srgb, var(--th) 78%, #2B1D14); }
+/* ---------- everything the app has to say, behind one line ---------- */
+#b325 .b325-more{ display:flex; align-items:center; gap:12px; width:100%; min-height:58px; margin-top:10px; padding:10px 14px 10px 16px; border-radius:24px; } .b325-more span{ flex:1; min-width:0; } .b325-more b{ display:block; font:650 15px/1.2 var(--wg-ui); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .b325-more small{ display:block; margin-top:3px; font:600 13px/1.2 var(--wg-ui); color:var(--wg-ink2); }
+.b325-more svg{ transition:transform .3s cubic-bezier(.3,1.5,.5,1); flex:none; }
+.b325-rows{ display:grid; gap:8px; margin-top:8px; } #b325 .b325-rows .b325-more{ margin:0; }
+#b325Open{ display:flex; align-items:center; justify-content:space-between; margin:26px 0 10px; min-height:44px; color:var(--wg-ink); } #b325Open h2{ margin:0; font:400 30px/1 var(--wg-serif); letter-spacing:-.015em; }
+#b325Open button{ min-height:44px; padding:0 16px; border-radius:99px; font:650 14px/1 var(--wg-ui); color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); }
+html.b325[data-view="today"][data-b325-open] main > :is(#songTicket, #w2Stack, #w252DD, #o5Later, #w250Intro){ animation:b325-rise .5s cubic-bezier(.2,.95,.3,1.08) both; }
+@keyframes b325-rise{ from{ opacity:0; transform:translateY(34px) scale(.97); } }
+/* what opens wears the same glass, full width (the old timeline indent went with the timeline) */
+html.b325[data-view="today"] main > :is(#songTicket, #w2Stack):not(#b325z):not(#b325y){ margin-left:0 !important; margin-right:0 !important; width:auto !important; max-width:none !important; }
+html.b325[data-view="today"] :is(#w2StackCards > .card, #songTicket .ticket, #thanksCard, #w252DD, #o5Later, #w250Intro, #w250Nudge):not(#b325z):not(#b325y):not(#b325x){ border:1px solid var(--wg-bd) !important; border-radius:30px !important; box-shadow:var(--wg-sh) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; margin-left:0 !important; margin-right:0 !important; }
+html.b325[data-view="today"]:not([data-mode="light"]) :is(#w2StackCards > .card, #songTicket .ticket, #thanksCard, #w252DD, #o5Later, #w250Intro, #w250Nudge):not(#b325z):not(#b325y):not(#b325x){ background:linear-gradient(126deg, rgb(116,77,42), rgb(74,44,23) 34%, rgb(40,23,13) 74%, rgb(84,55,31)) !important; }
+html.b325[data-view="today"][data-mode="light"] :is(#w2StackCards > .card, #songTicket .ticket, #thanksCard, #w252DD, #o5Later, #w250Intro, #w250Nudge):not(#b325z):not(#b325y):not(#b325x){ background:linear-gradient(126deg, #fff, #FFF6E3 40%, #FFEDD0) !important; }
+html.b325.dh2-open[data-view="today"] #w252DD:not(#b325z):not(#b325y):not(#b325x):not(#b325w){ border-radius:30px 30px 0 0 !important; border-width:1px 0 0 !important; padding:22px 20px calc(env(safe-area-inset-bottom, 0px) + 26px) !important; margin:0 !important; }
+html.b325 #w252DD .d4ft:not(#b325z){ flex-wrap:wrap; row-gap:14px; } html.b325 #w252DD .ft9:not(#b325z){ flex-wrap:wrap; white-space:normal; row-gap:8px; min-width:0; }
+html.b325[data-mode="light"] #o5Later :is(b, p, .o5-lt-ey):not(#b325z){ color:var(--wg-ink) !important; } html.b325[data-mode="light"] #o5Later :is(input, select, textarea):not(#b325z){ background:rgba(130,84,30,.07) !important; color:var(--wg-ink) !important; border-color:rgba(130,84,30,.25) !important; color-scheme:light; -webkit-text-fill-color:var(--wg-ink) !important; } html.b325[data-mode="light"] #o5Later input::-webkit-datetime-edit{ color:#2B1D14; }
+html.b325[data-mode="light"] #o5Later .o5-lt-no:not(#b325z){ background:var(--wg-btn2) !important; color:var(--wg-ink) !important; box-shadow:var(--wg-btn2-sh) !important; } html.b325[data-mode="light"] #o5Later .o5-lt-ok:not(#b325z){ background:var(--wg-btn) !important; color:var(--wg-btn-ink) !important; box-shadow:var(--wg-btn-sh) !important; }
+/* done is the lime tick on the dark orb here too */
+html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z){ background:var(--wg-orb) !important; box-shadow:var(--wg-orb-sh) !important; border-color:transparent !important; } html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z) :is(svg, path){ fill:#7ED321 !important; color:#7ED321 !important; }
+/* arriving on Today: the deck comes up once, then the rest */
+#b325.arrive > :is(.b325-deck, .b325-list, .b325-two, .b325-more){ animation:b325-rise .62s cubic-bezier(.2,.95,.3,1.08) both; } #b325.arrive > .b325-list{ animation-delay:.07s; } #b325.arrive > .b325-two{ animation-delay:.14s; } #b325.arrive > .b325-more{ animation-delay:.2s; animation-name:b325-rise; }
+/* ---------- the one menu ---------- */
+.b325-menu{ position:absolute; z-index:60; width:230px; padding:8px; border-radius:26px; border:1px solid var(--wg-bd); box-shadow:var(--wg-sh); color:var(--wg-ink); background:rgba(52,33,21,.97); transform-origin:100% 0; animation:b325-menu .28s cubic-bezier(.3,1.4,.5,1); } html[data-mode="light"] .b325-menu{ background:rgba(255,250,240,.985); }
+.b325-menu.upw{ transform-origin:100% 100%; } @keyframes b325-menu{ from{ opacity:0; transform:scale(.7); } }
+.b325-menu button{ display:flex; align-items:center; gap:10px; width:100%; min-height:48px; margin:0; padding:0 12px; border:0; border-radius:18px; background:none; box-shadow:none; font:650 15px/1.15 var(--wg-ui); color:inherit; text-align:left; } .b325-menu button.on{ background:var(--wg-in); box-shadow:var(--wg-in-sh); } .b325-menu button small{ margin-left:auto; font:600 13px/1 var(--wg-ui); color:var(--wg-ink2); }
+.b325-menu hr{ height:1px; border:0; margin:7px 8px; background:var(--wg-rule); } .b325-sw{ margin-left:auto; flex:none; width:50px; height:30px; padding:3px; border-radius:99px; background:var(--wg-in); box-shadow:var(--wg-well), 0 0 0 1px var(--wg-in-bd); } .b325-sw i{ display:block; width:24px; height:24px; border-radius:50%; background:#fff; box-shadow:0 3px 7px rgba(0,0,0,.4); transition:transform .3s cubic-bezier(.3,1.5,.5,1); } [aria-checked="true"] > .b325-sw{ background:linear-gradient(100deg, var(--wg-lilac), var(--wg-coral)); } [aria-checked="true"] > .b325-sw i{ transform:translateX(20px); }
+#b325 button:focus-visible, .b325-menu button:focus-visible, #b325Open button:focus-visible{ outline:3px solid var(--wg-lilac); outline-offset:3px; }
+@media (min-width:700px){ #b325{ width:100%; max-width:640px; margin:0 auto; } }
+@media (max-width:359px){ .b325-hs i{ width:50px; height:50px; } .b325-sc .n{ font-size:38px; } }
+@media (prefers-reduced-motion:reduce){ #b325, #b325 *, .b325-menu, html.b325[data-b325-open] main > *{ animation:none !important; transition:none !important; } }
+</style>
+<script id="b325-js">
+(function(){
+  "use strict";
+  var R = document.documentElement;
+  try{ if(localStorage.getItem("us-b325-off") === "1") return; }catch(e){}
+  if(!window.__b325 || !window.__b300 || !R.classList.contains("b300") || !R.classList.contains("wg")) return;
+  R.classList.add("b325");
+  var C = window.__b325, TICK = '<svg class="wg-tick" viewBox="7 6 91 86" aria-hidden="true"><path fill="#7ED321" d="M12 50 C16 44 24 45 28 51 L40 67 C52 44 70 24 90 9 C95 6 99 11 94 16 C75 35 59 59 47 86 C45 91 37 92 34 87 L9 60 C6 56 8 52 12 50 Z"/></svg>';
+  var CH = function(d, s){ return '<svg width="' + (s || 14) + '" height="' + (s || 14) + '" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (d === "r" ? "M6 3.5l4.5 4.5L6 12.5" : "M4 6l4 4 4-4") + '"/></svg>'; };
+  var W = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+  function B(){ return window.__b300; }
+  function tr(n, p){ try{ B().track(n, p || {}); }catch(e){} }
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function $(s, r){ return (r || document).querySelector(s); }
+  function w(n){ return n < W.length ? W[n] : String(n); }
+  function cap(s){ return s.charAt(0).toUpperCase() + s.slice(1); }
+  var calm = function(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+  function on(){ return (R.getAttribute("data-view") || "today") === "today"; }
+  function put(e, h){ if(e._h !== h){ e._h = h; e.innerHTML = h; return true; } return false; }
+
+  /* what you set aside today ("Not now"), and the one you picked up from the list: this phone, today only */
+  var K = "us-b325-day-v1", pin = "";
+  function day(){ var d = {}; try{ d = JSON.parse(localStorage.getItem(K) || "{}") || {}; }catch(e){} var me = B().me(), t = B().today(); return d.d === t && d.p === me ? d : {d: t, p: me, later: []}; }
+  function later(k){ var d = day(); d.later = d.later.filter(function(x){ return x !== k; }).concat([k]); try{ localStorage.setItem(K, JSON.stringify(d)); }catch(e){} if(pin === k) pin = ""; }
+
+  /* ---------- the day, in order: photo, his tasks (late first), habits, the question, the song ---------- */
+  function habits(){ try{ var h = window.__dd325(); return h && h.items.length ? h : null; }catch(e){ return null; } }
+  function model(){
+    var b = B(), me = b.me(), d = b.day(me), L = C.list(), H = habits(), S = C.song(), core = [], done = L.done, ph = b.photo(me);
+    if(d.photo) done++; else core.push({k: "photo"});
+    if(off){ L.due = L.due.filter(function(t){ return t.id !== off; }); L.next = L.next.filter(function(t){ return t.id !== off; }); done++; }
+    L.due.forEach(function(t){ core.push({k: "t:" + t.id, t: t}); });
+    if(H){ if(H.done >= H.items.length) done++; else core.push({k: "hab", h: H}); }
+    if(d.answered) done++; else if(ph && ph.date === b.today()) core.push({k: "q"});
+    if(S.job) core.push({k: "song", s: S}); else if(S.done) done++;
+    var total = done + core.length, lt = day().later, first = core.filter(function(c){ return lt.indexOf(c.k) < 0; }), back = lt.map(function(k){ return core.filter(function(c){ return c.k === k; })[0]; }).filter(Boolean);
+    var q = first.concat(back);
+    if(pin){ var i = -1; q.forEach(function(c, j){ if(c.k === pin) i = j; }); if(i > 0) q.unshift(q.splice(i, 1)[0]); else if(i < 0){ var pt = pin.slice(0, 2) === "t:" && C.task(pin.slice(2)); if(pt) q.unshift({k: pin, t: pt, extra: 1}); else pin = ""; } }
+    var tail = [], id = C.idea(); if(id && lt.indexOf("idea:" + id.id) < 0 && !gone("idea")) tail.push({k: "idea:" + id.id, i: id});
+    if(L.other.length) tail.push({k: "view", o: L.other[0], all: core.length === 0, now: C.view()}); else tail.push({k: "done"});
+    return {q: q, tail: tail, cards: q.concat(tail), total: total, done: done, part: H && H.done < H.items.length ? H.done / H.items.length : 0, L: L, S: S, H: H, me: me, over: core.length === 0 && !L.other.length};
+  }
+  function gone(k){ return (" " + (R.getAttribute("data-b324-away") || "") + " ").indexOf(" " + k + " ") > -1; }
+  function partner(){
+    var b = B(), o = b.other(); if(!o) return ""; var d = b.day(o), n = 0, h = null; try{ h = window.__w245.ddToday(o); }catch(e){}
+    if(!d.photo) n++; if(h && h[1] > 0 && h[0] < h[1]) n++; if(d.left > 0) n++; if(!d.answered) n++;
+    return n ? b.name(o) + " has " + w(n) + " left" : b.name(o) + "\u2019s in too";
+  }
+
+  /* ---------- the cards ---------- */
+  function body(c){
+    var b = B(), on_ = b.name(b.other());
+    if(c.t){ var t = c.t, meta = t.when && t.with_ ? t.when + ", " + (/^With /.test(t.with_) ? "w" + t.with_.slice(1) : t.with_) : t.when || t.with_, l = t.late ? (t.late > 2 ? 3 : 1) : 0;
+      return '<div class="b325-in"><button type="button" class="b325-tap" data-a="open" aria-label="' + esc(t.title + (meta ? ". " + meta : "") + ". Open it") + '"></button><button type="button" class="b325-ring ' + t.c + '" data-a="tick" aria-label="Mark done: ' + esc(t.title) + '"><i class="r"></i><i class="h"></i><i class="b325-orb">' + TICK + '</i></button><span class="b325-pt">+' + t.pts + '</span><h3>' + esc(t.title) + '</h3>' + (meta ? '<div class="b325-m' + (l ? " b325-l" + l : "") + '">' + esc(meta) + '</div>' : "") + '</div>'; }
+    if(c.k === "photo"){ var po = b.photo(b.other()), in_ = po && po.date === b.today(); return '<div class="b325-in"><p class="q">Today\u2019s photo first.</p><div class="b325-f"><button type="button" class="b325-btn" data-a="photo">Post it</button><small>' + (in_ ? esc(on_) + "\u2019s is in, waiting for yours" : "You\u2019re first today") + '</small></div></div>'; }
+    if(c.k === "hab"){ var n = c.h.items.length; return '<div class="b325-in"><div class="b325-hh"><h4>Habits</h4><button type="button" data-a="dd">' + (c.h.week || "All of it") + CH("r", 13) + '</button></div><div class="b325-hs' + (n > 3 ? " many" : "") + '" style="--n:' + (n > 4 ? Math.ceil(n / 2) : n) + '">' + c.h.items.map(function(i){ return '<button type="button" data-a="hab" data-i="' + i.i + '" aria-pressed="' + i.on + '"><i class="' + (i.on ? "b325-orb" : "") + '">' + (i.on ? TICK : i.icon) + '</i><span>' + esc(i.label) + '</span></button>'; }).join("") + '</div></div>'; }
+    if(c.k === "q") return '<div class="b325-in"><p class="q">' + esc(C.question()) + '</p><div class="b325-w" hidden><textarea rows="3" aria-label="Your answer" placeholder="' + esc(on_) + ' reads it once you\u2019ve both answered"></textarea></div><div class="b325-f"><button type="button" class="b325-btn" data-a="answer">Answer</button><small>' + (C.theyAnswered() ? esc(on_) + " answered. " : "") + '+5</small></div></div>';
+    if(c.k === "song") return '<div class="b325-in"><p class="q">' + (c.s.job === "pick" ? "Today\u2019s song is yours to pick." : esc(c.s.on) + "\u2019s song is waiting for your rating.") + '</p><div class="b325-f"><button type="button" class="b325-btn" data-a="song">' + (c.s.job === "pick" ? "Pick it" : "Rate it") + '</button></div></div>';
+    if(c.i) return '<div class="b325-in"><div class="b325-m" style="margin:0 0 8px">Do one together</div><p class="q">' + esc(c.i.title) + '</p><div class="b325-f"><button type="button" class="b325-btn" data-a="plan">Plan it for today</button><button type="button" class="b325-btn two" data-a="later">Not today</button></div></div>';
+    if(c.k === "view"){ var N = C.names; return '<div class="b325-in"><p class="q">' + N[c.now] + ' is done.</p><div class="b325-f"><button type="button" class="b325-btn" data-a="view" data-v="' + c.o.v + '">Show ' + N[c.o.v] + '</button><small>' + cap(w(c.o.n)) + ' left there today</small></div></div>'; }
+    return '<div class="b325-in b325-done"><i class="b325-orb">' + TICK + '</i><p class="q">Day done.</p><div class="b325-m">' + esc(partner()) + '</div></div>';
+  }
+  var root, deck, segs, lst, two, mor, live = {}, M = null, went = "", hold = 0, busy = false;
+  function make(){
+    root = document.createElement("section"); root.id = "b325"; root.setAttribute("aria-label", "Today");
+    root.innerHTML = '<div class="b325-glow" aria-hidden="true"></div><div class="b325-deck"><div class="b325-segs" role="img"></div></div><div class="b325-list"></div><div class="b325-two"></div><div class="b325-ext"></div>';
+    deck = $(".b325-deck", root); segs = $(".b325-segs", root); lst = $(".b325-list", root); two = $(".b325-two", root); mor = $(".b325-ext", root);
+    root.addEventListener("click", tap); swipe();
+  }
+  function place(){
+    var over = document.getElementById("w2Over"), host = over && over.parentNode; if(!host) return false;
+    if(!root) make(); if(root.parentNode !== host || !(over.compareDocumentPosition(root) & 4)) host.insertBefore(root, over.nextSibling); return true;
+  }
+  function paintDeck(){
+    var top = M.cards.slice(0, 3), keys = top.map(function(c){ return c.k; });
+    Object.keys(live).forEach(function(k){ if(keys.indexOf(k) > -1) return; var e = live[k]; delete live[k]; var front = e.getAttribute("data-p") === "0" || e.classList.contains("tick");
+      if(!front || calm() || !on()){ e.removeAttribute("data-p"); setTimeout(function(){ e.remove(); }, front ? 0 : 420); return; }
+      e.classList.remove("drag"); e.style.cssText = ""; void e.offsetWidth; e.classList.add(went === k ? "away" : "up"); e.setAttribute("inert", ""); setTimeout(function(){ e.remove(); }, 480); });
+    top.forEach(function(c, i){
+      var e = live[c.k], h = body(c), l = c.t && c.t.late ? (c.t.late > 2 ? " late3" : " late1") : "";
+      if(!e){ e = live[c.k] = document.createElement("article"); e.setAttribute("data-k", c.k); deck.insertBefore(e, segs); e.className = "b325-card b325-g" + l; put(e, h); void e.offsetWidth; }
+      else {
+        var ta = $("textarea", e); if(!(ta && (ta === document.activeElement || ta.value))){ if(c.k === "hab" && e._h) e._was = [].map.call(e.querySelectorAll('[aria-pressed="true"]'), function(x){ return x.getAttribute("data-i"); });
+          if(put(e, h) && e._was){ [].forEach.call(e.querySelectorAll('[aria-pressed="true"]'), function(x){ if(e._was.indexOf(x.getAttribute("data-i")) < 0) x.querySelector("i").classList.add("pop"); }); } }
+        var tk = e.classList.contains("tick"); e.className = "b325-card b325-g" + l + (tk ? " tick" : "");
+      }
+      e.setAttribute("data-p", i); if(i) e.setAttribute("inert", ""); else e.removeAttribute("inert");
+    });
+    var f = live[keys[0]], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(188, Math.min(560, inn.offsetHeight + 2)) + "px";
+    deck.style.marginBottom = top.length > 2 ? "50px" : top.length > 1 ? "34px" : "22px";
+    var n = M.total, many = n > 12, h = ""; for(var i = 0; i < (many ? 1 : n); i++) h += "<i><b></b></i>";
+    put(segs, h); [].forEach.call(segs.querySelectorAll("b"), function(x, i){ var v = many ? M.done / n : i < M.done ? 1 : i === M.done ? M.part : 0; x.style.setProperty("--v", v.toFixed(3)); });
+    segs.setAttribute("aria-label", M.done + " of " + n + " done today");
+  }
+  function paintList(){
+    var v = C.view(), tog = C.together(), front = M.cards[0] && M.cards[0].k, due = M.q.filter(function(c){ return c.t && c.k !== front; }).map(function(c){ return c.t; }), nx = M.L.next.filter(function(t){ return "t:" + t.id !== front; }), show = due, over = 0;
+    var ex = M.q.filter(function(c){ return (c.k === "hab" || c.k === "q") && c.k !== front; }), room = 4;
+    if(due.length > room){ over = due.length - room + 1; show = due.slice(0, room - 1); } else show = due.concat(nx.slice(0, Math.max(0, 4 - ex.length - due.length)));
+    show = show.map(function(t){ return {id: "t:" + t.id, t: t.title, m: t.when || "Today", l: t.late ? (t.late > 2 ? 3 : 1) : 0}; });
+    if(over) show.push({id: "more", t: cap(w(over)) + " more", m: "In Tasks", l: 0});
+    ex.forEach(function(c){ show.push(c.k === "hab" ? {id: "hab", t: "Habits", m: c.h.done + " of " + c.h.items.length + " done", l: 0} : {id: "q", t: "Today\u2019s question", m: C.theyAnswered() ? B().name(B().other()) + " answered" : "+5", l: 0}); });
+    var was = {}; [].forEach.call(lst.querySelectorAll(".b325-tile[data-id]:not(.out)"), function(e){ was[e.getAttribute("data-id")] = {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, e: e}; });
+    var h = '<div class="b325-bar"><h2>Your list</h2><button type="button" class="b325-pill" data-a="menu" aria-haspopup="menu" aria-label="Showing ' + C.names[v] + (tog ? ", together today" : "") + '. Change it">' + (tog ? '<span class="hh" aria-hidden="true"><i></i><i></i></span>' : "") + C.names[v] + CH("d") + '</button></div><div class="b325-tiles">' +
+      show.map(function(x, i){ return '<button type="button" class="b325-tile b325-g' + (i === show.length - 1 && show.length % 2 ? " wide" : "") + '" data-a="' + (x.id === "more" ? "tasks" : "front") + '" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t + ". " + x.m + (x.id === "more" ? "" : ". Bring it up")) + '"><b>' + esc(x.t) + '</b><span class="' + (x.l ? "b325-l" + x.l : "") + '">' + esc(x.m) + '</span></button>'; }).join("") +
+      (show.length ? "" : '<div class="b325-none">' + (front && M.cards[0].t ? "Nothing else due this week." : "Nothing due this week.") + '</div>') + '</div>';
+    if(!put(lst, h) || calm() || !on()) return;
+    var now = {}; [].forEach.call(lst.querySelectorAll(".b325-tile[data-id]"), function(e){ var id = e.getAttribute("data-id"), o = was[id]; now[id] = 1; if(o && e.animate){ var dx = o.x - e.offsetLeft, dy = o.y - e.offsetTop; if(dx || dy) e.animate([{transform: "translate(" + dx + "px," + dy + "px)"}, {transform: "none"}], {duration: 520, easing: "cubic-bezier(.3,1.3,.5,1)"}); } else if(!o && Object.keys(was).length && e.animate) e.animate([{opacity: 0, transform: "scale(.9)"}, {opacity: 1, transform: "none"}], {duration: 360, easing: "ease-out"}); });
+    var box = $(".b325-tiles", lst); Object.keys(was).forEach(function(id){ if(now[id]) return; var o = was[id], g = o.e.cloneNode(true); g.removeAttribute("data-id"); g.setAttribute("aria-hidden", "true"); g.tabIndex = -1; g.style.cssText = "left:" + o.x + "px;top:" + o.y + "px;width:" + o.w + "px;height:" + o.h + "px"; lst.style.position = "relative"; lst.appendChild(g); void g.offsetWidth; g.classList.add("out"); setTimeout(function(){ g.remove(); }, 320); });
+  }
+  var ran = {};
+  function roll(e, k, to){ var from = ran[k] == null ? to : ran[k]; ran[k] = to; if(from === to || calm() || !on()){ e.textContent = to; return; } var t0 = performance.now(); (function f(){ if(ran[k] !== to) return; var u = Math.min(1, (performance.now() - t0) / 620); e.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - u, 3))); if(u < 1) requestAnimationFrame(f); })(); }
+  function paintTwo(){
+    var s = C.score(), g = M.S; if(!s){ two.hidden = true; return; } two.hidden = false;
+    var me = s.m === "p1" ? "var(--wg-lilac)" : "var(--wg-coral)", th = s.m === "p1" ? "var(--wg-coral)" : "var(--wg-lilac)", run = s.days ? (s.days === 1 ? "1 day in a row" : s.days + " days in a row") : "No run yet";
+    var line = g.has ? g.title : g.mine ? "Your pick today" : g.on + " picks today\u2019s song";
+    if(put(two, '<button type="button" class="b325-sc b325-g" data-a="score" style="--me:' + me + ';--th:' + th + '"><span class="n"><b data-pid="' + s.m + '"></b><b data-pid="' + B().other() + '"></b></span><span class="w"><span>You</span><span>' + esc(s.on) + '</span></span><span class="bar"><i></i><i></i></span><span class="d">' + run + '</span></button><button type="button" class="b325-song b325-g" data-a="song" aria-label="' + esc("Today\u2019s song: " + line) + '"><i class="b325-vin"' + (g.art ? ' style="--art:url(&quot;' + esc(g.art) + '&quot;)"' : "") + '></i><b>' + esc(line) + '</b></button>')) ran = {me: ran.me, th: ran.th};
+    var n = two.querySelectorAll(".n b"), i = two.querySelectorAll(".bar i"); roll(n[0], "me", s.me); roll(n[1], "th", s.them); var t = s.me + s.them; i[0].style.setProperty("--f", t ? Math.max(.04, s.me / t) : 1); i[1].style.setProperty("--f", t ? Math.max(.04, s.them / t) : 1);
+    two.firstChild.setAttribute("aria-label", "Points today: you " + s.me + ", " + s.on + " " + s.them + ". " + run + ". Open Scores");
+  }
+  /* ---------- what the app and the other person have for you: one line, opened when you want it ---------- */
+  function vis(e){ return !!e && e.style.display !== "none" && !e.hidden; }
+  function extras(){
+    var b = B(), o = b.name(b.other()), out = [], A = window.__b305;
+    try{ A.wins(A.me()).forEach(function(x){ if(x.book && x.book.day === b.today()) out.push({t: x.name + ", today", a: "cp"}); }); if(!gone("coupons")){ var n = A.waiting(A.other()).length; if(n) out.push({t: o + " wished for " + (n === 1 ? "something" : w(n) + " things"), a: "cp"}); } }catch(e){}
+    var ours = $("#w2Over .b307-tl"); if(ours && !gone("ours")) out.push({t: (ours.innerText || ours.textContent).split("\n")[0].trim().slice(0, 60), a: "ours"});
+    var th = C.thanks(); if(th && !gone("thanks")) out.push({t: "Say thanks to " + o, n: th, p: 1});
+    var st = document.getElementById("w2Stack"); if(st && st.classList.contains("has")) [].forEach.call(st.querySelectorAll("#w2StackCards > *"), function(c){ if(!vis(c) || c.classList.contains("w2-gone")) return; var h = c.querySelector("h2, h3, .setup-title, .w2r-eye, .ms-kicker, b"); out.push({t: h ? h.textContent.replace(/\s+/g, " ").trim() : "An update", p: 1}); });
+    var dd = document.getElementById("w252DD"); if(dd){ var one = !!dd.querySelector(".d4ph, .d4later"); dd.classList.toggle("b325-one", one); if((dd.classList.contains("offer") || one) && !gone("dd")) out.push({t: one ? "Discipline December: day one" : "Discipline December", p: 1}); }
+    if(document.getElementById("o5Later") && !gone("later")) out.push({t: ($("#o5Later b, #o5Later h2, #o5Later h3") || {textContent: "One quick question"}).textContent.trim(), p: 1});
+    if($("#w250Intro, #w250Nudge") && !gone("dome")) out.push({t: "DO ME", p: 1});
+    return out;
+  }
+  var part = "", off = "";
+  function paintMore(){
+    var X = extras(), op = part === "more", row = function(x, i){ return '<button type="button" class="b325-more b325-g" data-a="x" data-i="' + i + '"><span><b>' + esc(x.t) + '</b></span>' + CH("r") + '</button>'; };
+    if(!X.length){ put(mor, ""); if(op) openPart(""); return; }
+    var act = X.map(function(x, i){ return x.a ? row(x, i) : ""; }).join(""), n = X.length, h = n === 1 && X[0].a ? row(X[0], 0) :
+      '<button type="button" class="b325-more b325-g" data-a="more" aria-expanded="' + op + '"><span><b>' + esc(X[0].t) + '</b>' + (n > 1 ? '<small>and ' + w(n - 1) + ' more</small>' : "") + '</span>' + CH("d", 18) + '</button>' + (op && act ? '<div class="b325-rows">' + act + '</div>' : "");
+    put(mor, h); mor._x = X; var sv = mor.querySelector('[data-a="more"] svg'); if(sv) sv.style.transform = op ? "rotate(180deg)" : "";
+  }
+  var TT = {song: "Today\u2019s song", more: "More for today"};
+  function openPart(p, quiet){
+    part = part === p ? "" : p; if(part) R.setAttribute("data-b325-open", part); else R.removeAttribute("data-b325-open");
+    var bar = document.getElementById("b325Open"); if(!part){ if(bar) bar.remove(); if(M) paintMore(); return; }
+    if(!bar){ bar = document.createElement("div"); bar.id = "b325Open"; bar.innerHTML = '<h2></h2><button type="button">Close</button>'; bar.lastChild.addEventListener("click", function(){ openPart(""); try{ root.scrollIntoView({behavior: calm() ? "auto" : "smooth", block: "center"}); }catch(e){} }); }
+    bar.firstChild.textContent = TT[part]; if(bar.parentNode !== root.parentNode) root.parentNode.insertBefore(bar, root.nextSibling);
+    if(M) paintMore(); if(quiet) return; tr("today_part_open", {k: part});
+    setTimeout(function(){ var y = bar.getBoundingClientRect().top + scrollY - 96; try{ scrollTo({top: Math.max(0, y), behavior: calm() ? "auto" : "smooth"}); }catch(e){ scrollTo(0, y); } }, 60);
+  }
+
+  /* ---------- taps ---------- */
+  function tick(e){
+    var k = e.getAttribute("data-k"), id = k.slice(2); if(e.classList.contains("tick")) return; e.classList.add("tick"); e.style.removeProperty("--pk"); C.sound(); try{ navigator.vibrate && navigator.vibrate(10); }catch(x){}
+    var r = e.querySelector(".b325-ring").getBoundingClientRect(), at = {x: r.left + r.width / 2, y: r.top + r.height / 2}, m = calm();
+    hold = Date.now() + 460; tr("today_step", {k: "task", how: "done"}); if(pin === k) pin = "";
+    var sg = segs.querySelectorAll("b")[M.done]; if(sg && !M.part) setTimeout(function(){ sg.style.setProperty("--v", 1); }, 200);
+    /* the tick lands, the card lifts away and the next one is up; then the app's own celebration for its size (Moody, 15 Dec) */
+    setTimeout(function(){ hold = 0; if(!m){ off = id; paint(); } setTimeout(function(){ C.done(id, at); off = ""; paint(); setTimeout(function(){ if(live[k] === e) e.classList.remove("tick"); }, 60); }, m ? 0 : 430); }, m ? 60 : 460);
+  }
+  function skip(e){ var k = e.getAttribute("data-k"); if(k === "done" || k === "view" || M.cards.length < 2) return false; went = k; later(k); tr("today_step", {k: k.split(":")[0], how: "later"}); paint(); went = "";
+    if(live[k] && live[k] !== e) return true; try{ if(k.slice(0, 5) !== "idea:") B().undo("Moved to the back", function(){ var d = day(); d.later = d.later.filter(function(x){ return x !== k; }); try{ localStorage.setItem(K, JSON.stringify(d)); }catch(x){} pin = k; paint(); }); }catch(x){} return true; }
+  function tap(ev){
+    var t = ev.target.closest("[data-a]"); if(!t || !root.contains(t)) return; var a = t.getAttribute("data-a"), e = t.closest(".b325-card"), id = t.getAttribute("data-id");
+    if(a === "tick") tick(e);
+    else if(a === "open") C.open(e.getAttribute("data-k").slice(2), e);
+    else if(a === "photo"){ tr("today_step", {k: "photo", how: "open"}); var s = $("#duoRow .trip-pair .duo-slot.is-now") || $("#duoRow .trip-pair .duo-slot:not(:has(.duo-frame img))") || $('#duoRow .duo-slot[data-pid="' + B().me() + '"]'); if(s) s.click(); }
+    else if(a === "hab"){ C.sound(); try{ window.__dd325.tick(+t.getAttribute("data-i")); }catch(x){} setTimeout(paint, 30); }
+    else if(a === "dd"){ tr("today_part_open", {k: "dd"}); var dm = $("#dh2 .dh2-more"); if(dm) dm.click(); }
+    else if(a === "answer"){
+      var box = $(".b325-w", e), ta = $("textarea", e);
+      if(box.hidden){ box.hidden = false; t.textContent = "Seal it"; deck.style.height = $(".b325-in", e).offsetHeight + 2 + "px"; ta.focus({preventScroll: true}); setTimeout(function(){ try{ e.scrollIntoView({behavior: calm() ? "auto" : "smooth", block: "center"}); }catch(x){} }, 260); tr("today_step", {k: "q", how: "open"}); }
+      else if(!ta.value.trim()) ta.focus(); else { var v = ta.value; ta.value = ""; ta.blur(); if(C.answer(v)){ tr("today_step", {k: "q", how: "done"}); paint(); } else ta.value = v; } }
+    else if(a === "song"){ openPart("song"); if(part) setTimeout(function(){ if(M.S.job === "pick"){ var x = $("#songTicket #tkAdd, #songTicket .tk-add"); if(x && !$("#tkUrl")) x.click(); } }, 420); }
+    else if(a === "plan"){ tr("today_step", {k: "idea", how: "done"}); C.plan(); }
+    else if(a === "later") skip(e);
+    else if(a === "view") C.setView(t.getAttribute("data-v"));
+    else if(a === "menu") menu(t);
+    else if(a === "front"){ pin = id; tr("today_tile", {k: id.split(":")[0]}); paint(); var y = deck.getBoundingClientRect().top; if(y < 90) try{ scrollTo({top: Math.max(0, scrollY + y - 150), behavior: calm() ? "auto" : "smooth"}); }catch(x){} }
+    else if(a === "tasks") C.go("tasks");
+    else if(a === "score"){ tr("today_part_open", {k: "score"}); C.go("board"); }
+    else if(a === "more") openPart("more");
+    else if(a === "x"){ var x = (mor._x || [])[+t.getAttribute("data-i")]; if(!x) return; var el = x.a === "cp" ? $("#w2Over .b305-today") : $("#w2Over .b307-tl"); if(el) ((x.a === "ours" && el.querySelector("button")) || el).click(); }
+  }
+  function menu(btn){
+    var old = $(".b325-menu"); if(old){ old.remove(); return; }
+    var v = C.view(), L = C.list(), n = {}; n[v] = L.due.length; L.other.forEach(function(o){ n[o.v] = o.n; });
+    var m = document.createElement("div"), on_ = C.together(), trip = C.trip(); m.className = "b325-menu"; m.setAttribute("role", "menu");
+    m.innerHTML = ["mine", "us", "work"].map(function(k){ return '<button type="button" role="menuitemradio" data-v="' + k + '" aria-checked="' + (k === v) + '" class="' + (k === v ? "on" : "") + '">' + C.names[k] + (n[k] ? "<small>" + n[k] + "</small>" : "") + '</button>'; }).join("") + '<hr><button type="button" role="menuitemcheckbox" data-tog aria-checked="' + on_ + '"' + (trip ? " disabled" : "") + '>Together today<span class="b325-sw"><i></i></span></button>';
+    document.body.appendChild(m); var r = btn.getBoundingClientRect(), h = m.offsetHeight, up = r.bottom + h + 100 > innerHeight && r.top > h + 60; m.classList.toggle("upw", up);
+    m.style.left = Math.max(10, r.right - 230) + "px"; m.style.top = (up ? r.top + scrollY - h - 8 : r.bottom + scrollY + 8) + "px"; btn.setAttribute("aria-expanded", "true"); ($(".on", m) || m.firstChild).focus({preventScroll: true});
+    function shut(){ m.remove(); document.removeEventListener("pointerdown", off, true); document.removeEventListener("keydown", key, true); var p = $(".b325-pill", root); if(p) p.removeAttribute("aria-expanded"); }
+    function off(ev){ if(!m.contains(ev.target) && !btn.contains(ev.target)) shut(); }
+    function key(ev){ if(ev.key === "Escape"){ shut(); btn.focus(); } if(/Arrow(Up|Down)/.test(ev.key)){ ev.preventDefault(); var q = [].slice.call(m.querySelectorAll("button:not([disabled])")), i = q.indexOf(document.activeElement); q[(i + (ev.key === "ArrowDown" ? 1 : q.length - 1)) % q.length].focus(); } }
+    document.addEventListener("pointerdown", off, true); document.addEventListener("keydown", key, true);
+    m.addEventListener("click", function(ev){ var x = ev.target.closest("button"); if(!x) return; if(x.hasAttribute("data-tog")){ x.setAttribute("aria-checked", String(!on_)); setTimeout(function(){ shut(); C.setTogether(!on_); }, 240); return; } shut(); pin = ""; if(x.getAttribute("data-v") !== v) C.setView(x.getAttribute("data-v")); });
+  }
+
+  /* ---------- the swipe: right is done, left is not now. The finger sees which before letting go. ---------- */
+  function swipe(){
+    var s = null, mute = 0;
+    deck.addEventListener("touchstart", function(ev){ s = null; if(ev.touches.length !== 1 || ev.target.closest("textarea")) return; var e = ev.target.closest('.b325-card[data-p="0"]'); if(!e || e.classList.contains("tick")) return; s = {e: e, x: ev.touches[0].clientX, y: ev.touches[0].clientY, dx: 0, on: 0, task: e.getAttribute("data-k").slice(0, 2) === "t:"}; }, {passive: true});
+    deck.addEventListener("touchmove", function(ev){ if(!s) return; var dx = ev.touches[0].clientX - s.x, dy = ev.touches[0].clientY - s.y;
+      if(!s.on){ if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ s = null; return; } if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; s.on = 1; s.e.classList.add("drag"); deck.classList.add("pull"); s.q = document.createElement("span"); s.q.className = "b325-cue"; s.e.appendChild(s.q); }
+      if(ev.cancelable) ev.preventDefault(); s.dx = dx; var p = Math.min(1, Math.abs(dx) / 90); s.e.style.setProperty("--x", dx + "px"); s.e.style.setProperty("--r", (dx / 34) + "deg");
+      if(s.task) s.e.style.setProperty("--pk", dx > 0 ? p.toFixed(2) : 0); s.q.textContent = s.task && dx > 0 ? "Done" : "Not now"; s.q.style.setProperty("--o", p > .35 ? (p - .35) / .65 : 0); s.q.style.setProperty("--k", .8 + .2 * p); }, {passive: false});
+    function end(ev){ if(!s) return; var d = s; s = null; if(!d.on) return; mute = performance.now() + 400; var e = d.e; if(d.q) d.q.remove(); e.classList.remove("drag"); deck.classList.remove("pull"); void e.offsetWidth; var far = Math.abs(d.dx) > 90 && ev.type !== "touchcancel";
+      function home(){ e.style.removeProperty("--x"); e.style.removeProperty("--r"); e.style.removeProperty("--pk"); }
+      if(far && d.task && d.dx > 0){ home(); tick(e); return; }
+      if(far && d.dx < 0 && skip(e)){ if(live[e.getAttribute("data-k")] === e) home(); return; }
+      if(far && d.dx > 0 && /^idea:/.test(e.getAttribute("data-k")) && skip(e)) return; home(); }
+    deck.addEventListener("touchend", end); deck.addEventListener("touchcancel", end);
+    root.addEventListener("click", function(ev){ if(performance.now() < mute){ ev.stopPropagation(); ev.preventDefault(); } }, true);
+  }
+
+  /* ---------- the cover: the issue line joins the headline; DO ME sits across from the menu ---------- */
+  function cover(){
+    var L = $("#duoRow > .b300-lines"), b = B(); if(L){ var i = $(":scope > .b325-iss", L), t = "No. " + b.issue() + ", " + new Date().toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"}).replace(",", ""); if(!i){ i = document.createElement("span"); i.className = "b325-iss"; L.insertBefore(i, L.children[1] || null); } if(i.textContent !== t) i.textContent = t;
+      var hd = $(".b300-head", L), cut = !!hd && !L.getAttribute("data-tap") && hd.scrollHeight > hd.clientHeight + parseFloat(getComputedStyle(hd).fontSize) * .7, rd = $(":scope > .b325-rd", L); if(cut && !rd){ rd = document.createElement("button"); rd.type = "button"; rd.className = "b325-rd"; rd.textContent = "Read it all"; rd.addEventListener("click", function(ev){ ev.stopPropagation(); tr("today_part_open", {k: "note"}); C.go("notes"); }); L.appendChild(rd); } else if(!cut && rd) rd.remove(); }
+    var m = $(".h9-more"), top = document.getElementById("w2Over"); if(m && top && scrollY < 8 && on()){ var y = Math.round(m.getBoundingClientRect().top - top.getBoundingClientRect().top) + "px"; if(top.style.getPropertyValue("--b325-door") !== y) top.style.setProperty("--b325-door", y); }
+  }
+  var q = 0, seen = "", dk = "";
+  function paint(){
+    if(!B() || !B().me() || Date.now() < hold || busy) return; busy = true;
+    try{ if(!place()) return; M = model(); paintDeck(); paintList(); paintTwo(); paintMore(); cover();
+      var t = B().today() + B().me(); if(on() && seen !== t){ seen = t; try{ if(localStorage.getItem("us-b325-seen") !== t){ localStorage.setItem("us-b325-seen", t); tr("today_deck_shown", {left: M.q.length, done: M.done, front: (M.cards[0].k || "").split(":")[0]}); } }catch(e){} }
+      if(M.over && dk !== t){ dk = t; try{ if(localStorage.getItem("us-b325-dd") !== t){ localStorage.setItem("us-b325-dd", t); tr("today_day_done", {n: M.total}); } }catch(e){} }
+    } finally{ busy = false; }
+  }
+  function soon(){ if(!q) q = setTimeout(function(){ q = 0; try{ paint(); }catch(e){ try{ console.warn("b325", e); }catch(_){} } }, 90); }
+  C.paint = function(){ if(Date.now() < hold){ setTimeout(soon, hold - Date.now() + 20); return; } paint(); };
+  function arrive(){ if(!on()){ if(part) openPart(""); var m = $(".b325-menu"); if(m) m.remove(); return; } soon(); if(!root || calm()) return; root.classList.remove("arrive"); void root.offsetWidth; root.classList.add("arrive"); setTimeout(function(){ root.classList.remove("arrive"); }, 1000); }
+  try{ new MutationObserver(arrive).observe(R, {attributes: true, attributeFilter: ["data-view"]});
+    new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var t = ms[i].target; if(t.nodeType === 1 && t.closest("#b325, .b325-menu, #b325Open")) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  addEventListener("resize", soon, {passive: true}); addEventListener("pageshow", soon); document.addEventListener("visibilitychange", function(){ if(!document.hidden) soon(); });
+  try{ document.fonts.ready.then(soon); }catch(e){}
+  paint(); arrive(); window.__b325ui = {paint: paint, open: openPart, model: function(){ return model(); }};
+})();
+</script>
 
 </body>
 </html>
