@@ -48405,7 +48405,7 @@ html.wg #view-tasks :is(#syncFailCard, .w2-line, #dpRoot, #doneTasks .task, #wgS
   background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"), var(--wg-fill) !important;
   border:1px solid var(--wg-bd) !important; border-radius:var(--wg-r-card) !important; box-shadow:var(--wg-sh) !important;
   -webkit-backdrop-filter:var(--wg-blur) !important; backdrop-filter:var(--wg-blur) !important; color:var(--wg-ink) !important;
-  animation:wg-glare 7s cubic-bezier(.4,0,.2,1) infinite, wg-in .5s cubic-bezier(.2,.9,.3,1.1) both;
+  animation:wg-glare 7s cubic-bezier(.4,0,.2,1) infinite;
 }
 html.wg{ --wg-lanes:linear-gradient(90deg,color-mix(in srgb,var(--wg-lilac) 30%,transparent) 0 50%,color-mix(in srgb,var(--wg-coral) 30%,transparent) 50% 100%); }
 html.wg[data-mode="light"]{ --wg-lanes:linear-gradient(90deg,color-mix(in srgb,var(--wg-lilac) 34%,transparent) 0 50%,color-mix(in srgb,var(--wg-coral) 36%,transparent) 50% 100%); }
@@ -48413,6 +48413,8 @@ html.wg #view-tasks .w2-line:not(#wgz):not(#wgy):not(#wgx){ background:linear-gr
 html.wg #view-tasks #doneTasks .task:not(#wgz):not(#wgy){ animation-delay:2.2s, .12s; border-radius:var(--wg-r-pill) !important; }
 html.wg #view-tasks #dpRoot:not(#wgz):not(#wgy)::before, html.wg #view-tasks #dpRoot:not(#wgz):not(#wgy)::after{ background:none !important; }
 html.wg #view-tasks :is(#openTasksCard, #doneCard):not(#wgz):not(#wgy){ background:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+/* cards rise in when you arrive on the tab, never when the list redraws (a tick or a sync rebuilds the board) */
+html.wg.wg-arrive #view-tasks :is(#syncFailCard, .w2-line, #dpRoot, #doneTasks .task, #wgSum):not(#wgz):not(#wgy){ animation:wg-glare 7s cubic-bezier(.4,0,.2,1) infinite, wg-in .5s cubic-bezier(.2,.9,.3,1.1) both; }
 /* ---------- the inset: rows and tiles inside a card ---------- */
 html.wg #view-tasks :is(.w2-chip, .ag-un > button, .dp-say, .w2-hint, .ag-free, .ag-sug):not(#wgz):not(#wgy){
   background:var(--wg-in) !important; border:1px solid var(--wg-in-bd) !important; border-radius:var(--wg-r-in) !important; box-shadow:var(--wg-in-sh) !important; color:var(--wg-ink) !important;
@@ -48448,7 +48450,7 @@ html.wg #view-tasks #doneTasks .task.done .check:not(#wgz):not(#wgy){ width:28px
   background:var(--wg-orb) !important; box-shadow:var(--wg-orb-sh) !important; }
 html.wg #view-tasks #doneTasks .task.done .check > svg.wg-tick:not(#wgz):not(#wgy){ width:15px !important; height:15px !important; min-width:0 !important; max-width:15px !important; flex:none; position:static !important; transform:none; display:block; fill:#7ED321 !important; stroke:none !important; filter:drop-shadow(0 0 4px rgba(126,211,33,.8)); overflow:visible; }
 html.wg #view-tasks #doneTasks .task .check:not(#wgz):not(#wgy)::after, html.wg #view-tasks #doneTasks .task .check:not(#wgz):not(#wgy)::before{ content:none !important; display:none !important; }
-html.wg #doneTasks .check > svg.wg-tick{ animation:wg-pop .5s cubic-bezier(.3,1.6,.5,1) .2s both; }
+html.wg.wg-arrive #doneTasks .check > svg.wg-tick{ animation:wg-pop .5s cubic-bezier(.3,1.6,.5,1) .2s both; }
 /* ---------- the done moment, on Today and on Tasks: the ring turns into the orb, the logo's tick lands in lime, the halo is round ---------- */
 html.wg .w2-ring svg.wg-tick:not(#wgz):not(#wgy){ width:13px !important; height:13px !important; }
 html.wg .w2-ring svg.wg-tick path{ stroke:none !important; animation:none !important; }
@@ -48570,6 +48572,9 @@ html.wg.b318[data-mode="light"] #view-tasks #dpRoot :is(img, video, .b318-keep, 
   var t = 0; function soon(){ if(t) return; t = setTimeout(function(){ t = 0; try{ glow(); sum(); }catch(e){} }, 160); }
   try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); }catch(e){}
   try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  var last = "", at = 0;
+  function arrive(){ var v = R.getAttribute("data-view"); if(v === last) return; last = v; clearTimeout(at); R.classList.remove("wg-arrive"); if(v === "tasks"){ R.classList.add("wg-arrive"); at = setTimeout(function(){ R.classList.remove("wg-arrive"); }, 800); } }
+  try{ new MutationObserver(arrive).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){} arrive();
   setTimeout(soon, 300); setTimeout(soon, 1600);
 })();
 </script>
