@@ -19,6 +19,7 @@ Thirty Error Ledger entries in four days came from the same few causes. These ru
 5. **When a build breaks something, stop adding features.** Fix and verify first, one change at a time. Never stack a new build on an unverified one.
 6. **Start of every session:** read the latest handoff and the last week of WeDO entries in the Error Ledger before touching anything.
 7. **Anything waiting on Moody** gets an inbox task (with link and doneWhen) and a dated follow-up from Claude. Never leave it as "waiting on Moody" in a note.
+8. **One build a day at most** (Moody, 22 Dec: about 45 builds in a week produced patch on patch). Batch the day's changes into one build on a branch, test it by rule 2, and publish on his go. A second build the same day is only for fixing something the first one broke.
 
 ## Usage first, every build (Moody, 15 Dec, restated 20 Dec 2026)
 
