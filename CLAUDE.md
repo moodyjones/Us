@@ -239,3 +239,14 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 ## Preview without touching the live app
 
 `preview.html` opens whatever build sits beside it with made-up sample data. It refuses to seed on any `github.io` address, where it only forwards to the app, so it can never touch the live data. It needs a separate static deploy of the branch (the Vercel project `wedo-preview`).
+
+## Build 322 layer: one look on every tab, clearer photos, spins retired (Moody, 21 Dec: "Fix all")
+
+`<style id="b322-theme">` + `<style id="b322">` + `<script id="b322-js">` after the 321 layer, scoped to `html.b322`. Off on one phone: `localStorage["us-b322-off"] = "1"`.
+
+- **Theme.** Tasks and Keep wear the amber glass of Today and Us. Night: the blurred day-photo ground (the Us rules, for `[data-view="tasks"]` and `[data-view="notes"]`) and the glass on `:is(#view-tasks,#view-notes) .card`, `#view-tasks .w2-line` and `#dpRoot`. Day: a light glass on the same parts. `#openTasksCard` and `#doneCard` are wrappers and stay clear (no card in a card). The Tasks board's lilac and coral lane fills are gone; the name pills, the centre line and the rings keep the colours.
+- **Cover photos.** The top shade is lighter and the bottom shade is as tall as the headline plus 130px (`--b322-lh`, measured), not 62% of the cover. Trip days (`.together`) are untouched.
+- **Framing.** A sideways drag on a cover photo slides it inside its half (`object-position` x; `touch-action:pan-y`, so the page still scrolls). Kept on this phone only, per photo, in `us-b322-fx-v1` (last 24); it never touches the synced state, so it can't bump a photo or task. A sealed photo (rub to reveal) can't be framed. A one-time hint (`us-b322-hint`). Events `photo_framed {own, x}`, `frame_hint`.
+- **Photo sharpness is not changed.** Daily photos are saved at 620px (`readAndCompress`, `maxDim: 620, quality: 0.7`) because they live in each phone's browser storage and ride in the sync; on a 3x phone a half is about 585x1920 device px, so they are soft. Saving bigger is a storage decision for Moody, not done here.
+- **Spins retired.** The "Spin unlocked!" pop-up, the "spins waiting" nudge and the Draw card on Us (`#view-rewards .card:has(#spinBtn)`) are off while `html.b322`. The count (`spinsAvailable`, computed in `mergeStates`) is left alone so both phones still agree. Rewards already won from the draw stay in the coupon book (they show with a star). Unused spins are not turned into anything; they ended with the month anyway.
+- What's new `th322`, `ph322`, `sp322` (no tour steps).

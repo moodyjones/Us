@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="321">
+<meta name="wedo-build" content="322">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16706,7 +16706,7 @@ function buildLiquidLensLogo(root, config) {
       codesOn()
         ? {e:"🔗", t:"The evening code trade", x:"Each day you both get a 4-digit code that only shows on your own phone. Talk to each other, swap codes, type theirs in — you both get +10 points and your connection streak grows. This is the heart of the app."}
         : {e:"💞", t:"The two hearts", x:"The pair between your photos moves. Close enough to touch when you're in step, drifting apart when you're not — it counts the days you both posted and whether the doing is shared. Tap them to see the numbers."},
-      {e:"🎡", t:"Spins & rewards", x:"Every 5 completed tasks earns a spin of the wheel — massages, date nights, weekend getaways. Want a new reward on there? Propose it, and the other person approves it."},
+      {e:"🎟️", t:"Coupons", x:"Wish for something. When the other person says yes, finish 5, 10 or 20 tasks to earn it as a coupon, then tear it and book a day."},
       codesOn()
         ? {e:"💌", t:"Make it a ritual", x:"Morning: read your cue. During the day: check things off. Evening: trade codes together. Sunday: pick your one big thing for the week. Tip: set a 9pm phone reminder called “trade codes 🔗” — that one habit carries everything else. And leave a note under Keep now and then. ❤️"}
         : {e:"💌", t:"Make it a ritual", x:"Morning: read your cue and post your photo. During the day: check things off. Sunday: pick your one big thing for the week, and ask for one thing you'd actually want. And leave a note under Keep now and then. ❤️"}
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 321;
+  var BUILD_NUM = 322;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -20831,7 +20831,7 @@ function buildLiquidLensLogo(root, config) {
       if(state.points[pid].progressToSpin >= 5){
         state.points[pid].progressToSpin -= 5;
         state.points[pid].spinsAvailable = (state.points[pid].spinsAvailable||0) + 1;
-        afterCelebration(function(){ showModal("🎡","Spin unlocked!", personName(pid)+" earned a spin of the rewards wheel for hitting 5 completed tasks."); }, 300);
+        if(!document.documentElement.classList.contains("b322")) afterCelebration(function(){ showModal("🎡","Spin unlocked!", personName(pid)+" earned a spin of the rewards wheel for hitting 5 completed tasks."); }, 300);
       }
 
       // streaks
@@ -21593,7 +21593,7 @@ function buildLiquidLensLogo(root, config) {
     }
 
     // --- unspent spins ---
-    var spins = (state.points[me] || {}).spinsAvailable || 0;
+    var spins = document.documentElement.classList.contains("b322") ? 0 : ((state.points[me] || {}).spinsAvailable || 0);
     if(spins > 0){
       var blk = document.createElement("div");
       blk.className = "nudge-blk" + (shown ? " divided" : "");
@@ -35196,6 +35196,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
+        {b: 322, k: "th322", ico: "spark", t: "One look on every tab", s: "Tasks and Keep now wear the same glass as Today and Us, day and night."},
+        {b: 322, k: "ph322", ico: "camera", t: "Clearer photos you can frame", s: "Less shade over the photos on Today. Drag a photo sideways to choose what shows. The framing stays on this phone."},
+        {b: 322, k: "sp322", ico: "ticket", t: "Spins are retired", s: "Rewards are the coupon book now. Coupons you already have are still yours."},
         {b: 303, k: "us303", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "us303"); }catch(e){} }, t: "Your day, together", s: "In Tasks, open Day and tap Us: both of your days side by side, shared plans across the middle, and the times you\u2019re both free with one idea from your Experiences. On a together day it opens on Us. In List, hold a task and drag it up or down to put things in your order."},
         {b: 302, k: "mo302", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "mo302"); }catch(e){} }, t: "Smoother everywhere", s: "A glass lens glides to the tab you pick and the page slides in from its side. Photos open full screen from where they sit, sheets spring up, every card is the same glass, the + is a lens, and your points count up."},
         {b: 300, k: "dl300", ico: "heart", go: function(){ try{ window.__wnTour.start(null, null, "dl300"); }catch(e){} }, t: "The Daily", s: "Today is now the cover of your week: both photos edge to edge under the logo, a new issue every Sunday, and a headline from " + o + ". Finish something and it\u2019s struck through in green."},
@@ -48087,6 +48090,159 @@ html.b318[data-mode="light"] #dpRoot:not(#b321z)::before, html.b318[data-mode="l
   try{ new MutationObserver(function(){ soon(); setTimeout(soon, 400); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode", "class"]}); }catch(e){}
   try{ new MutationObserver(soon).observe(document.body, {childList: true}); }catch(e){}
   fit(); setTimeout(fit, 500); setTimeout(fit, 1800);
+})();
+</script>
+<style id="b322-theme">
+/* BUILD 322: one look on every tab (Moody, 21 Dec: "why is the theme different on the third tab still?").
+   Today and Us have been amber glass over the day's photo since 267 / 290; Tasks and Keep still had the older flat cards.
+   Same ground, same glass, same switches here. Night first; day is the same glass turned light. */
+
+/* ---- night ---- */
+html.b322:not([data-mode="light"]):is([data-view="tasks"],[data-view="notes"]) .app-ground i{ filter:blur(30px) saturate(1.12) contrast(.9) brightness(.62) !important; }
+html.b322:not([data-mode="light"]):is([data-view="tasks"],[data-view="notes"]) .app-ground::after{ background:linear-gradient(180deg,rgba(21,14,10,.3),rgba(21,14,10,.5) 40%,rgba(21,14,10,.72)) !important; }
+html.b322:not([data-mode="light"]):is([data-view="tasks"],[data-view="notes"]) .n-ground{ opacity:.5; }
+html.b322:not([data-mode="light"]):is([data-view="tasks"],[data-view="notes"]):root body{ background:transparent !important; }
+
+html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) .card:not(#openTasksCard):not(#doneCard):not(#b322z),
+html.b322:not([data-mode="light"]) #view-tasks .w2-line:not(#b322z),
+html.b322:not([data-mode="light"]) #dpRoot:not(#b322z){
+  background:linear-gradient(126deg,rgba(255,214,150,.15),rgba(120,70,30,.18) 34%,rgba(40,24,14,.5) 72%),rgba(34,22,14,.52) !important;
+  border:1px solid rgba(255,226,180,.2) !important; border-radius:30px !important;
+  box-shadow:0 1px 0 rgba(255,240,214,.22) inset,0 -1px 0 rgba(0,0,0,.3) inset,0 26px 44px -26px rgba(12,6,2,.9) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.35); backdrop-filter:blur(22px) saturate(1.35); }
+html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) .card h2{ color:#FFF3DC !important; }
+/* switches: the same pill as Rewards / Scores */
+html.b322:not([data-mode="light"]) #view-notes .w2-sub:not(#b322z),
+html.b322:not([data-mode="light"]) #view-notes #jSw:not(#b322z),
+html.b322:not([data-mode="light"]) #view-tasks .dp-seg:not(#b322z){
+  background:rgba(20,12,7,.46) !important; border:1px solid rgba(255,236,200,.16) !important;
+  -webkit-backdrop-filter:blur(18px) saturate(1.3); backdrop-filter:blur(18px) saturate(1.3); }
+html.b322:not([data-mode="light"]) #view-notes .w2-sub button{ color:rgba(255,243,220,.78) !important; font-weight:700 !important; }
+html.b322:not([data-mode="light"]) #view-notes .w2-sub button[aria-checked="true"],
+html.b322:not([data-mode="light"]) #view-notes .w2-sub button[aria-selected="true"]{ color:#22170F !important; }
+html.b322:not([data-mode="light"]) #view-notes .w2-sub .w2-ind{ background:linear-gradient(#FFF6E2,#F2DDB4) !important; box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 16px -10px rgba(12,6,2,.9) !important; }
+html.b322:not([data-mode="light"]) #view-notes #jSw button.on{ background:linear-gradient(#FFF6E2,#F2DDB4) !important; color:#22170F !important; box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 8px 16px -10px rgba(12,6,2,.9) !important; }
+html.b322:not([data-mode="light"]) #view-notes #jSw button.on svg{ color:#6A4CC0 !important; }
+/* fields and second buttons */
+html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) :is(input, textarea, select, .w2-search):not(#b322z){
+  background:rgba(20,12,7,.46) !important; border:1px solid rgba(255,236,200,.22) !important; color:#FFF3DC !important; }
+html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) :is(input, textarea)::placeholder{ color:rgba(255,243,220,.6) !important; }
+html.b322:not([data-mode="light"]) :is(#view-tasks, #view-notes) .ghost:not(#b322z){ background:rgba(255,243,220,.1) !important; border:1px solid rgba(255,236,200,.24) !important; color:#FFF3DC !important; }
+
+/* ---- day: the same glass, light ---- */
+html.b322[data-mode="light"] :is(#view-tasks, #view-notes) .card:not(#openTasksCard):not(#doneCard):not(#b322z),
+html.b322[data-mode="light"] #view-tasks .w2-line:not(#b322z){
+  background:linear-gradient(126deg,rgba(255,250,240,.7),rgba(240,224,198,.66) 40%,rgba(229,208,178,.7)),rgba(238,222,198,.6) !important;
+  border:1px solid rgba(140,96,50,.22) !important; border-radius:30px !important;
+  box-shadow:0 1px 0 rgba(255,255,255,.85) inset,0 -1px 0 rgba(140,96,50,.12) inset,0 26px 44px -28px rgba(90,56,24,.5) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.35); backdrop-filter:blur(22px) saturate(1.35); }
+html.b322[data-mode="light"] #view-notes .w2-sub:not(#b322z),
+html.b322[data-mode="light"] #view-notes #jSw:not(#b322z){ background:rgba(214,190,156,.4) !important; border:1px solid rgba(140,96,50,.18) !important; }
+html.b322[data-mode="light"] #view-notes .w2-sub button[aria-checked="true"],
+html.b322[data-mode="light"] #view-notes .w2-sub button[aria-selected="true"]{ color:#FFF6E2 !important; }
+html.b322[data-mode="light"] #view-notes .w2-sub .w2-ind{ background:linear-gradient(180deg,#3a2a20,#1d130e) !important; box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 8px 16px -10px rgba(40,20,5,.7) !important; }
+html.b322[data-mode="light"] #view-notes #jSw button.on{ background:linear-gradient(180deg,#3a2a20,#1d130e) !important; color:#FFF6E2 !important; box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 8px 16px -10px rgba(40,20,5,.7) !important; }
+html.b322[data-mode="light"] #view-notes #jSw button.on svg{ color:#C9B6FF !important; }
+html.b322[data-mode="light"] :is(#view-tasks, #view-notes) .card :is(input, textarea):not(#b322z),
+html.b322[data-mode="light"] #view-tasks :is(select, .w2-search):not(#b322z){ background:rgba(255,252,244,.7) !important; border:1px solid rgba(140,96,50,.24) !important; }
+@media (prefers-reduced-transparency:reduce){
+  html.b322 :is(#view-tasks, #view-notes) .card, html.b322 #view-tasks .w2-line{ -webkit-backdrop-filter:none; backdrop-filter:none; } }
+/* the sort menu keeps its arrow (the field rule's background shorthand had dropped it) */
+html.b322:not([data-mode="light"]) #view-tasks select:not(#b322z):not(#b322y){ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF3DC' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat:no-repeat !important; background-position:right 14px center !important; background-size:16px !important; }
+html.b322[data-mode="light"] #view-tasks select:not(#b322z):not(#b322y){ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322170F' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-repeat:no-repeat !important; background-position:right 14px center !important; background-size:16px !important; }
+</style>
+<script id="b322-on">(function(){ try{ if(localStorage.getItem("us-b322-off") === "1") return; }catch(e){} document.documentElement.classList.add("b322"); })();</script>
+<style id="b322">
+/* BUILD 322: the cover's photos, clearer. The top shade is lighter and the bottom shade is only as tall as the headline it
+   is there for (it was 62% of the cover, whatever the headline's size). */
+html.b322.b300 #w2Over #duoRow.b300-cover:not(.together):not(#b300z):not(#b322z)::before{ height:calc(var(--b300-otop, 100px) + 96px);
+  background:linear-gradient(rgba(14,9,6,.52), rgba(14,9,6,.2) 56%, transparent); }
+html.b322.b300 #w2Over #duoRow.b300-cover:not(.together):not(#b300z):not(#b322z)::after{ height:calc(var(--b322-lh, 190px) + 130px);
+  background:linear-gradient(transparent, rgba(14,9,6,.4) 34%, rgba(14,9,6,.8) 72%, rgba(14,9,6,.93)); }
+html.b322.b300 #w2Over #duoRow.b300-cover .b300-lines :is(.b300-head, .b300-kick, .b300-by){ text-shadow:0 1px 18px rgba(8,4,2,.6); }
+/* a sideways drag frames the photo: the browser keeps the up and down scroll, the app gets left and right */
+html.b322.b300 #w2Over #duoRow.b300-cover:not(.together) > .duo-slot:not(.b300-empty){ touch-action:pan-y; }
+html.b322.b300 #w2Over #duoRow.b300-cover > .duo-slot.b322-framing .duo-frame > img{ transition:none !important; }
+html.b322.b300 #w2Over #duoRow.b300-cover > .duo-slot.b322-framing{ outline:2px solid rgba(255,243,220,.85); outline-offset:-2px; }
+#b322Hint{ position:absolute; z-index:6; left:50%; bottom:calc(var(--b322-lh, 190px) + 56px); transform:translateX(-50%); display:inline-flex; align-items:center; gap:8px;
+  height:36px; padding:0 14px; border-radius:999px; white-space:nowrap; pointer-events:none; color:#FFF3DC;
+  font:500 11px/1 var(--b300-mono); letter-spacing:.08em; text-transform:uppercase;
+  background:linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 52%, rgba(255,255,255,.08));
+  -webkit-backdrop-filter:blur(20px) saturate(1.9); backdrop-filter:blur(20px) saturate(1.9); border:1px solid rgba(255,255,255,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42), 0 10px 28px -12px rgba(0,0,0,.65); animation:b322-hint 6s ease both; }
+@keyframes b322-hint{ 0%{ opacity:0; transform:translate(-50%, 8px); } 8%, 86%{ opacity:1; transform:translate(-50%, 0); } 100%{ opacity:0; transform:translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce){ #b322Hint{ animation:none; } }
+
+/* BUILD 322: the spin is retired (Moody, 21 Dec: "is it still spins if they're coupons?"). Rewards are the coupon book. */
+html.b322 #view-rewards .card:has(#spinBtn){ display:none !important; }
+</style>
+<script id="b322-js">
+(function(){
+  "use strict";
+  var R = document.documentElement;
+  if(!R.classList.contains("b322")) return;
+  function B(){ return window.__b300; }
+  function tr(n, p){ try{ B().track(n, p || {}); }catch(e){} }
+  var KEY = "us-b322-fx-v1";
+  function all(){ try{ return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; }catch(e){ return {}; } }
+  function save(k, v){ try{ var a = all(); a[k] = v; var ks = Object.keys(a); if(ks.length > 24){ ks.slice(0, ks.length - 24).forEach(function(x){ delete a[x]; }); } localStorage.setItem(KEY, JSON.stringify(a)); }catch(e){} }
+  function keyFor(slot){ var b = B(), pid = slot.getAttribute("data-pid"); if(!b || !pid) return null; var p = null; try{ p = b.photo(pid); }catch(e){} return p ? pid + "|" + p.date + "|" + (p.at || "") : null; }
+  function img(slot){ return slot.querySelector(":scope > .duo-frame > img"); }
+  function put(slot, x){ var i = img(slot); if(i) i.style.setProperty("object-position", x.toFixed(1) + "% 28%", "important"); }
+  function can(slot){ return !slot.classList.contains("b300-empty") && !slot.querySelector(".lq-rub, .lq-cv") && !!img(slot); }
+  /* how far the photo can slide inside its half, in px */
+  function room(slot){ var i = img(slot); if(!i || !i.naturalWidth) return 0; var h = slot.clientHeight, w = slot.clientWidth; return Math.max(0, h * i.naturalWidth / i.naturalHeight - w); }
+
+  function fit(){
+    var duo = document.querySelector("#w2Over #duoRow.b300-cover"); if(!duo) return;
+    var L = duo.querySelector(":scope > .b300-lines"), lh = (L && L.offsetParent !== null ? L.offsetHeight : 20) + "px";
+    if(duo.style.getPropertyValue("--b322-lh") !== lh) duo.style.setProperty("--b322-lh", lh);
+    if(duo.classList.contains("together")) return;
+    var a = all(), any = false;
+    Array.prototype.forEach.call(duo.querySelectorAll(":scope > .duo-slot"), function(slot){
+      if(!slot.__b322){ slot.__b322 = 1; bind(slot); }
+      var k = keyFor(slot), i = img(slot); if(!i) return;
+      var want = k && a[k] != null ? (+a[k]).toFixed(1) + "% 28%" : "";
+      if(want){ if(i.style.getPropertyValue("object-position") !== want) i.style.setProperty("object-position", want, "important"); }
+      else if(i.style.getPropertyValue("object-position")) i.style.removeProperty("object-position");
+      if(can(slot)) any = true;
+    });
+    if(any) hint(duo);
+  }
+  function hint(duo){
+    try{ if(localStorage.getItem("us-b322-hint") === "1" || document.getElementById("b322Hint")) return;
+      if(R.getAttribute("data-view") !== "today" || document.querySelector(".wn, #tourBg.show")) return;
+      localStorage.setItem("us-b322-hint", "1");
+      var h = document.createElement("span"); h.id = "b322Hint"; h.setAttribute("aria-hidden", "true"); h.textContent = "Drag a photo sideways to frame it";
+      duo.appendChild(h); setTimeout(function(){ try{ h.remove(); }catch(e){} }, 6200); tr("frame_hint", {});
+    }catch(e){}
+  }
+  function bind(slot){
+    var st = null;
+    slot.addEventListener("pointerdown", function(e){
+      if(e.button || !can(slot) || slot.parentNode.classList.contains("together")) return;
+      var k = keyFor(slot), a = all(); st = {x: e.clientX, y: e.clientY, id: e.pointerId, on: false, from: k && a[k] != null ? +a[k] : 50, k: k, cur: null};
+    });
+    slot.addEventListener("pointermove", function(e){
+      if(!st || e.pointerId !== st.id) return;
+      var dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if(!st.on){ if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; var r = room(slot); if(r < 8){ st = null; return; } st.on = true; st.room = r; slot.classList.add("b322-framing"); try{ slot.setPointerCapture(e.pointerId); }catch(er){} }
+      st.cur = Math.max(0, Math.min(100, st.from - dx / st.room * 100)); put(slot, st.cur); e.preventDefault();
+    });
+    function end(e){
+      if(!st || (e && e.pointerId !== st.id)) return;
+      if(st.on){ slot.classList.remove("b322-framing"); if(st.cur != null && st.k){ save(st.k, Math.round(st.cur * 10) / 10); tr("photo_framed", {own: slot.getAttribute("data-pid") === (B() && B().me()), x: Math.round(st.cur)}); }
+        slot.__b322skip = Date.now(); }
+      st = null;
+    }
+    slot.addEventListener("pointerup", end); slot.addEventListener("pointercancel", end);
+    /* a drag is not a tap: don't open the photo after framing it */
+    slot.addEventListener("click", function(e){ if(slot.__b322skip && Date.now() - slot.__b322skip < 450){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
+  var t = 0; function soon(){ if(t) return; t = setTimeout(function(){ t = 0; try{ fit(); }catch(e){} }, 150); }
+  try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+  addEventListener("resize", soon); setTimeout(soon, 300); setTimeout(soon, 1500);
 })();
 </script>
 
