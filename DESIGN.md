@@ -51,7 +51,9 @@ Glow drift 16s. Glare sweep every 7s, staggered per card. Cards rise in on arriv
 - Goal gradient: progress shows what is already done, never an empty bar with a lime start.
 - One hint at a time.
 - Things you tap are at least 44px tall.
-- Done rows stay visible, struck through and dimmed, with the tick orb.
+- Done rows stay visible, struck through in lime, with the tick orb.
+- One tick in the whole app: the logo's Brush path as inline SVG, about 54% of its orb, `#7ED321`. Never a stroke check, a typed check, a background picture, or a lime disc. The done moment shows it on the row, with a round halo, before the row leaves.
+- One face per sentence. A number inside a serif line is serif.
 - Text on glass passes AA against the busiest part behind it.
 - Nothing disappears without Moody's yes.
 
@@ -69,6 +71,14 @@ Run per tab, both modes, before a build is shown (`m325/gate.py` in the chat wor
 | Tap targets under 44px | 0 | 16 | 3 |
 
 Plus a yes/no for each of: glass, glow, layered shadow, motion present on the tab.
+
+## The look before it is shown (22 Dec, after Moody found three defects in the first seconds of a clip)
+
+1. Real fonts loaded (`document.fonts.check`), never a stand-in.
+2. Every component photographed at phone resolution (3x) and looked at one by one, both modes.
+3. Every tap filmed frame by frame, slowed down: `m325/tick.py`.
+4. Every state with something in it: a booked block, the hours view, a done row. Not only the empty screen.
+5. The lime is measured from the picture, not from the CSS.
 
 ## Order of work
 

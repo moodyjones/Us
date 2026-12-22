@@ -268,3 +268,10 @@ Read `DESIGN.md` first. It is the contract for every look change from here on. B
 - Type on Tasks follows the nine roles in DESIGN.md. Controls are at least 44px tall (Me / Us stay 34px because the lens is measured from them).
 - What's new `wg323`, `ph322`, `sp322`.
 - Still a layer: the old Tasks rules are overridden, not yet deleted. Delete them when Keep, Us and Today are on the system.
+- **Second pass (Moody, 22 Dec 07:10: "inconsistent fonts, tasks that get marked done without the iconic check mark, check marks that are pixelated").** What was true:
+  - The app drew three generic checks: `CHECK` in the ring code, `CHECK` in the Day code, and typed check characters (`.task .check`, trip Booked, quest parts). All now draw the logo's Brush tick at the source (`svg.wg-tick`, `fill="currentColor"`).
+  - The done moment on Today AND Tasks (live since about Build 239/245) was a lime disc in a spinning green square: `b239ripple` puts a box-shadow on the square 44px button. `html.wg .w2-fin .w2-ring{border-radius:50%}`, and `.w2-ring.tick i` is the dark orb with the lime tick.
+  - In day mode, anything inside a Build 318 turned part cannot be `#7ED321` (the turn gives `#74C95F`, measured). The day strip (`#b320Strip`) has left the turn and is drawn as day glass. Today's list rows are still turned; their half-second tick uses the closest colour until Today is rebuilt.
+  - `Instrument Serif` ships inside the build (`@font-face` in `#wg-tokens`), so headlines never fall back.
+- `<style id="wg-day">` is generated at build time from the Day card's own colour rules (cream ink to dark ink, dark fills to day glass, `#9BFF3D` and `#8BE03A` to `#7ED321`), because un-turning the card left the booked blocks and the hours view unreadable in day mode.
+- On Tasks the old blurred photo ground is hidden in both modes; it made grey patches under the day glow.
