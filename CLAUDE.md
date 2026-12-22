@@ -296,7 +296,7 @@ Read `DESIGN.md` first. It is the contract for every look change from here on. B
 
 Core `window.__b325` (appended to the bridge in the main script; also `window.__dd325`, `__wy325`, `__score325` beside the code they read). UI: `<style id="b325-css">` + `<script id="b325-js">` after the 324 layer, scoped to `html.b325[data-view="today"]`. Off on one phone: `localStorage["us-b325-off"] = "1"` (the old Today comes back whole).
 
-- **One card carries the next step** (`#b325 .b325-deck`). Order: photo, his tasks due (late first, in the open view), habits, today's question, the song when it is his to pick or rate; then one light Together idea; then "Us is done, one left in Mine" or "Day done." Tick or swipe right = done. Swipe left = not now: to the back, today only, this phone (`us-b325-day-v1`), with Undo. Before 325 a left swipe on Today handed the task over; that now lives in the task's sheet and in Tasks.
+- **One card carries the next step** (`#b325 .b325-deck`). Order: photo, his tasks due (late first, in the open view), habits, today's question, the song when it is his to pick or rate; then one light Together idea; then "Us is done, one left in Mine" or "Day done." Tick or swipe right = done. Swipe left = not now: to the back, today only, this phone (`us-b325-day-v1`), with Undo. Before 325 a left swipe on Today handed the task over; that is now "Give to <name>" in the task's sheet (under More), and still a hold-and-slide in Tasks.
 - The bar on the card is the only progress on the page. Lime = done, one segment per step.
 - **Your list** (`.b325-list`): what is not on the card. Up to four tasks (three and "N more" when there are more), then Habits and Today's question, so nothing daily sits behind a long pile. A tap brings it to the card. When little is due it fills with the next 7 days. One menu holds Mine / Us / Work and Together today.
 - **Score and song** are the two tiles. Everything the app or the other person has to say (booked coupon today, a wish, thanks, Updates, first asks, DO ME) is one line under them (`extras()`), and opens the app's own cards in place (`data-b325-open="more"`; the song opens the same way).
@@ -306,5 +306,6 @@ Core `window.__b325` (appended to the bridge in the main script; also `window.__
 - `#o5Later` lives in `<main>` under 325 (it used to sit inside `#gd1`), so it must stay hidden off Today.
 - Ids: the style is `b325-css` because the section itself is `#b325`.
 - What's new `td325`, `ls325`, `mr325`. Events (with `who`): `today_deck_shown {left, done, front}`, `today_step {k, how}`, `today_tile {k}`, `today_part_open {k}`, `today_day_done {n}`, `today_view`.
+- The task sheet's "More" is two buttons to a row (six in one row cut their own labels).
 - Also fixed: "Change my list" in the December sheet was off the right edge late in the month; December ticks are the lime tick on the dark orb.
 

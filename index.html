@@ -31171,6 +31171,7 @@ function buildLiquidLensLogo(root, config) {
 
     /* ------------------------------ THE LINE ------------------------------ */
     var HAND_KEY = "us-w2-handed-v1";
+    window.__hand325 = function(id, w){ return handOver(id, w); };
     function handOver(id, who){
       var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0];
       if(!t || t.status !== "open" || t.assignedTo === who) return;
@@ -33601,6 +33602,12 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
             b.innerHTML = (t.work ? tick("") : "") + "<span>" + (t.work ? "Work task" : "Mark as work") + "</span>";
           });
           acts.appendChild(b);
+          var oh = acts.querySelector(".hd325"); if(oh) oh.remove();
+          if(t.status === "open" && (state.people || []).length > 1 && document.documentElement.classList.contains("b325")){
+            var m9 = me(), to = t.assignedTo === otherPerson(m9) ? m9 : otherPerson(m9), hd = mk("button", "ghost hd325", to === m9 ? "Take it" : "Give to " + esc(nm(to))); hd.type = "button";
+            hd.addEventListener("click", function(){ try{ track("task_given", {from: "sheet"}); }catch(e){} tmClose(function(){ window.__hand325(t.id, to); }); });
+            acts.appendChild(hd);
+          }
         }
       }catch(e){}
       return r;
@@ -45947,6 +45954,7 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
         if(!reduce){ var yv = Math.max(0, Math.min(scrollY, 700)).toFixed(0); if(duo.style.getPropertyValue("--b300-y") !== yv) duo.style.setProperty("--b300-y", yv); }
       }
       if(window.__b300list) window.__b300list(w, b);
+      if(window.__b325ui) window.__b325ui.cover();
     }catch(e){ try{ console.warn("b300", e); }catch(_){} }
   }
   function soon(){ if(!q) q = requestAnimationFrame(pass); }
@@ -48991,6 +48999,8 @@ html.b325[data-view="today"] header{ pointer-events:none; } html.b325[data-view=
 html.b325[data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y){ left:20px; right:20px; bottom:calc(var(--b325-lap) + 24px); display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:14px; }
 html.b325[data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y) > :is(.b300-kick, .b325-iss){ margin:0 0 8px !important; font:600 13px/1.3 var(--wg-ui) !important; letter-spacing:0 !important; text-transform:none !important; color:rgba(255,243,220,.9); text-shadow:0 1px 10px rgba(0,0,0,.6); }
 .b325-iss{ white-space:nowrap; }
+/* while the motto shows under the logo, the times and the hearts wait for it */
+html.b325[data-view="today"] #w2Over.b300-motto #duoRow:not(.together) > .duo-heart:not(#b325z):not(#b325y), html.b325[data-view="today"] #w2Over.b300-motto #duoRow:not(.together) .b300-t:not(#b325z):not(#b325y){ opacity:0 !important; } html.b325[data-view="today"] #w2Over #duoRow > .duo-heart, html.b325[data-view="today"] #w2Over #duoRow .b300-t{ transition:opacity .5s; }
 html.b325[data-view="today"] #w2Over #duoRow.b300-cover.together:not(#b325z):not(#b325y):not(#b325x) :is(.trip-banner, .trip-banner *, .duo-name, .duo-when, .duo-empty, .tt-day){ text-transform:none !important; letter-spacing:0 !important; }
 html.b325[data-view="today"] #w2Over #duoRow.b300-cover.together:not(#b325z):not(#b325y) > .trip-strip{ left:20px !important; bottom:calc(var(--b319-lh, 100px) + var(--b325-lap) + 38px) !important; }
 #duoRow .b325-rd:not(#b325z){ position:relative; min-height:0; margin:10px 0 0; padding:0 0 2px; border:0; border-bottom:1px solid rgba(255,243,220,.5); border-radius:0; background:none; box-shadow:none; color:#FFF3DC; font:650 14px/1.1 var(--wg-ui); } .b325-rd::after{ content:""; position:absolute; inset:-14px -12px; }
@@ -49116,6 +49126,8 @@ html.b325[data-mode="light"] #o5Later :is(b, p, .o5-lt-ey):not(#b325z){ color:va
 html.b325[data-mode="light"] #o5Later .o5-lt-no:not(#b325z){ background:var(--wg-btn2) !important; color:var(--wg-ink) !important; box-shadow:var(--wg-btn2-sh) !important; } html.b325[data-mode="light"] #o5Later .o5-lt-ok:not(#b325z){ background:var(--wg-btn) !important; color:var(--wg-btn-ink) !important; box-shadow:var(--wg-btn-sh) !important; }
 /* done is the lime tick on the dark orb here too */
 html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z){ background:var(--wg-orb) !important; box-shadow:var(--wg-orb-sh) !important; border-color:transparent !important; } html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z) :is(svg, path){ fill:#7ED321 !important; color:#7ED321 !important; }
+/* the task sheet's "More": six buttons in one row were cutting their own labels; two to a row fits them */
+html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-template-columns:1fr 1fr; gap:10px !important; } html.b325 .tm-actions.a269.more269:not(#b325z) > *{ width:auto !important; min-width:0 !important; margin:0 !important; padding:0 10px !important; } html.b325 .tm-actions.a269.more269:not(#b325z) > .tm-done{ grid-column:1/-1; } html.b325 .tm-actions.a269.more269:not(#b325z) > .hd325{ order:2; }
 /* arriving on Today: the deck comes up once, then the rest */
 #b325.arrive > :is(.b325-deck, .b325-list, .b325-two, .b325-more){ animation:b325-rise .62s cubic-bezier(.2,.95,.3,1.08) both; } #b325.arrive > .b325-list{ animation-delay:.07s; } #b325.arrive > .b325-two{ animation-delay:.14s; } #b325.arrive > .b325-more{ animation-delay:.2s; animation-name:b325-rise; }
 /* ---------- the one menu ---------- */
@@ -49363,7 +49375,7 @@ html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z){ background:var(-
     new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var t = ms[i].target; if(t.nodeType === 1 && t.closest("#b325, .b325-menu, #b325Open")) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
   addEventListener("resize", soon, {passive: true}); addEventListener("pageshow", soon); document.addEventListener("visibilitychange", function(){ if(!document.hidden) soon(); });
   try{ document.fonts.ready.then(soon); }catch(e){}
-  paint(); arrive(); window.__b325ui = {paint: paint, open: openPart, model: function(){ return model(); }};
+  paint(); arrive(); window.__b325ui = {cover: cover, paint: paint, open: openPart, model: function(){ return model(); }};
 })();
 </script>
 
