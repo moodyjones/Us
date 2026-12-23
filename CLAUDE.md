@@ -324,3 +324,35 @@ Core `window.__b325` (appended to the bridge in the main script; also `window.__
 - The task sheet's "More" is two buttons to a row (six in one row cut their own labels).
 - Also fixed: "Change my list" in the December sheet was off the right edge late in the month; December ticks are the lime tick on the dark orb.
 - On a trip the first card asks for one photo of the two of them; either phone's photo counts for both. The big moments ("You just hit it") use the lime tick on the dark orb, not a green disc.
+
+## Build 326: swipe left to snooze (Moody, 22 Dec 19:12: "Can there be an option to swipe left to snooze for another time / like next week")
+
+LIVE, published 23 Dec with 327 on Moody's go (00:20 in Puerto Vallarta: "Yes"). Same files as 325 (core `window.__b325`, UI `#b325-css` / `#b325-js`), so it goes with `us-b325-off`.
+
+- **A left swipe on a task asks when.** The card itself becomes "Snooze until": Later today (325's "not now": back of the pile, this phone, date kept), Tomorrow, This weekend (Monday to Thursday, not on a trip that covers it), After the trip (while a trip is on), Next week (Monday), Pick a day. Nothing moves until a choice is tapped. The X or a swipe right keeps the task; a swipe right there never marks it done. Habits, the question, the photo and the idea keep "Not now".
+- `when(id)` gives the choices with real dates and never the same day twice; `snooze(id, iso, key, from)` writes the new `dueDate`, clears the day plan (`planDate`, `planDow`), touches, saves and syncs. A shared task moves for both, and the card says so. Undo puts all three back. A booked coupon (`rewardWin`) can only wait till later today.
+- The same choices sit in the task's sheet (Snooze, first under Done), from any tab. `.b326-box` goes after the actions row, never inside it: its two-column grid squashed it.
+- **One Undo on every tab**: words and button on one line, `--wg-btn`. Before, a longer message ran under the button (live in 325), it was a red link off Today and pale on cream in day mode.
+- The glint on the + is clipped with `clip-path`: iPhone let its square corner show outside the circle. Only his phone can confirm it.
+- What's new `sn326`. Events (with `who`): `today_step {k: task, how: snooze_open}`, `task_snoozed {to, days, both, from}`, `task_snooze_undo`.
+- **Every pop-up is WeDO Glass** (Moody, 22 Dec 19:30: "limiting the number of fonts and maximizing visual aesthetic"). `.tm-sheet`, `.sheet`, `.album-sheet`, `.modal`, `.gd1-pkin` (Add a task) and `.lt-sheet` share one panel: glow painted inside, the app's grain, the moving-glare layer, rim and shadows. **No backdrop-filter on any of them**: blur on the task sheet broke it on iPhone (Build 204), and Safari drops a blur inside a blur. A new pop-up goes in that selector list. Full-screen moments (What's new, recap, DO ME, December) keep their own look.
+- **The task sheet**: Done, then Snooze, Give to, Didn't happen, More (Edit, Remove, Mark as work). `.x269` really hides until More: the 298 button rule's `display` was beating it, so the sheet opened with every button squeezed and its words cut, live from 298 to 325. Facts are three tiles (2x2 when it repeats). A title over 40 characters is 20px.
+- No italics anywhere (`em`, `i`, `cite`). Headings in pop-ups are Instrument Serif. The task's own title stays WeUI, as on the cards.
+- What's new `gl326`. Checks: open the task sheet closed AND with More, on a long repeating task at 375x667 (`m325c/edge.py`), and every pop-up (`m325c/pops.py`).
+- **Hidden means hidden**: the 298 button system's `inline-flex !important` was showing buttons the app had hidden (task sheet extras, "Show older (-9 more)", three calendar and health buttons in Settings). One rule in `#b325-css` now covers every button. Check: `m325c/hid.py` must print empty lists.
+- Was on hold (Moody, 22 Dec 20:07; he released 326 with 327 on 23 Dec, the module and button work still stands): "things fixed, improved and modules and buttons being designed more intentionally before we push another build". See the project doc claude/wedo-module-button-audit-22dec.md.
+
+## Build 327: the trip-day cover, part by part (Moody, 22 Dec 23:40, day 1 in Puerto Vallarta: "Why am I always the one thinking of these design things that are common sense")
+
+LIVE, published 23 Dec with 326 on Moody's go (00:20 in Puerto Vallarta: "Yes", after the day and night screens and the list of what changed or went). Core changes are in `renderTogetherPhoto`, `makeDuoHeart` (new), `menu9`, the cover's headline pool and the 325 card's `body()` / `fitDeck()`; the look is `<style id="b327-css">` before `#b325-js`.
+
+- **Row 1, right under the logo: the trip, once.** `.trip-banner` is one glass pill, "<Trip> · Day N of L". The half-of-day word is gone from it. The cover headline no longer has an "On the road" line, so the trip is not said a second time lower down.
+- **Row 2: when each half was posted, in the poster's colour, and the heart.** `.duo-name` on a posted half is the time (`d.at`), with a dot coloured from `data-by` (lilac p1, coral p2), the same chip as any other day. "Morning" / "Evening" and "by <name>" only show on a half with no photo. The heart (`makeDuoHeart`, shared with the everyday pair) is back between the halves: 319 dropped it without saying so, against the 15 Dec decision.
+- **"Not there" is in the "..." menu** as "Turn off trip mode", with Undo. It is not on the cover.
+- **The small frames are the trip's earlier days only.** Today's two halves are the cover, so they are not repeated. Because those frames were the only way to open or remove today's photo, a tap on a posted half now opens it (with Remove); before, it opened the camera to replace it. An empty half still opens the camera.
+- **A task on the card**: tick on the left, title beside it, points on the small line, and the card is as tall as its words (`.b325-in.b327-t`, deck minimum 104 for a task, 188 for the others).
+- The glow behind Today (`.b325-glow`) fades at its left and right edges: its own edge showed as a straight line near the screen edge when it drifted.
+- What's new `tc327`. Event `trip_off_menu`.
+- **Rule from this build, and its check:** before a Today build is shown, every part on screen is listed with its job and where else it appears, in the states he will really see (day 1 with both photos in, mid-trip, a morning with nothing posted, a normal day; one-line and long tasks). Anything that repeats or has no job is cut or moved first. `python3 tools/check327/check327.py` must print ALL PASS: it fails if the trip is named more than once, today's photos appear as small frames, a "Not there" button is on the cover, the heart is missing, a posted half has no time or the dots are not the two colours, or the task card is taller than its words; it also taps the menu item and Undo, a posted half, the heart, swipe left and the tick.
+- Seen, not changed: on a normal day the two time chips sit 6px lower than the heart (live since 325).
+

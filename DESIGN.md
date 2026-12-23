@@ -15,6 +15,7 @@ All in `<style id="wg-tokens">`, as `--wg-*` on `html.wg`, with day values on `h
 | Role | Token | Notes |
 |---|---|---|
 | Card | `--wg-fill`, `--wg-bd`, `--wg-sh`, `--wg-blur`, radius `--wg-r-card` (30) | Six layers: fill, grain, rim light, moving glare, tight shadow, soft shadow with a warm glow |
+| Pop-up | `--sg` in `#b325-css` | The card recipe with the glow painted inside. Never a backdrop blur: it breaks on iPhone |
 | Inset | `--wg-in`, `--wg-in-bd`, `--wg-in-sh`, radius `--wg-r-in` (20) | Rows and tiles inside a card. No blur of its own |
 | Pill | radius `--wg-r-pill` | Controls, chips, the done row |
 | Main button | `--wg-btn`, `--wg-btn-ink`, `--wg-btn-sh` | Parchment at night, ink by day, lit from above with a glow under it |
@@ -52,6 +53,7 @@ Glow drift 16s. Glare sweep every 7s, staggered per card. Cards rise in on arriv
 - One face per sentence. A number inside a serif line is serif.
 - Text on glass passes AA against the busiest part behind it.
 - Nothing disappears without Moody's yes.
+- Every part has one job and shows once (Build 327). Before a screen is shown, list each part, what it is for and where else it appears, in the states he will really see. `tools/check327/check327.py` holds this for the trip-day cover.
 
 ## The counted gate
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="325">
+<meta name="wedo-build" content="327">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -10774,7 +10774,7 @@ function buildLiquidLensLogo(root, config) {
     <button class="ghost" id="resetBtn" style="width:100%;">Reset &amp; reload starter lists</button>
     <hr>
     <p style="font-size:0.75rem;color:var(--muted);"><strong>What WeDO counts.</strong>
-      It records <em>which features get used</em> — that a task was completed, that a photo was
+      It records which features get used — that a task was completed, that a photo was
       posted, which screen you opened. It never sends what you write, photograph or tick off:
       no task titles, no notes, no photos, no names.</p>
     <div class="ob-pick" id="anonPick" style="margin-top:0;">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 325;
+  var BUILD_NUM = 327;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -23342,17 +23342,11 @@ function buildLiquidLensLogo(root, config) {
     var nowHalf = tripHalfNow();
     var banner = document.createElement("div");
     banner.className = "trip-banner";
-    banner.innerHTML = icon("plane", 14, "bp-i") + " " + escapeHtml(trip.title) +
-      " · Day " + tripDayNumber(trip, today) +
-      " · " + escapeHtml(tripHalfLabel(nowHalf).toLowerCase());
-    if(trip.tripStart >= TRIP_ASK_FROM){
-      var out271 = document.createElement("button");
-      out271.type = "button"; out271.className = "tb271"; out271.textContent = "Not there";
-      out271.setAttribute("aria-label", "We are not on " + trip.title + ", turn trip mode off");
-      out271.addEventListener("click", function(ev){ ev.stopPropagation(); tripSetLive(trip, false);
-        try{ toast("Trip mode is off. Your two photos are back."); }catch(e){} });
-      banner.appendChild(out271);
-    }
+    /* BUILD 327: the trip is said once, here, as "Day N of L". "Not there" moved to the "..." menu (tripOff327): it is the
+       way out of a trip you already said yes to, not something to offer on the cover all day. */
+    var len327 = 1; try{ len327 = Math.max(1, Math.round((Date.parse(trip.tripEnd + "T12:00:00") - Date.parse(trip.tripStart + "T12:00:00")) / 864e5) + 1); }catch(e){}
+    banner.innerHTML = icon("plane", 14, "bp-i") + " <span>" + escapeHtml(String(trip.title || "The trip").replace(/^\s*Trip:\s*/i, "")) +
+      " \u00b7 Day " + tripDayNumber(trip, today) + " of " + len327 + "</span>";
     row.appendChild(banner);
 
     // Two frames, morning and evening. The window you're in sits first and is the live one;
@@ -23369,6 +23363,8 @@ function buildLiquidLensLogo(root, config) {
       var slot = document.createElement("button");
       slot.type = "button";
       slot.className = "duo-slot us half" + (isNow ? " is-now" : "") + (future ? " ahead" : "");
+      slot.dataset.side = half ? "right" : "left";
+      if(d){ slot.dataset.by = d.by || ""; }
 
       var frame = document.createElement("div");
       frame.className = "duo-frame";
@@ -23389,8 +23385,11 @@ function buildLiquidLensLogo(root, config) {
 
       var name = document.createElement("div");
       name.className = "duo-name";
-      name.textContent = tripHalfLabel(half) + (d ? " 💞" : "");
+      /* BUILD 327: a posted half shows when it was posted; the dot beside it is the poster's colour (set from data-by). */
+      var at327 = ""; try{ if(d && d.at){ var x327 = new Date(d.at); if(!isNaN(x327)) at327 = x327.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); } }catch(e){}
+      name.textContent = d ? (at327 || tripHalfLabel(half)) : tripHalfLabel(half);
       slot.appendChild(name);
+      slot.setAttribute("aria-label", tripHalfLabel(half) + " photo" + (d ? ", posted by " + personName(d.by) + (at327 ? " at " + at327 : "") + ". Open it" : future ? ", opens at noon" : ". Add it"));
 
       var when = document.createElement("div");
       when.className = "duo-when" + (d ? " today" : (isNow ? " today" : ""));
@@ -23405,16 +23404,23 @@ function buildLiquidLensLogo(root, config) {
           toast("The evening slot opens at noon — morning one first 📸");
           return;
         }
+        /* BUILD 327: today's two small frames are gone from the strip (they repeated the cover), so the cover half itself
+           opens the photo, with Remove, as those frames did. An empty half still opens the camera. */
+        if(d){ openPhotoView(d.photo, trip.title + " · Day " + tripDayNumber(trip, today) + " · posted by " + personName(d.by),
+            function(){ delete state.tripPhotos[key]; tombstone(TRIP_PHOTO_TOMB + key); save(); renderDailyPhotos();
+              toast(tripHalfLabel(half) + " of day " + tripDayNumber(trip, today) + " removed"); });
+          return; }
         pickTripPhoto(trip, key);
       });
       pair.appendChild(slot);
     });
     row.appendChild(pair);
+    try{ var ppl327 = state.people.slice(0, 2); if(ppl327.length > 1) row.appendChild(makeDuoHeart(row, ppl327)); }catch(e){}
 
     // the album so far. Empty days show as dashed placeholders you can still fill in, so a
     // day you forgot isn't lost the moment midnight passes.
-    var dates = tripDatesSoFar(trip);
-    if(dates.length > 1){
+    var dates = tripDatesSoFar(trip).filter(function(ds){ return tripDateOf(ds) !== today; });   /* BUILD 327 */
+    if(dates.length > 0){
       var strip = document.createElement("div");
       strip.className = "trip-strip";
       dates.forEach(function(ds){
@@ -23494,6 +23500,52 @@ function buildLiquidLensLogo(root, config) {
         }
       }, {maxDim: 620, quality: 0.7, noVideo: true});
     });
+  }
+
+  /* BUILD 327: one heart, made in one place, for the everyday pair and the trip pair. */
+  function makeDuoHeart(row, people){
+        var heart = document.createElement("button");
+        heart.type = "button";
+        heart.className = "duo-heart";
+        var sy = syncScore();
+        // 0 when you are in step, 1 when you are not. Driven as a custom property so
+        // the CSS owns the geometry and this owns the arithmetic.
+        var split = (1 - sy.score).toFixed(3);
+        heart.style.setProperty("--duo-split", split);
+        /* BUILD 140: the reading moves up to the ROW. 123 put it in two 17px icons;
+           136 then cut their travel from 26px to 20px to reclaim ring width, which
+           left a signal about the state of a relationship expressed as four pixels
+           nobody could see. The gap between the two faces is the largest thing on
+           this screen and it is already the literal distance between the two of you,
+           so it carries it: tight when you are in step, wide when you are not. The
+           rings grow and shrink with it, which means being in step is also the state
+           where you see the most of each other. */
+        if(row && row.style) row.style.setProperty("--duo-split", split);
+        heart.classList.toggle("in-step", sy.score >= 0.82);
+        var label = syncWord(sy.score);
+        heart.setAttribute("aria-label", label + " \u2014 tap to see what that counts");
+        heart.title = label;
+        heart.innerHTML = icon("heart", 17, "dh-a") + icon("heart", 17, "dh-b");
+        heart.addEventListener("click", function(ev){
+          ev.stopPropagation();
+          var pct = function(v){ return Math.round(v * 100) + "%"; };
+          var n1 = personName(people[0].id), n2 = personName(people[1].id);
+          showModal("\uD83D\uDC9E", label,
+            "How close these two hearts sit is the last " + sy.days +
+            (sy.days === 1 ? " day" : " days") + ", counted three ways:\n\n" +
+            "\u2022 Photos \u2014 " + pct(sy.photos) + " of days you both posted\n" +
+            (sy.codesOn
+              ? "\u2022 Codes \u2014 " + pct(sy.codes) + " of days you traded (days away together count)\n"
+              : "") +
+            "\u2022 Balance \u2014 " + pct(sy.balance) + " even, " + n1 + " " + sy.doneA +
+            " to " + n2 + " " + sy.doneB + "\n\n" +
+            "That is what the app can see, which is not the same thing as how the two " +
+            "of you are doing. " + (sy.codesOn
+              ? "Post a photo or trade today's code and they move."
+              : "Post a photo or tick something off and they move."));
+          track("sync_explain", {});
+        });
+        return heart;
   }
 
   function renderDailyPhotos(){
@@ -23701,48 +23753,7 @@ function buildLiquidLensLogo(root, config) {
         /* A button, not a div. The gap means something now, and a reading nobody can
            ask about is just a thing that moves - so it is tappable, and the answer
            names the three counts rather than announcing a score. */
-        var heart = document.createElement("button");
-        heart.type = "button";
-        heart.className = "duo-heart";
-        var sy = syncScore();
-        // 0 when you are in step, 1 when you are not. Driven as a custom property so
-        // the CSS owns the geometry and this owns the arithmetic.
-        var split = (1 - sy.score).toFixed(3);
-        heart.style.setProperty("--duo-split", split);
-        /* BUILD 140: the reading moves up to the ROW. 123 put it in two 17px icons;
-           136 then cut their travel from 26px to 20px to reclaim ring width, which
-           left a signal about the state of a relationship expressed as four pixels
-           nobody could see. The gap between the two faces is the largest thing on
-           this screen and it is already the literal distance between the two of you,
-           so it carries it: tight when you are in step, wide when you are not. The
-           rings grow and shrink with it, which means being in step is also the state
-           where you see the most of each other. */
-        if(row && row.style) row.style.setProperty("--duo-split", split);
-        heart.classList.toggle("in-step", sy.score >= 0.82);
-        var label = syncWord(sy.score);
-        heart.setAttribute("aria-label", label + " \u2014 tap to see what that counts");
-        heart.title = label;
-        heart.innerHTML = icon("heart", 17, "dh-a") + icon("heart", 17, "dh-b");
-        heart.addEventListener("click", function(ev){
-          ev.stopPropagation();
-          var pct = function(v){ return Math.round(v * 100) + "%"; };
-          var n1 = personName(people[0].id), n2 = personName(people[1].id);
-          showModal("\uD83D\uDC9E", label,
-            "How close these two hearts sit is the last " + sy.days +
-            (sy.days === 1 ? " day" : " days") + ", counted three ways:\n\n" +
-            "\u2022 Photos \u2014 " + pct(sy.photos) + " of days you both posted\n" +
-            (sy.codesOn
-              ? "\u2022 Codes \u2014 " + pct(sy.codes) + " of days you traded (days away together count)\n"
-              : "") +
-            "\u2022 Balance \u2014 " + pct(sy.balance) + " even, " + n1 + " " + sy.doneA +
-            " to " + n2 + " " + sy.doneB + "\n\n" +
-            "That is what the app can see, which is not the same thing as how the two " +
-            "of you are doing. " + (sy.codesOn
-              ? "Post a photo or trade today's code and they move."
-              : "Post a photo or tick something off and they move."));
-          track("sync_explain", {});
-        });
-        row.appendChild(heart);
+        row.appendChild(makeDuoHeart(row, people));
       }
     });
   }
@@ -25558,7 +25569,7 @@ function buildLiquidLensLogo(root, config) {
       el.className = "mem-day-note";
       el.innerHTML =
         '<div class="note-arch-meta"><span class="note-arch-dir">' +
-          escapeHtml(personName(nt.fromId)) + " → " + escapeHtml(personName(nt.toId)) +
+          escapeHtml(personName(nt.fromId)) + " to " + escapeHtml(personName(nt.toId)) +
         '</span></div>' +
         (nt.q ? '<div class="note-q">' + escapeHtml(nt.q) + '</div>' : '') +
         '<div class="note-arch-text">' + escapeHtml(nt.text) + '</div>';
@@ -29868,8 +29879,8 @@ function buildLiquidLensLogo(root, config) {
     var rank = t.difficulty === "hard" ? 3 : (t.difficulty === "medium" ? 2 : 1);
     var who = t.assignedTo === "both" ? "Together" : ("For " + personName(t.assignedTo));
     tmEl.querySelector('[data-tm="kicker"]').textContent =
-      (list.name || "Task") + "  ·  " + who;
-    tmEl.querySelector('[data-tm="title"]').textContent = t.title || "";
+      (list.name || "Task") + (who === "Together" ? ", together" : ", " + who.charAt(0).toLowerCase() + who.slice(1));
+    tmEl.querySelector('[data-tm="title"]').textContent = t.title || ""; tmEl.querySelector('[data-tm="title"]').classList.toggle("long326", (t.title || "").length > 40);
 
     var facts = [];
     facts.push('<span class="tm-fact"><span class="tm-fk">Effort</span>' +
@@ -30039,7 +30050,7 @@ function buildLiquidLensLogo(root, config) {
         height: from.height + (to.height - from.height) * e
       };
       return {offset: i / Math.max(1, sp.samples.length - 1),
-              clipPath: tmClip(box, to, 10 + (18 - 10) * e)};
+              clipPath: tmClip(box, to, 10 + (30 - 10) * e)};
     });
     try{
       var tmAnim = sheet.animate(frames, {duration: sp.duration, fill: "backwards"});
@@ -33608,6 +33619,15 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
             hd.addEventListener("click", function(){ try{ track("task_given", {from: "sheet"}); }catch(e){} tmClose(function(){ window.__hand325(t.id, to); }); });
             acts.appendChild(hd);
           }
+          var os = acts.querySelector(".sn326"), ob = acts.parentNode.querySelector(".b326-box"); if(os) os.remove(); if(ob) ob.remove(); acts.classList.remove("b326-on");
+          if(t.status === "open" && !t.rewardWin && !t.trip && window.__b325ui && window.__b325ui.when){
+            var sn = mk("button", "ghost sn326", "Snooze"); sn.type = "button";
+            sn.addEventListener("click", function(){
+              var bx = mk("div", "b326-box", window.__b325ui.when(t.id, true)); acts.parentNode.insertBefore(bx, acts.nextSibling); acts.classList.add("b326-on"); bx.setAttribute("tabindex", "-1"); bx.focus({preventScroll: true}); try{ bx.scrollIntoView({block: "nearest"}); }catch(e){}
+              window.__b325ui.wire(bx, t.id, function(k, d){ if(k === "x"){ bx.remove(); acts.classList.remove("b326-on"); sn.focus({preventScroll: true}); return; } tmClose(function(){ window.__b325.snooze(t.id, d, k, "sheet"); }); });
+            });
+            acts.appendChild(sn);
+          }
         }
       }catch(e){}
       return r;
@@ -35219,7 +35239,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
-        {b: 325, k: "td325", ico: "check", t: "Today, one step at a time", s: "One card shows the next thing. Tick it or swipe right and the next one comes up. Swipe left for not now: it goes to the back."},
+        {b: 327, k: "tc327", ico: "heart", t: "A cleaner trip day", s: "The trip and its day sit right under the logo. Each photo shows when it was posted, in your colour, with the heart back between you. Tap a photo to open it. The next step is a smaller card."},
+        {b: 326, k: "sn326", ico: "check", t: "Swipe left to snooze", s: "Swipe a task left on Today and pick when it comes back: later today, tomorrow, next week, after your trip or any day. Undo is right there. It is in every task too, under More."},
+        {b: 326, k: "gl326", ico: "spark", t: "Pop-ups in the same glass", s: "Open a task, add one, or look back at a day: every pop-up now has the glow and glass of the rest of the app, and every button shows its whole name."},
+        {b: 325, k: "td325", ico: "check", t: "Today, one step at a time", s: "One card shows the next thing. Tick it or swipe right and the next one comes up. Swipe left to put it off."},
         {b: 325, k: "ls325", ico: "heart", t: "One menu for your list", s: "Mine, Us, Work and Together today are behind one button beside Your list. Tap any tile to bring it up to the card."},
         {b: 325, k: "mr325", ico: "spark", t: "Less on the page", s: "Points and your run are one tile, the song is another. Updates, thanks and wishes wait behind one line under them."},
         {b: 324, k: "sw324", ico: "clock", t: "Swipe any card away", s: "On Today, swipe a card left or right and it is gone till tomorrow. Do it three days and it rests for a week. Undo, or open “put away” near the bottom, to bring it back."},
@@ -36852,6 +36875,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
                    ["Tell Moody", function(){ try{ var b = [].slice.call(document.querySelectorAll("button")).filter(function(x){ return /tell moody/i.test(x.textContent); })[0]; if(b) b.click(); }catch(e){} }]];
       var bb = bd9(); if(bb && bb.pid !== me9()) items.splice(1, 0, ["Preview " + personName(bb.pid) + "\u2019s birthday", function(){ bdShow9(bb, true); }]);
       if(document.documentElement.classList.contains("b325")) items = items.filter(function(it){ return it[0] !== "Arrange Today"; });
+      /* BUILD 327: the way out of trip mode, moved here from the cover. Undo turns it straight back on. */
+      try{ var tr327 = activeTrip(); if(tr327 && tr327.tripStart >= TRIP_ASK_FROM) items.splice(1, 0, ["Turn off trip mode", function(){ tripSetLive(tr327, false);
+        try{ track("trip_off_menu", {}); }catch(e){}
+        showUndoToast("Trip mode is off. Your two photos are back.", function(){ tripSetLive(tr327, true); }); }]); }catch(e){}
       items.forEach(function(it){ var b = mk("button", "", esc9(it[0])); b.type = "button"; b.setAttribute("role", "menuitem"); b.addEventListener("click", function(){ m.remove(); it[1](); }); m.appendChild(b); });
       var rb = btn.getBoundingClientRect(); m.style.setProperty("--m9top", Math.round(rb.bottom + 8) + "px"); document.body.appendChild(m);
       setTimeout(function(){ document.addEventListener("click", function off(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener("click", off); } }); }, 0);
@@ -41995,10 +42022,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           if(trip.tripStart > t){
             var dn = dayN(trip.tripStart) - dayN(t);
             pool.push({k: "trip", kick: "Next trip", text: name + (dn === 1 ? " is tomorrow." : " in " + dn + " days."), by: "", c: "", tap: ""});
-          } else {
-            var di = dayN(t) - dayN(trip.tripStart) + 1, len = dayN(trip.tripEnd || trip.tripStart) - dayN(trip.tripStart) + 1;
-            pool.push({k: "trip", kick: "On the road", text: name + ", day " + di + " of " + len + ".", by: "", c: "", tap: ""});
           }
+          /* BUILD 327: on the trip itself the line under the logo says "<Trip> · Day N of L", so the headline doesn't say it again. */
         }
         if(t.slice(5, 7) === "12") pool.push({k: "rule", kick: "Discipline December \u00b7 always on", text: RULES[dayN(t) % RULES.length] + ".", by: "", c: "", tap: ""});
         var q = QUOTES[dayN(t) % QUOTES.length];
@@ -42315,6 +42340,35 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       },
       task: function(id){ var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; return t && t.status === "open" ? info(t) : null; },
       done: function(id, o){ try{ completeTask(id, o); }catch(e){ try{ console.warn("b325", e); }catch(_){} } },
+      /* BUILD 326: when a task can come back. The dates are real days, so the button says which. */
+      when: function(id){
+        var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; if(!t) return null;
+        var today = todayISO(), dow = new Date(today + "T12:00:00").getDay(), out = [], seen = {}, tr = null; try{ tr = activeTrip(); }catch(e){}
+        function say(d){ return new Date(d + "T12:00:00").toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"}); }
+        function add(k, l, d){ if(seen[d]) return; seen[d] = 1; out.push({k: k, l: l, d: d, s: say(d)}); }
+        out.push({k: "later", l: "Later today", d: "", s: "Back of the pile"});
+        if(!t.rewardWin){   /* a booked coupon has its own day; it can wait till later, not move */
+          add("tomorrow", "Tomorrow", shiftISO(today, 1));
+          var sat = shiftISO(today, (6 - dow + 7) % 7), end = tr && tr.tripEnd || "";
+          if(dow > 0 && dow < 5 && !(end && end >= sat)) add("weekend", "This weekend", sat);
+          var mon = shiftISO(today, ((8 - dow) % 7) || 7); if(mon === shiftISO(today, 1)) mon = shiftISO(mon, 7);
+          if(end && end >= today) add("trip", "After the trip", shiftISO(end, 1));
+          add("next", "Next week", mon);
+        }
+        return {title: t.title, both: t.assignedTo === "both" ? personName(otherPerson(who())) : "", list: out, pick: !t.rewardWin, min: shiftISO(today, 1), say: say};
+      },
+      /* moves the due date (both phones) and gives back what undoes it */
+      snooze: function(id, iso, k, from){
+        function find(){ return (state.tasks || []).filter(function(x){ return x.id === id; })[0]; }
+        var t = find(); if(!t || t.status !== "open" || !/^\d{4}-\d\d-\d\d$/.test(iso) || iso <= todayISO()) return false;
+        var was = {dueDate: t.dueDate, planDate: t.planDate, planDow: t.planDow};
+        t.dueDate = iso; if(t.planDate) t.planDate = null; if(t.planDow != null) t.planDow = null; touch(t);
+        if(save() === false){ t.dueDate = was.dueDate; return false; }
+        try{ scheduleSync(); }catch(e){} try{ track("task_snoozed", {to: k, days: daysBetweenISO(todayISO(), iso), both: t.assignedTo === "both", from: from}); }catch(e){}
+        try{ renderAll(); }catch(e){}
+        try{ showUndoToast("Back on " + new Date(iso + "T12:00:00").toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"}), function(){ var u = find(); if(!u) return; u.dueDate = was.dueDate; if(was.planDate !== undefined) u.planDate = was.planDate; if(was.planDow !== undefined) u.planDow = was.planDow; touch(u); save(); try{ scheduleSync(); }catch(e){} try{ track("task_snooze_undo", {}); }catch(e){} try{ renderAll(); }catch(e){} }); }catch(e){}
+        return true;
+      },
       open: function(id, el){ var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; if(t) try{ tmOpen(t, el); }catch(e){} },
       sound: function(){ try{ var ac = sfxCtx(); if(ac && ac.state === "suspended") ac.resume(); }catch(e){} },
       question: function(){ return todaysQuestion(); },
@@ -49083,7 +49137,56 @@ html[data-mode="light"] .b325-card{ background:linear-gradient(105deg, transpare
 .b325-hs.many i{ width:52px; height:52px; } .b325-hs i.b325-orb{ background:var(--wg-orb); box-shadow:var(--wg-orb-sh); } .b325-hs i.pop{ animation:b325-land .5s cubic-bezier(.3,1.8,.5,1); }
 .b325-hs i svg:not(.wg-tick){ width:23px; height:23px; }
 .b325-deck.pull .b325-card[data-p="1"]:not(#b325z) .b325-in{ opacity:1; }
-html.b325[data-view="today"] .toast .undo-btn:not(#b325z){ height:44px; margin:-6px -10px -6px 12px; padding:0 18px; border-radius:99px; background:linear-gradient(180deg,#FFFDF6,#FFE9C4 55%,#F1CF9C); color:#23170E; font:700 15px/1 var(--wg-ui); text-decoration:none; }
+html.b325 .toast .undo-btn:not(#b325z){ height:44px; padding:0 18px; border:0; border-radius:99px; background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); font:700 15px/1 var(--wg-ui); text-decoration:none; }
+/* BUILD 326: when it comes back. The same choices on the card (swipe left) and in the task's sheet. */
+.b326-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; min-height:44px; } :is(#b325, .tm-sheet) .b326-top h4:not(#b325z), html.b325 .tm-sheet .fc269 > b:not(#b325z){ margin:0; font:400 27px/1.05 var(--wg-serif); letter-spacing:-.01em; color:var(--wg-ink); } html.b325 .tm-sheet .fc269 > p:not(#b325z){ font:450 14px/1.4 var(--wg-ui); color:var(--wg-ink2); } .b326-top p{ margin:4px 0 0; font:600 13px/1.25 var(--wg-ui); color:var(--wg-ink2); display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.b326-top > div{ min-width:0; } :is(#b325, .tm-sheet) .b326-x{ position:relative; flex:none; display:grid; place-items:center; width:36px; height:36px; min-height:0; margin:-3px -4px 0 0; padding:0; border-radius:50%; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); } .b326-x::before{ content:""; position:absolute; inset:-5px; }
+.b326-w{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+:is(#b325, .tm-sheet) .b326-w > :is(button, label):not(#b325z){ position:relative; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; min-height:54px; margin:0; padding:8px 14px; border-radius:18px; text-align:left; cursor:pointer; overflow:hidden; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); transition:transform .28s cubic-bezier(.3,1.6,.5,1); } .b326-w > :is(button, label):active{ transform:scale(.96); }
+.b326-w b{ font:650 15px/1.1 var(--wg-ui); } .b326-w small{ font:600 13px/1.1 var(--wg-ui); color:var(--wg-ink2); } :is(#b325, .tm-sheet) .b326-w > label:nth-child(odd):not(#b325z){ grid-column:1/-1; }
+.b326-w input:not(#b325z){ position:absolute; inset:0; width:100%; height:100%; min-height:0; margin:0; padding:0; border:0; opacity:0; font-size:16px; cursor:pointer; } .b326-w input::-webkit-calendar-picker-indicator{ position:absolute; inset:0; width:100%; height:100%; margin:0; cursor:pointer; } .b326-w label:focus-within{ outline:3px solid var(--wg-lilac); outline-offset:2px; }
+:is(#b325, .tm-sheet) .b326-w > button.b326-go:not(#b325z){ grid-column:1/-1; min-height:46px; margin:0; padding:0 18px; border:0; border-radius:99px; font:700 15px/1 var(--wg-ui); text-align:center; align-items:center; background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); }
+#b325 .b325-card.snz .b325-in{ padding-top:15px; } .b325-card.snz .b326-w > *{ animation:b325-rise .42s cubic-bezier(.2,.95,.3,1.08) both; } .b325-card.snz .b326-w > :nth-child(n+3){ animation-delay:.04s; } .b325-card.snz .b326-w > :nth-child(n+5){ animation-delay:.08s; }
+html.b325 .tm-sheet .tm-actions.b326-on:not(#b325z):not(#b325y){ display:none !important; } .b326-box{ margin-top:16px; padding-top:16px; border-top:1px solid var(--wg-rule); } html .tm-sheet .b326-box:not(#b325z):focus{ outline:none !important; box-shadow:none; }
+/* the words and Undo sit on one line; a long line wraps beside the button, never under it */
+html.b325 .toast:has(.undo-btn):not(#b325z){ display:flex; align-items:center; justify-content:space-between; gap:14px; width:max-content; max-width:calc(100vw - 32px); text-align:left; } html.b325 .toast:has(.undo-btn) > span{ flex:0 1 auto; min-width:0; } html.b325 .toast .undo-btn:not(#b325z){ flex:none; white-space:nowrap; margin:-6px -10px -6px 0; }
+/* BUILD 326: every pop-up is one piece of WeDO Glass. The glow is painted INSIDE it: a blur on the task sheet broke it on iPhone once (Build 204), Safari drops a blur inside a blur, and the veil behind already blurs the page. */
+html.b325 :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet):not(#b325z):not(#b325y){
+  --sg:radial-gradient(circle at 12% 0%,#8a4c18 0%,transparent 54%),radial-gradient(circle at 104% 38%,#4d2a78 0%,transparent 48%),radial-gradient(circle at 20% 108%,#6b3a16 0%,transparent 50%),#1b110a;
+  border:1.5px solid var(--wg-bd) !important; color:var(--wg-ink); outline:none !important;
+  background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"), var(--sg) !important;
+  box-shadow:var(--wg-sh) !important; }
+html.b325 .tm-sheet .tm-fact:first-child:not(#b325z){ flex-grow:1.35; }
+html.b325[data-mode="light"] :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet):not(#b325z):not(#b325y){ --sg:radial-gradient(circle at 10% 0%,#ffe2ad 0%,transparent 54%),radial-gradient(circle at 104% 36%,#f7dcee 0%,transparent 46%),radial-gradient(circle at 18% 108%,#ffd6b4 0%,transparent 50%),#fff8ea; }
+html.b325 .tmorph .tm-sheet .tm-body:not(#b325z){ padding:22px 20px 20px; gap:0; }
+html.b325 .tmorph .tm-sheet .tm-handle:not(#b325z){ width:40px; height:5px; margin:10px auto -12px; background:var(--wg-bd); border-radius:99px; }
+html.b325 .tm-sheet:not(#b325z):not(#b325y){ border-radius:var(--wg-r-card) !important; }
+html.b325 :is(.album-sheet h2, .album-sheet h3, .album-title, .gd1-pkh > b, .modal h2, .modal h3):not(#b325z){ font:400 28px/1.06 var(--wg-serif) !important; letter-spacing:-.01em; color:var(--wg-ink); }
+html.b325 .tm-sheet .tm-kicker:not(#b325z):not(#b325y){ margin:4px 52px 0 0; font:600 14px/1.25 var(--wg-ui) !important; letter-spacing:0; text-transform:none; color:var(--wg-ink2); }
+html.b325 .tm-sheet .tm-title:not(#b325z){ margin:6px 40px 0 0; font:750 26px/1.12 var(--wg-ui); letter-spacing:-.015em; color:var(--wg-ink); text-wrap:balance; overflow-wrap:anywhere; }
+html.b325 .tm-sheet .tm-facts:not(#b325z){ display:flex; gap:8px; margin:16px 0 0; }
+html.b325 .tm-sheet .tm-fact:not(#b325z){ flex:1 1 0; min-width:0; gap:5px; padding:11px 12px; border-radius:18px; background:var(--wg-in); border:1px solid var(--wg-in-bd); box-shadow:var(--wg-in-sh); }
+html.b325 .tm-sheet .tm-fk:not(#b325z){ font:600 13px/1.1 var(--wg-ui); letter-spacing:0; text-transform:none; color:var(--wg-ink2); }
+html.b325 .tm-sheet .tm-fv:not(#b325z){ font:650 15px/1.15 var(--wg-ui); letter-spacing:0; color:var(--wg-ink); gap:7px; white-space:nowrap; }
+html.b325 .tm-sheet .tm-fv.late:not(#b325z){ color:#FF9C84; } html.b325[data-mode="light"] .tm-sheet .tm-fv.late:not(#b325z){ color:#A8261A; }
+html.b325 .tm-sheet .tm-note:not(#b325z){ margin-top:14px; padding-top:12px; border-top:1px solid var(--wg-rule); font:450 14px/1.4 var(--wg-ui); color:var(--wg-ink2); }
+html.b325 .tm-sheet .tm-close:not(#b325z){ top:14px; right:14px; width:40px; height:40px; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); } html.b325 .tm-sheet .tm-close::before{ content:""; position:absolute; inset:-4px; }
+/* two to a row at their own size; the odd one out takes the row. What waits behind More really waits (older button rules were showing it, with its words cut off). */
+html.b325 .tm-sheet .tm-actions:not(#b325z){ display:flex; flex-wrap:wrap; gap:10px !important; margin-top:16px; }
+html.b325 .tm-sheet .tm-actions > *:not(#b325z):not(#b325y){ flex:1 1 calc(50% - 5px) !important; width:auto !important; min-width:0 !important; min-height:48px; margin:0 !important; padding:0 12px !important; white-space:nowrap; order:4; }
+html.b325 .tm-sheet .tm-actions > .tm-done:not(#b325z):not(#b325y){ flex-basis:100% !important; order:0; min-height:52px; }
+html.b325 .tm-sheet .tm-actions > .sn326:not(#b325z):not(#b325y){ order:1; } html.b325 .tm-sheet .tm-actions > .hd325:not(#b325z):not(#b325y){ order:2; }
+html.b325 .tm-sheet .tm-actions > :is(.tm-fail, .pb246):not(#b325z):not(#b325y){ order:3; } html.b325 .tm-sheet .tm-actions > .mo269:not(#b325z):not(#b325y){ order:9; }
+html.b325 .tm-sheet .tm-actions:not(.more269) > .x269:not(.sn326):not(.hd325):not(#b325z):not(#b325y){ display:none !important; }
+html.b325 .tm-sheet .tm-facts:has(> .tm-fact:nth-child(4)):not(#b325z){ flex-wrap:wrap; } html.b325 .tm-sheet .tm-facts:has(> .tm-fact:nth-child(4)) > .tm-fact:not(#b325z){ flex:1 1 calc(50% - 4px); }
+html.b325 .tm-sheet .fc269-g button:not(#b325z){ font-size:15px !important; padding:0 8px !important; min-width:0; white-space:nowrap; }
+html.b325 .tm-sheet .tm-title.long326:not(#b325z){ font-size:20px; line-height:1.2; letter-spacing:-.01em; } html.b325 .tm-sheet .tm-facts > .tm-fact:nth-child(n+4) .tm-fv{ text-transform:capitalize; }
+/* a button the app has hidden stays hidden, whatever the button system says about how buttons are drawn */
+html [data-b298-btn]:is([hidden], [style*="display:none"], [style*="display: none"]):not(#b325z):not(#b325y):not(#b325x){ display:none !important; }
+/* two faces, never italic, on every tab */
+html.b325 :is(em, i, cite){ font-style:normal !important; }
+/* the glint on the + turns inside the button; iPhone was letting its square corner show outside the circle */
+html.b302 #w2Dock .w2-add > .b302-spec:not(#b325z){ clip-path:circle(50%); -webkit-clip-path:circle(50%); border-radius:50%; }
 /* what a swipe will do, while the finger is down */
 .b325-cue{ position:absolute; z-index:9; top:18px; left:50%; transform:translateX(-50%) scale(var(--k, .8)); opacity:var(--o, 0); padding:9px 14px; border-radius:99px; font:700 14px/1 var(--wg-ui); background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); pointer-events:none; }
 
@@ -49127,7 +49230,6 @@ html.b325[data-mode="light"] #o5Later .o5-lt-no:not(#b325z){ background:var(--wg
 /* done is the lime tick on the dark orb here too */
 html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z){ background:var(--wg-orb) !important; box-shadow:var(--wg-orb-sh) !important; border-color:transparent !important; } html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z) :is(svg, path){ fill:#7ED321 !important; color:#7ED321 !important; }
 /* the task sheet's "More": six buttons in one row were cutting their own labels; two to a row fits them */
-html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-template-columns:1fr 1fr; gap:10px !important; } html.b325 .tm-actions.a269.more269:not(#b325z) > *{ width:auto !important; min-width:0 !important; margin:0 !important; padding:0 10px !important; } html.b325 .tm-actions.a269.more269:not(#b325z) > .tm-done{ grid-column:1/-1; } html.b325 .tm-actions.a269.more269:not(#b325z) > .hd325{ order:2; }
 /* the big moments ("You just hit it") used a green disc with a dark check: done is the lime tick on the dark orb everywhere */
 .w2m .disc:not(#b325z){ background:var(--wg-orb-n, #1a100a) !important; color:#7ED321 !important; box-shadow:inset 0 2px 0 rgba(255,255,255,.4), inset 0 -4px 8px rgba(0,0,0,.6), 0 14px 30px -10px #000, 0 0 44px rgba(126,211,33,.6) !important; } .w2m .disc:not(#b325z) svg{ fill:#7ED321 !important; stroke:none !important; } .w2m .disc:not(#b325z) path{ fill:#7ED321 !important; stroke:none !important; }
 /* arriving on Today: the deck comes up once, then the rest */
@@ -49141,6 +49243,46 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
 @media (min-width:700px){ #b325{ width:100%; max-width:640px; margin:0 auto; } }
 @media (max-width:359px){ .b325-hs i{ width:50px; height:50px; } .b325-sc .n{ font-size:38px; } }
 @media (prefers-reduced-motion:reduce){ #b325, #b325 *, .b325-menu, html.b325[data-b325-open] main > *{ animation:none !important; transition:none !important; } }
+</style>
+<style id="b327-css">
+/* BUILD 327: the trip-day cover, part by part (Moody, 22 Dec 23:40, day 1 in Puerto Vallarta). Each part says one thing, once.
+   Row 1, right under the logo: the trip and its day. Row 2: when each half was posted, in the poster's colour, and the heart. */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z) > .trip-banner{
+  top:calc(var(--b300-otop, 100px) + 2px) !important; left:50% !important; right:auto !important; transform:translateX(-50%); width:max-content; max-width:calc(100% - 32px);
+  min-height:0; height:34px; padding:0 14px 0 12px !important; gap:8px; border-radius:999px; box-sizing:border-box; pointer-events:none;
+  font:650 13px/1 var(--wg-ui, 'WeUI', sans-serif) !important; letter-spacing:0 !important; text-transform:none !important; color:#FFF3DC !important; text-shadow:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 52%, rgba(255,255,255,.08)) !important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.9) brightness(1.05); backdrop-filter:blur(20px) saturate(1.9) brightness(1.05);
+  border:1px solid rgba(255,255,255,.24) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.22), inset 0 0 12px rgba(255,255,255,.06), 0 10px 28px -12px rgba(0,0,0,.65) !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z) > .trip-banner > span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* the time chip: the cover's own chip, with the poster's dot */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z) > .trip-pair > .duo-slot > .duo-name{
+  top:calc(var(--b300-otop, 100px) + 44px) !important; height:32px; gap:8px; padding:0 12px !important;
+  font:650 12px/1 var(--wg-ui, 'WeUI', sans-serif) !important; letter-spacing:0 !important; text-transform:none !important; pointer-events:none; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z) > .trip-pair > .duo-slot[data-side="right"] > .duo-name{ left:auto !important; right:12px !important; }
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z) > .trip-pair > .duo-slot > .duo-name::before{
+  content:""; flex:none; width:8px; height:8px; border-radius:50%; background:var(--b327-c, #FFF3DC); box-shadow:0 0 10px var(--b327-c, #FFF3DC); }
+html.b300 #duoRow.together .duo-slot[data-by="p1"]{ --b327-c:var(--b300-lilac); } html.b300 #duoRow.together .duo-slot[data-by="p2"]{ --b327-c:var(--b300-coral); }
+/* "by <name>" is the dot now. An empty half keeps its line ("Opens at noon"). */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z) > .trip-pair > .duo-slot:has(.duo-frame img) > .duo-when{ display:none !important; }
+/* the heart, between the two chips */
+html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z) > .duo-heart{ top:calc(var(--b300-otop, 100px) + 44px) !important; z-index:5 !important; }
+/* while the motto shows under the logo, the three wait for it, as on any other day */
+html.b325[data-view="today"] #w2Over.b300-motto #duoRow.together > :is(.trip-banner, .duo-heart):not(#b327z):not(#b327y):not(#b327x), html.b325[data-view="today"] #w2Over.b300-motto #duoRow.together .duo-name:not(#b327z):not(#b327y):not(#b327x){ opacity:0 !important; }
+html.b325[data-view="today"] #w2Over #duoRow.together > .trip-banner, html.b325[data-view="today"] #w2Over #duoRow.together .duo-name{ transition:opacity .5s; }
+
+/* the next step, when it is a task: the tick on the left, the words beside it, and no taller than they need */
+#b325 .b325-in.b327-t{ flex-direction:row; align-items:center; gap:14px; min-height:0; padding:20px 18px 36px; }
+#b325 .b325-in.b327-t > .b327-w{ flex:1; min-width:0; pointer-events:none; }
+#b325 .b325-in.b327-t h3{ margin-top:0; padding-top:0; font-size:23px; line-height:1.12; -webkit-line-clamp:3; }
+#b325 .b327-ml{ display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 7px; margin-top:6px; }
+#b325 .b327-ml > .b325-m{ margin-top:0; }
+#b325 .b327-ml > .b325-pt{ position:static; font:650 14px/1.25 var(--wg-ui); color:var(--wg-ink2); }
+#b325 .b327-ml > .b325-m + .b325-pt::before{ content:"\00b7"; margin-right:7px; color:var(--wg-ink3); }
+/* the glow behind Today drifts sideways; its own edge showed as a straight line near the screen edge. It now fades out at both sides. */
+.b325-glow:not(#b327z){ -webkit-mask:linear-gradient(transparent, #000 170px, #000 72%, transparent), linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent); -webkit-mask-composite:source-in;
+  mask:linear-gradient(transparent, #000 170px, #000 72%, transparent), linear-gradient(90deg, transparent, #000 34px, #000 calc(100% - 34px), transparent); mask-composite:intersect; left:-28px; right:-28px; }
 </style>
 <script id="b325-js">
 (function(){
@@ -49191,11 +49333,27 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     return n ? b.name(o) + " has " + w(n) + " left" : b.name(o) + "\u2019s in too";
   }
 
+  /* BUILD 326: "When should it come back?" Drawn once here, used by the card and by the task's sheet. */
+  var X9 = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+  function whenHTML(id, sheet){
+    var q = C.when(id); if(!q) return "";
+    return '<div class="b326-top"><div><h4>Snooze until</h4><p>' + esc(sheet ? (q.both ? "It moves for " + q.both + " too" : "") : q.title) + '</p>' + (!sheet && q.both ? '<p>It moves for ' + esc(q.both) + ' too</p>' : "") + '</div><button type="button" class="b326-x" data-w="x" aria-label="Keep it here">' + X9 + '</button></div><div class="b326-w">' +
+      q.list.filter(function(o){ return !sheet || o.k !== "later"; }).map(function(o){ return '<button type="button" data-w="' + o.k + '" data-d="' + o.d + '"><b>' + o.l + '</b><small>' + esc(o.s) + '</small></button>'; }).join("") +
+      (q.pick ? '<label><b>Pick a day</b><small>Any date</small><input type="date" min="' + q.min + '" value="' + q.min + '" aria-label="Pick a day"></label>' : "") + '</div>';
+  }
+  /* box: what holds the choices. act(key, date) is called once with the choice; key "x" puts it back. */
+  function whenWire(box, id, act){
+    if(box._w) return; box._w = 1;
+    box.addEventListener("click", function(ev){ var b = ev.target.closest("[data-w]"); if(!b || !box.contains(b)) return; ev.stopPropagation(); act(b.getAttribute("data-w"), b.getAttribute("data-d") || ""); });
+    box.addEventListener("change", function(ev){ var i = ev.target; if(!i.matches || !i.matches(".b326-w input")) return; var q = C.when(id), d = i.value; if(!q || !d) return; if(d < q.min) d = i.value = q.min;
+      var l = i.parentNode, w9 = l.parentNode, go = w9.querySelector(".b326-go"); l.querySelector("small").textContent = q.say(d); if(!go){ go = document.createElement("button"); go.type = "button"; go.className = "b326-go"; go.setAttribute("data-w", "pick"); w9.appendChild(go); } go.setAttribute("data-d", d); go.textContent = "Snooze until " + q.say(d); fitDeck(); });
+  }
   /* ---------- the cards ---------- */
   function body(c){
+    if(c.t && snz === c.k) return '<div class="b325-in">' + whenHTML(c.t.id) + '</div>';
     var b = B(), on_ = b.name(b.other());
     if(c.t){ var t = c.t, meta = t.when && t.with_ ? t.when + ", " + (/^With /.test(t.with_) ? "w" + t.with_.slice(1) : t.with_) : t.when || t.with_, l = t.late ? (t.late > 2 ? 3 : 1) : 0;
-      return '<div class="b325-in"><button type="button" class="b325-tap" data-a="open" aria-label="' + esc(t.title + (meta ? ". " + meta : "") + ". Open it") + '"></button><button type="button" class="b325-ring ' + t.c + '" data-a="tick" aria-label="Mark done: ' + esc(t.title) + '"><i class="r"></i><i class="h"></i><i class="b325-orb">' + TICK + '</i></button><span class="b325-pt">+' + t.pts + '</span><h3>' + esc(t.title) + '</h3>' + (meta ? '<div class="b325-m' + (l ? " b325-l" + l : "") + '">' + esc(meta) + '</div>' : "") + '</div>'; }
+      return '<div class="b325-in b327-t"><button type="button" class="b325-tap" data-a="open" aria-label="' + esc(t.title + (meta ? ". " + meta : "") + ". Open it") + '"></button><button type="button" class="b325-ring ' + t.c + '" data-a="tick" aria-label="Mark done: ' + esc(t.title) + '"><i class="r"></i><i class="h"></i><i class="b325-orb">' + TICK + '</i></button><div class="b327-w"><h3>' + esc(t.title) + '</h3><div class="b327-ml">' + (meta ? '<span class="b325-m' + (l ? " b325-l" + l : "") + '">' + esc(meta) + '</span>' : "") + '<span class="b325-pt">+' + t.pts + '</span></div></div></div>'; }
     if(c.k === "photo"){ var po = b.photo(b.other()), in_ = po && po.date === b.today(); if(C.trip()) return '<div class="b325-in"><p class="q">A photo of you two first.</p><div class="b325-f"><button type="button" class="b325-btn" data-a="photo">Post it</button><small>One counts for both of you</small></div></div>'; return '<div class="b325-in"><p class="q">Today\u2019s photo first.</p><div class="b325-f"><button type="button" class="b325-btn" data-a="photo">Post it</button><small>' + (in_ ? esc(on_) + "\u2019s is in, waiting for yours" : "You\u2019re first today") + '</small></div></div>'; }
     if(c.k === "hab"){ var n = c.h.items.length; return '<div class="b325-in"><div class="b325-hh"><h4>Habits</h4><button type="button" data-a="dd">' + (c.h.week || "All of it") + CH("r", 13) + '</button></div><div class="b325-hs' + (n > 3 ? " many" : "") + '" style="--n:' + (n > 4 ? Math.ceil(n / 2) : n) + '">' + c.h.items.map(function(i){ return '<button type="button" data-a="hab" data-i="' + i.i + '" aria-pressed="' + i.on + '"><i class="' + (i.on ? "b325-orb" : "") + '">' + (i.on ? TICK : i.icon) + '</i><span>' + esc(i.label) + '</span></button>'; }).join("") + '</div></div>'; }
     if(c.k === "q") return '<div class="b325-in"><p class="q">' + esc(C.question()) + '</p><div class="b325-w" hidden><textarea rows="3" aria-label="Your answer" placeholder="' + esc(on_) + ' reads it once you\u2019ve both answered"></textarea></div><div class="b325-f"><button type="button" class="b325-btn" data-a="answer">Answer</button><small>' + (C.theyAnswered() ? esc(on_) + " answered. " : "") + '+5</small></div></div>';
@@ -49204,7 +49362,7 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     if(c.k === "view"){ var N = C.names; return '<div class="b325-in"><p class="q">' + N[c.now] + ' is done.</p><div class="b325-f"><button type="button" class="b325-btn" data-a="view" data-v="' + c.o.v + '">Show ' + N[c.o.v] + '</button><small>' + cap(w(c.o.n)) + ' left there today</small></div></div>'; }
     return '<div class="b325-in b325-done"><i class="b325-orb">' + TICK + '</i><p class="q">Day done.</p><div class="b325-m">' + esc(partner()) + '</div></div>';
   }
-  var root, deck, segs, lst, two, mor, live = {}, M = null, went = "", hold = 0, busy = false;
+  var root, deck, segs, lst, two, mor, live = {}, M = null, snz = "", went = "", hold = 0, busy = false;
   function make(){
     root = document.createElement("section"); root.id = "b325"; root.setAttribute("aria-label", "Today");
     root.innerHTML = '<div class="b325-glow" aria-hidden="true"></div><div class="b325-deck"><div class="b325-segs" role="img"></div></div><div class="b325-list"></div><div class="b325-two"></div><div class="b325-ext"></div>';
@@ -49215,7 +49373,9 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     var over = document.getElementById("w2Over"), host = over && over.parentNode; if(!host) return false;
     if(!root) make(); if(root.parentNode !== host || !(over.compareDocumentPosition(root) & 4)) host.insertBefore(root, over.nextSibling); return true;
   }
+  function fitDeck(){ var f = M && M.cards[0] && live[M.cards[0].k], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(inn.classList.contains("b327-t") ? 104 : 188, Math.min(620, inn.offsetHeight + 2)) + "px"; }
   function paintDeck(){
+    if(snz && (!M.cards[0] || M.cards[0].k !== snz)) snz = "";
     var top = M.cards.slice(0, 3), keys = top.map(function(c){ return c.k; });
     Object.keys(live).forEach(function(k){ if(keys.indexOf(k) > -1) return; var e = live[k]; delete live[k]; var front = e.getAttribute("data-p") === "0" || e.classList.contains("tick");
       if(!front || calm() || !on()){ e.removeAttribute("data-p"); setTimeout(function(){ e.remove(); }, front ? 0 : 420); return; }
@@ -49226,11 +49386,11 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
       else {
         var ta = $("textarea", e); if(!(ta && (ta === document.activeElement || ta.value))){ if(c.k === "hab" && e._h) e._was = [].map.call(e.querySelectorAll('[aria-pressed="true"]'), function(x){ return x.getAttribute("data-i"); });
           if(put(e, h) && e._was){ [].forEach.call(e.querySelectorAll('[aria-pressed="true"]'), function(x){ if(e._was.indexOf(x.getAttribute("data-i")) < 0) x.querySelector("i").classList.add("pop"); }); } }
-        var tk = e.classList.contains("tick"); e.className = "b325-card b325-g" + l + (tk ? " tick" : "");
+        var tk = e.classList.contains("tick"); e.className = "b325-card b325-g" + l + (tk ? " tick" : "") + (snz === c.k ? " snz" : "");
       }
       e.setAttribute("data-p", i); if(i) e.setAttribute("inert", ""); else e.removeAttribute("inert");
     });
-    var f = live[keys[0]], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(188, Math.min(560, inn.offsetHeight + 2)) + "px";
+    fitDeck();
     deck.style.marginBottom = top.length > 2 ? "50px" : top.length > 1 ? "34px" : "22px";
     var n = M.total, many = n > 12, h = ""; for(var i = 0; i < (many ? 1 : n); i++) h += "<i><b></b></i>";
     put(segs, h); [].forEach.call(segs.querySelectorAll("b"), function(x, i){ var v = many ? M.done / n : i < M.done ? 1 : i === M.done ? M.part : 0; x.style.setProperty("--v", v.toFixed(3)); });
@@ -49301,6 +49461,17 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     /* the tick lands, the card lifts away and the next one is up; then the app's own celebration for its size (Moody, 15 Dec) */
     setTimeout(function(){ hold = 0; if(!m){ off = id; paint(); } setTimeout(function(){ C.done(id, at); off = ""; paint(); setTimeout(function(){ if(live[k] === e) e.classList.remove("tick"); }, 60); }, m ? 0 : 430); }, m ? 60 : 460);
   }
+  /* BUILD 326: swipe left on a task asks when it should come back. Nothing moves until you choose; the X, a tap elsewhere on the deck or a swipe right keeps it. */
+  function ask(e){ var k = e.getAttribute("data-k"), id = k.slice(2); snz = k; tr("today_step", {k: "task", how: "snooze_open"}); paint(); var t = live[k], b = t && t.querySelector(".b325-in"); if(!b) return;
+    whenWire(b, id, function(w9, d){
+      if(w9 === "x"){ snz = ""; paint(); return; }
+      if(w9 === "later"){ snz = ""; if(!skip(t)) paint(); return; }
+      snz = ""; went = k; if(pin === k) pin = ""; if(!C.snooze(id, d, w9, "card")) toastBad(); paint(); went = "";
+    });
+    b.setAttribute("tabindex", "-1"); b.style.outline = "none"; try{ b.focus({preventScroll: true}); }catch(x){} var ts = document.querySelector(".toast.show"); if(ts) ts.classList.remove("show");
+    var r = deck.getBoundingClientRect(); setTimeout(function(){ var bot = deck.getBoundingClientRect().bottom, lim = innerHeight - 110; if(bot > lim) try{ scrollTo({top: scrollY + bot - lim, behavior: calm() ? "auto" : "smooth"}); }catch(x){} }, 420);
+  }
+  function toastBad(){ try{ B().undo("That didn\u2019t save. It\u2019s still here.", function(){}); }catch(e){} }
   function skip(e){ var k = e.getAttribute("data-k"); if(k === "done" || k === "view" || M.cards.length < 2) return false; went = k; later(k); tr("today_step", {k: k.split(":")[0], how: "later"}); paint(); went = "";
     if(live[k] && live[k] !== e) return true; try{ if(k.slice(0, 5) !== "idea:") B().undo("Moved to the back", function(){ var d = day(); d.later = d.later.filter(function(x){ return x !== k; }); try{ localStorage.setItem(K, JSON.stringify(d)); }catch(x){} pin = k; paint(); }); }catch(x){} return true; }
   function tap(ev){
@@ -49319,7 +49490,7 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     else if(a === "later") skip(e);
     else if(a === "view") C.setView(t.getAttribute("data-v"));
     else if(a === "menu") menu(t);
-    else if(a === "front"){ pin = id; tr("today_tile", {k: id.split(":")[0]}); paint(); var y = deck.getBoundingClientRect().top; if(y < 90) try{ scrollTo({top: Math.max(0, scrollY + y - 150), behavior: calm() ? "auto" : "smooth"}); }catch(x){} }
+    else if(a === "front"){ snz = ""; pin = id; tr("today_tile", {k: id.split(":")[0]}); paint(); var y = deck.getBoundingClientRect().top; if(y < 90) try{ scrollTo({top: Math.max(0, scrollY + y - 150), behavior: calm() ? "auto" : "smooth"}); }catch(x){} }
     else if(a === "tasks") C.go("tasks");
     else if(a === "score"){ tr("today_part_open", {k: "score"}); C.go("board"); }
     else if(a === "more") openPart("more");
@@ -49342,14 +49513,16 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
   /* ---------- the swipe: right is done, left is not now. The finger sees which before letting go. ---------- */
   function swipe(){
     var s = null, mute = 0;
-    deck.addEventListener("touchstart", function(ev){ s = null; if(ev.touches.length !== 1 || ev.target.closest("textarea")) return; var e = ev.target.closest('.b325-card[data-p="0"]'); if(!e || e.classList.contains("tick")) return; s = {e: e, x: ev.touches[0].clientX, y: ev.touches[0].clientY, dx: 0, on: 0, task: e.getAttribute("data-k").slice(0, 2) === "t:"}; }, {passive: true});
+    deck.addEventListener("touchstart", function(ev){ s = null; if(ev.touches.length !== 1 || ev.target.closest("textarea")) return; var e = ev.target.closest('.b325-card[data-p="0"]'); if(!e || e.classList.contains("tick")) return; if(e.classList.contains("snz") && ev.target.closest("label")) return; s = {snz: e.classList.contains("snz"), e: e, x: ev.touches[0].clientX, y: ev.touches[0].clientY, dx: 0, on: 0, task: e.getAttribute("data-k").slice(0, 2) === "t:"}; }, {passive: true});
     deck.addEventListener("touchmove", function(ev){ if(!s) return; var dx = ev.touches[0].clientX - s.x, dy = ev.touches[0].clientY - s.y;
-      if(!s.on){ if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ s = null; return; } if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; s.on = 1; s.e.classList.add("drag"); deck.classList.add("pull"); s.q = document.createElement("span"); s.q.className = "b325-cue"; s.e.appendChild(s.q); }
+      if(!s.on){ if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ s = null; return; } if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; if(s.snz && dx < 0){ s = null; return; } s.on = 1; s.e.classList.add("drag"); deck.classList.add("pull"); s.q = document.createElement("span"); s.q.className = "b325-cue"; s.e.appendChild(s.q); }
       if(ev.cancelable) ev.preventDefault(); s.dx = dx; var p = Math.min(1, Math.abs(dx) / 90); s.e.style.setProperty("--x", dx + "px"); s.e.style.setProperty("--r", (dx / 34) + "deg");
-      if(s.task) s.e.style.setProperty("--pk", dx > 0 ? p.toFixed(2) : 0); s.q.textContent = s.task && dx > 0 ? "Done" : "Not now"; s.q.style.setProperty("--o", p > .35 ? (p - .35) / .65 : 0); s.q.style.setProperty("--k", .8 + .2 * p); }, {passive: false});
+      if(s.task && !s.snz) s.e.style.setProperty("--pk", dx > 0 ? p.toFixed(2) : 0); s.q.textContent = s.snz ? "Keep it" : s.task ? (dx > 0 ? "Done" : "Snooze") : "Not now"; s.q.style.setProperty("--o", p > .35 ? (p - .35) / .65 : 0); s.q.style.setProperty("--k", .8 + .2 * p); }, {passive: false});
     function end(ev){ if(!s) return; var d = s; s = null; if(!d.on) return; mute = performance.now() + 400; var e = d.e; if(d.q) d.q.remove(); e.classList.remove("drag"); deck.classList.remove("pull"); void e.offsetWidth; var far = Math.abs(d.dx) > 90 && ev.type !== "touchcancel";
       function home(){ e.style.removeProperty("--x"); e.style.removeProperty("--r"); e.style.removeProperty("--pk"); }
+      if(d.snz){ home(); if(far){ snz = ""; paint(); } return; }
       if(far && d.task && d.dx > 0){ home(); tick(e); return; }
+      if(far && d.task && d.dx < 0){ home(); ask(e); return; }
       if(far && d.dx < 0 && skip(e)){ if(live[e.getAttribute("data-k")] === e) home(); return; }
       if(far && d.dx > 0 && /^idea:/.test(e.getAttribute("data-k")) && skip(e)) return; home(); }
     deck.addEventListener("touchend", end); deck.addEventListener("touchcancel", end);
@@ -49377,7 +49550,7 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var t = ms[i].target; if(t.nodeType === 1 && t.closest("#b325, .b325-menu, #b325Open")) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
   addEventListener("resize", soon, {passive: true}); addEventListener("pageshow", soon); document.addEventListener("visibilitychange", function(){ if(!document.hidden) soon(); });
   try{ document.fonts.ready.then(soon); }catch(e){}
-  paint(); arrive(); window.__b325ui = {cover: cover, paint: paint, open: openPart, model: function(){ return model(); }};
+  paint(); arrive(); window.__b325ui = {when: whenHTML, wire: whenWire, cover: cover, paint: paint, open: openPart, model: function(){ return model(); }};
 })();
 </script>
 
