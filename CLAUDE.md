@@ -381,3 +381,4 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 - **Every bottom sheet is on the glass list** now: the coupon booking, thank-you and "Read it all" sheets were still flat black after 326 said all of them were done. `python3 tools/check329/glass.py` fails if a new sheet isn't on the list. A tip (`.w2-tip`) is solid glass, so words behind it don't show through.
 - What's new `us329`. Events: `us_thank_open`, `us_sheet {k}`, `us_ideas_more`, `us_failed`, `notes_history`.
 - Us small text loses to two older `!important` rules (318 light mode, 324 `.b305-slot small`); inside `.u329` use `--wg-ink2`.
+- The "This phone isn't connected" card (`.b310-card`) is on the glass list too, without its inner box or the "Not connected" line over the same words. It stays out of the preview (`us-preview-seeded`), where it covered half the screen.

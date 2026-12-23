@@ -47589,7 +47589,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
     try{
       /* BUILD 311: on Today too, while this phone isn't connected (the first-run screen can be skipped) */
       var L = window.__b309, card = document.getElementById("b310Card");
-      var off = !!(L && L.linked && !L.linked()) && !document.querySelector(".fr");
+      var off = !!(L && L.linked && !L.linked()) && !document.querySelector(".fr") && localStorage.getItem("us-preview-seeded") !== "1";   /* not in the preview, which is never connected */
       if(off && !card){
         var over = document.body;
         if(over){
@@ -49143,13 +49143,13 @@ html.b325 .tm-sheet .tm-actions.b326-on:not(#b325z):not(#b325y){ display:none !i
 /* the words and Undo sit on one line; a long line wraps beside the button, never under it */
 html.b325 .toast:has(.undo-btn):not(#b325z){ display:flex; align-items:center; justify-content:space-between; gap:14px; width:max-content; max-width:calc(100vw - 32px); text-align:left; } html.b325 .toast:has(.undo-btn) > span{ flex:0 1 auto; min-width:0; } html.b325 .toast .undo-btn:not(#b325z){ flex:none; white-space:nowrap; margin:-6px -10px -6px 0; }
 /* BUILD 326: every pop-up is one piece of WeDO Glass. The glow is painted INSIDE it: a blur on the task sheet broke it on iPhone once (Build 204), Safari drops a blur inside a blur, and the veil behind already blurs the page. */
-html.b325 :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read):not(#b325z):not(#b325y){
+html.b325 :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read, .b310-card):not(#b325z):not(#b325y){
   --sg:radial-gradient(circle at 12% 0%,#8a4c18 0%,transparent 54%),radial-gradient(circle at 104% 38%,#4d2a78 0%,transparent 48%),radial-gradient(circle at 20% 108%,#6b3a16 0%,transparent 50%),#1b110a;
   border:1.5px solid var(--wg-bd) !important; color:var(--wg-ink); outline:none !important;
   background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"), var(--sg) !important;
   box-shadow:var(--wg-sh) !important; }
 html.b325 .tm-sheet .tm-fact:first-child:not(#b325z){ flex-grow:1.35; }
-html.b325[data-mode="light"] :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read):not(#b325z):not(#b325y){ --sg:radial-gradient(circle at 10% 0%,#ffe2ad 0%,transparent 54%),radial-gradient(circle at 104% 36%,#f7dcee 0%,transparent 46%),radial-gradient(circle at 18% 108%,#ffd6b4 0%,transparent 50%),#fff8ea; }
+html.b325[data-mode="light"] :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read, .b310-card):not(#b325z):not(#b325y){ --sg:radial-gradient(circle at 10% 0%,#ffe2ad 0%,transparent 54%),radial-gradient(circle at 104% 36%,#f7dcee 0%,transparent 46%),radial-gradient(circle at 18% 108%,#ffd6b4 0%,transparent 50%),#fff8ea; }
 html.b325 .tmorph .tm-sheet .tm-body:not(#b325z){ padding:22px 20px 20px; gap:0; }
 html.b325 .tmorph .tm-sheet .tm-handle:not(#b325z){ width:40px; height:5px; margin:10px auto -12px; background:var(--wg-bd); border-radius:99px; }
 html.b325 .tm-sheet:not(#b325z):not(#b325y){ border-radius:var(--wg-r-card) !important; }
@@ -49688,6 +49688,14 @@ html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c) :is(.b300-rwho,.b300-rq,.b300
 html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c) .b300-ra{ color:var(--wg-ink) !important; }
 html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c) .b300-rgrab{ background:var(--wg-bd) !important; }
 html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c) .b300-rx.you{ border-top-color:var(--wg-bd) !important; }
+/* "This phone isn't connected": same glass as every other pop-up, day and night; the box inside it was a card in a card */
+html.b329 .b310-card:not(#u9a):not(#u9b){ padding:18px 18px 10px; border-radius:var(--wg-r-card) !important; }
+html.b329 .b310-card:not(#u9a):not(#u9b) :is(h3,.b310-box p){ color:var(--wg-ink); }
+html.b329 .b310-card:not(#u9a):not(#u9b) h3{ font:400 24px/1.1 var(--wg-serif) !important; }
+html.b329 .b310-card:not(#u9a):not(#u9b) .b310-box p{ color:var(--wg-ink2); }
+html.b329 .b310-card:not(#u9a):not(#u9b) .b310-k{ display:none; }
+html.b329 .b310-card:not(#u9a):not(#u9b) .b310-box{ padding:0; border:0; background:none; margin-top:8px; }
+html.b329 .b310-card:not(#u9a):not(#u9b) input{ background:var(--wg-in) !important; border:1px solid var(--wg-in-bd) !important; color:var(--wg-ink) !important; }
 
 </style>
 <script id="b329-js">
