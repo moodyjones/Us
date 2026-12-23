@@ -369,7 +369,7 @@ LIVE, published 23 Dec on Moody's go (11:53 in Puerto Vallarta: "Yes"). Fixes 32
 
 ## Build 329: the Us tab, rebuilt module by module; one button system on every tab (Moody, 22 Dec 20:07: "modules and buttons being designed more intentionally"; 23 Dec 11:53: "Yes along with all the other fixes and updates we discussed")
 
-NOT LIVE. On branch `build-329`; publish only on his go. Off on one phone: `localStorage["us-b329-off"] = "1"` (the old Us comes back whole; if `#b329-js` throws, it does the same by itself).
+LIVE, published 23 Dec on Moody's go (14:44 in Puerto Vallarta: "Build", to "tomorrow morning, or do you want it now?"), after he had seen the preview and the list of what moved. Third update that day, his call over the one-a-day rule. Off on one phone: `localStorage["us-b329-off"] = "1"` (the old Us comes back whole; if `#b329-js` throws, it does the same by itself).
 
 Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style id="b329-css">` + `<script id="b329-js">` at the end of the page. `.u329` is the first child of `#view-rewards` (`#u9Rewards`) and `#view-board` (`#u9Scores`). Every write still goes through `__b305` / `__b307`.
 
@@ -379,7 +379,7 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 - **Buttons, everywhere**: one main (`--wg-btn`), one second (`--wg-btn2`), a plain text button, and quiet red for deleting. At most one main per card. "Connect Google Calendar" is a second button.
 - **Notes**: "Everything you've written" is one row until tapped (`.u9-open`). **Saved**: name and Save show once a link is typed. **Tasks**: sort sits in the List / Day row.
 - **Every bottom sheet is on the glass list** now: the coupon booking, thank-you and "Read it all" sheets were still flat black after 326 said all of them were done. `python3 tools/check329/glass.py` fails if a new sheet isn't on the list. A tip (`.w2-tip`) is solid glass, so words behind it don't show through.
-- What's new `us329`. Events: `us_thank_open`, `us_sheet {k}`, `us_ideas_more`, `us_failed`, `notes_history`.
+- What's new `us329`, `dy329`. Events: `us_thank_open`, `us_sheet {k}`, `us_ideas_more`, `us_failed`, `notes_history`.
 - Us small text loses to two older `!important` rules (318 light mode, 324 `.b305-slot small`); inside `.u329` use `--wg-ink2`.
 - The "This phone isn't connected" card (`.b310-card`) is on the glass list too, without its inner box or the "Not connected" line over the same words. It stays out of the preview (`us-preview-seeded`), where it covered half the screen.
 
