@@ -558,6 +558,25 @@
       "source": "chat",
       "link": "https://wedo-preview-git-build-325-moodyknows.vercel.app/preview.html",
       "doneWhen": "You have told Claude in the WEDO project to publish it, or what to change."
+    },
+    "chat-20261222-try-snooze": {
+      "id": "chat-20261222-try-snooze",
+      "title": "WeDO: try swipe left to snooze (Build 326 preview)",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1797989272598,
+      "mtime": 1797989272598,
+      "dueDate": "2026-12-23",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-326-moodyknows.vercel.app/preview.html",
+      "doneWhen": "You have told Claude in the WEDO project to publish it, or what to change."
     }
   },
   "tombstones": {
