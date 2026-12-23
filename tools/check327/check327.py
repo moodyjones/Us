@@ -95,6 +95,7 @@ try:
           if note: pg.evaluate(NOTE); pg.reload(); pg.clock.run_for(7000); pg.wait_for_timeout(600)
           a=pg.evaluate(OV); ok(not a["bad"],t+f"no text on top of other text {a['bad']}"); ok(not a["strip"],t+"no small frames")
           ok(len(a["imgs"])==len(names),t+f"photos on the cover: {len(a['imgs'])}"); ok([w for w in a["words"] if w in ("Yesterday","10:42 AM","9:15 PM")]==names,t+f"chips {names}")
+          if state=="day0": lum=pg.evaluate("[...document.querySelectorAll('#duoRow .trip-pair .duo-empty')].map(e=>getComputedStyle(e,'::before').color.match(/\\d+/g).slice(0,3).reduce((x,y)=>x+ +y,0)/3)"); ok(lum and all((x<120) if mode=="light" else (x>150) for x in lum),t+f"Morning and Evening are dark ink by day, cream by night {lum}")
           if names: ok(a["op"]==["1","1"] or state=="day3",t+f"photos at full strength {a['op']}")
           ok(not pg.errs,t+f"no page errors {pg.errs}"); step(pg,900); pg.screenshot(path=OUT+f"/y-{state}-{mode}-{note}.png")
           if state=="day2" and mode=="dark" and not note:

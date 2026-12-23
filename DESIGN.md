@@ -6,7 +6,7 @@ Locked by Moody, 22 Dec 2026. This file is the contract. A build that breaks it 
 
 Amber glass, glow, layered shadows, 3D depth and animation stay on every tab, in day and in night. "Consistent" means one glass recipe everywhere. It never means flatter, quieter or fewer effects. If something has to go for a real reason (speed on the phone, legibility), name it and Moody decides.
 
-Also fixed: the logo as supplied; lilac is Moody, coral is Rae; lime `#7ED321` is done only, as the logo's Brush tick on a dark orb (never a green disc, never a typed check); photos full bleed on Today; theme Auto, with day and night each drawn on purpose (no colour-flipped night); the + button stays the app's own.
+Also fixed: the logo as supplied; lilac is Moody, coral is Rae; lime `#7ED321` is done only, as the logo's Brush tick on a dark orb (never a green disc, never a typed check); photos full bleed on Today, with cream shades and ink words by day, dark shades and cream words by night; theme Auto, with day and night each drawn on purpose (no colour-flipped night); the + button stays the app's own.
 
 ## Tokens
 
@@ -28,8 +28,10 @@ All in `<style id="wg-tokens">`, as `--wg-*` on `html.wg`, with day values on `h
 
 ## Type: two faces
 
-Instrument Serif: headings only (34, 28, 26, 23), plus the cover line, coupon names and the quote. Never italic.
-WeUI: everything else. Tasks and notes 17 / 650 or 600, controls 14 / 650, body 14 / 450, small facts 12 to 13 / 600, labels 11 / 650 caps.
+One scale (Build 329), nothing between the steps:
+Instrument Serif 400: 26 for a card's heading, 34 for the lead card, 46 for the cover line. Never italic.
+WeUI: 13 small facts, 15 controls and body, 17 tasks and notes, 26 and 46 for numbers. Weights 500 (reading), 650 (everything you act on), 800 (numbers and names).
+No caps labels and no letter spacing anywhere. At most 8 styles on a tab; `tools/check329/uniform.py` counts them.
 No mono, no third face. The same thing looks the same on every tab: a task on Today and a task in Tasks use one face.
 
 Late is amber for 1 to 2 days and red from 3.

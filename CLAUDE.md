@@ -382,3 +382,12 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 - What's new `us329`. Events: `us_thank_open`, `us_sheet {k}`, `us_ideas_more`, `us_failed`, `notes_history`.
 - Us small text loses to two older `!important` rules (318 light mode, 324 `.b305-slot small`); inside `.u329` use `--wg-ink2`.
 - The "This phone isn't connected" card (`.b310-card`) is on the glass list too, without its inner box or the "Not connected" line over the same words. It stays out of the preview (`us-preview-seeded`), where it covered half the screen.
+
+### 329, second pass (Moody, 23 Dec 13:51, from the preview on his phone: "Why is the top half dark and rest cream", "Why is there text overlapping", "so many different fonts on other tabs")
+
+- **Day mode is day from the top.** The cover on Today was near-black in both modes. In day mode its empty halves (lilac left, coral right), shades, chips, words, logo and the strip under the clock are cream with dark ink; the photos themselves are not recoloured. This replaces "the photos and the cover stay as they are" (318) and the dark strip (321) for day mode only. Night is unchanged.
+- **Nothing on the cover shares a line**: an empty half's camera and "Waiting on" sit between the chips and the words, measured, at any screen height. It had only been checked at 844px; his browser is about 680.
+- **One type scale, at the source.** `build.py` snapped every font size under 32px to 13 / 15 / 17 / 26 and every weight to 400 / 500 / 650 / 800, and removed every caps label and its letter spacing (202). 4 to 8 styles a tab (it was 7 to 14). New CSS uses only these.
+- **The top bar is there or it isn't** (it was half see-through between 70 and 160px of scroll), solid glass, and the scrims fade to the page's colour (`--gr`) instead of blurring dark buttons into a smudge.
+- The menu tip sits in the page (`.w2-tip-in`), not over it. The photo card is one row on every day. Icons are line only (`.wd-ph`). Progress on a name pill runs round the letter.
+- Check: `python3 tools/check329/uniform.py` (theme top to bottom, overlaps at 600 / 680 / 760 / 874, text styles, top bar) must print ALL PASS. Run it on every build.
