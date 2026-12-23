@@ -4,7 +4,7 @@ import sys, json, time, subprocess, os, datetime
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__)); REPO=sys.argv[1] if len(sys.argv)>1 else os.path.join(HERE,"..",".."); OUT=os.environ.get("OUT","/tmp/check327"); os.makedirs(OUT,exist_ok=True); PORT=8399
 srv=subprocess.Popen([sys.executable,"-m","http.server",str(PORT),"--bind","127.0.0.1"],cwd=REPO,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); time.sleep(.8)
-subprocess.run([sys.executable,os.path.join(HERE,"photos.py"),OUT],check=True); P=json.load(open(os.path.join(OUT,"photos.json"))); SEED=open(os.path.join(HERE,"seed.js")).read()
+subprocess.run([sys.executable,os.path.join(HERE,"photos.py"),OUT],check=True); P=json.load(open(os.path.join(OUT,"photos.json"))); import base64; open(os.path.join(OUT,"post.jpg"),"wb").write(base64.b64decode(P["am"].split(",")[1])); SEED=open(os.path.join(HERE,"seed.js")).read()
 fails=[]; notes=[]
 def ok(c,msg):
     (notes if c else fails).append(("PASS " if c else "FAIL ")+msg)
@@ -83,6 +83,31 @@ try:
     cx,pg=open_(b,"normal","dark"); n=pg.evaluate("(()=>{const d=document.querySelector('#duoRow');return {tog:d.classList.contains('together'),chips:[...d.querySelectorAll('.b300-t')].map(e=>e.textContent),heart:!!d.querySelector(':scope > .duo-heart'),menu:null}})()")
     pg.click(".h9-more"); step(pg,400); n["menu"]=pg.evaluate("[...document.querySelectorAll('#m9 button')].map(b=>b.textContent)")
     ok(not n["tog"] and n["chips"]==["10:42 AM","9:15 PM"] and n["heart"] and "Turn off trip mode" not in n["menu"],f"[normal] unchanged: {n}"); ok(not pg.errs,f"[normal] no page errors {pg.errs}"); cx.close()
+    # Build 328 (Moody, 23 Dec): a morning with nothing posted yet keeps yesterday's photos up, has no small frames, and no two pieces of text touch
+    OV="""(()=>{const L=[];for(const e of document.querySelectorAll('#duoRow *')){if(e.children.length||!e.textContent.trim()||!e.offsetParent)continue;const g=document.createRange();g.selectNodeContents(e);const q=g.getBoundingClientRect();if(q.width>1&&+getComputedStyle(e).opacity>.05)L.push([e.textContent.trim(),q])}
+     const im=[...document.querySelectorAll('#duoRow .trip-strip,#duoRow .duo-empty')].filter(e=>e.offsetParent&&e.classList.contains('trip-strip'));const bad=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i][1],b=L[j][1];if(a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1)bad.push(L[i][0]+' / '+L[j][0])}
+     return {bad,strip:im.length,words:L.map(x=>x[0]),imgs:[...document.querySelectorAll('#duoRow .trip-pair img')].map(i=>i.src.length),op:[...document.querySelectorAll('#duoRow .trip-pair .duo-slot')].map(s=>getComputedStyle(s).opacity),head:document.querySelector('.b300-head').offsetHeight}})()"""
+    NOTE="(()=>{const K='us-tasks-rewards-v1',s=JSON.parse(localStorage[K]);s.notes=[{id:'n9',fromId:'p2',toId:'p1',text:'Best day in a long time. Thank you for planning all of it, and for the tacos, and for dancing with me until they closed the place.',date:new Date().toISOString()}];localStorage[K]=JSON.stringify(s)})()"
+    for mode in ("dark","light"):
+      for state,now,names in (("day2","2026-12-23T17:31:00+00:00",["Yesterday","Yesterday"]),("day2am","2026-12-23T17:31:00+00:00",["10:42 AM","Yesterday"]),("day0","2026-12-22T15:31:00+00:00",[]),("day3","2026-12-23T05:34:00+00:00",["10:42 AM","9:15 PM"])):
+        for note in (0,1):
+          cx,pg=open_(b,state,mode,now); t=f"[{state} {mode}{' long note' if note else ''}] "
+          if note: pg.evaluate(NOTE); pg.reload(); pg.clock.run_for(7000); pg.wait_for_timeout(600)
+          a=pg.evaluate(OV); ok(not a["bad"],t+f"no text on top of other text {a['bad']}"); ok(not a["strip"],t+"no small frames")
+          ok(len(a["imgs"])==len(names),t+f"photos on the cover: {len(a['imgs'])}"); ok([w for w in a["words"] if w in ("Yesterday","10:42 AM","9:15 PM")]==names,t+f"chips {names}")
+          if names: ok(a["op"]==["1","1"] or state=="day3",t+f"photos at full strength {a['op']}")
+          ok(not pg.errs,t+f"no page errors {pg.errs}"); step(pg,900); pg.screenshot(path=OUT+f"/y-{state}-{mode}-{note}.png")
+          if state=="day2" and mode=="dark" and not note:
+            with pg.expect_file_chooser(timeout=4000) as fc: pg.click("#duoRow .trip-pair .duo-slot[data-side='left']",position={"x":90,"y":300})
+            ok(bool(fc.value),t+"tap yesterday's morning = add today's")
+            pg.click("#duoRow .trip-pair .duo-slot[data-side='right']",position={"x":90,"y":300}); step(pg,700)
+            ok("Day 1" in pg.evaluate("document.getElementById('photoViewCap').textContent"),t+"before noon, tap yesterday's evening = open it"); pg.click("#photoViewClose"); step(pg,500)
+            pg.click("#duoRow .trip-banner"); step(pg,800); n=pg.evaluate("document.querySelectorAll('#albumGrid .album-cell:not(.b328-add)').length"); lb=pg.evaluate("[...document.querySelectorAll('#albumGrid .album-lab')].map(e=>e.textContent)"); ok(lb==["Day 1, morning","Day 1, evening"],t+f"album labels {lb}"); ok(n==2,t+f"tap the trip = its album ({n} photos)"); pg.screenshot(path=OUT+"/y-album.png")
+            pg.evaluate("document.getElementById('albumBg').classList.remove('show')")
+            with pg.expect_file_chooser(timeout=4000) as fc: pg.click("#b325 [data-a='photo']")
+            fc.value.set_files(OUT+"/post.jpg"); step(pg,4000); pg.wait_for_timeout(1500); step(pg,4000)
+            z=pg.evaluate("(()=>{const s=JSON.parse(localStorage['us-tasks-rewards-v1']);return [Object.keys(s.tripPhotos).length,[...document.querySelectorAll('#duoRow .trip-pair .duo-name')].map(e=>e.textContent)]})()"); ok(z[0]==3 and z[1][0]!="Yesterday" and z[1][1]=="Yesterday",t+f"Post it puts today's morning in, yesterday's evening stays: {z}")
+          cx.close()
     b.close()
 finally: srv.terminate()
 print("\n".join(notes)); print("\n".join(fails) or "ALL PASS"); sys.exit(1 if fails else 0)

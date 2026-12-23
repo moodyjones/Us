@@ -356,3 +356,13 @@ LIVE, published 23 Dec with 326 on Moody's go (00:20 in Puerto Vallarta: "Yes", 
 - **Rule from this build, and its check:** before a Today build is shown, every part on screen is listed with its job and where else it appears, in the states he will really see (day 1 with both photos in, mid-trip, a morning with nothing posted, a normal day; one-line and long tasks). Anything that repeats or has no job is cut or moved first. `python3 tools/check327/check327.py` must print ALL PASS: it fails if the trip is named more than once, today's photos appear as small frames, a "Not there" button is on the cover, the heart is missing, a posted half has no time or the dots are not the two colours, or the task card is taller than its words; it also taps the menu item and Undo, a posted half, the heart, swipe left and the tick.
 - Seen, not changed: on a normal day the two time chips sit 6px lower than the heart (live since 325).
 
+## Build 328: the trip cover keeps your last photos (Moody, 23 Dec 11:32, day 2: "Why are pictures from yesterday still not showing today? And why is the thumbnails still there? And why is there so much text")
+
+Branch `build-328`, not live until he says so. Fixes 327's cover on a trip morning with nothing posted: black halves, the small frames on top of "Morning", four layers of text.
+
+- **A half with no photo today shows the last one** (`last328` in `renderTogetherPhoto`): the newest earlier trip photo of the same half, else the newest one the other half isn't using. Chip "Yesterday" (or the weekday), dot in the poster's colour, set back a little (`.b328-old`). A tap adds today's; before noon a tap on the evening half opens the old photo.
+- **No small frames on the cover, any day.** The trip's name is a button that opens the trip's album (view, remove, and add a missed half of an earlier day). Album labels say "Day 1, evening" (an evening key ends in `~pm` and read "Day NaN", live until this build).
+- **Text**: `.duo-when` (countdown, "noon to midnight") and "Add it" are gone; "Morning" / "Evening, opens at noon" only on a half with nothing to show at all (the first morning). Cover quotes are 60 characters at most and have no "For today" over them. The trip photo card is one row: the line and Post it.
+- The two chips sit above the photo's shade (`.trip-pair` has no z-index of its own).
+- What's new `yp328`. Event `trip_album_cover`.
+- `tools/check327/check327.py` now also runs day 1 morning, day 2 morning, day 2 with the morning in and day 3, with a short line and a long note: no text may touch other text, no small frames, chips, photos; and it posts a photo, taps both halves and opens the album.
