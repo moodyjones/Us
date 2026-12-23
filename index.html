@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="325">
+<meta name="wedo-build" content="326">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 325;
+  var BUILD_NUM = 326;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -33608,6 +33608,15 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
             hd.addEventListener("click", function(){ try{ track("task_given", {from: "sheet"}); }catch(e){} tmClose(function(){ window.__hand325(t.id, to); }); });
             acts.appendChild(hd);
           }
+          var os = acts.querySelector(".sn326"), ob = acts.parentNode.querySelector(".b326-box"); if(os) os.remove(); if(ob) ob.remove(); acts.classList.remove("b326-on");
+          if(t.status === "open" && !t.rewardWin && !t.trip && window.__b325ui && window.__b325ui.when){
+            var sn = mk("button", "ghost sn326", "Snooze"); sn.type = "button";
+            sn.addEventListener("click", function(){
+              var bx = mk("div", "b326-box", window.__b325ui.when(t.id, true)); acts.parentNode.insertBefore(bx, acts.nextSibling); acts.classList.add("b326-on"); bx.setAttribute("tabindex", "-1"); bx.focus({preventScroll: true}); try{ bx.scrollIntoView({block: "nearest"}); }catch(e){}
+              window.__b325ui.wire(bx, t.id, function(k, d){ if(k === "x"){ bx.remove(); acts.classList.remove("b326-on"); sn.focus({preventScroll: true}); return; } tmClose(function(){ window.__b325.snooze(t.id, d, k, "sheet"); }); });
+            });
+            acts.appendChild(sn);
+          }
         }
       }catch(e){}
       return r;
@@ -35219,7 +35228,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
-        {b: 325, k: "td325", ico: "check", t: "Today, one step at a time", s: "One card shows the next thing. Tick it or swipe right and the next one comes up. Swipe left for not now: it goes to the back."},
+        {b: 326, k: "sn326", ico: "check", t: "Swipe left to snooze", s: "Swipe a task left on Today and pick when it comes back: later today, tomorrow, next week, after your trip or any day. Undo is right there. It is in every task too, under More."},
+        {b: 325, k: "td325", ico: "check", t: "Today, one step at a time", s: "One card shows the next thing. Tick it or swipe right and the next one comes up. Swipe left to put it off."},
         {b: 325, k: "ls325", ico: "heart", t: "One menu for your list", s: "Mine, Us, Work and Together today are behind one button beside Your list. Tap any tile to bring it up to the card."},
         {b: 325, k: "mr325", ico: "spark", t: "Less on the page", s: "Points and your run are one tile, the song is another. Updates, thanks and wishes wait behind one line under them."},
         {b: 324, k: "sw324", ico: "clock", t: "Swipe any card away", s: "On Today, swipe a card left or right and it is gone till tomorrow. Do it three days and it rests for a week. Undo, or open “put away” near the bottom, to bring it back."},
@@ -42315,6 +42325,35 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       },
       task: function(id){ var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; return t && t.status === "open" ? info(t) : null; },
       done: function(id, o){ try{ completeTask(id, o); }catch(e){ try{ console.warn("b325", e); }catch(_){} } },
+      /* BUILD 326: when a task can come back. The dates are real days, so the button says which. */
+      when: function(id){
+        var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; if(!t) return null;
+        var today = todayISO(), dow = new Date(today + "T12:00:00").getDay(), out = [], seen = {}, tr = null; try{ tr = activeTrip(); }catch(e){}
+        function say(d){ return new Date(d + "T12:00:00").toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"}); }
+        function add(k, l, d){ if(seen[d]) return; seen[d] = 1; out.push({k: k, l: l, d: d, s: say(d)}); }
+        out.push({k: "later", l: "Later today", d: "", s: "Back of the pile"});
+        if(!t.rewardWin){   /* a booked coupon has its own day; it can wait till later, not move */
+          add("tomorrow", "Tomorrow", shiftISO(today, 1));
+          var sat = shiftISO(today, (6 - dow + 7) % 7), end = tr && tr.tripEnd || "";
+          if(dow > 0 && dow < 5 && !(end && end >= sat)) add("weekend", "This weekend", sat);
+          var mon = shiftISO(today, ((8 - dow) % 7) || 7); if(mon === shiftISO(today, 1)) mon = shiftISO(mon, 7);
+          if(end && end >= today) add("trip", "After the trip", shiftISO(end, 1));
+          add("next", "Next week", mon);
+        }
+        return {title: t.title, both: t.assignedTo === "both" ? personName(otherPerson(who())) : "", list: out, pick: !t.rewardWin, min: shiftISO(today, 1), say: say};
+      },
+      /* moves the due date (both phones) and gives back what undoes it */
+      snooze: function(id, iso, k, from){
+        function find(){ return (state.tasks || []).filter(function(x){ return x.id === id; })[0]; }
+        var t = find(); if(!t || t.status !== "open" || !/^\d{4}-\d\d-\d\d$/.test(iso) || iso <= todayISO()) return false;
+        var was = {dueDate: t.dueDate, planDate: t.planDate, planDow: t.planDow};
+        t.dueDate = iso; if(t.planDate) t.planDate = null; if(t.planDow != null) t.planDow = null; touch(t);
+        if(save() === false){ t.dueDate = was.dueDate; return false; }
+        try{ scheduleSync(); }catch(e){} try{ track("task_snoozed", {to: k, days: daysBetweenISO(todayISO(), iso), both: t.assignedTo === "both", from: from}); }catch(e){}
+        try{ renderAll(); }catch(e){}
+        try{ showUndoToast("Back on " + new Date(iso + "T12:00:00").toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"}), function(){ var u = find(); if(!u) return; u.dueDate = was.dueDate; if(was.planDate !== undefined) u.planDate = was.planDate; if(was.planDow !== undefined) u.planDow = was.planDow; touch(u); save(); try{ scheduleSync(); }catch(e){} try{ track("task_snooze_undo", {}); }catch(e){} try{ renderAll(); }catch(e){} }); }catch(e){}
+        return true;
+      },
       open: function(id, el){ var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; if(t) try{ tmOpen(t, el); }catch(e){} },
       sound: function(){ try{ var ac = sfxCtx(); if(ac && ac.state === "suspended") ac.resume(); }catch(e){} },
       question: function(){ return todaysQuestion(); },
@@ -49083,7 +49122,21 @@ html[data-mode="light"] .b325-card{ background:linear-gradient(105deg, transpare
 .b325-hs.many i{ width:52px; height:52px; } .b325-hs i.b325-orb{ background:var(--wg-orb); box-shadow:var(--wg-orb-sh); } .b325-hs i.pop{ animation:b325-land .5s cubic-bezier(.3,1.8,.5,1); }
 .b325-hs i svg:not(.wg-tick){ width:23px; height:23px; }
 .b325-deck.pull .b325-card[data-p="1"]:not(#b325z) .b325-in{ opacity:1; }
-html.b325[data-view="today"] .toast .undo-btn:not(#b325z){ height:44px; margin:-6px -10px -6px 12px; padding:0 18px; border-radius:99px; background:linear-gradient(180deg,#FFFDF6,#FFE9C4 55%,#F1CF9C); color:#23170E; font:700 15px/1 var(--wg-ui); text-decoration:none; }
+html.b325 .toast .undo-btn:not(#b325z){ height:44px; padding:0 18px; border:0; border-radius:99px; background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); font:700 15px/1 var(--wg-ui); text-decoration:none; }
+/* BUILD 326: when it comes back. The same choices on the card (swipe left) and in the task's sheet. */
+.b326-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; min-height:44px; } .b326-top h4{ margin:0; font:650 17px/1.15 var(--wg-ui); color:var(--wg-ink); } .b326-top p{ margin:4px 0 0; font:600 13px/1.25 var(--wg-ui); color:var(--wg-ink2); display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.b326-top > div{ min-width:0; } :is(#b325, .tm-sheet) .b326-x{ position:relative; flex:none; display:grid; place-items:center; width:36px; height:36px; min-height:0; margin:-3px -4px 0 0; padding:0; border-radius:50%; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); } .b326-x::before{ content:""; position:absolute; inset:-5px; }
+.b326-w{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+:is(#b325, .tm-sheet) .b326-w > :is(button, label):not(#b325z){ position:relative; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; min-height:54px; margin:0; padding:8px 14px; border-radius:18px; text-align:left; cursor:pointer; overflow:hidden; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); transition:transform .28s cubic-bezier(.3,1.6,.5,1); } .b326-w > :is(button, label):active{ transform:scale(.96); }
+.b326-w b{ font:650 15px/1.1 var(--wg-ui); } .b326-w small{ font:600 13px/1.1 var(--wg-ui); color:var(--wg-ink2); } :is(#b325, .tm-sheet) .b326-w > label:nth-child(odd):not(#b325z){ grid-column:1/-1; }
+.b326-w input:not(#b325z){ position:absolute; inset:0; width:100%; height:100%; min-height:0; margin:0; padding:0; border:0; opacity:0; font-size:16px; cursor:pointer; } .b326-w input::-webkit-calendar-picker-indicator{ position:absolute; inset:0; width:100%; height:100%; margin:0; cursor:pointer; } .b326-w label:focus-within{ outline:3px solid var(--wg-lilac); outline-offset:2px; }
+:is(#b325, .tm-sheet) .b326-w > button.b326-go:not(#b325z){ grid-column:1/-1; min-height:46px; margin:0; padding:0 18px; border:0; border-radius:99px; font:700 15px/1 var(--wg-ui); text-align:center; align-items:center; background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); }
+#b325 .b325-card.snz .b325-in{ padding-top:15px; } .b325-card.snz .b326-w > *{ animation:b325-rise .42s cubic-bezier(.2,.95,.3,1.08) both; } .b325-card.snz .b326-w > :nth-child(n+3){ animation-delay:.04s; } .b325-card.snz .b326-w > :nth-child(n+5){ animation-delay:.08s; }
+html .tm-actions.b326-on:not(#b325z):not(#b325y){ display:none !important; } .b326-box{ margin-top:16px; } html .tm-sheet .b326-box:not(#b325z):focus{ outline:none !important; box-shadow:none; }
+/* the words and Undo sit on one line; a long line wraps beside the button, never under it */
+html.b325 .toast:has(.undo-btn):not(#b325z){ display:flex; align-items:center; justify-content:space-between; gap:14px; width:max-content; max-width:calc(100vw - 32px); text-align:left; } html.b325 .toast:has(.undo-btn) > span{ flex:0 1 auto; min-width:0; } html.b325 .toast .undo-btn:not(#b325z){ flex:none; white-space:nowrap; margin:-6px -10px -6px 0; }
+/* the glint on the + turns inside the button; iPhone was letting its square corner show outside the circle */
+html.b302 #w2Dock .w2-add > .b302-spec:not(#b325z){ clip-path:circle(50%); -webkit-clip-path:circle(50%); border-radius:50%; }
 /* what a swipe will do, while the finger is down */
 .b325-cue{ position:absolute; z-index:9; top:18px; left:50%; transform:translateX(-50%) scale(var(--k, .8)); opacity:var(--o, 0); padding:9px 14px; border-radius:99px; font:700 14px/1 var(--wg-ui); background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); pointer-events:none; }
 
@@ -49191,8 +49244,24 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     return n ? b.name(o) + " has " + w(n) + " left" : b.name(o) + "\u2019s in too";
   }
 
+  /* BUILD 326: "When should it come back?" Drawn once here, used by the card and by the task's sheet. */
+  var X9 = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+  function whenHTML(id, sheet){
+    var q = C.when(id); if(!q) return "";
+    return '<div class="b326-top"><div><h4>Snooze until</h4><p>' + esc(sheet ? (q.both ? "It moves for " + q.both + " too" : "Pick when") : q.title) + '</p>' + (!sheet && q.both ? '<p>It moves for ' + esc(q.both) + ' too</p>' : "") + '</div><button type="button" class="b326-x" data-w="x" aria-label="Keep it here">' + X9 + '</button></div><div class="b326-w">' +
+      q.list.filter(function(o){ return !sheet || o.k !== "later"; }).map(function(o){ return '<button type="button" data-w="' + o.k + '" data-d="' + o.d + '"><b>' + o.l + '</b><small>' + esc(o.s) + '</small></button>'; }).join("") +
+      (q.pick ? '<label><b>Pick a day</b><small>Any date</small><input type="date" min="' + q.min + '" value="' + q.min + '" aria-label="Pick a day"></label>' : "") + '</div>';
+  }
+  /* box: what holds the choices. act(key, date) is called once with the choice; key "x" puts it back. */
+  function whenWire(box, id, act){
+    if(box._w) return; box._w = 1;
+    box.addEventListener("click", function(ev){ var b = ev.target.closest("[data-w]"); if(!b || !box.contains(b)) return; ev.stopPropagation(); act(b.getAttribute("data-w"), b.getAttribute("data-d") || ""); });
+    box.addEventListener("change", function(ev){ var i = ev.target; if(!i.matches || !i.matches(".b326-w input")) return; var q = C.when(id), d = i.value; if(!q || !d) return; if(d < q.min) d = i.value = q.min;
+      var l = i.parentNode, w9 = l.parentNode, go = w9.querySelector(".b326-go"); l.querySelector("small").textContent = q.say(d); if(!go){ go = document.createElement("button"); go.type = "button"; go.className = "b326-go"; go.setAttribute("data-w", "pick"); w9.appendChild(go); } go.setAttribute("data-d", d); go.textContent = "Snooze until " + q.say(d); fitDeck(); });
+  }
   /* ---------- the cards ---------- */
   function body(c){
+    if(c.t && snz === c.k) return '<div class="b325-in">' + whenHTML(c.t.id) + '</div>';
     var b = B(), on_ = b.name(b.other());
     if(c.t){ var t = c.t, meta = t.when && t.with_ ? t.when + ", " + (/^With /.test(t.with_) ? "w" + t.with_.slice(1) : t.with_) : t.when || t.with_, l = t.late ? (t.late > 2 ? 3 : 1) : 0;
       return '<div class="b325-in"><button type="button" class="b325-tap" data-a="open" aria-label="' + esc(t.title + (meta ? ". " + meta : "") + ". Open it") + '"></button><button type="button" class="b325-ring ' + t.c + '" data-a="tick" aria-label="Mark done: ' + esc(t.title) + '"><i class="r"></i><i class="h"></i><i class="b325-orb">' + TICK + '</i></button><span class="b325-pt">+' + t.pts + '</span><h3>' + esc(t.title) + '</h3>' + (meta ? '<div class="b325-m' + (l ? " b325-l" + l : "") + '">' + esc(meta) + '</div>' : "") + '</div>'; }
@@ -49204,7 +49273,7 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     if(c.k === "view"){ var N = C.names; return '<div class="b325-in"><p class="q">' + N[c.now] + ' is done.</p><div class="b325-f"><button type="button" class="b325-btn" data-a="view" data-v="' + c.o.v + '">Show ' + N[c.o.v] + '</button><small>' + cap(w(c.o.n)) + ' left there today</small></div></div>'; }
     return '<div class="b325-in b325-done"><i class="b325-orb">' + TICK + '</i><p class="q">Day done.</p><div class="b325-m">' + esc(partner()) + '</div></div>';
   }
-  var root, deck, segs, lst, two, mor, live = {}, M = null, went = "", hold = 0, busy = false;
+  var root, deck, segs, lst, two, mor, live = {}, M = null, snz = "", went = "", hold = 0, busy = false;
   function make(){
     root = document.createElement("section"); root.id = "b325"; root.setAttribute("aria-label", "Today");
     root.innerHTML = '<div class="b325-glow" aria-hidden="true"></div><div class="b325-deck"><div class="b325-segs" role="img"></div></div><div class="b325-list"></div><div class="b325-two"></div><div class="b325-ext"></div>';
@@ -49215,7 +49284,9 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     var over = document.getElementById("w2Over"), host = over && over.parentNode; if(!host) return false;
     if(!root) make(); if(root.parentNode !== host || !(over.compareDocumentPosition(root) & 4)) host.insertBefore(root, over.nextSibling); return true;
   }
+  function fitDeck(){ var f = M && M.cards[0] && live[M.cards[0].k], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(188, Math.min(620, inn.offsetHeight + 2)) + "px"; }
   function paintDeck(){
+    if(snz && (!M.cards[0] || M.cards[0].k !== snz)) snz = "";
     var top = M.cards.slice(0, 3), keys = top.map(function(c){ return c.k; });
     Object.keys(live).forEach(function(k){ if(keys.indexOf(k) > -1) return; var e = live[k]; delete live[k]; var front = e.getAttribute("data-p") === "0" || e.classList.contains("tick");
       if(!front || calm() || !on()){ e.removeAttribute("data-p"); setTimeout(function(){ e.remove(); }, front ? 0 : 420); return; }
@@ -49226,11 +49297,11 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
       else {
         var ta = $("textarea", e); if(!(ta && (ta === document.activeElement || ta.value))){ if(c.k === "hab" && e._h) e._was = [].map.call(e.querySelectorAll('[aria-pressed="true"]'), function(x){ return x.getAttribute("data-i"); });
           if(put(e, h) && e._was){ [].forEach.call(e.querySelectorAll('[aria-pressed="true"]'), function(x){ if(e._was.indexOf(x.getAttribute("data-i")) < 0) x.querySelector("i").classList.add("pop"); }); } }
-        var tk = e.classList.contains("tick"); e.className = "b325-card b325-g" + l + (tk ? " tick" : "");
+        var tk = e.classList.contains("tick"); e.className = "b325-card b325-g" + l + (tk ? " tick" : "") + (snz === c.k ? " snz" : "");
       }
       e.setAttribute("data-p", i); if(i) e.setAttribute("inert", ""); else e.removeAttribute("inert");
     });
-    var f = live[keys[0]], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(188, Math.min(560, inn.offsetHeight + 2)) + "px";
+    fitDeck();
     deck.style.marginBottom = top.length > 2 ? "50px" : top.length > 1 ? "34px" : "22px";
     var n = M.total, many = n > 12, h = ""; for(var i = 0; i < (many ? 1 : n); i++) h += "<i><b></b></i>";
     put(segs, h); [].forEach.call(segs.querySelectorAll("b"), function(x, i){ var v = many ? M.done / n : i < M.done ? 1 : i === M.done ? M.part : 0; x.style.setProperty("--v", v.toFixed(3)); });
@@ -49301,6 +49372,17 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     /* the tick lands, the card lifts away and the next one is up; then the app's own celebration for its size (Moody, 15 Dec) */
     setTimeout(function(){ hold = 0; if(!m){ off = id; paint(); } setTimeout(function(){ C.done(id, at); off = ""; paint(); setTimeout(function(){ if(live[k] === e) e.classList.remove("tick"); }, 60); }, m ? 0 : 430); }, m ? 60 : 460);
   }
+  /* BUILD 326: swipe left on a task asks when it should come back. Nothing moves until you choose; the X, a tap elsewhere on the deck or a swipe right keeps it. */
+  function ask(e){ var k = e.getAttribute("data-k"), id = k.slice(2); snz = k; tr("today_step", {k: "task", how: "snooze_open"}); paint(); var t = live[k], b = t && t.querySelector(".b325-in"); if(!b) return;
+    whenWire(b, id, function(w9, d){
+      if(w9 === "x"){ snz = ""; paint(); return; }
+      if(w9 === "later"){ snz = ""; if(!skip(t)) paint(); return; }
+      snz = ""; went = k; if(pin === k) pin = ""; if(!C.snooze(id, d, w9, "card")) toastBad(); paint(); went = "";
+    });
+    b.setAttribute("tabindex", "-1"); b.style.outline = "none"; try{ b.focus({preventScroll: true}); }catch(x){} var ts = document.querySelector(".toast.show"); if(ts) ts.classList.remove("show");
+    var r = deck.getBoundingClientRect(); setTimeout(function(){ var bot = deck.getBoundingClientRect().bottom, lim = innerHeight - 110; if(bot > lim) try{ scrollTo({top: scrollY + bot - lim, behavior: calm() ? "auto" : "smooth"}); }catch(x){} }, 420);
+  }
+  function toastBad(){ try{ B().undo("That didn\u2019t save. It\u2019s still here.", function(){}); }catch(e){} }
   function skip(e){ var k = e.getAttribute("data-k"); if(k === "done" || k === "view" || M.cards.length < 2) return false; went = k; later(k); tr("today_step", {k: k.split(":")[0], how: "later"}); paint(); went = "";
     if(live[k] && live[k] !== e) return true; try{ if(k.slice(0, 5) !== "idea:") B().undo("Moved to the back", function(){ var d = day(); d.later = d.later.filter(function(x){ return x !== k; }); try{ localStorage.setItem(K, JSON.stringify(d)); }catch(x){} pin = k; paint(); }); }catch(x){} return true; }
   function tap(ev){
@@ -49319,7 +49401,7 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     else if(a === "later") skip(e);
     else if(a === "view") C.setView(t.getAttribute("data-v"));
     else if(a === "menu") menu(t);
-    else if(a === "front"){ pin = id; tr("today_tile", {k: id.split(":")[0]}); paint(); var y = deck.getBoundingClientRect().top; if(y < 90) try{ scrollTo({top: Math.max(0, scrollY + y - 150), behavior: calm() ? "auto" : "smooth"}); }catch(x){} }
+    else if(a === "front"){ snz = ""; pin = id; tr("today_tile", {k: id.split(":")[0]}); paint(); var y = deck.getBoundingClientRect().top; if(y < 90) try{ scrollTo({top: Math.max(0, scrollY + y - 150), behavior: calm() ? "auto" : "smooth"}); }catch(x){} }
     else if(a === "tasks") C.go("tasks");
     else if(a === "score"){ tr("today_part_open", {k: "score"}); C.go("board"); }
     else if(a === "more") openPart("more");
@@ -49342,14 +49424,16 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
   /* ---------- the swipe: right is done, left is not now. The finger sees which before letting go. ---------- */
   function swipe(){
     var s = null, mute = 0;
-    deck.addEventListener("touchstart", function(ev){ s = null; if(ev.touches.length !== 1 || ev.target.closest("textarea")) return; var e = ev.target.closest('.b325-card[data-p="0"]'); if(!e || e.classList.contains("tick")) return; s = {e: e, x: ev.touches[0].clientX, y: ev.touches[0].clientY, dx: 0, on: 0, task: e.getAttribute("data-k").slice(0, 2) === "t:"}; }, {passive: true});
+    deck.addEventListener("touchstart", function(ev){ s = null; if(ev.touches.length !== 1 || ev.target.closest("textarea")) return; var e = ev.target.closest('.b325-card[data-p="0"]'); if(!e || e.classList.contains("tick")) return; if(e.classList.contains("snz") && ev.target.closest("label")) return; s = {snz: e.classList.contains("snz"), e: e, x: ev.touches[0].clientX, y: ev.touches[0].clientY, dx: 0, on: 0, task: e.getAttribute("data-k").slice(0, 2) === "t:"}; }, {passive: true});
     deck.addEventListener("touchmove", function(ev){ if(!s) return; var dx = ev.touches[0].clientX - s.x, dy = ev.touches[0].clientY - s.y;
-      if(!s.on){ if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ s = null; return; } if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; s.on = 1; s.e.classList.add("drag"); deck.classList.add("pull"); s.q = document.createElement("span"); s.q.className = "b325-cue"; s.e.appendChild(s.q); }
+      if(!s.on){ if(Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)){ s = null; return; } if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; if(s.snz && dx < 0){ s = null; return; } s.on = 1; s.e.classList.add("drag"); deck.classList.add("pull"); s.q = document.createElement("span"); s.q.className = "b325-cue"; s.e.appendChild(s.q); }
       if(ev.cancelable) ev.preventDefault(); s.dx = dx; var p = Math.min(1, Math.abs(dx) / 90); s.e.style.setProperty("--x", dx + "px"); s.e.style.setProperty("--r", (dx / 34) + "deg");
-      if(s.task) s.e.style.setProperty("--pk", dx > 0 ? p.toFixed(2) : 0); s.q.textContent = s.task && dx > 0 ? "Done" : "Not now"; s.q.style.setProperty("--o", p > .35 ? (p - .35) / .65 : 0); s.q.style.setProperty("--k", .8 + .2 * p); }, {passive: false});
+      if(s.task && !s.snz) s.e.style.setProperty("--pk", dx > 0 ? p.toFixed(2) : 0); s.q.textContent = s.snz ? "Keep it" : s.task ? (dx > 0 ? "Done" : "Snooze") : "Not now"; s.q.style.setProperty("--o", p > .35 ? (p - .35) / .65 : 0); s.q.style.setProperty("--k", .8 + .2 * p); }, {passive: false});
     function end(ev){ if(!s) return; var d = s; s = null; if(!d.on) return; mute = performance.now() + 400; var e = d.e; if(d.q) d.q.remove(); e.classList.remove("drag"); deck.classList.remove("pull"); void e.offsetWidth; var far = Math.abs(d.dx) > 90 && ev.type !== "touchcancel";
       function home(){ e.style.removeProperty("--x"); e.style.removeProperty("--r"); e.style.removeProperty("--pk"); }
+      if(d.snz){ home(); if(far){ snz = ""; paint(); } return; }
       if(far && d.task && d.dx > 0){ home(); tick(e); return; }
+      if(far && d.task && d.dx < 0){ home(); ask(e); return; }
       if(far && d.dx < 0 && skip(e)){ if(live[e.getAttribute("data-k")] === e) home(); return; }
       if(far && d.dx > 0 && /^idea:/.test(e.getAttribute("data-k")) && skip(e)) return; home(); }
     deck.addEventListener("touchend", end); deck.addEventListener("touchcancel", end);
@@ -49377,7 +49461,7 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
     new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var t = ms[i].target; if(t.nodeType === 1 && t.closest("#b325, .b325-menu, #b325Open")) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
   addEventListener("resize", soon, {passive: true}); addEventListener("pageshow", soon); document.addEventListener("visibilitychange", function(){ if(!document.hidden) soon(); });
   try{ document.fonts.ready.then(soon); }catch(e){}
-  paint(); arrive(); window.__b325ui = {cover: cover, paint: paint, open: openPart, model: function(){ return model(); }};
+  paint(); arrive(); window.__b325ui = {when: whenHTML, wire: whenWire, cover: cover, paint: paint, open: openPart, model: function(){ return model(); }};
 })();
 </script>
 

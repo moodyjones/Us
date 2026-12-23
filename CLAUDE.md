@@ -324,3 +324,14 @@ Core `window.__b325` (appended to the bridge in the main script; also `window.__
 - The task sheet's "More" is two buttons to a row (six in one row cut their own labels).
 - Also fixed: "Change my list" in the December sheet was off the right edge late in the month; December ticks are the lime tick on the dark orb.
 - On a trip the first card asks for one photo of the two of them; either phone's photo counts for both. The big moments ("You just hit it") use the lime tick on the dark orb, not a green disc.
+
+## Build 326: swipe left to snooze (Moody, 22 Dec 19:12: "Can there be an option to swipe left to snooze for another time / like next week")
+
+Branch `build-326`, not live until he says so. Same files as 325 (core `window.__b325`, UI `#b325-css` / `#b325-js`), so it goes with `us-b325-off`.
+
+- **A left swipe on a task asks when.** The card itself becomes "Snooze until": Later today (325's "not now": back of the pile, this phone, date kept), Tomorrow, This weekend (Monday to Thursday, not on a trip that covers it), After the trip (while a trip is on), Next week (Monday), Pick a day. Nothing moves until a choice is tapped. The X or a swipe right keeps the task; a swipe right there never marks it done. Habits, the question, the photo and the idea keep "Not now".
+- `when(id)` gives the choices with real dates and never the same day twice; `snooze(id, iso, key, from)` writes the new `dueDate`, clears the day plan (`planDate`, `planDow`), touches, saves and syncs. A shared task moves for both, and the card says so. Undo puts all three back. A booked coupon (`rewardWin`) can only wait till later today.
+- The same choices sit in the task's sheet (More > Snooze), from any tab. `.b326-box` goes after the actions row, never inside it: its two-column grid squashed it.
+- **One Undo on every tab**: words and button on one line, `--wg-btn`. Before, a longer message ran under the button (live in 325), it was a red link off Today and pale on cream in day mode.
+- The glint on the + is clipped with `clip-path`: iPhone let its square corner show outside the circle. Only his phone can confirm it.
+- What's new `sn326`. Events (with `who`): `today_step {k: task, how: snooze_open}`, `task_snoozed {to, days, both, from}`, `task_snooze_undo`.
