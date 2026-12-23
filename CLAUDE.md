@@ -358,7 +358,7 @@ LIVE, published 23 Dec with 326 on Moody's go (00:20 in Puerto Vallarta: "Yes", 
 
 ## Build 328: the trip cover keeps your last photos (Moody, 23 Dec 11:32, day 2: "Why are pictures from yesterday still not showing today? And why is the thumbnails still there? And why is there so much text")
 
-Branch `build-328`, not live until he says so. Fixes 327's cover on a trip morning with nothing posted: black halves, the small frames on top of "Morning", four layers of text.
+LIVE, published 23 Dec on Moody's go (11:53 in Puerto Vallarta: "Yes"). Fixes 327's cover on a trip morning with nothing posted: black halves, the small frames on top of "Morning", four layers of text.
 
 - **A half with no photo today shows the last one** (`last328` in `renderTogetherPhoto`): the newest earlier trip photo of the same half, else the newest one the other half isn't using. Chip "Yesterday" (or the weekday), dot in the poster's colour, set back a little (`.b328-old`). A tap adds today's; before noon a tap on the evening half opens the old photo.
 - **No small frames on the cover, any day.** The trip's name is a button that opens the trip's album (view, remove, and add a missed half of an earlier day). Album labels say "Day 1, evening" (an evening key ends in `~pm` and read "Day NaN", live until this build).
