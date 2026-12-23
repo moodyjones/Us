@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="328">
+<meta name="wedo-build" content="329">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 328;
+  var BUILD_NUM = 329;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -25143,7 +25143,7 @@ function buildLiquidLensLogo(root, config) {
     // Build 116: closing this is not throwing it away, and there is no reason anyone
     // should have to find that out by experiment.
     html += '<div class="recap-foot-note">Closing this keeps it. Any month you like is ' +
-      'under <b>Leaderboard \u2192 This month</b>.</div>';
+      'under <b>Us, Scores</b>.</div>';
 
     var bodyEl = document.getElementById("recapBody");
     bodyEl.innerHTML = html;
@@ -25784,8 +25784,8 @@ function buildLiquidLensLogo(root, config) {
       d.innerHTML =
         '<div class="note-arch-meta">' +
           '<span class="note-arch-dir' + (out ? " out" : "") + '">' +
-            (out ? "You \u2192 " + escapeHtml(personName(n.toId))
-                 : escapeHtml(personName(n.fromId)) + " \u2192 you") +
+            (out ? "You to " + escapeHtml(personName(n.toId))
+                 : escapeHtml(personName(n.fromId)) + " to you") +
           '</span>' +
           '<span>' + escapeHtml(whenTxt) + (n.photoDate ? " \u00B7 \uD83D\uDCF8" : "") + '</span>' +
         '</div>' +
@@ -35213,6 +35213,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
+        {b: 329, k: "us329", ico: "heart", go: function(){ try{ window.__b305ui.go(); }catch(e){} }, t: "Us, made simpler", s: "Your level leads, with one button to thank each other. Coupons are a stack you swipe through. Pick what to earn next from one list. Scores opens with the two of you side by side."},
         {b: 328, k: "yp328", ico: "heart", t: "Your last photos stay up", s: "On a trip, the cover keeps yesterday\u2019s photos until you post today\u2019s. Tap the trip\u2019s name for every photo so far."},
         {b: 327, k: "tc327", ico: "heart", t: "A cleaner trip day", s: "The trip and its day sit right under the logo. Each photo shows when it was posted, in your colour, with the heart back between you. Tap a photo to open it. The next step is a smaller card."},
         {b: 326, k: "sn326", ico: "check", t: "Swipe left to snooze", s: "Swipe a task left on Today and pick when it comes back: later today, tomorrow, next week, after your trip or any day. Undo is right there. It is in every task too, under More."},
@@ -42250,6 +42251,21 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     };
   })();
 
+  /* BUILD 329: what the new Us screens read (never writes). */
+  window.__b329 = {
+    board: function(){
+      var mk = monthKeyNow(), st = monthStatsFor(mk), P = st.people.slice(0, 2), m = monthProgress(monthKey()), own = {}, i;
+      if(P.length < 2) return null;
+      P.forEach(function(p){ own[p.id] = 0; ensurePerson(state, p.id); });
+      (state.tasks || []).forEach(function(t){ if(t.assignedTo === "both") P.forEach(function(p){ own[p.id]++; }); else if(own[t.assignedTo] != null) own[t.assignedTo]++; });
+      return {left: daysLeftInMonth(), month: new Date().toLocaleString(undefined, {month: "long"}), fails: (st.fails || []).length, prog: {done: m.completed, of: m.assigned, open: m.open, earned: !!m.earned},
+        p: P.map(function(p){ var pp = state.points[p.id] || {}; return {id: p.id, name: p.name, pts: st.per[p.id].pts, lost: st.per[p.id].lost || 0, run: (state.streaks[p.id] || {}).current || 0, th: pp.thoughtful || 0, all: Math.max(0, (pp.personal || 0) - penaltyFor(p.id)), own: own[p.id], done: pp.totalCompleted || 0}; })};
+    },
+    months: function(){ var now = monthKeyNow(); try{ return recapMonthKeys().filter(function(k){ return k < now; }).reverse().map(function(k){ return {k: k, n: monthName(k)}; }); }catch(e){ return []; } },
+    read: function(mk){ renderRecap(mk); }
+  };
+
+
   /* BUILD 309: cards swiped off Today stay away till their date (synced). Undo was the only way back;
      these let the Tucked away row list them and bring one back. Same record as Undo writes. */
   (function(){
@@ -46500,21 +46516,21 @@ html.b302 .t3-run.b302-grow{ animation:b302-grow .9s var(--b302-spring); }
       s: function(){ return $("#dpRoot.us .us-free") ? "Where neither of you has anything for an hour or more. Tap it to add something for both of you, or Plan it for the idea." : "Your plans on the left, " + other() + "\u2019s on the right, shared ones across both."; }},
     {k: "us303", id: "myorder", feat: "myorder", go: function(){ tab("tasks"); day("list"); }, wait: 700, el: function(){ return $(".w2-line .w2-chip"); }, pad: 6,
       t: "Your own order", s: function(){ return "Hold a task and drag it up or down. Your list keeps that order, on your phone only."; }},
-    {k: "on307", go: function(){ rw(); }, wait: 900, el: function(){ return $("#b307Normal .b307-lv") || $("#b307Normal"); }, pad: 10, at: "below",
+    {k: "on307", go: function(){ rw(); }, wait: 900, el: function(){ return $("#u9Lead") || $("#b307Normal"); }, pad: 10, at: "below",
       t: "Our normal", s: function(){ return "The everyday things you do for each other aren\u2019t prizes any more. They\u2019re who you are. Every 3 that become \u201cours\u201d is a new level for you two."; }},
-    {k: "on307", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b307Did"); }, pad: 8, at: "above",
+    {k: "on307", go: function(){ rw(); }, wait: 500, el: function(){ return $("#u9Thank") || $("#b307Did"); }, pad: 8, at: "above",
       t: "Thank them for it", s: function(){ return "When " + other() + " does one, tap here. It thanks " + other() + " on Today. After 3, you both say if it\u2019s just you two now."; }},
-    {k: "on307", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b307Level") || $("#b307Normal .b307-lock"); }, pad: 8, at: "above",
+    {k: "on307", go: function(){ rw(); }, wait: 500, el: function(){ return $("#u9Next") || $("#b307Level"); }, pad: 8, at: "above",
       t: "Bigger rewards as you grow", s: function(){ return "Each level opens bigger coupons: a whole date, a night away, a weekend. Same tasks to earn them, bigger things to win."; }},
     {k: "dy306", go: function(){ tab("tasks"); day("day"); }, wait: 800, el: function(){ return $("#dpRoot .dp-wk"); }, pad: 6, at: "below",
       t: "Plan tomorrow, tonight", s: function(){ return "These days now run past Sunday. Tap the last one and it moves on, so you can plan a week ahead."; }},
-    {k: "cp305", go: function(){ rw(); }, wait: 900, el: function(){ return $("#b305Earn") || $("#b305Mine"); }, pad: 8, at: "below",
+    {k: "cp305", go: function(){ rw(); }, wait: 900, el: function(){ return $("#u9Earn") || $("#b305Mine"); }, pad: 8, at: "below",
       t: "Rewards are a coupon book now", s: function(){ return "You earn the things you asked " + other() + " for. Every task you finish counts toward the coupon on top; hard ones count double."; }},
-    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b305Add"); }, pad: 8, at: "above",
+    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#u9Wish") || $("#b305Add"); }, pad: 8, at: "above",
       t: "Write your wishes", s: function(){ return "Add what you\u2019d love from " + other() + ". " + other() + " says yes and sets how many tasks it takes: 5, 10 or 20."; }},
-    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b305Asks"); }, pad: 8, at: "below",
+    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#u9Ask") || $("#b305Asks"); }, pad: 8, at: "below",
       t: other() ? "Their wishes, your yes" : "Their wishes, your yes", s: function(){ return other() + " wished for something. Say yes and pick the size, or pass."; }},
-    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#b305Mine .cp-go"); }, pad: 10, at: "above",
+    {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#u9Book .u9-ink") || $("#b305Mine .cp-go"); }, pad: 10, at: "above",
       t: "Tear & book", s: function(){ return "Pick a day and it lands on " + other() + "\u2019s list. When it\u2019s ticked off, the coupon is stamped used."; }},
     {k: "cp305", go: function(){ rw(); }, wait: 500, el: function(){ return $("#view-rewards .w2-drawcard"); }, pad: 8, at: "above",
       t: "The draw is a bonus", s: function(){ return "Every 5 tasks still earns a spin, on top of your coupons."; }},
@@ -47242,14 +47258,14 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
   function go(){
     var d = $('#w2Dock [data-place="us"]'); if(d) d.click();
     setTimeout(function(){ var r = $('#view-rewards .w2-sub [data-go="rewards"]'); if(r && r.getAttribute("aria-checked") !== "true") r.click();
-      setTimeout(function(){ var b = $("#b305Book"); if(b) b.scrollIntoView({behavior: "smooth", block: "start"}); }, 300); }, 350);
+      setTimeout(function(){ var b = $("#u9Book") || $("#b305Book"); if(b) b.scrollIntoView({behavior: "smooth", block: "start"}); }, 300); }, 350);
   }
 
   var pend = 0, ran = 0;
   function soon(){ if(pend) return; var w = Math.max(150, 600 - (Date.now() - ran)); pend = setTimeout(function(){ pend = 0; ran = Date.now(); try{ render(); today(); }catch(e){ try{ console.warn("b305", e); }catch(z){} } }, w); }
   try{ new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var t = ms[i].target; if(t && t.closest && t.closest("#b305Book, .b305-sheet, .b305-today")) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
   setTimeout(soon, 900); setTimeout(soon, 2600);
-  window.__b305ui = {render: render, today: today, go: go};
+  window.__b305ui = {render: render, today: today, go: go, sheet: sheet};
 })();
 </script>
 <style id="b307">
@@ -47477,7 +47493,7 @@ html.b304[data-view="today"] #b304More{ display:block; margin-top:24px; margin-b
     try{ if(typeof celebrate === "function") celebrate(up ? "big" : "medium"); }catch(e){}
     tr("normal_moment", {up: up ? 1 : 0});
     g.querySelector(".b307-btn").addEventListener("click", function(){ g.classList.add("bye"); setTimeout(function(){ g.remove(); }, 260);
-      if(up){ try{ window.__b305ui.go(); setTimeout(function(){ var l = $("#b307Level"); if(l) l.scrollIntoView({behavior: "smooth", block: "start"}); }, 900); }catch(e){} } });
+      if(up){ try{ window.__b305ui.go(); setTimeout(function(){ var l = $("#u9Earn") || $("#b307Level"); if(l) l.scrollIntoView({behavior: "smooth", block: "start"}); }, 900); }catch(e){} } });
   }
 
   /* ---------- Today: "Just you two now?" ---------- */
@@ -49127,13 +49143,13 @@ html.b325 .tm-sheet .tm-actions.b326-on:not(#b325z):not(#b325y){ display:none !i
 /* the words and Undo sit on one line; a long line wraps beside the button, never under it */
 html.b325 .toast:has(.undo-btn):not(#b325z){ display:flex; align-items:center; justify-content:space-between; gap:14px; width:max-content; max-width:calc(100vw - 32px); text-align:left; } html.b325 .toast:has(.undo-btn) > span{ flex:0 1 auto; min-width:0; } html.b325 .toast .undo-btn:not(#b325z){ flex:none; white-space:nowrap; margin:-6px -10px -6px 0; }
 /* BUILD 326: every pop-up is one piece of WeDO Glass. The glow is painted INSIDE it: a blur on the task sheet broke it on iPhone once (Build 204), Safari drops a blur inside a blur, and the veil behind already blurs the page. */
-html.b325 :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet):not(#b325z):not(#b325y){
+html.b325 :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read):not(#b325z):not(#b325y){
   --sg:radial-gradient(circle at 12% 0%,#8a4c18 0%,transparent 54%),radial-gradient(circle at 104% 38%,#4d2a78 0%,transparent 48%),radial-gradient(circle at 20% 108%,#6b3a16 0%,transparent 50%),#1b110a;
   border:1.5px solid var(--wg-bd) !important; color:var(--wg-ink); outline:none !important;
   background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"), var(--sg) !important;
   box-shadow:var(--wg-sh) !important; }
 html.b325 .tm-sheet .tm-fact:first-child:not(#b325z){ flex-grow:1.35; }
-html.b325[data-mode="light"] :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet):not(#b325z):not(#b325y){ --sg:radial-gradient(circle at 10% 0%,#ffe2ad 0%,transparent 54%),radial-gradient(circle at 104% 36%,#f7dcee 0%,transparent 46%),radial-gradient(circle at 18% 108%,#ffd6b4 0%,transparent 50%),#fff8ea; }
+html.b325[data-mode="light"] :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read):not(#b325z):not(#b325y){ --sg:radial-gradient(circle at 10% 0%,#ffe2ad 0%,transparent 54%),radial-gradient(circle at 104% 36%,#f7dcee 0%,transparent 46%),radial-gradient(circle at 18% 108%,#ffd6b4 0%,transparent 50%),#fff8ea; }
 html.b325 .tmorph .tm-sheet .tm-body:not(#b325z){ padding:22px 20px 20px; gap:0; }
 html.b325 .tmorph .tm-sheet .tm-handle:not(#b325z){ width:40px; height:5px; margin:10px auto -12px; background:var(--wg-bd); border-radius:99px; }
 html.b325 .tm-sheet:not(#b325z):not(#b325y){ border-radius:var(--wg-r-card) !important; }
@@ -49544,5 +49560,311 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
 })();
 </script>
 
+<style id="b329-css">
+.u329:not(#u9z){ position:relative; font-family:var(--wg-ui); color:var(--wg-ink); display:flex; flex-direction:column; gap:14px; padding-bottom:150px; }
+.u329:not(#u9z) *{ box-sizing:border-box; margin:0; }
+.u329:not(#u9z) .u9-kcard{ position:relative; border-radius:30px; padding:20px; border:1.5px solid var(--wg-bd); box-shadow:var(--wg-sh); background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 38% 0 / 240% 100%, var(--wg-fill); -webkit-backdrop-filter:var(--wg-blur); backdrop-filter:var(--wg-blur); }
+.u329:not(#u9z) h2{ font:400 34px/1.02 var(--wg-serif); letter-spacing:-.012em; } .u329:not(#u9z) h3{ font:400 27px/1.05 var(--wg-serif); letter-spacing:-.01em; }
+.u329:not(#u9z) p{ font:500 15px/1.4 var(--wg-ui); color:var(--wg-ink2); } .u329:not(#u9z) small{ font:600 13px/1.25 var(--wg-ui); color:var(--wg-ink2); }
+.u329:not(#u9z) .u9-ktop{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+/* buttons: four, one job each */
+.u329:not(#u9z) .u9-b1,.u329:not(#u9z) .u9-b2,.u329:not(#u9z) .u9-b3{ display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:99px; font:700 16px/1 var(--wg-ui); white-space:nowrap; }
+.u329:not(#u9z) .u9-b1{ height:50px; padding:0 24px; background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); }
+.u329:not(#u9z) .u9-b2{ height:46px; padding:0 20px; background:var(--wg-btn2); color:var(--wg-ink); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); }
+.u329:not(#u9z) .u9-b3{ height:44px; padding:0 6px; background:none; color:var(--wg-ink); font-weight:650; font-size:15px; } .u329:not(#u9z) .u9-b3 svg{ opacity:.75; }
+.u329:not(#u9z) .u9-kseg{ position:relative; display:flex; padding:4px; border-radius:99px; border:1px solid var(--wg-btn2-bd); background:var(--wg-in); box-shadow:var(--wg-well); }
+.u329:not(#u9z) .u9-kseg button{ flex:1; height:44px; border:0; border-radius:99px; background:none; color:var(--wg-ink2); font:650 15px/1 var(--wg-ui); } .u329:not(#u9z) .u9-kseg .on{ background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); }
+.u329:not(#u9z) .u9-krow{ display:flex; align-items:center; gap:14px; }
+/* lead */
+.u329:not(#u9z) .u9-lead{ padding:22px 20px 20px; } .u329:not(#u9z) .u9-lv{ position:relative; flex:none; width:104px; height:104px; } .u329:not(#u9z) .u9-lv svg{ position:absolute; inset:0; overflow:visible; }
+.u329:not(#u9z) .u9-lv b{ position:absolute; inset:15px; border-radius:50%; display:grid; place-items:center; font:400 46px/1 var(--wg-serif); color:#FFF3DC; background:radial-gradient(circle at 34% 22%,#7d6bd0,#5a3a86 38%,#7c3a3a 78%,#a8503c); box-shadow:inset 0 2px 0 rgba(255,255,255,.45), inset 0 -6px 12px rgba(0,0,0,.4), 0 10px 22px -6px rgba(120,70,200,.6), 0 10px 26px -4px rgba(255,120,90,.35); }
+.u329:not(#u9z) .u9-lv b::after{ content:""; position:absolute; left:16%; top:7%; width:52%; height:32%; border-radius:50%; background:linear-gradient(180deg,rgba(255,255,255,.6),transparent); filter:blur(1px); }
+.u329:not(#u9z) .u9-knext{ display:flex; gap:12px; align-items:center; margin-top:16px; padding-top:14px; border-top:1px solid var(--wg-rule); }
+.u329:not(#u9z) .u9-knext span{ flex:1; min-width:0; }
+/* paper coupon */
+.u329:not(#u9z) .u9-krail{ display:flex; gap:14px; margin:16px -20px 0; padding:4px 20px 22px; overflow:hidden; }
+.u329:not(#u9z) .u9-kcp{ position:relative; flex:none; width:290px; height:158px; } .u329:not(#u9z) .u9-kcp i{ position:absolute; inset:0; border-radius:22px; background:linear-gradient(180deg,#f3dcb4,#d9b98a); box-shadow:0 10px 18px -10px rgba(0,0,0,.6); } .u329:not(#u9z) .u9-kcp i:nth-child(1){ transform:translateY(14px) scale(.93); opacity:.75; } .u329:not(#u9z) .u9-kcp i:nth-child(2){ transform:translateY(7px) scale(.965); }
+.u329:not(#u9z) .u9-kcp .u9-pp{ position:absolute; inset:0; display:flex; border-radius:22px; overflow:hidden; color:#23170E; background:linear-gradient(120deg,#FFFBF0,#FFF0D4 60%,#FBE2BA); box-shadow:inset 0 1.5px 0 #fff, 0 18px 30px -16px rgba(0,0,0,.75);
+  -webkit-mask:radial-gradient(circle 10px at 78px 0,transparent 98%,#000) top/100% 51% no-repeat, radial-gradient(circle 10px at 78px 100%,transparent 98%,#000) bottom/100% 51% no-repeat; mask:radial-gradient(circle 10px at 78px 0,transparent 98%,#000) top/100% 51% no-repeat, radial-gradient(circle 10px at 78px 100%,transparent 98%,#000) bottom/100% 51% no-repeat; }
+.u329:not(#u9z) .u9-kcp .u9-kst{ width:78px; flex:none; display:grid; place-items:center; background:radial-gradient(circle at 30% 12%,#ffb39c,#FF8466 52%,#e2613f); border-right:2px dashed rgba(35,23,14,.3); } .u329:not(#u9z) .u9-kcp .u9-kst b{ font:400 40px/1 var(--wg-serif); }
+.u329:not(#u9z) .u9-kcp .u9-kbd{ flex:1; min-width:0; padding:16px 16px 14px; display:flex; flex-direction:column; } .u329:not(#u9z) .u9-kcp .u9-kbd h3{ font-size:26px; color:#23170E; } .u329:not(#u9z) .u9-kcp .u9-kbd small{ color:#6b5136; margin-top:5px; } .u329:not(#u9z) .u9-kcp .u9-ink{ margin-top:auto; align-self:flex-start; height:44px; padding:0 20px; border:0; border-radius:99px; font:700 15px/1 var(--wg-ui); color:#FFF3DC; background:linear-gradient(180deg,#5a3f2b,#2B1D14 55%,#1a110b); box-shadow:inset 0 1.5px 0 rgba(255,235,200,.4), 0 10px 16px -8px rgba(60,36,14,.8); }
+/* tiles */
+.u329:not(#u9z) .u9-two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; } .u329:not(#u9z) .u9-tile{ padding:16px; border-radius:24px; min-height:120px; display:flex; flex-direction:column; } .u329:not(#u9z) .u9-tile h3{ font-size:24px; margin:6px 0 0; } .u329:not(#u9z) .u9-tile small:last-child{ margin-top:auto; padding-top:10px; }
+.u329:not(#u9z) .u9-dot{ display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:0; } .u329:not(#u9z) .u9-c{ background:#FF8466; box-shadow:0 0 10px rgba(255,132,102,.7);} .u329:not(#u9z) .u9-l{ background:#A98BF2; box-shadow:0 0 10px rgba(169,139,242,.8);}
+/* pick list */
+.u329:not(#u9z) .u9-pick{ margin:14px 0 16px; border-radius:22px; overflow:hidden; background:var(--wg-in); border:1px solid var(--wg-in-bd); box-shadow:var(--wg-in-sh); }
+.u329:not(#u9z) .u9-pick div{ display:flex; align-items:center; gap:12px; min-height:54px; padding:0 16px; font:600 16px/1.2 var(--wg-ui); } .u329:not(#u9z) .u9-pick div + div{ border-top:1px solid var(--wg-rule); } .u329:not(#u9z) .u9-pick div small{ margin-left:auto; } .u329:not(#u9z) .u9-pick u{ flex:none; width:24px; height:24px; border-radius:50%; border:2px solid var(--wg-ink3); } .u329:not(#u9z) .u9-pick .on{ background:linear-gradient(90deg,rgba(169,139,242,.34),rgba(169,139,242,.06)); } .u329:not(#u9z) .u9-pick .on u{ border:0; background:radial-gradient(circle,#fff 0 22%,#8f6cf0 26%,#7B4FD6); box-shadow:0 0 0 3px rgba(169,139,242,.3),0 6px 12px -4px rgba(120,70,220,.8); }
+.u329:not(#u9z) .u9-wish{ color:var(--wg-ink2); }
+/* scores */
+.u329:not(#u9z) .u9-duel{ display:flex; align-items:flex-end; justify-content:space-between; } .u329:not(#u9z) .u9-duel b{ display:block; font:750 60px/.9 var(--wg-ui); letter-spacing:-.04em; } .u329:not(#u9z) .u9-duel .u9-r{ text-align:right; } .u329:not(#u9z) .u9-p1{ color:#B9A0FF; } .u329:not(#u9z) .u9-p2{ color:#FF9277; } html[data-mode="light"] .u329:not(#u9z) .u9-p1{ color:#7142D6; } html[data-mode="light"] .u329:not(#u9z) .u9-p2{ color:#D9482A; }
+.u329:not(#u9z) .u9-kbar{ display:flex; gap:4px; height:16px; margin:16px 0 10px; } .u329:not(#u9z) .u9-kbar i{ border-radius:99px; box-shadow:inset 0 2px 0 rgba(255,255,255,.45), inset 0 -3px 5px rgba(0,0,0,.22), 0 8px 16px -6px rgba(0,0,0,.5); } .u329:not(#u9z) .u9-kbar .u9-a{ background:linear-gradient(90deg,#8f6cf0,#B9A0FF); } .u329:not(#u9z) .u9-kbar .u9-z{ background:linear-gradient(90deg,#FF9277,#f2684a); } .u329:not(#u9z) .u9-kbar.u9-s{ height:10px; margin:8px 0 0; }
+.u329:not(#u9z) .u9-kring{ position:relative; width:92px; height:92px; flex:none; } .u329:not(#u9z) .u9-kring b{ position:absolute; inset:0; display:grid; place-items:center; font:750 24px/1 var(--wg-ui); }
+.u329:not(#u9z) .u9-kfr{ margin-top:16px; } .u329:not(#u9z) .u9-kfr .u9-ktop{ font:600 15px/1.2 var(--wg-ui); }
+
+.u329:not(#u9z) .u9-kcard{ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 38% 0 / 240% 100%, radial-gradient(120% 90% at 0% 0%,rgba(255,176,86,.36),transparent 56%), radial-gradient(90% 80% at 104% 78%,rgba(140,84,220,.3),transparent 60%), var(--wg-fill); }
+.u329:not(#u9z) .u9-kcard.u9-lead{ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 30% 0 / 240% 100%, radial-gradient(110% 100% at 0% 0%,rgba(255,166,70,.58),transparent 58%), radial-gradient(90% 100% at 106% 60%,rgba(140,84,230,.52),transparent 60%), radial-gradient(70% 60% at 40% 112%,rgba(255,132,102,.34),transparent 62%), var(--wg-fill); }
+html[data-mode="light"] .u329:not(#u9z) .u9-kcard{ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 38% 0 / 240% 100%, radial-gradient(110% 90% at 0% 0%,rgba(255,206,122,.5),transparent 56%), radial-gradient(90% 80% at 104% 80%,rgba(238,190,240,.45),transparent 60%), linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,250,238,.66)); }
+html[data-mode="light"] .u329:not(#u9z) .u9-kcard.u9-lead{ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 30% 0 / 240% 100%, radial-gradient(110% 100% at 0% 0%,rgba(255,190,84,.75),transparent 58%), radial-gradient(90% 100% at 106% 60%,rgba(214,166,246,.62),transparent 60%), radial-gradient(70% 60% at 40% 112%,rgba(255,168,140,.5),transparent 62%), #fffaf0; }
+html[data-mode="light"] .u329:not(#u9z) .u9-kring svg circle:first-child, html[data-mode="light"] .u329:not(#u9z) .u9-lv g{ stroke:rgba(120,72,30,.2); }
+.u329:not(#u9z) .u9-lv g{ stroke:rgba(255,236,200,.34); }
+/* ---- BUILD 329: placing it in the app ---- */
+.u329 *{ -webkit-tap-highlight-color:transparent; } .u329:not(#u9z){ padding-bottom:18px; }
+html.b329 :is(#view-rewards, #view-board) > .u329:not(#u9z){ filter:none !important; animation:none; }
+html.b329 #view-rewards > :is(.w2-sub, #b307Normal, #b307Level, #b305Book, .w2-drawcard, #rewardRequestsCard, #rewardPoolCard, .card:has(#wonList), .card:has(#spinBtn)):not(#u9z):not(#u9y), html.b329 #view-board > :is(.w2-sub, .board-ground, #monthRaceCard, .card:has(#monthLabel), .card:has(#fairAssignedBar)):not(#u9z):not(#u9y), html.b329:is([data-view="rewards"], [data-view="board"]) :is(#w240Score, main > .w2-sub):not(#u9z):not(#u9y){ display:none !important; }
+html.b329.wg:is([data-view="rewards"], [data-view="board"]) #wgGlow{ display:block !important; } html.b329.wg:is([data-view="rewards"], [data-view="board"]) body{ background:transparent !important; }
+html.b329.wg:is([data-view="rewards"], [data-view="board"]) :is(.app-ground, #appGround, .n-ground):not(#u9z){ background-color:#0E0704 !important; } html.b329.wg[data-mode="light"]:is([data-view="rewards"], [data-view="board"]) :is(.app-ground, #appGround, .n-ground):not(#u9z){ background-color:#FFF3DC !important; }
+html.b329.wg:is([data-view="rewards"], [data-view="board"]) :is(#appGround, .n-ground):not(#u9z){ background-image:none !important; } html.b329.wg:is([data-view="rewards"], [data-view="board"]) :is(#appGround, .n-ground) > *{ opacity:0 !important; }
+/* ---- parts the pictures didn't need ---- */
+.u329:not(#u9z) button{ cursor:pointer; margin:0; min-width:0; } .u329:not(#u9z) :is(.u9-b1, .u9-b2, .u9-ink){ transition:transform .3s cubic-bezier(.3,1.6,.5,1), filter .2s; } .u329:not(#u9z) :is(.u9-b1, .u9-b2, .u9-b3, .u9-ink):active{ transform:scale(.96); }
+.u329:not(#u9z) :is(button, input, select):focus-visible{ outline:3px solid var(--wg-lilac); outline-offset:2px; }
+.u329:not(#u9z) .u9-kseg button{ position:relative; z-index:1; transition:color .2s; } .u329:not(#u9z) .u9-kseg{ isolation:isolate; } .u329:not(#u9z) .u9-kseg .on{ background:none; box-shadow:none; color:var(--wg-btn-ink); }
+.u329:not(#u9z) .u9-kseg::before{ content:""; position:absolute; z-index:0; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / var(--n, 2)); border-radius:99px; background:var(--wg-btn); box-shadow:var(--wg-btn-sh); transform:translateX(calc(100% * var(--i, 0))); transition:transform .42s cubic-bezier(.3,1.35,.45,1); }
+.u329:not(#u9z) .u9-lv .g{ stroke:url(#u9mg); filter:drop-shadow(0 0 5px rgba(200,130,220,.55)); }
+.u329:not(#u9z) .u9-krail{ overflow-x:auto; scroll-snap-type:x mandatory; scroll-padding-left:20px; scrollbar-width:none; -webkit-overflow-scrolling:touch; } .u329:not(#u9z) .u9-krail::-webkit-scrollbar{ display:none; } .u329:not(#u9z) .u9-kcp{ scroll-snap-align:start; } .u329:not(#u9z) .u9-krail .u9-kcp:only-child{ width:100%; }
+.u329:not(#u9z) .u9-kcp h3, .u9-sheet .u9-kcp h3{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; } .u329:not(#u9z) .u9-kst svg{ color:#23170E; }
+.u329:not(#u9z) .u9-pick:not(#u9y) button.u9-r{ display:flex; align-items:center; gap:12px; width:100%; min-height:54px; padding:8px 16px; border:0; border-radius:0; background:none; box-shadow:none; color:var(--wg-ink); font:600 16px/1.2 var(--wg-ui); text-align:left; } .u329:not(#u9z) .u9-pick:not(#u9y) .u9-r > span{ flex:1; min-width:0; } .u329:not(#u9z) .u9-pick:not(#u9y) .u9-r small{ flex:none; margin:0; }
+.u329:not(#u9z) .u9-pick:not(#u9y) > * + *{ border-top:1px solid var(--wg-rule) !important; } .u329:not(#u9z) .u9-pick:not(#u9y) button.u9-r.on{ background:linear-gradient(90deg,rgba(169,139,242,.34),rgba(169,139,242,.06)); } .u329:not(#u9z) .u9-pick:not(#u9y) .u9-r.wait{ color:var(--wg-ink2); }
+.u329:not(#u9z) .u9-pick form{ display:flex; align-items:center; gap:10px; min-height:62px; padding:8px 8px 8px 16px; } .u329:not(#u9z) .u9-pick form svg{ flex:none; color:var(--wg-ink2); } .u329:not(#u9z) .u9-pick input:not(#u9y){ flex:1; min-width:0; height:46px; margin:0; padding:0; border:0; border-radius:0; background:none; box-shadow:none; color:var(--wg-ink); font:600 16px/1.2 var(--wg-ui); outline:none; } .u329:not(#u9z) .u9-pick input::placeholder{ color:var(--wg-ink2); opacity:1; }
+.u329:not(#u9z) .u9-meter{ display:flex; gap:5px; margin:14px 0 14px; } .u329:not(#u9z) .u9-meter i{ flex:1; height:10px; border-radius:99px; background:var(--wg-in-bd); box-shadow:var(--wg-well); } .u329:not(#u9z) .u9-meter i.on{ background:linear-gradient(180deg,#a6f05a,#7ED321 55%,#5aa50f); box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 0 10px rgba(126,211,33,.4); }
+.u329:not(#u9z) button.u9-tile{ width:100%; text-align:left; color:var(--wg-ink); font-family:var(--wg-ui); align-items:stretch; } .u329:not(#u9z) .u9-two.one{ grid-template-columns:1fr; } .u329:not(#u9z) .u9-tile h3{ overflow-wrap:anywhere; }
+.u329:not(#u9z) .u9-krow{ flex-wrap:wrap; row-gap:8px; } .u329:not(#u9z) .u9-krow.u9-nw{ flex-wrap:nowrap; } .u329:not(#u9z) .u9-krow.u9-nw > div:last-child{ min-width:0; flex:1; }
+.u329:not(#u9z) .u9-ask{ margin-top:16px; padding:14px 16px; border-radius:20px; background:var(--wg-in); border:1px solid var(--wg-in-bd); box-shadow:var(--wg-in-sh); display:flex; align-items:center; justify-content:space-between; gap:12px; } .u329:not(#u9z) .u9-ask b{ display:block; font:650 16px/1.25 var(--wg-ui); }
+.u329:not(#u9z) .u9-sel{ position:relative; } .u329:not(#u9z) .u9-sel select:not(#u9y){ position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; font-size:16px; cursor:pointer; }
+.u329:not(#u9z) .u9-ring9{ transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1); }
+/* the sheets behind "See all", "How levels work", the two tiles */
+.u9-veil{ position:fixed; inset:0; z-index:9000; background:rgba(10,6,4,.55); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); animation:u9fade .25s both; } html[data-mode="light"] .u9-veil{ background:rgba(60,40,20,.3); }
+.u9-sheet{ position:fixed; left:0; right:0; bottom:0; z-index:9001; max-width:560px; max-height:84vh; margin:0 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:22px 20px calc(24px + env(safe-area-inset-bottom)); border-radius:32px 32px 0 0; animation:u9up .42s cubic-bezier(.2,1.1,.3,1) both; font-family:var(--wg-ui); }
+.u9-sheet.bye{ animation:u9down .22s ease-in both; } .u9-veil.bye{ opacity:0; transition:opacity .2s; }
+.u9-sheet:not(#u9z) .u9-hd{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:6px; } .u9-sheet:not(#u9z) h2{ margin:0; font:400 30px/1.05 var(--wg-serif); color:var(--wg-ink); } .u9-sheet:not(#u9z) .u9-x{ flex:none; display:grid; place-items:center; width:44px; height:44px; margin:-6px -6px 0 0; padding:0; min-height:0; border-radius:50%; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); }
+.u9-sheet:not(#u9z) p{ margin:0 0 12px; font:500 15px/1.45 var(--wg-ui); color:var(--wg-ink2); } .u9-sheet:not(#u9z) h4{ margin:20px 0 8px; font:650 15px/1.2 var(--wg-ui); color:var(--wg-ink); }
+.u9-sheet:not(#u9z) .u9-li{ border-radius:22px; overflow:hidden; background:var(--wg-in); border:1px solid var(--wg-in-bd); box-shadow:var(--wg-in-sh); } .u9-sheet:not(#u9z) .u9-li > div{ display:flex; align-items:center; gap:12px; min-height:56px; padding:9px 16px; font:600 16px/1.25 var(--wg-ui); color:var(--wg-ink); } .u9-sheet:not(#u9z) .u9-li > div + div{ border-top:1px solid var(--wg-rule); } .u9-sheet:not(#u9z) .u9-li span{ flex:1; min-width:0; } .u9-sheet:not(#u9z) .u9-li small{ display:block; margin-top:3px; font:600 13px/1.3 var(--wg-ui); color:var(--wg-ink2); } .u9-sheet:not(#u9z) .u9-li .r{ flex:none; margin:0; }
+.u9-sheet:not(#u9z) .u9-li button{ flex:none; height:44px; min-height:0; margin:0; padding:0 18px; border-radius:99px; font:700 15px/1 var(--wg-ui); color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); }
+.u9-sheet:not(#u9z) .u9-orb{ flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; color:#7ED321; background:radial-gradient(circle at 35% 25%,#4a3524,#150c07 70%); box-shadow:inset 0 1px 0 rgba(255,235,200,.4),0 6px 12px -5px rgba(0,0,0,.7); } .u9-sheet .u9-orb svg{ width:16px; height:16px; }
+.u9-sheet:not(#u9z) .u9-3{ flex:none; display:flex; gap:5px; } .u9-sheet .u9-3 i{ width:9px; height:9px; border-radius:50%; background:var(--wg-in-bd); box-shadow:inset 0 0 0 1px var(--wg-bd); } .u9-sheet .u9-3 i.on{ background:var(--wg-ink); }
+@keyframes u9up{ from{ transform:translateY(104%); } } @keyframes u9down{ to{ transform:translateY(104%); } } @keyframes u9fade{ from{ opacity:0; } }
+@keyframes u9in{ from{ opacity:0; transform:translateY(16px) scale(.985); } } .u329.in > *{ animation:u9in .5s cubic-bezier(.2,.9,.3,1.05) both; } .u329.in > :nth-child(2){ animation-delay:.05s; } .u329.in > :nth-child(3){ animation-delay:.1s; } .u329.in > :nth-child(4){ animation-delay:.15s; } .u329.in > :nth-child(n+5){ animation-delay:.2s; }
+@media (prefers-reduced-motion:reduce){ .u329 *, .u329.in > *, .u9-sheet, .u9-veil{ animation:none !important; transition:none !important; } }
+@media (prefers-reduced-transparency:reduce){ .u329:not(#u9z) .u9-kcard{ -webkit-backdrop-filter:none; backdrop-filter:none; } .u9-veil{ -webkit-backdrop-filter:none; backdrop-filter:none; } }
+.u329:not(#u9z) [hidden]:not(#u9y){ display:none !important; } .u329:not(#u9z) .u9-w{ font:600 16px/1.35 var(--wg-ui); }
+/* old Us rules reach in with !important; these win */
+html.b329 .u329:not(#u9a):not(#u9b):not(#u9c):not(#u9d) small{ color:var(--wg-ink2) !important; }
+html.b329 .u329:not(#u9z):not(#u9y) .u9-pick input:not(#u9x){ background:none !important; border:0 !important; box-shadow:none !important; color:var(--wg-ink) !important; padding:0 !important; border-radius:0 !important; } html.b329 .u329:not(#u9z):not(#u9y) .u9-pick input:not(#u9x)::placeholder{ color:var(--wg-ink2) !important; opacity:1; }
+.u329:not(#u9z) .u9-lead h2 + p{ margin-top:6px; }
+/* ---- the other tabs: one job per button, nothing said twice ---- */
+/* Tasks: sorting shares the List / Day row, so the first task comes a row sooner */
+html.b329 #view-tasks{ position:relative; } html.b329 #view-tasks:has(> #dpSwitch:first-child) > #taskFilterBar:not(#u9z):not(#u9y){ position:absolute !important; top:4px; left:0; width:min(200px, calc(100% - 150px)) !important; margin:0 !important; z-index:2; }
+/* Day: connecting a calendar is a side job; "Plan my day" is the one main button */
+html.b329 #dpRoot button.go[data-cal="connect"]:not(#u9a):not(#u9b):not(#u9c):not(#u9d):not(#u9e):not(#u9f):not(#u9g){ color:var(--wg-ink) !important; background:var(--wg-btn2) !important; border:1px solid var(--wg-btn2-bd) !important; box-shadow:var(--wg-btn2-sh) !important; }
+/* Notes: the second switch is a choice inside the first, so it is lighter; the full history is one row until you open it */
+html.b329 #jSw:not(#u9a):not(#u9b):not(#u9c):not(#u9d):not(#u9e):not(#u9f):not(#u9g){ background:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; border-color:transparent !important; box-shadow:none !important; margin-top:-4px !important; }
+html.b329 #noteArchiveCard .note-arch-head{ cursor:pointer; min-height:44px; margin:-6px 0; align-items:center; } html.b329 #noteArchiveCard .note-arch-head::after{ content:""; flex:none; width:9px; height:9px; margin:0 4px 0 12px; border-right:2.2px solid var(--wg-ink2); border-bottom:2.2px solid var(--wg-ink2); transform:rotate(45deg) translateY(-2px); transition:transform .3s cubic-bezier(.3,1.4,.5,1); } html.b329 #noteArchiveCard .note-arch-count{ margin-left:auto; }
+html.b329 #noteArchiveCard:not(.u9-open) > :not(.note-arch-head):not(#u9z):not(#u9y):not(#u9x):not(#u9w){ display:none !important; } html.b329 #noteArchiveCard:not(.u9-open) .note-arch-head::after{ transform:rotate(-45deg); }
+/* Saved: naming and saving show up once there is a link to save */
+html.b329 #savedCard form.w2-sv-add:has(input.u:placeholder-shown) :is(input.n, button.primary):not(#u9z):not(#u9y):not(#u9x){ display:none !important; }
+/* labels in plain words, not spaced capitals */
+html.b329 :is(#view-notes .daily-q-card > h2, #view-notes .note .from, #view-notes .note-arch-meta, #view-notes .note-arch-meta *, #syncPanel > summary, #doneToggle h2, #doneCard .card-collapse *, #dpRoot .us-tg):not(#u9a):not(#u9b):not(#u9c):not(#u9d):not(#u9e):not(#u9f):not(#u9g){ text-transform:none !important; letter-spacing:0 !important; font-size:14px !important; }
+/* a button that deletes is quiet, and red */
+html.b329 :is(#resetBtn, #pinClearBtn, #calOffBtn):not(#u9z):not(#u9y):not(#u9x){ background:none !important; border-color:transparent !important; box-shadow:none !important; color:#FF9C84 !important; } html.b329[data-mode="light"] :is(#resetBtn, #pinClearBtn, #calOffBtn):not(#u9z):not(#u9y):not(#u9x){ color:#A8261A !important; }
+/* the two older pop-ups (book a coupon, thank them): same glass, same parts, real day colours */
+html.b329 :is(.b305-sheet, .b307-sheet):not(#u9z):not(#u9y){ filter:none !important; max-height:92vh; overflow-y:auto; color:var(--wg-ink) !important; font-family:var(--wg-ui); }
+html.b329 :is(.b305-veil, .b307-veil):not(#u9z){ background:rgba(10,6,4,.55); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); } html.b329[data-mode="light"] :is(.b305-veil, .b307-veil):not(#u9z){ background:rgba(60,40,20,.3); }
+html.b329 .b305-sheet :is(.b305-torn .cp, .b305-stub):not(#u9z){ filter:none !important; } html.b329 .b305-sheet .b305-stub:not(#u9z)::after{ display:none; } html.b329 .b305-sheet .b305-torn .b305-stub:not(#u9z){ left:8px; }
+html.b329 :is(.b305-grab, .b307-grab):not(#u9z){ background:var(--wg-bd); }
+html.b329 :is(.b305-sheet, .b307-sheet) h4:not(#u9z){ font:400 30px/1.05 var(--wg-serif); color:var(--wg-ink); } html.b329 :is(.b305-sheet, .b307-sheet) :is(.b305-sub, .b307-sub, .b305-note, .b307-note):not(#u9z){ font:500 14px/1.45 var(--wg-ui); color:var(--wg-ink2); }
+html.b329 :is(.b305-slot, .b307-opt):not(#u9z){ font:600 16px/1.2 var(--wg-ui); color:var(--wg-ink); background:var(--wg-in); border:1px solid var(--wg-in-bd); box-shadow:var(--wg-in-sh); } html.b329 .b305-slot:not(#u9z) b{ font:650 16px/1.2 var(--wg-ui); } html.b329 .b305-slot:not(#u9a):not(#u9b):not(#u9c):not(#u9d) small{ margin-top:4px; font:600 13px/1.2 var(--wg-ui); letter-spacing:0; text-transform:none; color:var(--wg-ink2) !important; }
+html.b329 :is(.b305-slot, .b307-opt).on:not(#u9z){ border-color:#A98BF2; background:linear-gradient(90deg,rgba(169,139,242,.34),rgba(169,139,242,.08)); } html.b329 .b305-slot:not(#u9z) .r{ border-color:var(--wg-ink3); } html.b329 .b305-slot.on:not(#u9z) .r{ border:0; background:radial-gradient(circle,#fff 0 22%,#8f6cf0 26%,#7B4FD6); }
+html.b329 .b307-opt:not(#u9z) .dots i{ border-color:var(--wg-ink3); } html.b329 .b307-opt:not(#u9z) .dots i.on{ background:var(--wg-ink); border-color:var(--wg-ink); }
+html.b329 :is(.b307-sheet .b307-in, .b305-pick input):not(#u9z):not(#u9y):not(#u9x){ color:var(--wg-ink) !important; background:var(--wg-in) !important; border:1px solid var(--wg-in-bd) !important; box-shadow:var(--wg-well) !important; font:600 16px/1.2 var(--wg-ui); color-scheme:inherit; } html:not([data-mode="light"]).b329 .b305-pick input{ color-scheme:dark; } html[data-mode="light"].b329 .b305-pick input:not(#u9z){ color-scheme:light; } html.b329 .b307-sheet .b307-in::placeholder{ color:var(--wg-ink2) !important; opacity:1; }
+html.b329 :is(.b305-sheet .b305-big, .b307-sheet .b307-go):not(#u9z):not(#u9y):not(#u9x){ min-height:52px; color:var(--wg-btn-ink) !important; background:var(--wg-btn) !important; box-shadow:var(--wg-btn-sh) !important; font:700 16px/1 var(--wg-ui); } html.b329 .b305-sheet .b305-ghost:not(#u9z){ color:var(--wg-ink); font:650 15px/1 var(--wg-ui); }
+html.b329[data-mode="light"] .u329:not(#u9z) .u9-meter i:not(.on){ background:rgba(120,72,30,.17); }
+/* a tip is a solid piece of glass: the words behind it were showing through */
+html.b329 .w2-tip:not(#u9a):not(#u9b):not(#u9c):not(#u9d){ color:var(--wg-ink) !important; border:1px solid var(--wg-bd) !important; box-shadow:var(--wg-in-sh) !important; background:radial-gradient(120% 140% at 0% 0%,#7a4417,transparent 60%),radial-gradient(90% 140% at 104% 60%,#4a2a70,transparent 62%),#24160d !important; } html.b329[data-mode="light"] .w2-tip:not(#u9a):not(#u9b):not(#u9c):not(#u9d){ background:radial-gradient(120% 140% at 0% 0%,#ffe2ad,transparent 60%),radial-gradient(90% 140% at 104% 60%,#f3dbf3,transparent 62%),#fff8ea !important; }
+html.b329 .u329, html.b329 .u329 *{ --muted:var(--wg-ink2) !important; }
+/* "Plan it" was half cream in day mode: its second colour never turned */
+html.b329 #view-tasks #dpRoot .us-idea em:not(#u9a):not(#u9b):not(#u9c){ background:var(--wg-btn) !important; color:var(--wg-btn-ink) !important; box-shadow:var(--wg-in-sh) !important; }
+/* "Read it all" on the cover: the last flat black pop-up. Its words follow day and night; labels are sentence case */
+html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c){ color:var(--wg-ink) !important; }
+html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c) :is(.b300-rwho,.b300-rq,.b300-rnone){ color:var(--wg-ink2) !important; text-transform:none !important; letter-spacing:0 !important; font-size:.875rem !important; }
+html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c) .b300-ra{ color:var(--wg-ink) !important; }
+html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c) .b300-rgrab{ background:var(--wg-bd) !important; }
+html.b329 .b300-read:not(#u9a):not(#u9b):not(#u9c) .b300-rx.you{ border-top-color:var(--wg-bd) !important; }
+
+</style>
+<script id="b329-js">
+/* BUILD 329 - Us, designed on purpose (Moody, 22 Dec 20:07 and 23 Dec 11:53). Rewards and Scores drawn from the approved pictures.
+   Reads window.__b305 (coupons), __b307 (levels), __b329 (scores); every write goes through 305 and 307, so both phones and older
+   builds still agree. The old cards stay in the page, hidden by name. Off on one phone: localStorage["us-b329-off"] = "1". */
+(function(){
+  "use strict";
+  var H = document.documentElement;
+  try{ if(localStorage.getItem("us-b329-off") === "1") return; }catch(e){}
+  if(!window.__b305 || !window.__b307 || !window.__b329) return;
+  H.classList.add("b329");
+  function A(){ return window.__b305; } function N(){ return window.__b307; }
+  function $(q, r){ return (r || document).querySelector(q); }
+  function esc(x){ return String(x == null ? "" : x).replace(/[&<>"']/g, function(c){ return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+  function tr(n, p){ try{ window.__b300.track(n, p || {}); }catch(e){} }
+  function say(m){ try{ toast(m); }catch(e){} }
+  function key(w){ return w.id || (w.personId + "|" + w.rewardId + "|" + w.date); }
+  function plural(n, w){ return n + " " + w + (n === 1 ? "" : "s"); }
+  function dayOf(d){ var t = new Date(), i = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"), x = new Date(d + "T12:00:00"); return d === i ? "today" : Math.abs(x - t) < 6.5 * 864e5 && d > i ? x.toLocaleDateString(undefined, {weekday: "long"}) : x.toLocaleDateString(undefined, {month: "short", day: "numeric"}); }
+  function shortD(d){ var x = new Date(d); return isNaN(x) ? "" : x.toLocaleDateString(undefined, {month: "short", day: "numeric"}); }
+  var CH = '<svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l5 5-5 5"/></svg>',
+      PL = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+      XX = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+      HT = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20z"/></svg>';
+  function tick(){ var t = document.querySelector("svg.wg-tick"); return t ? t.outerHTML : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6"/></svg>'; }
+  function seg(items, on, attr, label){ var i = 0; items.forEach(function(x, k){ if(x[0] === on) i = k; }); return '<div class="u9-kseg" role="radiogroup" aria-label="' + esc(label) + '" style="--n:' + items.length + ";--i:" + i + '">' + items.map(function(x){ return '<button type="button" role="radio" aria-checked="' + (x[0] === on) + '" class="' + (x[0] === on ? "on" : "") + '" ' + attr + '="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>"; }
+  function who(){ var a = A(), m = a.me(), o = a.other(); return {me: m, ot: o, on: a.name(o) || "your partner"}; }
+  function dot(p){ return '<span class="u9-dot ' + (p === "p1" ? "u9-l" : "u9-c") + '"></span>'; }
+
+  /* ---------- Rewards ---------- */
+  var sizes = {}, pick = null, more = false, swap = false;
+  function options(W){
+    var a = A(), B = N(), L = B.level(), out = [], k;
+    function ok(r){ try{ return !B.oursName(r.name); }catch(e){ return true; } }
+    a.wishes(W.me).filter(ok).forEach(function(r){ out.push({id: r.id, n: r.name, s: a.SIZE[r.tier || "common"] || 5, w: 1}); });
+    for(k = 2; k <= Math.min(L.n, 4); k++) B.ideas(k).forEach(function(x){ if(!out.some(function(o){ return o.n === x.name; })) out.push({id: "lv:" + x.name, n: x.name, s: a.SIZE[x.tier] || 10, t: x.tier, lv: x.lv}); });
+    a.builtIn().filter(ok).filter(function(r){ return !r.lv; }).forEach(function(r){ out.push({id: r.id, n: r.name, s: a.SIZE[r.tier || "common"] || 5}); });
+    return out;
+  }
+  function stacks(W){
+    var seen = {}, out = [];
+    A().wins(W.me).filter(function(w){ return !w.book; }).sort(function(x, y){ return String(y.date || "").localeCompare(String(x.date || "")); }).forEach(function(w){ var k = String(w.name).trim().toLowerCase(); if(seen[k]) seen[k].all.push(w); else { seen[k] = {w: w, all: [w]}; out.push(seen[k]); } });
+    return out;
+  }
+  function coupon(g){ var n = g.all.length; return '<div class="u9-kcp">' + (n > 2 ? "<i></i>" : "") + (n > 1 ? "<i></i>" : "") + '<div class="u9-pp"><div class="u9-kst">' + (n > 1 ? '<b aria-label="' + n + ' of these">\u00d7' + n + "</b>" : HT) + '</div><div class="u9-kbd"><h3>' + esc(g.w.name) + '</h3><button type="button" class="u9-ink" data-book="' + esc(key(g.w)) + '">Tear &amp; book</button></div></div></div>'; }
+  function rewards(){
+    var a = A(), B = N(), W = who(); if(!W.me || !W.ot) return "";
+    var L = B.level(), its = B.items(), c = L.c % 3, on = esc(W.on), h = "";
+    /* 1. the lead: where you two stand, and the one thing to do about it */
+    var arcs = ["M58 5.4A47 47 0 0 1 95.6 70.6", "M89.6 81A47 47 0 0 1 14.4 81", "M8.4 70.6A47 47 0 0 1 46 5.4"];
+    var ask = its.filter(function(i){ return !i.ours && i.logs >= 3 && !i.ok[W.me]; })[0], nx = L.n < 4 ? B.ideas(L.n + 1) : [];
+    h += '<section class="u9-kcard u9-lead" id="u9Lead"><div class="u9-krow u9-nw"><div class="u9-lv" role="img" aria-label="Level ' + L.n + ", " + c + ' of 3 toward the next"><svg viewBox="0 0 104 104" fill="none" stroke-width="7" stroke-linecap="round"><defs><linearGradient id="u9mg" x1="0" x2="1"><stop stop-color="#A98BF2"/><stop offset="1" stop-color="#FF8466"/></linearGradient></defs><g>' + arcs.slice(c).map(function(d){ return '<path d="' + d + '"/>'; }).join("") + "</g>" + arcs.slice(0, c).map(function(d){ return '<path class="g" d="' + d + '"/>'; }).join("") + "</svg><b>" + L.n + "</b></div><div><h2>" + esc(L.name) + "</h2><p>" +
+      (L.c ? plural(L.c, "thing") + " you just do for each other. " + (L.next === 1 ? "One more" : L.next === 2 ? "Two more" : "Three more") + " to level " + (L.n + 1) + "." : "Three things you just do for each other, and you\u2019re on level 2.") + "</p></div></div>" +
+      (ask ? '<div class="u9-ask"><span><b>' + esc(ask.n) + "</b><small>Thanked " + ask.logs + ' times. Just you two now?</small></span><button type="button" class="u9-b2" data-ours="' + esc(ask.k) + '">Yes, it\u2019s us</button></div>' : "") +
+      '<div class="u9-krow" style="margin-top:18px"><button type="button" class="u9-b1" id="u9Thank">Thank ' + on + '</button><button type="button" class="u9-b3" data-sheet="how">How levels work</button></div>' +
+      (nx.length ? '<div class="u9-knext" id="u9Next"><span><small>Level ' + (L.n + 1) + ' opens</small><br><span class="u9-w">' + esc(nx[0].name) + '</span></span><button type="button" class="u9-b3" data-sheet="next">See all ' + nx.length + " " + CH + "</button></div>" : "") + "</section>";
+    /* 2. what the other person asked for */
+    (a.waiting(W.ot) || []).forEach(function(r, i){ var z = sizes[r.id] || 10;
+      h += '<section class="u9-kcard"' + (i ? "" : ' id="u9Ask"') + ' data-req="' + r.id + '"><small>' + dot(W.ot) + on + ' wished for</small><h3 style="margin-top:6px;font-size:30px">' + esc(r.name) + '</h3><p style="margin:12px 0 8px">How many tasks should it take?</p>' + seg([["5", "5"], ["10", "10"], ["20", "20"]], String(z), "data-n", "How many tasks") + '<div class="u9-krow" style="margin-top:14px"><button type="button" class="u9-b1" data-yes="1">Say yes</button><button type="button" class="u9-b3" data-no="1">Not this one</button></div></section>'; });
+    /* 3. the coupon book */
+    var S = stacks(W), tot = S.reduce(function(n, g){ return n + g.all.length; }, 0);
+    if(tot) h += '<section class="u9-kcard" id="u9Book" style="padding-bottom:6px"><div class="u9-ktop"><h3>Your coupon book</h3>' + (tot > 1 ? '<button type="button" class="u9-b3" data-sheet="all">All ' + tot + " " + CH + "</button>" : "") + '</div><p style="margin-top:4px">' + (S.length === 1 ? "Ready to use." : S.length + " kinds, ready to use.") + '</p><div class="u9-krail">' + S.map(coupon).join("") + "</div></section>";
+    /* 4. what is promised, both ways */
+    var bk = a.wins(W.me).filter(function(w){ return w.book; }).sort(function(x, y){ return x.book.day < y.book.day ? -1 : 1; }), ow = a.wins(W.ot), T = "";
+    if(bk.length) T += '<button type="button" class="u9-kcard u9-tile" data-sheet="booked"><small>' + dot(W.ot) + on + " owes you</small><h3>" + esc(bk[0].name) + "</h3><small>" + (bk.length > 1 ? "and " + (bk.length - 1) + " more" : "Booked for " + esc(dayOf(bk[0].book.day))) + "</small></button>";
+    if(ow.length) T += '<button type="button" class="u9-kcard u9-tile" data-sheet="owe"><small>' + dot(W.me) + "You owe " + on + "</small><h3>" + esc(ow[0].name) + "</h3><small>" + (ow.length > 1 ? "and " + (ow.length - 1) + " more" : ow[0].book ? "Booked for " + esc(dayOf(ow[0].book.day)) : on + " picks the time") + "</small></button>";
+    if(T) h += '<div class="u9-two' + (bk.length && ow.length ? "" : " one") + '">' + T + "</div>";
+    /* 5. what to earn next */
+    var P = a.progress(W.me), O = options(W), wt = a.waiting(W.me) || [];
+    h += '<section class="u9-kcard" id="u9Earn">';
+    if(P && !swap){
+      var left = P.size - P.have, seg9 = P.size <= 10 ? P.size : 10, fill = Math.round(P.have / P.size * seg9), bar = ""; if(P.have && !fill) fill = 1;
+      for(var i = 0; i < seg9; i++) bar += '<i class="' + (i < fill ? "on" : "") + '"></i>';
+      h += "<small>You\u2019re earning</small>" + '<h3 style="margin-top:6px;font-size:30px">' + esc(P.r.name) + '</h3><div class="u9-meter" role="img" aria-label="' + P.have + " of " + P.size + ' tasks">' + bar + '</div><div class="u9-ktop" style="align-items:center"><p>' + (left > 0 ? plural(left, "more task") + ". Hard ones count twice." : "Earned.") + '</p><button type="button" class="u9-b3" data-swap="1">Change</button></div>';
+      if(wt.length) h += '<small style="display:block;margin-top:10px">' + (wt.length === 1 ? "\u201c" + esc(wt[0].name) + "\u201d is" : plural(wt.length, "wish").replace("wishs", "wishes") + " are") + " waiting on " + on + "\u2019s yes.</small>";
+    } else {
+      if(!O.some(function(o){ return o.id === pick; })) pick = P ? P.r.id : (O[0] && O[0].id);
+      var show = more ? O : O.slice(0, 3); if(!show.some(function(o){ return o.id === pick; })) O.forEach(function(o){ if(o.id === pick) show = show.slice(0, 2).concat(o); });
+      h += "<h3>Earn the next one</h3>" + '<p style="margin-top:4px">Pick one. Every task you finish counts.</p><div class="u9-pick" role="radiogroup" aria-label="What to earn next">' + show.map(function(o){ return '<button type="button" role="radio" aria-checked="' + (o.id === pick) + '" class="u9-r' + (o.id === pick ? " on" : "") + '" data-pick="' + esc(o.id) + '"><u></u><span>' + esc(o.n) + "</span><small>" + o.s + " tasks</small></button>"; }).join("") +
+        wt.map(function(r){ return '<div class="u9-r wait"><u style="border-style:dashed"></u><span>' + esc(r.name) + "</span><small>Waiting on " + on + "</small></div>"; }).join("") +
+        '<form id="u9Wish">' + PL + '<input name="w" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="Wish for something else" aria-label="Wish for something else"><button type="submit" class="u9-b2" hidden>Send</button></form></div><div class="u9-krow"><button type="button" class="u9-b1" data-start="1">' + (P ? "Earn this instead" : "Start earning") + "</button>" + (O.length > 3 ? '<button type="button" class="u9-b3" data-more="1">' + (more ? "Fewer ideas" : "More ideas") + "</button>" : "") + (P ? '<button type="button" class="u9-b3" data-swap="0">Keep it</button>' : "") + "</div>";
+    }
+    return h + "</section>";
+  }
+
+  /* ---------- Scores ---------- */
+  function scores(){
+    var D = window.__b329.board(); if(!D) return "";
+    var x = D.p[0], y = D.p[1], d = x.pts - y.pts, h = "", me = A().me();
+    function run(p){ return esc(p.name) + (p.run ? ", " + plural(p.run, "day") + " in a row" : ", no run yet"); }
+    function bar(p, q, cl){ var a = Math.max(0, p), b = Math.max(0, q); return '<div class="u9-kbar' + (cl || "") + '" aria-hidden="true"><i class="u9-a" style="flex:' + (a + b ? Math.max(a, (a + b) * .04) : 1) + '"></i><i class="u9-z" style="flex:' + (a + b ? Math.max(b, (a + b) * .04) : 1) + '"></i></div>'; }
+    function lead(p, q){ var k = p - q; return k === 0 ? "Even" : (k > 0 ? (x.id === me ? "You lead" : esc(x.name) + " leads") : (y.id === me ? "You lead" : esc(y.name) + " leads")) + " by " + Math.abs(k); }
+    h += '<section class="u9-kcard u9-lead"><h2>' + (d === 0 ? "Dead level." : (d > 0 ? (x.id === me ? "You\u2019re" : esc(x.name) + "\u2019s") : (y.id === me ? "You\u2019re" : esc(y.name) + "\u2019s")) + " ahead by " + Math.abs(d) + ".") + '</h2><p style="margin-top:4px">' + esc(D.month) + ", " + (D.left ? plural(D.left, "day") + " left" : "last day") + (D.fails ? ". " + plural(D.fails, "thing") + " didn\u2019t happen" : "") + '.</p><div class="u9-duel" style="margin-top:22px"><div class="u9-p1"><b>' + x.pts + '</b></div><div class="u9-r u9-p2"><b>' + y.pts + "</b></div></div>" + bar(x.pts, y.pts) + '<div class="u9-ktop"><small>' + run(x) + '</small><small style="text-align:right">' + run(y) + "</small></div></section>";
+    var q = D.prog, pc = q.of ? Math.round(q.done / q.of * 100) : 0;
+    h += '<section class="u9-kcard"><div class="u9-krow u9-nw"><div class="u9-kring" role="img" aria-label="' + pc + ' percent"><svg viewBox="0 0 92 92" fill="none" stroke-width="9" stroke-linecap="round" style="transform:rotate(-90deg)"><circle cx="46" cy="46" r="40" stroke="var(--wg-in-bd)"/>' + (pc ? '<circle class="u9-ring9" cx="46" cy="46" r="40" stroke="#7ED321" stroke-dasharray="' + (pc * 2.513).toFixed(1) + ' 260" style="filter:drop-shadow(0 0 6px rgba(126,211,33,.6))"/>' : "") + "</svg><b>" + pc + "%</b></div><div><h3>Power Couple, " + esc(D.month) + '</h3><p style="margin-top:6px">' + (!q.of ? "Add tasks this month to work toward the badge." : q.earned ? "All " + q.of + " done. The badge is yours." : q.done + " done of " + q.of + ". Finish the other " + (q.of - q.done) + " to earn the badge.") + "</p></div></div></section>";
+    function fair(t, a, b){ return '<div class="u9-kfr"><div class="u9-ktop"><span>' + t + "</span><small>" + esc(x.name) + " " + a + ", " + esc(y.name) + " " + b + "</small></div>" + bar(a, b, " u9-s") + "</div>"; }
+    h += '<section class="u9-kcard"><h3>Who\u2019s carrying what</h3>' + fair("On your lists", x.own, y.own) + fair("Actually done", x.done, y.done) + "</section>";
+    function tile(t, a, b){ return '<section class="u9-kcard u9-tile" style="min-height:112px"><small>' + t + '</small><h3 class="u9-p1" style="font:750 28px/1 var(--wg-ui)">' + a + ' <span class="u9-p2">' + b + "</span></h3><small>" + lead(a, b) + "</small></section>"; }
+    h += '<div class="u9-two">' + tile("Thoughtful points", x.th, y.th) + tile("All time", x.all, y.all) + "</div>";
+    var M = window.__b329.months();
+    if(M.length) h += '<section class="u9-kcard"><div class="u9-ktop" style="align-items:center"><div><h3>Look back</h3><p style="margin-top:4px">' + esc(M[0].n) + ', the two of you.</p></div><button type="button" class="u9-b2" data-read="' + M[0].k + '">Read it</button></div>' + (M.length > 1 ? '<span class="u9-sel"><button type="button" class="u9-b3" tabindex="-1">Another month ' + CH + '</button><select aria-label="Read another month"><option value="">Another month</option>' + M.slice(1).map(function(m){ return '<option value="' + m.k + '">' + esc(m.n) + "</option>"; }).join("") + "</select></span>" : "") + "</section>";
+    return h;
+  }
+
+  /* ---------- drawing: only when something changed, never under your finger ---------- */
+  var sig = {}, busy = false;
+  function pane(vid, tab, html, force){
+    var V = document.getElementById(vid); if(!V) return;
+    var E = V.querySelector(":scope > .u329"); if(!E){ E = document.createElement("div"); E.className = "u329"; E.id = tab === "rewards" ? "u9Rewards" : "u9Scores"; E.addEventListener("click", click); E.addEventListener("submit", send); E.addEventListener("input", typing); E.addEventListener("change", chose); V.insertBefore(E, V.firstChild); }
+    else if(V.firstElementChild !== E) V.insertBefore(E, V.firstChild);
+    var h = seg([["rewards", "Rewards"], ["board", "Scores"]], tab, "data-tab", "Us") + html;
+    if(!force && sig[tab] === h) return;
+    var f = document.activeElement; if(!force && f && E.contains(f) && /^(INPUT|SELECT)$/.test(f.tagName)) return;
+    var rail = $(".u9-krail", E), x = rail ? rail.scrollLeft : 0, first = !sig[tab]; sig[tab] = h; E.innerHTML = h; rail = $(".u9-krail", E); if(rail && x) rail.scrollLeft = x;
+    if(first){ E.classList.add("in"); setTimeout(function(){ E.classList.remove("in"); }, 1200); }
+  }
+  function paint(force){ if(busy) return; busy = true; try{ pane("view-rewards", "rewards", rewards(), force); pane("view-board", "board", scores(), force); }catch(e){ H.classList.remove("b329"); try{ console.warn("b329", e); tr("us_failed", {m: String(e).slice(0, 80)}); }catch(z){} } busy = false; }
+
+  function tabTo(t){ var v = t === "board" ? "#view-rewards" : "#view-board", b = $(v + ' .w2-sub [data-go="' + t + '"]') || $('.w2-sub [data-go="' + t + '"]'); if(b) b.click(); }
+  function click(ev){
+    var b = ev.target.closest && ev.target.closest("button"); if(!b) return; var a = A(), v;
+    if((v = b.getAttribute("data-tab"))){ var g = b.parentNode; if(b.getAttribute("aria-checked") === "true") return; g.style.setProperty("--i", v === "board" ? 1 : 0); setTimeout(function(){ tabTo(v); setTimeout(function(){ g.style.setProperty("--i", v === "board" ? 0 : 1); }, 500); }, 130); return; }
+    if(b.id === "u9Thank"){ tr("us_thank_open", {}); window.__b307ui.sheet(); return; }
+    if((v = b.getAttribute("data-sheet"))){ sheet(v); return; }
+    if((v = b.getAttribute("data-ours"))){ if(N().confirm(v)) say("Said yes. When you both have, it\u2019s ours."); paint(true); try{ window.__b307ui.grad(); }catch(e){} return; }
+    var R = b.closest("[data-req]");
+    if(R && (v = b.getAttribute("data-n"))){ sizes[R.getAttribute("data-req")] = +v; var s = b.parentNode, i = [].indexOf.call(s.children, b); s.style.setProperty("--i", i); [].forEach.call(s.children, function(c){ c.classList.toggle("on", c === b); c.setAttribute("aria-checked", c === b); }); sig.rewards = "x"; return; }
+    if(R && b.hasAttribute("data-yes")){ var n = sizes[R.getAttribute("data-req")] || 10; a.size(R.getAttribute("data-req"), n); say("Said yes. " + n + " tasks, and it\u2019s " + who().on + "\u2019s."); paint(true); return; }
+    if(R && b.hasAttribute("data-no")){ a.size(R.getAttribute("data-req"), 0); say("Okay, not this one."); paint(true); return; }
+    if((v = b.getAttribute("data-book"))){ window.__b305ui.sheet(v, b.closest(".u9-kcp")); return; }
+    if((v = b.getAttribute("data-pick"))){ pick = v; [].forEach.call(b.parentNode.querySelectorAll("[data-pick]"), function(c){ c.classList.toggle("on", c === b); c.setAttribute("aria-checked", c === b); }); sig.rewards = "x"; return; }
+    if(b.hasAttribute("data-more")){ more = !more; tr("us_ideas_more", {open: more ? 1 : 0}); paint(true); return; }
+    if((v = b.getAttribute("data-swap"))){ swap = v === "1"; pick = null; paint(true); return; }
+    if(b.hasAttribute("data-start")){ var o = options(who()).filter(function(x){ return x.id === pick; })[0]; if(!o) return; var id = o.id; if(o.lv) id = N().idea(o.n, o.t, o.lv); if(a.aim(id)) say("Earning toward it. Tasks from now on count."); swap = false; pick = null; paint(true); return; }
+    if((v = b.getAttribute("data-read"))){ window.__b329.read(v); return; }
+  }
+  function typing(ev){ var f = ev.target.closest("#u9Wish"); if(f){ var b = f.querySelector("button"); b.hidden = !f.w.value.trim(); } }
+  function chose(ev){ if(ev.target.tagName === "SELECT" && ev.target.value){ var v = ev.target.value; ev.target.value = ""; ev.target.blur(); window.__b329.read(v); } }
+  function send(ev){ var f = ev.target; if(f.id !== "u9Wish") return; ev.preventDefault(); var v = f.w.value.trim(); if(!v) return; if(A().wish(v)){ say("Sent to " + who().on + " for a yes"); f.w.value = ""; f.w.blur(); paint(true); } else say("That one\u2019s already on your list"); }
+
+  /* ---------- the sheets ---------- */
+  function sheet(k){
+    var a = A(), B = N(), W = who(), L = B.level(), on = esc(W.on), t = "", h = "";
+    tr("us_sheet", {k: k});
+    if(k === "how"){ t = "How levels work"; var its = B.items(), ours = its.filter(function(i){ return i.ours; }), soon = its.filter(function(i){ return !i.ours && i.logs; });
+      h = "<p>These are the things you just do for each other. They don\u2019t need to be earned. Thank " + on + " when it happens, and " + on + " sees it on Today. After three thank-yous you both say if it\u2019s just you two now. Every three of those is a new level, with bigger coupons.</p>" +
+        (ours.length ? '<h4>Just you two now</h4><div class="u9-li">' + ours.map(function(i){ return "<div><span>" + esc(i.n) + '</span><i class="u9-orb">' + tick() + "</i></div>"; }).join("") + "</div>" : "") +
+        (soon.length ? '<h4>On the way</h4><div class="u9-li">' + soon.map(function(i){ return "<div><span>" + esc(i.n) + (i.logs >= 3 ? "<small>" + (i.ok[W.me] ? "Waiting on " + on : "Your turn to say yes") + "</small>" : "") + '</span><i class="u9-3" role="img" aria-label="' + Math.min(3, i.logs) + ' of 3">' + [0, 1, 2].map(function(n){ return '<i class="' + (n < i.logs ? "on" : "") + '"></i>'; }).join("") + "</i></div>"; }).join("") + "</div>" : ""); }
+    if(k === "next"){ t = "Level " + (L.n + 1) + " opens"; h = "<p>" + (L.next === 1 ? "One more thing" : L.next === 2 ? "Two more things" : "Three more things") + " you just do for each other, and you can earn these.</p>" + '<div class="u9-li">' + B.ideas(L.n + 1).map(function(x){ return "<div><span>" + esc(x.name) + '</span><small class="r">' + (a.SIZE[x.tier] || 10) + " tasks</small></div>"; }).join("") + "</div>"; }
+    if(k === "all"){ var S = stacks(W), n = S.reduce(function(m, g){ return m + g.all.length; }, 0); t = "Your coupon book"; h = "<p>" + n + " from " + on + ', ready to use.</p><div class="u9-li">' + S.map(function(g){ var w = g.w; return "<div><span>" + esc(w.name) + (g.all.length > 1 ? " \u00d7" + g.all.length : "") + "<small>" + (w.src === "cp" ? "Earned with " + (a.SIZE[w.tier || "common"] || 5) + " tasks" : "Won in the draw") + (w.date ? ", " + shortD(w.date) : "") + '</small></span><button type="button" data-book="' + esc(key(w)) + '">Book</button></div>'; }).join("") + "</div>"; }
+    if(k === "booked"){ t = on + " owes you"; h = "<p>Stamped used when " + on + ' ticks it off.</p><div class="u9-li">' + a.wins(W.me).filter(function(w){ return w.book; }).map(function(w){ return "<div><span>" + esc(w.name) + '</span><small class="r">' + esc(dayOf(w.book.day)) + "</small></div>"; }).join("") + "</div>"; }
+    if(k === "owe"){ t = "You owe " + on; h = "<p>Coupons " + on + ' earned from you.</p><div class="u9-li">' + a.wins(W.ot).map(function(w){ return "<div><span>" + esc(w.name) + "<small>" + (w.book ? "On your list. Tick it off when it\u2019s done" : on + " picks the time") + '</small></span><small class="r">' + (w.book ? esc(dayOf(w.book.day)) : "") + "</small></div>"; }).join("") + "</div>"; }
+    var back = document.activeElement, v = document.createElement("div"), s = document.createElement("div"); v.className = "u9-veil"; s.className = "u9-sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-label", t.replace(/&#39;/g, "'")); s.tabIndex = -1;
+    s.innerHTML = '<div class="u9-hd"><h2>' + t + '</h2><button type="button" class="u9-x" aria-label="Close">' + XX + "</button></div>" + h;
+    document.body.appendChild(v); document.body.appendChild(s); try{ s.focus({preventScroll: true}); }catch(e){}
+    function close(then){ document.removeEventListener("keydown", esc9); s.classList.add("bye"); v.classList.add("bye"); setTimeout(function(){ s.remove(); v.remove(); if(typeof then === "function") then(); else try{ back.focus({preventScroll: true}); }catch(e){} }, 230); }
+    function esc9(e){ if(e.key === "Escape") close(); }
+    document.addEventListener("keydown", esc9); v.addEventListener("click", close); $(".u9-x", s).addEventListener("click", close);
+    s.addEventListener("click", function(ev){ var b = ev.target.closest("[data-book]"); if(b){ var id = b.getAttribute("data-book"); close(function(){ window.__b305ui.sheet(id, null); }); } });
+  }
+
+  var p9 = 0, ran = 0;
+  function soon(){ if(p9 || !H.classList.contains("b329")) return; p9 = setTimeout(function(){ p9 = 0; ran = Date.now(); paint(false); }, Math.max(140, 500 - (Date.now() - ran))); }
+  try{ new MutationObserver(function(ms){ for(var i = 0; i < ms.length; i++){ var t = ms[i].target; if(t && t.closest && t.closest(".u329, .u9-sheet, .b305-sheet, .b307-sheet")) continue; soon(); return; } }).observe(document.body, {childList: true, subtree: true}); }catch(e){}
+  setTimeout(soon, 500); setTimeout(soon, 2200);
+  window.__u329 = {paint: paint, sheet: sheet};
+})();
+/* Notes: "Everything you've written" opens on a tap. Your latest notes are already above it. */
+(function(){
+  if(!document.documentElement.classList.contains("b329")) return;
+  var c = document.getElementById("noteArchiveCard"), h = c && c.querySelector(".note-arch-head"); if(!h) return;
+  h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", "false");
+  function flip(){ var o = c.classList.toggle("u9-open"); h.setAttribute("aria-expanded", String(o)); try{ window.__b300.track("notes_history", {open: o ? 1 : 0}); }catch(e){} }
+  h.addEventListener("click", flip); h.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flip(); } });
+})();
+
+</script>
 </body>
 </html>

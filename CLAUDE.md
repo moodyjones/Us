@@ -366,3 +366,18 @@ LIVE, published 23 Dec on Moody's go (11:53 in Puerto Vallarta: "Yes"). Fixes 32
 - The two chips sit above the photo's shade (`.trip-pair` has no z-index of its own).
 - What's new `yp328`. Event `trip_album_cover`.
 - `tools/check327/check327.py` now also runs day 1 morning, day 2 morning, day 2 with the morning in and day 3, with a short line and a long note: no text may touch other text, no small frames, chips, photos; and it posts a photo, taps both halves and opens the album.
+
+## Build 329: the Us tab, rebuilt module by module; one button system on every tab (Moody, 22 Dec 20:07: "modules and buttons being designed more intentionally"; 23 Dec 11:53: "Yes along with all the other fixes and updates we discussed")
+
+NOT LIVE. On branch `build-329`; publish only on his go. Off on one phone: `localStorage["us-b329-off"] = "1"` (the old Us comes back whole; if `#b329-js` throws, it does the same by itself).
+
+Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style id="b329-css">` + `<script id="b329-js">` at the end of the page. `.u329` is the first child of `#view-rewards` (`#u9Rewards`) and `#view-board` (`#u9Scores`). Every write still goes through `__b305` / `__b307`.
+
+- **Rewards, in order**: your level and "Thank <name>" (`#u9Lead`), what they wished for (`#u9Ask`), your coupon book as a rail (`#u9Book`), who owes what (two tiles), the next one to earn (`#u9Earn`). One main button per card. Lists longer than the card open in a sheet ("All N", "See all 4", "More ideas").
+- **Scores, in order**: the month, the badge, who's carrying what, Thoughtful points and All time.
+- **The old Us cards are hidden by name** at the top of the style, never removed: they still render, so `us-b329-off` works.
+- **Buttons, everywhere**: one main (`--wg-btn`), one second (`--wg-btn2`), a plain text button, and quiet red for deleting. At most one main per card. "Connect Google Calendar" is a second button.
+- **Notes**: "Everything you've written" is one row until tapped (`.u9-open`). **Saved**: name and Save show once a link is typed. **Tasks**: sort sits in the List / Day row.
+- **Every bottom sheet is on the glass list** now: the coupon booking, thank-you and "Read it all" sheets were still flat black after 326 said all of them were done. `python3 tools/check329/glass.py` fails if a new sheet isn't on the list. A tip (`.w2-tip`) is solid glass, so words behind it don't show through.
+- What's new `us329`. Events: `us_thank_open`, `us_sheet {k}`, `us_ideas_more`, `us_failed`, `notes_history`.
+- Us small text loses to two older `!important` rules (318 light mode, 324 `.b305-slot small`); inside `.u329` use `--wg-ink2`.

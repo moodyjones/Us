@@ -81,3 +81,11 @@ Plus a yes/no for each of: glass, glow, layered shadow, motion present on the ta
 ## Order of work
 
 Tasks (323), Keep (324), then Us, Today. One tab per build. Each tab's old look rules are overridden by one token-driven block now, and deleted from the stylesheet once all four tabs are on the system.
+
+## Buttons and modules (Build 329)
+
+- Four buttons: main (`--wg-btn`), second (`--wg-btn2`), text, delete (quiet red). One main per card; a screen never shows two mains side by side.
+- A choice is a switch with a sliding thumb, not a row of buttons.
+- Three modules: a card (one job, one heading), a pair of tiles (two small facts of the same kind), a rail (things you flip through; the next one is cut off at the edge).
+- A module with nothing in it isn't drawn. More than fits goes in a sheet, opened by its count ("All 26").
+
