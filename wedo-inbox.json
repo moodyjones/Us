@@ -596,6 +596,25 @@
       "source": "chat",
       "link": "https://claude.ai/project/01a1fab7-4c7e-72cd-9b11-f18726a46751",
       "doneWhen": "You told Claude in the WEDO project to publish 326 and 327, or what to change."
+    },
+    "chat-20261223-build-329": {
+      "id": "chat-20261223-build-329",
+      "title": "Try the new Us tab (Build 329 preview), then say publish or what to change",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798052590324,
+      "mtime": 1798052590324,
+      "dueDate": "2026-12-24",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-329-moodyknows.vercel.app/preview.html",
+      "doneWhen": "Moody has said publish, or what to change, in the WeDO chat"
     }
   },
   "tombstones": {
