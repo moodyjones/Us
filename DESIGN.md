@@ -15,6 +15,7 @@ All in `<style id="wg-tokens">`, as `--wg-*` on `html.wg`, with day values on `h
 | Role | Token | Notes |
 |---|---|---|
 | Card | `--wg-fill`, `--wg-bd`, `--wg-sh`, `--wg-blur`, radius `--wg-r-card` (30) | Six layers: fill, grain, rim light, moving glare, tight shadow, soft shadow with a warm glow |
+| Pop-up | `--sg` in `#b325-css` | The card recipe with the glow painted inside. Never a backdrop blur: it breaks on iPhone |
 | Inset | `--wg-in`, `--wg-in-bd`, `--wg-in-sh`, radius `--wg-r-in` (20) | Rows and tiles inside a card. No blur of its own |
 | Pill | radius `--wg-r-pill` | Controls, chips, the done row |
 | Main button | `--wg-btn`, `--wg-btn-ink`, `--wg-btn-sh` | Parchment at night, ink by day, lit from above with a glow under it |

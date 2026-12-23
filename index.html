@@ -10774,7 +10774,7 @@ function buildLiquidLensLogo(root, config) {
     <button class="ghost" id="resetBtn" style="width:100%;">Reset &amp; reload starter lists</button>
     <hr>
     <p style="font-size:0.75rem;color:var(--muted);"><strong>What WeDO counts.</strong>
-      It records <em>which features get used</em> — that a task was completed, that a photo was
+      It records which features get used — that a task was completed, that a photo was
       posted, which screen you opened. It never sends what you write, photograph or tick off:
       no task titles, no notes, no photos, no names.</p>
     <div class="ob-pick" id="anonPick" style="margin-top:0;">
@@ -25558,7 +25558,7 @@ function buildLiquidLensLogo(root, config) {
       el.className = "mem-day-note";
       el.innerHTML =
         '<div class="note-arch-meta"><span class="note-arch-dir">' +
-          escapeHtml(personName(nt.fromId)) + " → " + escapeHtml(personName(nt.toId)) +
+          escapeHtml(personName(nt.fromId)) + " to " + escapeHtml(personName(nt.toId)) +
         '</span></div>' +
         (nt.q ? '<div class="note-q">' + escapeHtml(nt.q) + '</div>' : '') +
         '<div class="note-arch-text">' + escapeHtml(nt.text) + '</div>';
@@ -29868,8 +29868,8 @@ function buildLiquidLensLogo(root, config) {
     var rank = t.difficulty === "hard" ? 3 : (t.difficulty === "medium" ? 2 : 1);
     var who = t.assignedTo === "both" ? "Together" : ("For " + personName(t.assignedTo));
     tmEl.querySelector('[data-tm="kicker"]').textContent =
-      (list.name || "Task") + "  ·  " + who;
-    tmEl.querySelector('[data-tm="title"]').textContent = t.title || "";
+      (list.name || "Task") + (who === "Together" ? ", together" : ", " + who.charAt(0).toLowerCase() + who.slice(1));
+    tmEl.querySelector('[data-tm="title"]').textContent = t.title || ""; tmEl.querySelector('[data-tm="title"]').classList.toggle("long326", (t.title || "").length > 40);
 
     var facts = [];
     facts.push('<span class="tm-fact"><span class="tm-fk">Effort</span>' +
@@ -30039,7 +30039,7 @@ function buildLiquidLensLogo(root, config) {
         height: from.height + (to.height - from.height) * e
       };
       return {offset: i / Math.max(1, sp.samples.length - 1),
-              clipPath: tmClip(box, to, 10 + (18 - 10) * e)};
+              clipPath: tmClip(box, to, 10 + (30 - 10) * e)};
     });
     try{
       var tmAnim = sheet.animate(frames, {duration: sp.duration, fill: "backwards"});
@@ -35229,6 +35229,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
         {b: 326, k: "sn326", ico: "check", t: "Swipe left to snooze", s: "Swipe a task left on Today and pick when it comes back: later today, tomorrow, next week, after your trip or any day. Undo is right there. It is in every task too, under More."},
+        {b: 326, k: "gl326", ico: "spark", t: "Pop-ups in the same glass", s: "Open a task, add one, or look back at a day: every pop-up now has the glow and glass of the rest of the app, and every button shows its whole name."},
         {b: 325, k: "td325", ico: "check", t: "Today, one step at a time", s: "One card shows the next thing. Tick it or swipe right and the next one comes up. Swipe left to put it off."},
         {b: 325, k: "ls325", ico: "heart", t: "One menu for your list", s: "Mine, Us, Work and Together today are behind one button beside Your list. Tap any tile to bring it up to the card."},
         {b: 325, k: "mr325", ico: "spark", t: "Less on the page", s: "Points and your run are one tile, the song is another. Updates, thanks and wishes wait behind one line under them."},
@@ -49124,7 +49125,7 @@ html[data-mode="light"] .b325-card{ background:linear-gradient(105deg, transpare
 .b325-deck.pull .b325-card[data-p="1"]:not(#b325z) .b325-in{ opacity:1; }
 html.b325 .toast .undo-btn:not(#b325z){ height:44px; padding:0 18px; border:0; border-radius:99px; background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); font:700 15px/1 var(--wg-ui); text-decoration:none; }
 /* BUILD 326: when it comes back. The same choices on the card (swipe left) and in the task's sheet. */
-.b326-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; min-height:44px; } .b326-top h4{ margin:0; font:650 17px/1.15 var(--wg-ui); color:var(--wg-ink); } .b326-top p{ margin:4px 0 0; font:600 13px/1.25 var(--wg-ui); color:var(--wg-ink2); display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+.b326-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; min-height:44px; } :is(#b325, .tm-sheet) .b326-top h4:not(#b325z), html.b325 .tm-sheet .fc269 > b:not(#b325z){ margin:0; font:400 27px/1.05 var(--wg-serif); letter-spacing:-.01em; color:var(--wg-ink); } html.b325 .tm-sheet .fc269 > p:not(#b325z){ font:450 14px/1.4 var(--wg-ui); color:var(--wg-ink2); } .b326-top p{ margin:4px 0 0; font:600 13px/1.25 var(--wg-ui); color:var(--wg-ink2); display:-webkit-box; -webkit-line-clamp:1; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
 .b326-top > div{ min-width:0; } :is(#b325, .tm-sheet) .b326-x{ position:relative; flex:none; display:grid; place-items:center; width:36px; height:36px; min-height:0; margin:-3px -4px 0 0; padding:0; border-radius:50%; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); } .b326-x::before{ content:""; position:absolute; inset:-5px; }
 .b326-w{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
 :is(#b325, .tm-sheet) .b326-w > :is(button, label):not(#b325z){ position:relative; display:flex; flex-direction:column; justify-content:center; gap:4px; min-width:0; min-height:54px; margin:0; padding:8px 14px; border-radius:18px; text-align:left; cursor:pointer; overflow:hidden; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); transition:transform .28s cubic-bezier(.3,1.6,.5,1); } .b326-w > :is(button, label):active{ transform:scale(.96); }
@@ -49132,9 +49133,42 @@ html.b325 .toast .undo-btn:not(#b325z){ height:44px; padding:0 18px; border:0; b
 .b326-w input:not(#b325z){ position:absolute; inset:0; width:100%; height:100%; min-height:0; margin:0; padding:0; border:0; opacity:0; font-size:16px; cursor:pointer; } .b326-w input::-webkit-calendar-picker-indicator{ position:absolute; inset:0; width:100%; height:100%; margin:0; cursor:pointer; } .b326-w label:focus-within{ outline:3px solid var(--wg-lilac); outline-offset:2px; }
 :is(#b325, .tm-sheet) .b326-w > button.b326-go:not(#b325z){ grid-column:1/-1; min-height:46px; margin:0; padding:0 18px; border:0; border-radius:99px; font:700 15px/1 var(--wg-ui); text-align:center; align-items:center; background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); }
 #b325 .b325-card.snz .b325-in{ padding-top:15px; } .b325-card.snz .b326-w > *{ animation:b325-rise .42s cubic-bezier(.2,.95,.3,1.08) both; } .b325-card.snz .b326-w > :nth-child(n+3){ animation-delay:.04s; } .b325-card.snz .b326-w > :nth-child(n+5){ animation-delay:.08s; }
-html .tm-actions.b326-on:not(#b325z):not(#b325y){ display:none !important; } .b326-box{ margin-top:16px; } html .tm-sheet .b326-box:not(#b325z):focus{ outline:none !important; box-shadow:none; }
+html.b325 .tm-sheet .tm-actions.b326-on:not(#b325z):not(#b325y){ display:none !important; } .b326-box{ margin-top:16px; padding-top:16px; border-top:1px solid var(--wg-rule); } html .tm-sheet .b326-box:not(#b325z):focus{ outline:none !important; box-shadow:none; }
 /* the words and Undo sit on one line; a long line wraps beside the button, never under it */
 html.b325 .toast:has(.undo-btn):not(#b325z){ display:flex; align-items:center; justify-content:space-between; gap:14px; width:max-content; max-width:calc(100vw - 32px); text-align:left; } html.b325 .toast:has(.undo-btn) > span{ flex:0 1 auto; min-width:0; } html.b325 .toast .undo-btn:not(#b325z){ flex:none; white-space:nowrap; margin:-6px -10px -6px 0; }
+/* BUILD 326: every pop-up is one piece of WeDO Glass. The glow is painted INSIDE it: a blur on the task sheet broke it on iPhone once (Build 204), Safari drops a blur inside a blur, and the veil behind already blurs the page. */
+html.b325 :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet):not(#b325z):not(#b325y){
+  --sg:radial-gradient(circle at 12% 0%,#8a4c18 0%,transparent 54%),radial-gradient(circle at 104% 38%,#4d2a78 0%,transparent 48%),radial-gradient(circle at 20% 108%,#6b3a16 0%,transparent 50%),#1b110a;
+  border:1.5px solid var(--wg-bd) !important; color:var(--wg-ink); outline:none !important;
+  background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"), var(--sg) !important;
+  box-shadow:var(--wg-sh) !important; }
+html.b325 .tm-sheet .tm-fact:first-child:not(#b325z){ flex-grow:1.35; }
+html.b325[data-mode="light"] :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet):not(#b325z):not(#b325y){ --sg:radial-gradient(circle at 10% 0%,#ffe2ad 0%,transparent 54%),radial-gradient(circle at 104% 36%,#f7dcee 0%,transparent 46%),radial-gradient(circle at 18% 108%,#ffd6b4 0%,transparent 50%),#fff8ea; }
+html.b325 .tmorph .tm-sheet .tm-body:not(#b325z){ padding:22px 20px 20px; gap:0; }
+html.b325 .tmorph .tm-sheet .tm-handle:not(#b325z){ width:40px; height:5px; margin:10px auto -12px; background:var(--wg-bd); border-radius:99px; }
+html.b325 .tm-sheet:not(#b325z):not(#b325y){ border-radius:var(--wg-r-card) !important; }
+html.b325 :is(.album-sheet h2, .album-sheet h3, .album-title, .gd1-pkh > b, .modal h2, .modal h3):not(#b325z){ font:400 28px/1.06 var(--wg-serif) !important; letter-spacing:-.01em; color:var(--wg-ink); }
+html.b325 .tm-sheet .tm-kicker:not(#b325z):not(#b325y){ margin:4px 52px 0 0; font:600 14px/1.25 var(--wg-ui) !important; letter-spacing:0; text-transform:none; color:var(--wg-ink2); }
+html.b325 .tm-sheet .tm-title:not(#b325z){ margin:6px 40px 0 0; font:750 26px/1.12 var(--wg-ui); letter-spacing:-.015em; color:var(--wg-ink); text-wrap:balance; overflow-wrap:anywhere; }
+html.b325 .tm-sheet .tm-facts:not(#b325z){ display:flex; gap:8px; margin:16px 0 0; }
+html.b325 .tm-sheet .tm-fact:not(#b325z){ flex:1 1 0; min-width:0; gap:5px; padding:11px 12px; border-radius:18px; background:var(--wg-in); border:1px solid var(--wg-in-bd); box-shadow:var(--wg-in-sh); }
+html.b325 .tm-sheet .tm-fk:not(#b325z){ font:600 13px/1.1 var(--wg-ui); letter-spacing:0; text-transform:none; color:var(--wg-ink2); }
+html.b325 .tm-sheet .tm-fv:not(#b325z){ font:650 15px/1.15 var(--wg-ui); letter-spacing:0; color:var(--wg-ink); gap:7px; white-space:nowrap; }
+html.b325 .tm-sheet .tm-fv.late:not(#b325z){ color:#FF9C84; } html.b325[data-mode="light"] .tm-sheet .tm-fv.late:not(#b325z){ color:#A8261A; }
+html.b325 .tm-sheet .tm-note:not(#b325z){ margin-top:14px; padding-top:12px; border-top:1px solid var(--wg-rule); font:450 14px/1.4 var(--wg-ui); color:var(--wg-ink2); }
+html.b325 .tm-sheet .tm-close:not(#b325z){ top:14px; right:14px; width:40px; height:40px; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); } html.b325 .tm-sheet .tm-close::before{ content:""; position:absolute; inset:-4px; }
+/* two to a row at their own size; the odd one out takes the row. What waits behind More really waits (older button rules were showing it, with its words cut off). */
+html.b325 .tm-sheet .tm-actions:not(#b325z){ display:flex; flex-wrap:wrap; gap:10px !important; margin-top:16px; }
+html.b325 .tm-sheet .tm-actions > *:not(#b325z):not(#b325y){ flex:1 1 calc(50% - 5px) !important; width:auto !important; min-width:0 !important; min-height:48px; margin:0 !important; padding:0 12px !important; white-space:nowrap; order:4; }
+html.b325 .tm-sheet .tm-actions > .tm-done:not(#b325z):not(#b325y){ flex-basis:100% !important; order:0; min-height:52px; }
+html.b325 .tm-sheet .tm-actions > .sn326:not(#b325z):not(#b325y){ order:1; } html.b325 .tm-sheet .tm-actions > .hd325:not(#b325z):not(#b325y){ order:2; }
+html.b325 .tm-sheet .tm-actions > :is(.tm-fail, .pb246):not(#b325z):not(#b325y){ order:3; } html.b325 .tm-sheet .tm-actions > .mo269:not(#b325z):not(#b325y){ order:9; }
+html.b325 .tm-sheet .tm-actions:not(.more269) > .x269:not(.sn326):not(.hd325):not(#b325z):not(#b325y){ display:none !important; }
+html.b325 .tm-sheet .tm-facts:has(> .tm-fact:nth-child(4)):not(#b325z){ flex-wrap:wrap; } html.b325 .tm-sheet .tm-facts:has(> .tm-fact:nth-child(4)) > .tm-fact:not(#b325z){ flex:1 1 calc(50% - 4px); }
+html.b325 .tm-sheet .fc269-g button:not(#b325z){ font-size:15px !important; padding:0 8px !important; min-width:0; white-space:nowrap; }
+html.b325 .tm-sheet .tm-title.long326:not(#b325z){ font-size:20px; line-height:1.2; letter-spacing:-.01em; } html.b325 .tm-sheet .tm-facts > .tm-fact:nth-child(n+4) .tm-fv{ text-transform:capitalize; }
+/* two faces, never italic, on every tab */
+html.b325 :is(em, i, cite){ font-style:normal !important; }
 /* the glint on the + turns inside the button; iPhone was letting its square corner show outside the circle */
 html.b302 #w2Dock .w2-add > .b302-spec:not(#b325z){ clip-path:circle(50%); -webkit-clip-path:circle(50%); border-radius:50%; }
 /* what a swipe will do, while the finger is down */
@@ -49180,7 +49214,6 @@ html.b325[data-mode="light"] #o5Later .o5-lt-no:not(#b325z){ background:var(--wg
 /* done is the lime tick on the dark orb here too */
 html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z){ background:var(--wg-orb) !important; box-shadow:var(--wg-orb-sh) !important; border-color:transparent !important; } html.b325[data-view="today"] #w252DD .d4tl.on .d4o:not(#b325z) :is(svg, path){ fill:#7ED321 !important; color:#7ED321 !important; }
 /* the task sheet's "More": six buttons in one row were cutting their own labels; two to a row fits them */
-html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-template-columns:1fr 1fr; gap:10px !important; } html.b325 .tm-actions.a269.more269:not(#b325z) > *{ width:auto !important; min-width:0 !important; margin:0 !important; padding:0 10px !important; } html.b325 .tm-actions.a269.more269:not(#b325z) > .tm-done{ grid-column:1/-1; } html.b325 .tm-actions.a269.more269:not(#b325z) > .hd325{ order:2; }
 /* the big moments ("You just hit it") used a green disc with a dark check: done is the lime tick on the dark orb everywhere */
 .w2m .disc:not(#b325z){ background:var(--wg-orb-n, #1a100a) !important; color:#7ED321 !important; box-shadow:inset 0 2px 0 rgba(255,255,255,.4), inset 0 -4px 8px rgba(0,0,0,.6), 0 14px 30px -10px #000, 0 0 44px rgba(126,211,33,.6) !important; } .w2m .disc:not(#b325z) svg{ fill:#7ED321 !important; stroke:none !important; } .w2m .disc:not(#b325z) path{ fill:#7ED321 !important; stroke:none !important; }
 /* arriving on Today: the deck comes up once, then the rest */
@@ -49248,7 +49281,7 @@ html.b325 .tm-actions.a269.more269:not(#b325z){ display:grid !important; grid-te
   var X9 = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
   function whenHTML(id, sheet){
     var q = C.when(id); if(!q) return "";
-    return '<div class="b326-top"><div><h4>Snooze until</h4><p>' + esc(sheet ? (q.both ? "It moves for " + q.both + " too" : "Pick when") : q.title) + '</p>' + (!sheet && q.both ? '<p>It moves for ' + esc(q.both) + ' too</p>' : "") + '</div><button type="button" class="b326-x" data-w="x" aria-label="Keep it here">' + X9 + '</button></div><div class="b326-w">' +
+    return '<div class="b326-top"><div><h4>Snooze until</h4><p>' + esc(sheet ? (q.both ? "It moves for " + q.both + " too" : "") : q.title) + '</p>' + (!sheet && q.both ? '<p>It moves for ' + esc(q.both) + ' too</p>' : "") + '</div><button type="button" class="b326-x" data-w="x" aria-label="Keep it here">' + X9 + '</button></div><div class="b326-w">' +
       q.list.filter(function(o){ return !sheet || o.k !== "later"; }).map(function(o){ return '<button type="button" data-w="' + o.k + '" data-d="' + o.d + '"><b>' + o.l + '</b><small>' + esc(o.s) + '</small></button>'; }).join("") +
       (q.pick ? '<label><b>Pick a day</b><small>Any date</small><input type="date" min="' + q.min + '" value="' + q.min + '" aria-label="Pick a day"></label>' : "") + '</div>';
   }
