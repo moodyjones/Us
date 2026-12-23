@@ -49167,6 +49167,8 @@ html.b325 .tm-sheet .tm-actions:not(.more269) > .x269:not(.sn326):not(.hd325):no
 html.b325 .tm-sheet .tm-facts:has(> .tm-fact:nth-child(4)):not(#b325z){ flex-wrap:wrap; } html.b325 .tm-sheet .tm-facts:has(> .tm-fact:nth-child(4)) > .tm-fact:not(#b325z){ flex:1 1 calc(50% - 4px); }
 html.b325 .tm-sheet .fc269-g button:not(#b325z){ font-size:15px !important; padding:0 8px !important; min-width:0; white-space:nowrap; }
 html.b325 .tm-sheet .tm-title.long326:not(#b325z){ font-size:20px; line-height:1.2; letter-spacing:-.01em; } html.b325 .tm-sheet .tm-facts > .tm-fact:nth-child(n+4) .tm-fv{ text-transform:capitalize; }
+/* a button the app has hidden stays hidden, whatever the button system says about how buttons are drawn */
+html [data-b298-btn]:is([hidden], [style*="display:none"], [style*="display: none"]):not(#b325z):not(#b325y):not(#b325x){ display:none !important; }
 /* two faces, never italic, on every tab */
 html.b325 :is(em, i, cite){ font-style:normal !important; }
 /* the glint on the + turns inside the button; iPhone was letting its square corner show outside the circle */
