@@ -577,6 +577,25 @@
       "source": "chat",
       "link": "https://wedo-preview-git-build-326-moodyknows.vercel.app/preview.html",
       "doneWhen": "You have told Claude in the WEDO project to publish it, or what to change."
+    },
+    "chat-20261223-wedo-327-go": {
+      "id": "chat-20261223-wedo-327-go",
+      "title": "WeDO 327: look at the trip-day screens, say go or changes",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798006248702,
+      "mtime": 1798006248702,
+      "dueDate": "2026-12-23",
+      "source": "chat",
+      "link": "https://claude.ai/project/01a1fab7-4c7e-72cd-9b11-f18726a46751",
+      "doneWhen": "You told Claude in the WEDO project to publish 326 and 327, or what to change."
     }
   },
   "tombstones": {
