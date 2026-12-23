@@ -341,3 +341,18 @@ Branch `build-326`, not live until he says so. Same files as 325 (core `window._
 - What's new `gl326`. Checks: open the task sheet closed AND with More, on a long repeating task at 375x667 (`m325c/edge.py`), and every pop-up (`m325c/pops.py`).
 - **Hidden means hidden**: the 298 button system's `inline-flex !important` was showing buttons the app had hidden (task sheet extras, "Show older (-9 more)", three calendar and health buttons in Settings). One rule in `#b325-css` now covers every button. Check: `m325c/hid.py` must print empty lists.
 - On hold (Moody, 22 Dec 20:07): "things fixed, improved and modules and buttons being designed more intentionally before we push another build". See the project doc claude/wedo-module-button-audit-22dec.md.
+
+## Build 327: the trip-day cover, part by part (Moody, 22 Dec 23:40, day 1 in Puerto Vallarta: "Why am I always the one thinking of these design things that are common sense")
+
+Branch `build-327`, on top of 326. Not live until he says so. Core changes are in `renderTogetherPhoto`, `makeDuoHeart` (new), `menu9`, the cover's headline pool and the 325 card's `body()` / `fitDeck()`; the look is `<style id="b327-css">` before `#b325-js`.
+
+- **Row 1, right under the logo: the trip, once.** `.trip-banner` is one glass pill, "<Trip> · Day N of L". The half-of-day word is gone from it. The cover headline no longer has an "On the road" line, so the trip is not said a second time lower down.
+- **Row 2: when each half was posted, in the poster's colour, and the heart.** `.duo-name` on a posted half is the time (`d.at`), with a dot coloured from `data-by` (lilac p1, coral p2), the same chip as any other day. "Morning" / "Evening" and "by <name>" only show on a half with no photo. The heart (`makeDuoHeart`, shared with the everyday pair) is back between the halves: 319 dropped it without saying so, against the 15 Dec decision.
+- **"Not there" is in the "..." menu** as "Turn off trip mode", with Undo. It is not on the cover.
+- **The small frames are the trip's earlier days only.** Today's two halves are the cover, so they are not repeated. Because those frames were the only way to open or remove today's photo, a tap on a posted half now opens it (with Remove); before, it opened the camera to replace it. An empty half still opens the camera.
+- **A task on the card**: tick on the left, title beside it, points on the small line, and the card is as tall as its words (`.b325-in.b327-t`, deck minimum 104 for a task, 188 for the others).
+- The glow behind Today (`.b325-glow`) fades at its left and right edges: its own edge showed as a straight line near the screen edge when it drifted.
+- What's new `tc327`. Event `trip_off_menu`.
+- **Rule from this build, and its check:** before a Today build is shown, every part on screen is listed with its job and where else it appears, in the states he will really see (day 1 with both photos in, mid-trip, a morning with nothing posted, a normal day; one-line and long tasks). Anything that repeats or has no job is cut or moved first. `python3 tools/check327/check327.py` must print ALL PASS: it fails if the trip is named more than once, today's photos appear as small frames, a "Not there" button is on the cover, the heart is missing, a posted half has no time or the dots are not the two colours, or the task card is taller than its words; it also taps the menu item and Undo, a posted half, the heart, swipe left and the tick.
+- Seen, not changed: on a normal day the two time chips sit 6px lower than the heart (live since 325).
+
