@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="334">
+<meta name="wedo-build" content="335">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16888,7 +16888,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 334;
+  var BUILD_NUM = 335;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35274,6 +35274,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
+        {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
         {b: 334, k: "op334", ico: "heart", t: "The opening, drawn once", s: "Two hearts fly in, meet and become the logo\u2019s heart. The glass opening is back in rotation, every third time you open WeDO."},
         {b: 333, k: "sz333", ico: "check", t: "Snoozed means gone", s: "A task you snooze leaves Today until the day you picked. Before, it could come straight back when you two were together."},
         {b: 331, k: "dn331", ico: "camera", t: "Day photo, night photo", s: "On a trip, Today asks for both: one from the day, one from the night. Once the first is in, it asks for the other."},
@@ -37155,7 +37156,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       /* header */
       "#coupleStreak{display:none!important}",
       "#coupleStreak[hidden]{display:none!important}",
-      ".h9{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;z-index:5;display:block;padding:0}",
+      ".h9{position:absolute;top:14px;right:16px;z-index:5;display:block;padding:0}",
       "header{position:relative}",
       ".h9-me,.h9-id{display:none!important}",
       ".h9-me{flex:none;width:48px;height:48px;min-height:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}",
@@ -45726,10 +45727,6 @@ html.b300 .b300-rrow button{ flex:1; min-height:52px; border-radius:999px; font-
 @keyframes b300rd{ to{ transform:translateY(100%); } }
 @keyframes b300rf{ from{ opacity:0; } to{ opacity:1; } }
 @media (prefers-reduced-motion:reduce){ html.b300 .b300-read, html.b300 .b300-rveil{ animation:none !important; } }
-/* BUILD 317: the strip under the clock is filled with the page's own background (html), not theme-color: the viewport has
-   no viewport-fit=cover, so the page never reaches under the clock. On Today the root is the cover's near-black, so the strip
-   matches the cover in light mode too. Everything you see sits on .app-ground above it, so nothing else changes. */
-html.b300[data-view="today"]{ background:#0D0806 !important; }
 </style>
 <style id="b300-list">
 /* ---------- "Your list": set like a contents page on the dark ground ---------- */
@@ -46104,25 +46101,6 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
   soon(); setTimeout(soon, 600); setTimeout(soon, 1800);
 })();
 
-/* BUILD 313: iOS paints the strip under the clock from the theme colour (cream in light mode), not from the
-   page, so on Today it sat as a cream band above a dark full-bleed cover. On Today it takes the cover's own
-   near-black; leaving Today puts back whatever the app had set. */
-(function(){
-  var R = document.documentElement, mt = document.querySelector('meta[name="theme-color"]'); if(!mt) return;
-  var CO = "#0D0806", keep = null, busy = false;
-  function fit(){
-    if(busy) return; busy = true;
-    try{
-      var on = R.classList.contains("b300") && R.getAttribute("data-view") === "today", c = mt.getAttribute("content");
-      if(on){ if(c !== CO){ keep = c; mt.setAttribute("content", CO); } }
-      else if(c === CO && keep){ mt.setAttribute("content", keep); keep = null; }
-    }catch(e){}
-    busy = false;
-  }
-  try{ new MutationObserver(fit).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode", "class"]}); }catch(e){}
-  try{ new MutationObserver(fit).observe(mt, {attributes: true, attributeFilter: ["content"]}); }catch(e){}
-  fit(); setTimeout(fit, 600);
-})();
 </script>
 <!-- /BUILD 300 · The Daily -->
 <script id="b300-list-js">
@@ -47884,7 +47862,7 @@ html.b318:root:root #monthRaceCard :is(.sd-lead, .sd-win, .sc-tick, .lead-tick):
 #b318Scrim, #b318ScrimTop{ position:fixed; left:0; right:0; pointer-events:none; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
 #b318Scrim{ bottom:0; height:calc(env(safe-area-inset-bottom, 0px) + 118px); z-index:39;
   -webkit-mask-image:linear-gradient(to bottom, transparent, #000 55%); mask-image:linear-gradient(to bottom, transparent, #000 55%); }
-#b318ScrimTop{ top:0; height:76px; z-index:59; opacity:0; transition:opacity .2s ease;
+#b318ScrimTop{ top:0; height:calc(76px + var(--sat)); z-index:59; opacity:0; transition:opacity .2s ease;
   -webkit-mask-image:linear-gradient(to top, transparent, #000 60%); mask-image:linear-gradient(to top, transparent, #000 60%); }
 html:has(.hb.on) #b318ScrimTop{ opacity:1; }
 html.b318 .hb.on .hb-in:not(#b318z){ background:color-mix(in srgb, var(--card) 88%, transparent) !important; }
@@ -48313,41 +48291,11 @@ html.b320[data-mode="light"][data-view="today"] #b320More small{ color:#7b6756; 
 })();
 </script>
 <style id="b321">
-/* BUILD 321: the strip under the clock. iOS 26 no longer reads theme-color (Build 313) or the root's background (317): it takes
-   the colour from a fixed element touching the top edge, else from <body>. WeDO's ground (.app-ground, fixed, full screen) and
-   <body> are both cream, so the strip was cream above the dark cover. While Today's cover is at the top, their background
-   COLOUR is the cover's near-black; the ground's own picture still covers it, so nothing on the page changes.
-   Day mode only: at night the ground is already dark and its colour does show, so it is left alone. */
-html.b321-top[data-mode="light"] body:not(#b321z){ background-color:#0D0806 !important; }
-html.b321-top[data-mode="light"] :is(.app-ground, #appGround, .n-ground):not(#b321z){ background-color:#0D0806 !important; }
-#b321Bar{ display:none; }
-html.b321-top[data-mode="light"] #b321Bar{ display:block; position:fixed; left:0; right:0; top:0; height:4px; z-index:2147483000; background-color:#0D0806; pointer-events:none; }
 
 /* Tasks > Day in day mode: the card was a cool grey-pink (the night card's lilac lights, turned). One warm ground, like the rest. */
 html.b318[data-mode="light"] #dpRoot:not(#b321z){ background:rgb(24,14,0) !important; background-image:none !important; }
 html.b318[data-mode="light"] #dpRoot:not(#b321z)::before, html.b318[data-mode="light"] #dpRoot:not(#b321z)::after{ background:none !important; }
 </style>
-<script id="b321-js">
-(function(){
-  "use strict";
-  var R = document.documentElement, bar = null, t = 0;
-  function fit(){
-    t = 0;
-    try{
-      var duo = document.getElementById("duoRow");
-      var on = R.classList.contains("b300") && R.getAttribute("data-view") === "today" && !!duo && duo.classList.contains("b300-cover");
-      if(on){ var r = duo.getBoundingClientRect(); on = r.bottom > 90 && r.top < 40; }   /* the cover is what sits under the clock */
-      if(on !== R.classList.contains("b321-top")) R.classList.toggle("b321-top", on);
-      if(!bar && document.body){ bar = document.createElement("div"); bar.id = "b321Bar"; bar.setAttribute("aria-hidden", "true"); document.body.appendChild(bar); }
-    }catch(e){}
-  }
-  function soon(){ if(!t) t = requestAnimationFrame(fit); }
-  addEventListener("scroll", soon, {passive: true}); addEventListener("resize", soon); addEventListener("pageshow", soon);
-  try{ new MutationObserver(function(){ soon(); setTimeout(soon, 400); }).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode", "class"]}); }catch(e){}
-  try{ new MutationObserver(soon).observe(document.body, {childList: true}); }catch(e){}
-  fit(); setTimeout(fit, 500); setTimeout(fit, 1800);
-})();
-</script>
 <script id="b322-on">(function(){ try{ if(localStorage.getItem("us-b322-off") === "1") return; }catch(e){} document.documentElement.classList.add("b322"); })();</script>
 <style id="b322">
 /* BUILD 322: the cover's photos, clearer. The top shade is lighter and the bottom shade is only as tall as the headline it
@@ -48890,7 +48838,7 @@ html.b324 #w2Over .b305-tc .b em:not(#b324z){ font:650 .8125rem/1.2 var(--wg-ui,
 /* "hidden" means hidden: the button system was showing this one with a negative count */
 #noteArchiveMore[style*="display: none"], #noteArchiveMore[style*="display:none"]{ display:none !important; }
 /* iPhone blurs the first strip of the page under the clock; the pill starts below it */
-@media (display-mode:standalone) and (hover:none){ html.b324 .hb{ padding-top:calc(env(safe-area-inset-top) + 24px); } html.b324 #b318ScrimTop{ height:96px; } }
+@media (display-mode:standalone) and (hover:none){ html.b324 .hb{ padding-top:calc(env(safe-area-inset-top) + 24px); } html.b324 #b318ScrimTop{ height:calc(96px + var(--sat)); } }
 </style>
 <style id="wg-keep">
 /* ---------- Keep on WeDO Glass (DESIGN.md): the same ground, card, inset, controls and type as Tasks ---------- */
@@ -49109,8 +49057,8 @@ html.b325[data-view="today"] main > #b304More{ order:40 !important; } html.b325[
 html.b325[data-view="today"] #view-today{ min-height:0 !important; padding:0 !important; margin:0 !important; }
 
 /* ---------- the cover: shorter, and it melts into the page ---------- */
-html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y){ min-height:0 !important; --b325-h:clamp(430px, 63svh, 560px); --b325-lap:calc(var(--b325-h) * .245); background:none !important; box-shadow:none !important; border-radius:0 !important; padding-bottom:0 !important; margin-bottom:0 !important; overflow:visible !important; }
-html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y):has(#duoRow.together){ --b325-h:clamp(560px, 76svh, 680px); --b325-lap:96px; }
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y){ min-height:0 !important; --b325-h0:clamp(430px, calc(63 * var(--vh1)), 560px); --b325-h:calc(var(--b325-h0) + max(0px, var(--sat) - 8px)); --b325-lap:calc(var(--b325-h0) * .245); background:none !important; box-shadow:none !important; border-radius:0 !important; padding-bottom:0 !important; margin-bottom:0 !important; overflow:visible !important; }
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y):has(#duoRow.together){ --b325-h0:clamp(560px, calc(76 * var(--vh1)), 680px); --b325-lap:96px; }
 html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y){ height:var(--b325-h) !important; margin-bottom:calc(-1 * var(--b325-lap)) !important; background:#0D0806 !important; border-bottom:0 !important; -webkit-mask:linear-gradient(#000 calc(100% - var(--b325-lap) - 6px), rgba(0,0,0,.5) calc(100% - var(--b325-lap) * .5), transparent); mask:linear-gradient(#000 calc(100% - var(--b325-lap) - 6px), rgba(0,0,0,.5) calc(100% - var(--b325-lap) * .5), transparent); }
 html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y)::after{ height:calc(var(--b322-lh, 120px) + var(--b325-lap) + 110px) !important; background:linear-gradient(transparent, rgba(14,9,6,.42) 34%, rgba(14,9,6,.84) 62%, rgba(14,9,6,.9)) !important; }
 html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y) > .duo-slot::after{ display:none !important; }
@@ -49790,9 +49738,6 @@ html.b329 .b310-card:not(#u9a):not(#u9b) input{ background:var(--wg-in) !importa
 /* ===== 23 Dec, from Moody's phone ===== */
 /* 1. Day mode is day from the top: the cover, its empty halves, its chips and its words. The photos stay as they are. */
 html.b329[data-mode="light"][data-view="today"]{ --cv:#FCF0D8; }
-html.b329[data-mode="light"][data-view="today"], html.b329.b321-top[data-mode="light"] body:not(#b321z):not(#u9a){ background-color:var(--b331-top, #FCF0D8) !important; }
-html.b329.b321-top[data-mode="light"] :is(.app-ground,#appGround,.n-ground):not(#b321z):not(#u9a){ background-color:var(--b331-top, #FCF0D8) !important; }
-html.b329[data-mode="light"] #b321Bar:not(#u9a){ display:none !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a){ background:#FCF0D8 !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#u9a) .duo-slot{ background:#F6E4C6 !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#u9a) .duo-slot:not(:has(.duo-frame img)):not(#u9b){ background:radial-gradient(110% 62% at 30% 34%, rgba(169,139,242,.42), transparent 72%), #FBEBD0 !important; }
@@ -49809,7 +49754,7 @@ html.b329[data-mode="light"][data-view="today"] header .h9-more:not(#u9a):not(#u
    329 laid cream over the photos, top and bottom. This is the one place that shades the cover in day mode now:
    both halves have a photo (.b331-full, set by #b331-js): the photo is the cover. Light words, a soft shade only where they sit (a little more on a bright photo: --b331-kt, --b331-kb), and 325's melt into the page.
    a half is still empty: the page is day around the photo, dark words; the photo itself is not covered at the top. */
-html.b329.b331-full[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::before{ height:calc(var(--b300-otop, 100px) + 40px) !important; background:linear-gradient(rgba(var(--b331-rgb, 14,9,6),1), rgba(var(--b331-rgb, 14,9,6),0) 22px), linear-gradient(rgba(20,12,7,calc(.34 + .24 * var(--b331-kt, 0))), rgba(20,12,7,calc(.22 + .3 * var(--b331-kt, 0))) 55%, transparent) !important; }
+html.b329.b331-full[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::before{ height:calc(var(--b300-otop, 100px) + 40px) !important; background:linear-gradient(rgba(20,12,7,calc(.34 + .24 * var(--b331-kt, 0))), rgba(20,12,7,calc(.22 + .3 * var(--b331-kt, 0))) 55%, transparent) !important; }
 html.b329.b331-full[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::after{ height:calc(var(--b322-lh, 120px) + var(--b325-lap) + 120px) !important; background:linear-gradient(transparent, rgba(24,13,7,calc(.18 + .16 * var(--b331-kb, 0))) 18%, rgba(24,13,7,calc(.52 + .26 * var(--b331-kb, 0))) 38%, rgba(24,13,7,calc(.58 + .16 * var(--b331-kb, 0))) 66%, rgba(24,13,7,.42)) !important; }
 html.b329.b331-full[data-mode="light"][data-view="today"] header .wm-i:not(#u9a){ fill:#FFF3DC !important; }
 html.b329.b331-full[data-mode="light"][data-view="today"] header .wm:not(#u9a){ filter:drop-shadow(0 1px 10px rgba(14,8,4,.45)) !important; }
@@ -49824,7 +49769,7 @@ html.b329:not(.b331-full)[data-mode="light"][data-view="today"] header .wm:not(#
 #b325 .b331-b.in .b325-orb{ width:26px; height:26px; flex:none; }
 #b325 .b331-b svg{ flex:none; } #b325 .b331-b.wait{ color:var(--wg-ink2); box-shadow:none; }
 /* 2. Nothing on the cover shares a line: an empty half's camera and "Waiting on" live between the chips and the words, whatever the screen's height */
-html.b329[data-view="today"] #w2Over:not(#b325z):not(#b325y):not(:has(#duoRow.together)):not(#u9a){ --b325-h:clamp(452px, 63svh, 560px); }
+html.b329[data-view="today"] #w2Over:not(#b325z):not(#b325y):not(:has(#duoRow.together)):not(#u9a){ --b325-h0:clamp(452px, calc(63 * var(--vh1)), 560px); }
 html.b329[data-view="today"] #w2Over #duoRow:not(.together) .duo-slot > :is(.b300-post, .u9-wait):not(#b325z):not(#b325y):not(#u9a):not(#u9b){ position:absolute !important; top:calc(var(--b300-otop, 100px) + 42px) !important; bottom:calc(var(--b325-lap) + var(--b322-lh, 100px) + 36px) !important; left:8px !important; right:8px !important; height:auto !important; margin:0 !important; display:grid !important; place-items:center !important; text-align:center; transform:none !important; }
 html.b329[data-view="today"] #w2Over .b300-post:not(#b325z):not(#b325y):not(#u9a)::before{ width:min(60px, 100%); height:auto; max-height:100%; aspect-ratio:1; }
 html.b329[data-mode="light"][data-view="today"] #w2Over .b300-post:not(#b325z):not(#b325y):not(#u9a)::before{ border-color:#fff; box-shadow:0 0 0 1px rgba(160,110,56,.14), 0 12px 22px -12px rgba(120,72,30,.6); background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232B1D14' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8.5h3l1.6-2.5h6.8L17 8.5h3a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1z'/%3E%3Ccircle cx='12' cy='13.4' r='3.4'/%3E%3C/svg%3E") center/26px no-repeat, linear-gradient(180deg,#fff,#FFF3DC); }
@@ -49833,7 +49778,7 @@ html.b329 .hb:not(#u9a){ transition:opacity .18s ease, transform .22s cubic-bezi
 html.b329 .hb .hb-in:not(#b318z):not(#u9a):not(#u9b){ background:radial-gradient(90% 160% at 0% 0%,#5a3215,transparent 60%),#21140c !important; border:1px solid var(--wg-bd) !important; box-shadow:0 10px 24px -14px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.22) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
 html.b329[data-mode="light"] .hb .hb-in:not(#b318z):not(#u9a):not(#u9b){ background:radial-gradient(90% 160% at 0% 0%,#ffe6b8,transparent 60%),#fff9ee !important; box-shadow:0 0 0 1px rgba(160,110,56,.12), 0 10px 22px -14px rgba(120,72,30,.7), inset 0 1px 0 #fff !important; }
 html.b329{ --gr:#1c0f07; } html.b329[data-mode="light"]{ --gr:#fbe3bd; }
-html.b329 #b318ScrimTop:not(#u9a){ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(var(--gr) 46%, transparent); -webkit-mask:none; mask:none; }
+html.b329 #b318ScrimTop:not(#u9a){ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(var(--gr) calc(var(--sat) * .54 + 46%), transparent); -webkit-mask:none; mask:none; }
 html.b329 #b318Scrim:not(#u9a){ -webkit-backdrop-filter:none; backdrop-filter:none; background:linear-gradient(transparent, var(--gr) 62%); -webkit-mask:none; mask:none; }
 /* 4. the letter in a name pill stays readable: progress runs round it, not over it */
 html.b329 .w2-av i:not(#u9a){ background-color:#8a6be0; } html.b329 .w2-heads > div:last-child .w2-av i:not(#u9a){ background-color:#e8785c; }
@@ -49862,8 +49807,8 @@ html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover.toget
 
 </style>
 <script id="b331-js">
-/* BUILD 331: is the whole cover photo (both halves), and what colour is its top edge? iPhone paints the strip under the clock in one plain
-   colour taken from the page, so it gets the photos' own top colour and the first 22px of the cover start from it. Read only; day mode only in the CSS. */
+/* BUILD 331: is the whole cover photo (both halves), and how bright are its top and its foot (for the shade behind the words)?
+   Read only; day mode only in the CSS. (Build 332: it no longer colours a strip under the clock. The page draws there itself.) */
 (function(){
   "use strict";
   var R = document.documentElement, t = 0, seen = "";
@@ -49878,13 +49823,13 @@ html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover.toget
     try{
       var duo = document.querySelector("#w2Over #duoRow.b300-cover"), slots = duo ? [].slice.call(duo.querySelectorAll(".duo-slot")) : [], im = slots.map(function(s){ return s.querySelector(".duo-frame img"); }), full = slots.length > 1 && im.every(Boolean);
       if(full !== R.classList.contains("b331-full")) R.classList.toggle("b331-full", full);
-      if(!full){ if(seen){ seen = ""; R.style.removeProperty("--b331-top"); R.style.removeProperty("--b331-rgb"); } return; }
+      if(!full){ if(seen){ seen = ""; R.style.removeProperty("--b331-rgb"); } return; }
       if(R.getAttribute("data-view") !== "today") return;
       im.forEach(function(i){ if(!i.complete || !i.naturalWidth) i.addEventListener("load", soon, {once: true}); });
       var c = im.map(function(i){ try{ return part(i, .01, .05); }catch(e){ return null; } }); if(!c.every(Boolean)) return;
       var lum = function(from, tall){ var m = Math.max.apply(null, im.map(function(i){ var p = part(i, from, tall); return (p[0] * .3 + p[1] * .59 + p[2] * .11) / 255; })); return Math.max(0, Math.min(1, (m - .45) / .5)).toFixed(2); };
       var kt = +lum(.02, .16), kb = +lum(.55, .35), a = [0, 1, 2].map(function(n){ var v = (c[0][n] + c[1][n]) / 2, s = .34 + .24 * kt; return Math.round(v * (1 - s) + [20, 12, 7][n] * s); }).join(",") + "|" + kt + "|" + kb; if(a === seen) return; seen = a;
-      a = a.split("|")[0]; R.style.setProperty("--b331-rgb", a); R.style.setProperty("--b331-top", "rgb(" + a + ")"); R.style.setProperty("--b331-kt", kt); R.style.setProperty("--b331-kb", kb);
+      a = a.split("|")[0]; R.style.setProperty("--b331-rgb", a); R.style.setProperty("--b331-kt", kt); R.style.setProperty("--b331-kb", kb);
     }catch(e){}
   }
   function soon(){ if(!t) t = setTimeout(fit, 60); }
@@ -50068,5 +50013,97 @@ html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover.toget
 })();
 
 </script>
+<script id="top-edge-js">
+/* THE TOP EDGE (Build 332). In day mode the logo sits straight on the photos now, with no cream shade between them. This reads how
+   dark the top of each posted photo is and sets html[data-top] to two letters, left half then right (d = dark, l = light), so each half of the logo is cream or ink. Read only. */
+(function(){
+  "use strict";
+  var R = document.documentElement, memo = {}, t = 0;
+  function lum(img){
+    try{
+      var k = img.currentSrc.length + ":" + img.currentSrc.slice(-48); if(k in memo) return memo[k];
+      if(!img.complete || !img.naturalWidth) return null;
+      var c = document.createElement("canvas"); c.width = 12; c.height = 8;
+      var g = c.getContext("2d", {willReadFrequently: true}), w = img.naturalWidth, h = img.naturalHeight;
+      g.drawImage(img, w * .2, 0, w * .6, h * .3, 0, 0, 12, 8);
+      var d = g.getImageData(0, 0, 12, 8).data, s = 0;
+      for(var i = 0; i < d.length; i += 4) s += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
+      return (memo[k] = s / (d.length / 4) / 255);
+    }catch(e){ return null; }
+  }
+  function defs(){
+    var svg = document.querySelector("header .brand-row svg.wm-head"); if(!svg) return false;
+    if(svg.querySelector("#teW")) return true;
+    var vb = (svg.getAttribute("viewBox") || "").split(/\s+/).map(Number); if(vb.length < 4 || !(vb[2] > 0)) return false;
+    var mid = vb[0] + vb[2] / 2, NS = "http://www.w3.org/2000/svg", d = document.createElementNS(NS, "defs");
+    d.innerHTML = '<linearGradient id="teW" gradientUnits="userSpaceOnUse" x1="' + (mid - .5) + '" y1="0" x2="' + (mid + .5) + '" y2="0"><stop class="te-a" offset="0"/><stop class="te-b" offset="1"/></linearGradient>';
+    svg.insertBefore(d, svg.firstChild); return true;
+  }
+  function fit(){
+    t = 0;
+    try{
+      var duo = document.getElementById("duoRow"), v = "";
+      /* both halves posted = Build 331's full cover: light words on its own soft shade. This only acts when a half is still empty. */
+      if(duo && R.getAttribute("data-view") === "today" && R.getAttribute("data-mode") === "light" && duo.classList.contains("b300-cover") && !R.classList.contains("b331-full")){
+        var sl = [].slice.call(duo.querySelectorAll(".duo-slot")).filter(function(s){ return s.getClientRects().length; })
+          .sort(function(a, b){ return a.getBoundingClientRect().left - b.getBoundingClientRect().left; });
+        var any = false, side = sl.map(function(s){
+          var im = s.querySelector(".duo-frame img"); if(!im || !im.getClientRects().length) return "l";
+          var l = lum(im); if(l === null){ if(!im.complete) im.addEventListener("load", soon, {once: true}); return "l"; }
+          any = true; return l < .56 ? "d" : "l";
+        });
+        if(any && side.length === 2 && defs()) v = side.join("");
+      }
+      if((R.getAttribute("data-top") || "") !== v){ if(v) R.setAttribute("data-top", v); else R.removeAttribute("data-top"); }
+    }catch(e){}
+  }
+  function soon(){ if(!t) t = setTimeout(fit, 60); }
+  try{ new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode", "class"]}); }catch(e){}
+  function hook(){ var duo = document.getElementById("duoRow"); if(!duo) return setTimeout(hook, 500); try{ new MutationObserver(soon).observe(duo, {childList: true, subtree: true, attributes: true, attributeFilter: ["src"]}); }catch(e){} soon(); }
+  hook(); addEventListener("pageshow", soon);
+  /* the cap over the clock's strip, off Today, once the page has moved (see #teCap in the style) */
+  var cap = 0;
+  function capFit(){ cap = 0; try{ var on = R.getAttribute("data-view") !== "today" && R.hasAttribute("data-view") && scrollY > 6; if(on !== R.classList.contains("te-cap")) R.classList.toggle("te-cap", on);
+    if(!document.getElementById("teCap") && document.body){ var d = document.createElement("div"); d.id = "teCap"; d.setAttribute("aria-hidden", "true"); document.body.appendChild(d); } }catch(e){} }
+  function capSoon(){ if(!cap) cap = requestAnimationFrame(capFit); }
+  addEventListener("scroll", capSoon, {passive: true});
+  try{ new MutationObserver(capSoon).observe(R, {attributes: true, attributeFilter: ["data-view"]}); }catch(e){}
+  capFit();
+  /* once per open: what this phone reports, so the next build can tell from use (not from a guess) whether the page reached under the clock */
+  setTimeout(function(){ try{
+    var p = document.createElement("div"); p.style.cssText = "position:fixed;left:0;top:0;width:0;visibility:hidden;height:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)"; document.body.appendChild(p);
+    var cs = getComputedStyle(p), sat = Math.round(parseFloat(cs.height) || 0), sab = Math.round(parseFloat(cs.paddingBottom) || 0); p.remove();
+    window.__b300.track("top_edge", {sat: sat, sab: sab, app: !!(window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true, ink: R.getAttribute("data-top") || "", h: innerHeight});
+  }catch(e){} }, 3200);
+})();
+</script>
+<style id="top-edge">
+/* THE TOP EDGE (Build 332). The one place that decides what is under the clock.
+   The page draws under the clock and the home bar (viewport-fit=cover in the viewport line). iPhone reports their heights as
+   env(safe-area-inset-top / -bottom). Everything in the page's flow starts below the clock through this one padding; only
+   backgrounds (the grounds, the glow, Today's cover photos) run up under it. */
+html{ --sat:env(safe-area-inset-top, 0px); --sab:env(safe-area-inset-bottom, 0px); --vh1:calc((100svh - var(--sat) - var(--sab)) / 100); }
+body{ padding-top:var(--sat) !important; }
+/* Off Today, the page scrolls up under the clock before the top bar arrives. This cap keeps words from running into the time:
+   the page's own colour over the clock's strip, fading out just below it. It is not shown on Today (the photo is meant to be there)
+   or at the top of a page. No inset (a desktop browser, an older iPhone) = no cap. */
+#teCap{ position:fixed; left:0; right:0; top:0; height:calc(var(--sat) * 1.2); z-index:58; pointer-events:none; opacity:0; transition:opacity .18s ease;
+  background:linear-gradient(var(--gr, var(--bg)) 62%, transparent); }
+html.te-cap #teCap{ opacity:1; }
+/* Day mode, one half posted and one still empty (Build 331 gives a full cover its own shade and light logo). Each half of the logo takes its ink from what is behind it:
+   cream on a dark photo, ink on a light one or on an empty half. top-edge-js reads the photos and sets html[data-top] to two
+   letters, left then right (d = dark, l = light), and draws the W, which crosses the middle, in both inks. Night is untouched. */
+html[data-top]{ --te-l:#2B1D14; --te-r:#2B1D14; }
+html[data-top^="d"]{ --te-l:#FFF3DC; } html[data-top$="d"]{ --te-r:#FFF3DC; }
+#teW .te-a{ stop-color:var(--te-l); } #teW .te-b{ stop-color:var(--te-r); }
+html[data-mode="light"][data-view="today"][data-top] header .wm-head .wm-r1 .wm-i:first-child:not(#te1):not(#te2){ fill:url(#teW) !important; }
+html[data-mode="light"][data-view="today"][data-top] header .wm-head .wm-r1 .wm-i:nth-child(2):not(#te1):not(#te2){ fill:var(--te-r) !important; }
+html[data-mode="light"][data-view="today"][data-top] header .wm-head .wm-r2 .wm-i:not(#te1):not(#te2){ fill:var(--te-l) !important; }
+html[data-mode="light"][data-view="today"][data-top*="d"] header .brand-row:not(#te1):not(#te2):not(#te3){ filter:drop-shadow(0 2px 10px rgba(13,8,6,.42)) !important; }
+/* a sealed photo is blurred, and in day mode its blur faded into the cream behind it, leaving a pale rim. It fades into dark, as at night. */
+html[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover .duo-slot:has(.duo-frame.lq-rub):not(#te1):not(#te2):not(#te3){ background:#14100E !important; }
+/* the album sheet was the one bottom sheet that did not keep clear of the home bar */
+.album-bg .album-sheet:not(#te1):not(#te2){ padding-bottom:calc(24px + var(--sab)) !important; }
+</style>
 </body>
 </html>
