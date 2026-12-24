@@ -407,7 +407,7 @@ LIVE, published 23 Dec on Moody's go (20:36 in Puerto Vallarta: "Yes", to "publi
 
 ## Build 333: snoozed means gone (Moody, 23 Dec 21:06: "I snoozed front license plate 5x and clicked next week and it's still there and hasn't moved")
 
-NOT LIVE: on branch `build-333`, built from live 331. One repair. `build-332` (the page under the clock) is a separate branch and is not in it; whichever ships second is moved onto the other.
+LIVE, published 23 Dec on Moody's go (22:04 in Puerto Vallarta: "Publish"). Built from live 331. One repair. `build-332` (the page under the clock) is a separate branch and is not in it; whichever ships second is moved onto the other.
 
 - The snooze always saved. Together (or on a trip), the Us view fills a quiet day up to two shared tasks, and took the nearest ones whatever their date, so a task snoozed to Monday was back on the card at once. Now only shared tasks with **no date** fill it. Same rule in both places: `__b325.list()` and the 299 `split` wrapper. **A task with a later day is never on today's card.**
 - A snoozed task also stays out of Your list's "next 7 days" until its day: `t.snz` is the day it was snoozed to (rides on the task; Undo clears it; a date changed by hand stops matching). Tasks snoozed before 333: once per phone, a later date set in the last three days counts as a snooze (`us-snz-v1`).
