@@ -92,6 +92,13 @@ Tasks (323), Keep (324), then Us, Today. One tab per build. Each tab's old look 
 - Three modules: a card (one job, one heading), a pair of tiles (two small facts of the same kind), a rail (things you flip through; the next one is cut off at the edge).
 - A module with nothing in it isn't drawn. More than fits goes in a sheet, opened by its count ("All 26").
 
+## Photos (Build 330)
+
+- The framing sheet shows the real cover shape at the phone's own proportions, with the faded part where the words sit. What it shows is what the cover shows, on both phones.
+- One main button (Post it), one plain text button (Choose another). Fill / Whole photo is the same sliding switch as Me / Us.
+- A photo that isn't tall enough for its half ("Whole photo") sits over a soft blur of itself, never over a flat bar.
+- The viewer is dark in both modes, so the photo is the brightest thing on screen.
+
 ## The cover (Build 331)
 
 - Photos are never washed with the page's colour. A shade is dark, soft, and only as tall as the words it is there for.

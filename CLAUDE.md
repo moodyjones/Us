@@ -395,6 +395,23 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 - **The top bar is there or it isn't** (it was half see-through between 70 and 160px of scroll), solid glass, and the scrims fade to the page's colour (`--gr`) instead of blurring dark buttons into a smudge.
 - The menu tip sits in the page (`.w2-tip-in`), not over it. The photo card is one row on every day. Icons are line only (`.wd-ph`). Progress on a name pill runs round the letter.
 - Check: `python3 tools/check329/uniform.py` (theme top to bottom, overlaps at 600 / 680 / 760 / 874, text styles, top bar) must print ALL PASS. Run it on every build.
+## Build 330: sharper photos, framed the way you want (Moody, 23 Dec 17:39: "What can we do to have better media uplaods and displays"; 17:40: "Ok Lets do that")
+
+Ships in Build 335 (moved onto live 334 with 332); not live before that. Off on one phone: `localStorage["us-b330-off"] = "1"`. Core `window.__b330` (main script, before the 309 bridge), UI `<style id="b330-css">` + `<script id="b330-js">` at the end of the page.
+
+- **Two copies of a photo.** The small one (620px) still rides in the state and shows at once on both phones. A sharp one (1600px, under 1 MB as text) follows it. **A sharp copy never goes in the shared gist or the state**: every sync downloads the whole gist, so that would slow every sync. Each sharp copy is its own unlisted gist (`photo.txt`, "WeDO photo"), and each phone keeps what it has in IndexedDB `wedo-sharp`.
+- **`wedo-photos.json`** in the shared gist holds one small fact per photo id: framing (`x`, `y`, `z`, `w`), where the sharp copy is (`g`), sender and times. Merged newest-wins per part. No photo in it.
+- **Sending**: one at a time, a line on the cover shows progress, tries again by itself (backoff, back online, app reopened). The small photo is posted whatever happens to the sharp one.
+- **Frame it** (`.b330-sheet`) opens between picking and posting: the real cover shape, Fill or Whole photo, drag and pinch. Both phones use the same framing. This replaces 322's framing for one phone only; dragging your own photo on the cover changes it for both, dragging theirs changes it on your phone.
+- **Viewer**: swipe through the photos, pinch or double tap to zoom, pull down to close. Your own photo from today opens here, with Frame it and Replace (it used to open the picker). Trip photos keep Remove. An older photo without a sharp copy has "Add the sharp version": pick the original from the camera roll; a different picture is refused, and the date and poster stay.
+- A replaced or removed photo's gist is deleted a day later, only by the phone that sent it.
+- Couples on private pairing (rooms) get framing and the viewer, not sharp copies.
+- Fixed with it: since 265 an older photo (kept as `ref:<id>`) opened as a blank viewer, from the trip album too.
+- What's new `ph330`, `fr330`, `vw330`. Events: `photo_framed`, `photo_swiped`, `photo_zoomed`, `photo_pulled_shut`, `sharp_sent {tries}`, `sharp_waiting {status}`, `sharp_added`.
+- Check: `python3 tools/check330/photos.py light` and `dark` (42 each, with a pretend GitHub and two phones).
+- Check: `python3 tools/check330/older.py`: an older photo opens from the album and from the cover (fails on live 329: both blank).
+- **Goes out after the repair of 329's cream veil** over the top of Today's photos in day mode (Moody, 23 Dec 18:07), and is rebuilt on top of it.
+- Not here: video. It needs proper media storage, planned for after the trip.
 
 ## Build 331: the trip day asks for both photos, and by day the photos fill the top again (Moody, 23 Dec 18:07: "the photos don't bleed till the edge"; 19:06: "it says post one photo", "the pictures aren't fading like before", "no call to action to post a day and night photo")
 
@@ -431,7 +448,7 @@ LIVE, published 24 Dec on Moody's go (12:41 in Puerto Vallarta: "Publish"). Buil
 
 ## Build 332: THE TOP EDGE. The page draws under the clock (Moody, 23 Dec 18:07: "the photos don't bleed till the edge"; 18:30, in the chat "Trip cover design fixes": "Let's get this fixed once and for all")
 
-Branch `build-332`, built on `build-331` (not on live 329, and not on 330). Not live until he says so. **Only his iPhone, opened from the Home Screen icon, can confirm it**: the test browser imitates the insets, not the real status bar.
+Ships in Build 335 (moved onto live 334 with 330); not live before that. **Only his iPhone, opened from the Home Screen icon, can confirm it**: the test browser imitates the insets, not the real status bar.
 
 The strip under the clock came back from his phone five times (313, 317, 321, 329, 331). Every build recoloured it. The cause never changed: without `viewport-fit=cover` the page stops below the clock and iOS paints the strip itself.
 
@@ -448,3 +465,13 @@ The strip under the clock came back from his phone five times (313, 317, 321, 32
 - If iOS does not honour `viewport-fit=cover` for the Home Screen app, the strip comes back in the page's own colour (cream by day, dark at night) and the event shows `sat: 0`. Nothing else depends on it.
 - **Check: `python3 tools/check332/top.py` must print ALL PASS, on every build.** With the insets imitated (62 / 34), day and night: a posted photo starts at the very top with no cream over it and no band at the clock's edge; no other tab and not the opening screen shows a strip; every part of Today (three states) and of the other tabs (top and scrolled) sits exactly where it sits with no insets, moved down by the clock's height; the logo's inks follow the photos; the cap shows only when it should; the old strip code is gone.
 - Rules from this build: (1) a complaint names a part: fix that part, and when the fix needs more than that part (this one touches every tab's top), say so and show it first. (2) **Before pushing a branch, `git ls-remote` for it.** Two chats built from 329 on the same evening (330, 331) while this one built a third; the first push was refused because `build-330` already existed, and the work had to be moved onto 331. Fetch `main` and the newest `build-*` branch at the start of work and again before pushing.
+
+## Build 335: 330 and 332 together, on live 334 (Moody, 24 Dec 12:58: "Why can't we do this now?")
+
+NOT LIVE yet: on branch `build-335`. No new features, only the two builds that were waiting. `build-330` and `build-332` are closed: do not build on them.
+
+- Moved, not rewritten. Only two things changed on the way: by day the framing sheet's shade is dark and soft, as 331 made the cover (330 had copied 329's cream wash), and an empty other half shows clean, without that shade.
+- Posting a day or night photo goes through "Frame it" too, in its own half (`tools/check331/trip.py` checks the side).
+- `tools/check332/top.py` now holds four of 334's openings still, day and night, and looks for a strip above each.
+- `tools/check329/uniform.py` calls it a band only from 3 rows (60px): on 24 Dec one dark button failed it, on live 334 as well.
+- Not checkable off his phone: the real status bar, a real upload of a sharp copy to GitHub, pinch with real fingers, two real phones syncing.

@@ -37,7 +37,8 @@ async def main():
                 await pg.evaluate(tab(t)); await pg.wait_for_timeout(1900)
                 im = Image.open(io.BytesIO(await pg.screenshot())).convert("L")
                 rows = [sum(im.crop((0, y, im.width, y + 20)).resize((40, 1)).tobytes()) / 40 for y in range(0, 580, 20)]
-                ck(min(rows) > 135 if sc == "light" else max(rows) < 150, f"{sc} {t}: one theme top to bottom", [round(x) for x in rows])
+                off = [r <= 135 if sc == "light" else r >= 150 for r in rows]   # a band is 3 rows (60px) or more: a main button can fill one or two (the day's question moves it)
+                ck(not any(all(off[i:i + 3]) for i in range(len(off) - 2)), f"{sc} {t}: one theme top to bottom", [round(x) for x in rows])
                 m = await pg.evaluate(STY)
                 ck(len(m) <= 8 and len({k.rsplit(' ', 1)[0].rsplit(' ', 1)[0] if 'CAPS' in k else k.rsplit(' ', 1)[0] for k in m}) <= 2 and not any("CAPS" in k for k in m), f"{sc} {t}: {len(m)} text styles", m)
                 await pg.evaluate("scrollTo(0,130)"); await pg.wait_for_timeout(500)

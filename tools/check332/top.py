@@ -115,12 +115,17 @@ async def main():
             ck(not ph.errs and not flat.errs, f"{mode} tabs: no page errors", ph.errs + flat.errs)
             await flat.ctx.close(); await ph.ctx.close()
             # ---- the opening screen
-            sp = await boot(b, "day2half", mode, True, settle=0); await sp.clock.run_for(350); await sp.wait_for_timeout(300)
-            im = Image.open(io.BytesIO(await sp.screenshot())).convert("RGB"); im.save(OUT / f"open-{mode}.png")
-            on = await sp.evaluate("(()=>{const s=document.querySelector('.splash');return !!s&&s.getClientRects().length>0&&+getComputedStyle(s).opacity>.9})()")
-            # a strip is a sharp edge at the clock's height right across the screen; the opener's moving ring only crosses it at a point or two
-            edge = [far(px(im, x, TOP - 2), px(im, x, TOP + 2)) for x in (6, 70, 134, 201, 268, 332, W - 6)]
-            ck(on and sum(1 for e in edge if e > 8) <= 2, f"{mode} opening screen: no strip under the clock", [on, edge])
+            for turn, name in ((1, "hearts"), (4, "line"), (7, "tiles"), (0, "glass")):   # turns of Build 334's SEQ
+                sp = await boot(b, "day2half", mode, True, settle=0)
+                await sp.evaluate("t=>{sessionStorage.removeItem('us-splash-v1');['us-w2-throw-next','us-w2-ach-next'].forEach(k=>localStorage.removeItem(k));localStorage['us-w2-open-v2']=String(t)}", turn)
+                await sp.add_init_script("new MutationObserver((m,o)=>{const e=document.getElementById('splash');if(e&&e.hasAttribute('data-y')){o.disconnect();const f=()=>{e.getAnimations({subtree:true}).forEach(a=>{try{a.pause();a.currentTime=1200}catch(x){}})};f();[60,200,500].forEach(t=>window.__si?__si(f,t):setTimeout(f,t));window.__held=f}}).observe(document,{childList:true,subtree:true,attributes:true})")
+                await sp.reload(); await sp.evaluate("window.__held&&__held()"); await sp.wait_for_timeout(500)
+                im = Image.open(io.BytesIO(await sp.screenshot())).convert("RGB"); im.save(OUT / f"open-{name}-{mode}.png")
+                on = await sp.evaluate("(()=>{const s=document.querySelector('.splash');return !!s&&s.getClientRects().length>0&&+getComputedStyle(s).opacity>.9})()")
+                # a strip is a sharp edge at the clock's height right across the screen; the opener's moving ring only crosses it at a point or two
+                edge = [far(px(im, x, TOP - 2), px(im, x, TOP + 2)) for x in (6, 70, 134, 201, 268, 332, W - 6)]
+                ck(on and sum(1 for e in edge if e > 8) <= 2, f"{mode} opening ({name}): no strip under the clock", [on, edge])
+                if name != "glass": await sp.ctx.close()
             await sp.ctx.close()
         await b.close()
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"], cwd=ROOT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
