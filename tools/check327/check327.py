@@ -106,7 +106,7 @@ try:
             pg.click("#duoRow .trip-banner"); step(pg,800); n=pg.evaluate("document.querySelectorAll('#albumGrid .album-cell:not(.b328-add)').length"); lb=pg.evaluate("[...document.querySelectorAll('#albumGrid .album-lab')].map(e=>e.textContent)"); ok(lb==["Day 1, morning","Day 1, evening"],t+f"album labels {lb}"); ok(n==2,t+f"tap the trip = its album ({n} photos)"); pg.screenshot(path=OUT+"/y-album.png")
             pg.evaluate("document.getElementById('albumBg').classList.remove('show')")
             with pg.expect_file_chooser(timeout=4000) as fc: pg.click("#b325 [data-a='photo']")
-            fc.value.set_files(OUT+"/post.jpg"); step(pg,4000); pg.wait_for_timeout(1500); step(pg,4000)
+            fc.value.set_files(OUT+"/post.jpg"); step(pg,1500); pg.wait_for_timeout(900); step(pg,900); pg.screenshot(path=OUT+"/y-frame.png"); ok(pg.evaluate("!!document.querySelector('.b330-sheet')"),t+"Post it asks how to frame it first"); pg.click(".b330-main"); step(pg,4000); pg.wait_for_timeout(1500); step(pg,4000)
             z=pg.evaluate("(()=>{const s=JSON.parse(localStorage['us-tasks-rewards-v1']);return [Object.keys(s.tripPhotos).length,[...document.querySelectorAll('#duoRow .trip-pair .duo-name')].map(e=>e.textContent)]})()"); ok(z[0]==3 and z[1][0]!="Yesterday" and z[1][1]=="Yesterday",t+f"Post it puts today's morning in, yesterday's evening stays: {z}")
           cx.close()
     b.close()

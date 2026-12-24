@@ -391,3 +391,19 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 - **The top bar is there or it isn't** (it was half see-through between 70 and 160px of scroll), solid glass, and the scrims fade to the page's colour (`--gr`) instead of blurring dark buttons into a smudge.
 - The menu tip sits in the page (`.w2-tip-in`), not over it. The photo card is one row on every day. Icons are line only (`.wd-ph`). Progress on a name pill runs round the letter.
 - Check: `python3 tools/check329/uniform.py` (theme top to bottom, overlaps at 600 / 680 / 760 / 874, text styles, top bar) must print ALL PASS. Run it on every build.
+
+## Build 330: sharper photos, framed the way you want (Moody, 23 Dec 17:39: "What can we do to have better media uplaods and displays"; 17:40: "Ok Lets do that")
+
+NOT LIVE: on branch `build-330`, waits for Moody's go. Off on one phone: `localStorage["us-b330-off"] = "1"`. Core `window.__b330` (main script, before the 309 bridge), UI `<style id="b330-css">` + `<script id="b330-js">` at the end of the page.
+
+- **Two copies of a photo.** The small one (620px) still rides in the state and shows at once on both phones. A sharp one (1600px, under 1 MB as text) follows it. **A sharp copy never goes in the shared gist or the state**: every sync downloads the whole gist, so that would slow every sync. Each sharp copy is its own unlisted gist (`photo.txt`, "WeDO photo"), and each phone keeps what it has in IndexedDB `wedo-sharp`.
+- **`wedo-photos.json`** in the shared gist holds one small fact per photo id: framing (`x`, `y`, `z`, `w`), where the sharp copy is (`g`), sender and times. Merged newest-wins per part. No photo in it.
+- **Sending**: one at a time, a line on the cover shows progress, tries again by itself (backoff, back online, app reopened). The small photo is posted whatever happens to the sharp one.
+- **Frame it** (`.b330-sheet`) opens between picking and posting: the real cover shape, Fill or Whole photo, drag and pinch. Both phones use the same framing. This replaces 322's framing for one phone only; dragging your own photo on the cover changes it for both, dragging theirs changes it on your phone.
+- **Viewer**: swipe through the photos, pinch or double tap to zoom, pull down to close. Your own photo from today opens here, with Frame it and Replace (it used to open the picker). Trip photos keep Remove. An older photo without a sharp copy has "Add the sharp version": pick the original from the camera roll; a different picture is refused, and the date and poster stay.
+- A replaced or removed photo's gist is deleted a day later, only by the phone that sent it.
+- Couples on private pairing (rooms) get framing and the viewer, not sharp copies.
+- Fixed with it: since 265 an older photo (kept as `ref:<id>`) opened as a blank viewer, from the trip album too.
+- What's new `ph330`, `fr330`, `vw330`. Events: `photo_framed`, `photo_swiped`, `photo_zoomed`, `photo_pulled_shut`, `sharp_sent {tries}`, `sharp_waiting {status}`, `sharp_added`.
+- Check: `python3 tools/check330/photos.py light` and `dark` (42 each, with a pretend GitHub and two phones).
+- Not here: video. It needs proper media storage, planned for after the trip.

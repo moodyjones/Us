@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="329">
+<meta name="wedo-build" content="330">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16131,7 +16131,7 @@ function buildLiquidLensLogo(root, config) {
     setSyncStatus("syncing");
     var id = gistIdFromUrl();
     var headers = {Authorization: "Bearer " + ghToken(), Accept: "application/vnd.github+json"};
-    var gistFiles = {}, inboxTxt = "", repoInboxTxt = "", gistMeta = null, stateWire = "";
+    var gistFiles = {}, inboxTxt = "", repoInboxTxt = "", gistMeta = null, stateWire = "", factsWire330 = null;
     fetch("https://api.github.com/gists/" + id, {headers: headers, cache: "no-store"})
       .then(function(r){ if(!r.ok) throw new Error("read " + r.status); return r.json(); })
       .then(function(g){
@@ -16143,7 +16143,8 @@ function buildLiquidLensLogo(root, config) {
         // read FAILS the sync: treating it as empty would overwrite the other phone's work.
         var inboxP = gistFileText(g, INBOX_FILE).then(function(t){ return t || ""; }, function(){ return ""; });
         var stateP = gistFileText(g, "wedo-state.json");
-        return Promise.all([stateP, inboxP, preloadPendingUploads(), repoInboxText()]).then(function(a){ inboxTxt = a[1] || ""; repoInboxTxt = a[3] || ""; stateWire = a[0] || ""; return a[0]; });
+        var facts330 = gistFileText(g, window.__b330 ? window.__b330.file : "-").then(function(t){ factsWire330 = t || ""; if(window.__b330 && t) window.__b330.merge(t); }, function(){ factsWire330 = null; });
+        return Promise.all([stateP, inboxP, preloadPendingUploads(), repoInboxText(), facts330]).then(function(a){ inboxTxt = a[1] || ""; repoInboxTxt = a[3] || ""; stateWire = a[0] || ""; return a[0]; });
       })
       .then(function(txt){
         var remote = null;
@@ -16217,12 +16218,15 @@ function buildLiquidLensLogo(root, config) {
 
         // did anything actually change? compare against the remote as it was ON THE WIRE
         var remoteWire = gistFiles["wedo-state.json"] ? (gistFiles["wedo-state.json"].content || "") : stateWire;
-        var nothingToDo = remote && outJson === remoteWire && statusText === statusWire &&
+        /* BUILD 330: null = the file couldn't be read this time, so it is left alone */
+        var facts330 = window.__b330 && window.__b330.any() && factsWire330 !== null && window.__b330.wire() !== factsWire330 ? window.__b330.wire() : "";
+        var nothingToDo = remote && !facts330 && outJson === remoteWire && statusText === statusWire &&
           !Object.keys(ext.files).length && !dead.length;
         if(nothingToDo){ pendingPhotoUploads = 0; return; }
 
         var patch = {"wedo-state.json": {content: outJson}};
         if(statusText !== statusWire) patch[STATUS_FILE] = {content: statusText};
+        if(facts330) patch[window.__b330.file] = {content: facts330};
         // The calendar goes to its own gist, after this one lands. It is deliberately not
         // allowed to fail the main sync: due dates in a calendar are a convenience, the
         // shared state is the app.
@@ -16828,7 +16832,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 329;
+  var BUILD_NUM = 330;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -20473,8 +20477,17 @@ function buildLiquidLensLogo(root, config) {
         else if(h >= w && h > maxDim){ w = Math.round(w * maxDim / h); h = maxDim; }
         var canvas = document.createElement("canvas");
         canvas.width = w; canvas.height = h;
-        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-        cb(canvas.toDataURL("image/jpeg", opts.quality || 0.72), "image");
+        var c330 = canvas.getContext("2d"); c330.imageSmoothingQuality = "high"; c330.drawImage(img, 0, 0, w, h);
+        var out330 = canvas.toDataURL("image/jpeg", opts.quality || 0.72);
+        /* BUILD 330: the small copy goes where it always went; the sharp one is kept next to it (see SHARP PHOTOS). */
+        function go330(f){
+          var id = ""; try{ id = window.__b330.idOf(out330); if(f) window.__b330.setFrame(id, f); }catch(e){}
+          cb(out330, "image");
+          setTimeout(function(){ try{ window.__b330.keep(id, img); }catch(e){} }, 350);
+        }
+        if(opts.frame && window.__frame330 && out330.length > 100)
+          window.__frame330({src: out330, nw: w, nh: h, side: opts.frame, done: function(f, touched){ go330(touched ? f : null); }, another: opts.again || function(){}});
+        else go330(null);
       };
       img.onerror = function(){
         showModal("📸","Couldn't read that photo",
@@ -23439,7 +23452,7 @@ function buildLiquidLensLogo(root, config) {
 
   function pickTripPhoto(trip, dateISO){
     openFilePicker("image/*", function(f){
-      toast("Adding your photo…");
+      if(!window.__frame330) toast("Adding your photo…");
       readAndCompress(f, function(dataUrl){
         if(!dataUrl || dataUrl.length < 100){
           showModal("📸","Couldn't read that photo",
@@ -23472,7 +23485,7 @@ function buildLiquidLensLogo(root, config) {
             "them to your camera roll first if you want to keep them. A photo from an older " +
             "trophy works too.");
         }
-      }, {maxDim: 620, quality: 0.7, noVideo: true});
+      }, {maxDim: 620, quality: 0.7, noVideo: true, frame: tripHalfOf(dateISO) ? "right" : "left", again: function(){ pickTripPhoto(trip, dateISO); }});
     });
   }
 
@@ -23827,6 +23840,8 @@ function buildLiquidLensLogo(root, config) {
   }
   function onDuoSlotTap(pid, isMe){
     if(isMe){
+      var d330 = dailyPhotoFor(pid);
+      if(window.__v330 && d330 && d330.date === todayISO() && photoSrc(d330.photo)){ var s330 = document.querySelector(".duo-slot." + pid); openPhotoView(d330.photo, personName(pid) + " \u00b7 today", null, s330 ? s330.dataset.side : null); return; }
       pickDailyPhoto(pid);
       return;
     }
@@ -25568,7 +25583,7 @@ function buildLiquidLensLogo(root, config) {
 
   function pickDailyPhoto(pid){
     openFilePicker("image/*", function(f){
-      toast("Adding your photo…");
+      if(!window.__frame330) toast("Adding your photo…");
       readAndCompress(f, function(dataUrl){
         if(!dataUrl || dataUrl.length < 100){
           showModal("📸","Couldn't read that photo",
@@ -25609,7 +25624,7 @@ function buildLiquidLensLogo(root, config) {
             "This phone's storage is full (~"+storageKB()+" KB), even after moving older photos " +
             "off it. Open Settings \u2192 Free up space to see what's using it, then try again.");
         }
-      }, {maxDim: 620, quality: 0.7, noVideo: true});
+      }, {maxDim: 620, quality: 0.7, noVideo: true, frame: pid === (state.people[1] || {}).id ? "right" : "left", again: function(){ pickDailyPhoto(pid); }});
     });
   }
   // ---- editing a trip's dates after it was created ----
@@ -25689,13 +25704,17 @@ function buildLiquidLensLogo(root, config) {
      the left, right slot hinges on the right. Anything opened from somewhere else (the
      album, a trip day) just fades, because it has no side to come from. */
   function openPhotoView(src, caption, onRemove, from){
-    document.getElementById("photoViewImg").src = src;
+    var im330 = document.getElementById("photoViewImg"), v330 = src;
+    /* BUILD 330: since 265 an older photo is kept as "ref:<id>"; handed to <img> as it was, it opened as a blank. */
+    if(isPhotoRef(src)){ src = photoSrc(src) || ""; if(!src && window.__b330) window.__b330.small(v330).then(function(t){ if(t && im330.__v330 === v330) im330.src = t; }); }
+    im330.__v330 = v330; im330.__sm = null; if(src) im330.src = src; else im330.removeAttribute("src");
     document.getElementById("photoViewCap").textContent = caption || "";
     photoViewOnRemove = (typeof onRemove === "function") ? onRemove : null;
     document.getElementById("photoViewRemove").style.display = photoViewOnRemove ? "" : "none";
     photoViewBg.classList.remove("from-left", "from-right");
     if(from === "left" || from === "right") photoViewBg.classList.add("from-" + from);
     photoViewBg.classList.add("show");
+    try{ if(window.__v330) window.__v330(v330, caption, photoViewOnRemove); }catch(e){}
   }
   document.getElementById("photoViewClose").addEventListener("click", function(){
     photoViewBg.classList.remove("show");
@@ -34374,7 +34393,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       cover.width = cv.width; cover.height = cv.height;
       var R = Math.max(30, Math.min(W, H) * .2) * dpr, D = Math.ceil(R * 2); brush.width = brush.height = D;
       var src = new Image(), ready = false, last = null, start = null, moved = 0, cells = {}, GX = 6, GY = 8, finished = false;
-      src.onload = function(){ var fit = Math.max(cv.width / src.naturalWidth, cv.height / src.naturalHeight), w = src.naturalWidth * fit, h = src.naturalHeight * fit; cc.drawImage(src, (cv.width - w) / 2, (cv.height - h) / 2, w, h); ready = true; };
+      src.onload = function(){ var g330 = null; try{ g330 = window.__geom330 && window.__geom330(im.__sm || im.src, src.naturalWidth, src.naturalHeight, cv.width, cv.height); }catch(e){} if(g330){ if(g330.whole){ var kk = Math.max(cv.width / src.naturalWidth, cv.height / src.naturalHeight) * 1.2; try{ cc.filter = "blur(" + Math.round(22 * dpr) + "px)"; }catch(e){} cc.drawImage(src, (cv.width - src.naturalWidth * kk) / 2, (cv.height - src.naturalHeight * kk) / 2, src.naturalWidth * kk, src.naturalHeight * kk); try{ cc.filter = "none"; }catch(e){} } cc.drawImage(src, g330.x, g330.y, g330.w, g330.h); ready = true; return; } var fit = Math.max(cv.width / src.naturalWidth, cv.height / src.naturalHeight), w = src.naturalWidth * fit, h = src.naturalHeight * fit; cc.drawImage(src, (cv.width - w) / 2, (cv.height - h) / 2, w, h); ready = true; };
       src.src = im.currentSrc || im.src;
       function stamp(x, y){
         bc.globalCompositeOperation = "source-over"; bc.clearRect(0, 0, D, D);
@@ -35213,6 +35232,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
+        {b: 330, k: "ph330", ico: "camera", t: "Sharper photos", s: "Photos you post now keep a sharp copy. The small one shows right away, and the sharp one follows by itself, even on weak Wi-Fi."},
+        {b: 330, k: "fr330", ico: "users", t: "Frame it before you post", s: "Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
+        {b: 330, k: "vw330", ico: "heart", t: "Swipe through your photos", s: "Tap a photo to see all of it, pinch to zoom, swipe for the next. Already posted one? Add its sharp version from there."},
         {b: 329, k: "us329", ico: "heart", go: function(){ try{ window.__b305ui.go(); }catch(e){} }, t: "Us, made simpler", s: "Your level leads, with one button to thank each other. Coupons are a stack you swipe through. Pick what to earn next from one list. Scores opens with the two of you side by side."},
         {b: 329, k: "dy329", ico: "spark", t: "Day looks like day", s: "Today is cream from top to bottom in the daytime, and dark at night. Every tab now uses the same text sizes, and nothing overlaps on smaller screens."},
         {b: 328, k: "yp328", ico: "heart", t: "Your last photos stay up", s: "On a trip, the cover keeps yesterday\u2019s photos until you post today\u2019s. Tap the trip\u2019s name for every photo so far."},
@@ -42267,6 +42289,208 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
   };
 
 
+  /* ================= BUILD 330: SHARP PHOTOS (Moody, 23 Dec 17:40: "Ok Lets do that") =================
+     Every photo keeps its small copy exactly as before: 620 px, in the state, synced with the tasks. That is what shows first and
+     what an older build sees. Next to it there is now a sharp copy (1600 px), and it never travels with the tasks:
+       - on this phone it sits in its own store ("wedo-sharp", as a Blob);
+       - it goes up by itself, after the small one, into a gist of its own (one photo, one gist), so a weak signal only delays it
+         and a sync never has to carry it. Removing the photo deletes that gist, so the picture is really gone;
+       - "wedo-photos.json" in the shared gist holds the facts by photo id: where the sharp copy is, and how the photo is framed.
+         Older builds don't know the file and leave it alone. Per id, the newest framing and the newest location each win.
+     Private pairing (rooms) keeps small photos only: the room server has no place for the sharp ones yet. Framing works there. */
+  (function(){
+    var OFF = false; try{ OFF = localStorage.getItem("us-b330-off") === "1"; }catch(e){}
+    var FILE = "wedo-photos.json", FKEY = "us-photo-facts-v1", UKEY = "us-sharp-up-v1", DKEY = "us-sharp-dead-v1", LONG = 1600, KEEP = 70, DAY = 864e5;
+    function rd(k){ try{ return JSON.parse(localStorage.getItem(k) || "{}") || {}; }catch(e){ return {}; } }
+    function wr(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+    function who(){ return deviceOwner() || state.currentUser; }
+    function room(){ return /^wedo1_/.test(ghToken()); }
+    function canSend(){ return autoSyncOn() && !room(); }
+    var facts = rd(FKEY), idC = {}, idN = 0;
+
+    /* ---------- which photo is this ---------- */
+    function idOf(v){
+      if(isPhotoRef(v)) return v.slice(PHOTO_REF.length);
+      if(typeof v !== "string" || v.indexOf("data:image") !== 0) return "";
+      var k = v.length + "|" + v.slice(200, 260) + "|" + v.slice(v.length >> 1, (v.length >> 1) + 60) + "|" + v.slice(-60);
+      if(!idC[k]){ if(++idN > 400){ idC = {}; idN = 0; } idC[k] = photoId(v); }
+      return idC[k];
+    }
+
+    /* ---------- facts ---------- */
+    function stable(o){ var out = {}; Object.keys(o).sort().forEach(function(k){ out[k] = o[k]; }); return JSON.stringify(out); }
+    function mergeFacts(txt){
+      var r = null; try{ r = JSON.parse(txt || "null"); }catch(e){}
+      if(!r || typeof r !== "object" || Array.isArray(r)) return false;
+      var changed = false;
+      for(var id in r){
+        if(!/^-?[0-9a-f]+-[0-9a-z]+$/.test(id)) continue;
+        var a = facts[id] || {}, b = r[id]; if(!b || typeof b !== "object") continue;
+        var n = null;
+        if((+b.m || 0) > (+a.m || 0)){ n = n || Object.assign({}, a); n.m = +b.m; n.x = num(b.x, 50, 0, 100); n.y = num(b.y, 28, 0, 100); n.z = num(b.z, 1, 1, 4); n.w = b.w ? 1 : 0; }
+        if((+b.gm || 0) > (+a.gm || 0)){ n = n || Object.assign({}, a); n.gm = +b.gm; n.g = /^[\w-]+\/[a-f0-9]{20,}$/i.test(String(b.g || "")) ? b.g : ""; n.by = b.by === "p2" ? "p2" : b.by === "p1" ? "p1" : ""; }
+        if(n){ facts[id] = n; changed = true; }
+      }
+      if(changed){ wr(FKEY, facts); ping(); }
+      return changed;
+    }
+    function num(v, d, lo, hi){ v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v * 100) / 100)) : d; }
+    function setFrame(id, f){
+      if(!id) return; var a = Object.assign({}, facts[id]);
+      a.x = num(f.x, 50, 0, 100); a.y = num(f.y, 28, 0, 100); a.z = num(f.z, 1, 1, 4); a.w = f.w ? 1 : 0; a.m = Math.max(Date.now(), (+a.m || 0) + 1);
+      facts[id] = a; wr(FKEY, facts); scheduleSync(); ping();
+    }
+    var pt = 0; function ping(){ clearTimeout(pt); pt = setTimeout(function(){ try{ document.dispatchEvent(new CustomEvent("wedo-photo")); }catch(e){} }, 0); }
+
+    /* ---------- the sharp store on this phone ---------- */
+    var db = null, dbw = null, have = {}, keysIn = null;
+    function open(){
+      if(dbw) return dbw;
+      dbw = new Promise(function(res){ try{ var q = indexedDB.open("wedo-sharp", 1);
+        q.onupgradeneeded = function(){ try{ q.result.createObjectStore("p"); }catch(e){} };
+        q.onsuccess = function(){ db = q.result; res(db); }; q.onerror = q.onblocked = function(){ res(null); }; }catch(e){ res(null); } });
+      return dbw;
+    }
+    function tx(mode, fn){ return open().then(function(d){ return new Promise(function(res){ if(!d){ res(null); return; } try{ var t = d.transaction("p", mode), out = {v: null}; fn(t.objectStore("p"), out); t.oncomplete = function(){ res(out.v); }; t.onerror = t.onabort = function(){ res(null); }; }catch(e){ res(null); } }); }); }
+    /* saved as bytes, not as a Blob: older iPhones lose Blobs kept in a database */
+    function put(id, blob){ return blob.arrayBuffer().then(function(b){ return tx("readwrite", function(s, o){ s.put({b: b, at: Date.now()}, id); o.v = 1; }); }).then(function(ok){ if(ok) have[id] = 1; return !!ok; }).catch(function(){ return false; }); }
+    function get(id){ return tx("readonly", function(s, o){ var q = s.get(id); q.onsuccess = function(){ o.v = q.result && q.result.b ? new Blob([q.result.b], {type: "image/jpeg"}) : null; }; }); }
+    function del(id){ delete have[id]; return tx("readwrite", function(s){ s.delete(id); }); }
+    function keys(){ if(!keysIn) keysIn = tx("readonly", function(s, o){ var q = s.getAllKeys(); q.onsuccess = function(){ o.v = q.result; }; }).then(function(k){ (k || []).forEach(function(x){ have[x] = 1; }); }); return keysIn; }
+    /* the newest 70 stay on the phone; the rest come back from their gist when looked at. One not sent yet is never dropped. */
+    function trim(){ keys().then(function(){ var n = Object.keys(have).length; if(n <= KEEP) return; var up = rd(UKEY);
+      tx("readonly", function(s, o){ var l = []; o.v = l; var c = s.openCursor(); c.onsuccess = function(){ var r = c.result; if(!r) return; l.push([r.key, r.value && r.value.at || 0]); r.continue(); }; }).then(function(l){
+        (l || []).sort(function(a, b){ return a[1] - b[1]; }).slice(0, n - KEEP).forEach(function(x){ var f = facts[x[0]]; if(!up[x[0]] && f && f.g) del(x[0]); }); }); }); }
+
+    /* ---------- showing it ---------- */
+    var urls = {}, order = [], going = {}, miss = {};
+    function made(id, blob){
+      if(urls[id]) return urls[id].u;
+      var u = URL.createObjectURL(blob), im = new Image(); im.src = u; urls[id] = {u: u, im: im}; order.push(id);
+      if(order.length > 12){ var used = {}; [].forEach.call(document.images, function(i){ used[i.src] = 1; });
+        for(var i = 0; i < order.length - 12; i++){ var o = order[i]; if(urls[o] && !used[urls[o].u]){ URL.revokeObjectURL(urls[o].u); delete urls[o]; order.splice(i, 1); i--; } } }
+      return u;
+    }
+    function ready(id){ return urls[id] ? urls[id].u : ""; }
+    function url(id){
+      if(OFF || !id) return Promise.resolve("");
+      if(urls[id]) return Promise.resolve(urls[id].u);
+      if(going[id]) return going[id];
+      going[id] = keys().then(function(){ return have[id] ? get(id) : null; }).then(function(b){
+        if(b) return b;
+        var f = facts[id]; if(!f || !f.g || (miss[id] && Date.now() - miss[id] < 60000)) return null;
+        return fetch("https://gist.githubusercontent.com/" + f.g + "/raw/photo.txt").then(function(r){ if(!r.ok) throw new Error("" + r.status); return r.text(); })
+          .then(function(t){ if(t.indexOf("data:image/jpeg;base64,") !== 0) throw new Error("not a photo"); var s = atob(t.slice(23)), u = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); var bl = new Blob([u], {type: "image/jpeg"}); put(id, bl).then(trim); return bl; })
+          .catch(function(){ miss[id] = Date.now(); return null; });
+      }).then(function(b){ delete going[id]; if(!b) return ""; var u = made(id, b), im = urls[id].im; return (im.decode ? im.decode() : Promise.resolve()).then(function(){ return u; }, function(){ return u; }); }, function(){ delete going[id]; return ""; });
+      return going[id];
+    }
+    function has(id){ var f = facts[id]; return !OFF && !!id && !!(have[id] || urls[id] || (f && f.g)); }
+
+    /* ---------- making it ---------- */
+    function draw(img, long, q){ return new Promise(function(res){ var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height, k = Math.min(1, long / Math.max(w, h)), c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k); var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height); c.toBlob(function(b){ c.width = c.height = 1; res(b); }, "image/jpeg", q); }); }
+    /* under 660 KB, so the file is under 1 MB once it is written as text */
+    function sharp(img){ var t = [[LONG, .84], [LONG, .74], [LONG, .64], [1360, .66], [1100, .62]], i = 0; function go(){ return draw(img, t[i][0], t[i][1]).then(function(b){ i++; return !b ? null : b.size < 660000 || i >= t.length ? b : go(); }); } return go(); }
+    function keep(id, img){
+      if(OFF || !id || !img) return Promise.resolve(false);
+      if(Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height) < 800) return Promise.resolve(false);   /* nothing sharper to keep */
+      return sharp(img).then(function(b){ if(!b || b.size > 740000) return false; return put(id, b).then(function(ok){ made(id, b); if(ok){ var u = rd(UKEY); u[id] = {n: 0, t: 0, at: Date.now()}; wr(UKEY, u); pumpSoon(1500); } ping(); return true; }); }).catch(function(){ return false; });
+    }
+
+    /* ---------- sending it: one at a time, tried again until it is there ---------- */
+    var now = null, pct = 0, pumpT = 0, BACK = [4e3, 12e3, 4e4, 12e4, 3e5, 9e5];
+    function live(){ var out = {}; eachPhotoSlot(state, function(o){ var i = idOf(o.photo); if(i) out[i] = 1; }); (state.milestones || []).forEach(function(m){ var i = m && idOf(m.photo); if(i) out[i] = 1; });
+      var j = "", re = /"ref:(-?[0-9a-f]+-[0-9a-z]+)"/g, m; try{ j = JSON.stringify(state, function(k, v){ return typeof v === "string" && v.length > 2000 ? "" : v; }); }catch(e){} while((m = re.exec(j))) out[m[1]] = 1; return out; }
+    function pumpSoon(ms){ clearTimeout(pumpT); pumpT = setTimeout(pump, ms || 0); }
+    function pump(){
+      if(OFF || now || !canSend() || navigator.onLine === false) return;
+      var u = rd(UKEY), ids = Object.keys(u); if(!ids.length) return;
+      var alive = live(), t = Date.now(), pick = null, next = 0, ch = false;
+      ids.forEach(function(id){
+        if(!alive[id]){ if(t - (u[id].at || 0) > DAY){ delete u[id]; ch = true; del(id); } return; }
+        if(facts[id] && facts[id].g){ delete u[id]; ch = true; return; }
+        if((u[id].t || 0) <= t){ if(!pick || (u[id].at || 0) > (u[pick].at || 0)) pick = id; } else next = next ? Math.min(next, u[id].t) : u[id].t;
+      });
+      if(ch) wr(UKEY, u);
+      if(!pick){ if(next) pumpSoon(Math.max(1000, next - t)); return; }
+      now = pick; pct = 0; ping();
+      get(pick).then(function(b){ if(!b){ var q = rd(UKEY); delete q[pick]; wr(UKEY, q); throw {gone: 1}; }
+        return new Promise(function(res, rej){ var f = new FileReader(); f.onload = function(){ res(f.result); }; f.onerror = rej; f.readAsDataURL(b); }); })
+      .then(function(txt){ return new Promise(function(res, rej){
+        var x = new XMLHttpRequest(); x.open("POST", "https://api.github.com/gists"); x.timeout = 180000;
+        x.setRequestHeader("Authorization", "Bearer " + ghToken()); x.setRequestHeader("Accept", "application/vnd.github+json"); x.setRequestHeader("Content-Type", "application/json");
+        x.upload.onprogress = function(e){ if(e.lengthComputable){ pct = Math.min(99, Math.round(e.loaded / e.total * 100)); ping(); } };
+        x.onload = function(){ var g = null; try{ g = JSON.parse(x.responseText); }catch(e){} if(x.status === 201 && g && g.id && g.owner && g.owner.login) res(g.owner.login + "/" + g.id); else rej({s: x.status}); };
+        x.onerror = x.ontimeout = x.onabort = function(){ rej({s: 0}); };
+        x.send(JSON.stringify({"public": false, description: "WeDO photo", files: {"photo.txt": {content: txt}}}));
+      }); }).then(function(g){
+        var a = Object.assign({}, facts[pick]); a.g = g; a.gm = Date.now(); a.by = who(); facts[pick] = a; wr(FKEY, facts);
+        var q = rd(UKEY), n = q[pick] && q[pick].n || 0; delete q[pick]; wr(UKEY, q); now = null; ping(); scheduleSync(); trim(); try{ track("sharp_sent", {tries: n + 1}); }catch(e){} pumpSoon(800);
+      }).catch(function(e){
+        now = null; ping(); if(e && e.gone){ pumpSoon(500); return; }
+        var q = rd(UKEY); if(q[pick]){ var n = q[pick].n = (q[pick].n || 0) + 1, w = BACK[Math.min(n, BACK.length) - 1]; if(e && (e.s === 401 || e.s === 403 || e.s === 404 || e.s === 422 || e.s === 429)) w = 9e5; q[pick].t = Date.now() + w; q[pick].s = e && e.s || 0; wr(UKEY, q); pumpSoon(w); if(n === 3) try{ track("sharp_waiting", {status: e && e.s || 0}); }catch(x){} }
+      });
+    }
+    function status(id){ if(OFF || !id || !canSend()) return null; if(now === id) return {k: "send", pct: pct}; var u = rd(UKEY)[id]; if(!u) return null; return {k: navigator.onLine === false || u.n ? "wait" : "send", pct: 0}; }
+    addEventListener("online", function(){ var u = rd(UKEY); for(var i in u){ u[i].t = 0; u[i].n = 0; } wr(UKEY, u); pumpSoon(600); if(autoSyncOn()) scheduleSync(); ping(); });
+    addEventListener("offline", ping);
+    document.addEventListener("visibilitychange", function(){ if(document.visibilityState === "visible") pumpSoon(1200); });
+
+    /* ---------- a photo that was removed: its sharp copy goes too, a day later, and only from the phone that sent it ---------- */
+    function sweep(){
+      if(OFF || !canSend() || !photosFullyResolved || !lastSync.ok || !(state.tasks || []).length) return;
+      var alive = live(), d = rd(DKEY), t = Date.now(), ch = false, main = gistIdFromUrl();
+      for(var id in facts){ var f = facts[id]; if(!f.g || f.by !== who() || alive[id]){ if(d[id]){ delete d[id]; ch = true; } continue; } if(!d[id]){ d[id] = t; ch = true; } }
+      for(var k in d) if(!facts[k]) { delete d[k]; ch = true; }
+      if(ch) wr(DKEY, d);
+      Object.keys(d).forEach(function(id){ if(t - d[id] < DAY) return; var f = facts[id], gid = String(f.g).split("/")[1]; if(!gid || gid === main) return;
+        fetch("https://api.github.com/gists/" + gid, {method: "DELETE", headers: {Authorization: "Bearer " + ghToken(), Accept: "application/vnd.github+json"}}).then(function(r){ if(!r.ok && r.status !== 404) return;
+          var a = Object.assign({}, facts[id]); a.g = ""; a.gm = Date.now(); facts[id] = a; wr(FKEY, facts); var e = rd(DKEY); delete e[id]; wr(DKEY, e); del(id); scheduleSync(); }).catch(function(){}); });
+    }
+
+    /* ---------- is this the same picture? (for adding the sharp copy to a photo already posted) ---------- */
+    function print(img){ var c = document.createElement("canvas"); c.width = c.height = 12; var x = c.getContext("2d", {willReadFrequently: true}); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, 12, 12); var d = x.getImageData(0, 0, 12, 12).data, o = [], s = 0; for(var i = 0; i < d.length; i += 4){ var g = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; o.push(g); s += g; } s /= o.length; return o.map(function(v){ return v - s; }); }
+    function same(a, b){ var ra = a.naturalWidth / a.naturalHeight, rb = b.naturalWidth / b.naturalHeight; if(Math.abs(Math.log(ra / rb)) > .06) return false; var p = print(a), q = print(b), n = 0, da = 0, dq = 0; for(var i = 0; i < p.length; i++){ n += p[i] * q[i]; da += p[i] * p[i]; dq += q[i] * q[i]; } return n / Math.sqrt(da * dq + 1) > .93; }
+    function load(src){ return new Promise(function(res, rej){ var i = new Image(); i.onload = function(){ res(i); }; i.onerror = rej; i.src = src; }); }
+    function small(v){ var id = idOf(v); if(isInlinePhoto(v)) return Promise.resolve(v); if(memBytes[id]) return Promise.resolve(memBytes[id]); return pdbGetMany([id]).then(function(m){ if(m[id]){ memBytes[id] = m[id]; return m[id]; } ensurePhotoBytes(v); return ""; }); }
+    /* picks a file, checks it is the same picture, and hangs the sharp copy on the photo already posted. Date and poster don't change. */
+    function addSharp(v, done){
+      var id = idOf(v); if(!id) return;
+      openFilePicker("image/*", function(f){
+        var u = URL.createObjectURL(f);
+        Promise.all([load(u), small(v).then(load)]).then(function(a){
+          if(!same(a[0], a[1])){ done("other"); return; }
+          if(Math.max(a[0].naturalWidth, a[0].naturalHeight) < 800){ done("small"); return; }
+          return keep(id, a[0]).then(function(ok){ done(ok ? "ok" : "fail"); });
+        }).catch(function(){ done("fail"); }).then(function(){ setTimeout(function(){ URL.revokeObjectURL(u); }, 4000); });
+      });
+    }
+
+    /* ---------- the photos either side of this one ---------- */
+    function sealed(pid, d){ if(d !== todayISO() || pid === who()) return false; var mine = (state.dailyPhotos || {})[who()]; if(!mine || mine.date !== d || !mine.photo) return true; try{ return localStorage.getItem("us-w2-lq-" + d + "-" + pid) !== "1"; }catch(e){ return false; } }
+    function gallery(v){
+      var id = idOf(v), tp = state.tripPhotos || {}, k, hit = null, out = [];
+      if(!id) return null;
+      for(k in tp) if(tp[k] && idOf(tp[k].photo) === id) hit = k;
+      if(hit){
+        var d0 = tripDateOf(hit), t = (state.tasks || []).filter(function(x){ return isTrip(x) && x.tripStart && x.tripEnd && d0 >= x.tripStart && d0 <= x.tripEnd; })[0]; if(!t) return null;
+        Object.keys(tp).filter(function(x){ var d = tripDateOf(x); return d >= t.tripStart && d <= t.tripEnd && tp[x] && tp[x].photo; }).sort().forEach(function(x){ var p = tp[x], d = tripDateOf(x);
+          out.push({v: p.photo, id: idOf(p.photo), by: p.by, cap: t.title + " \u00b7 Day " + tripDayNumber(t, d) + (tripHalfOf(x) ? " evening" : " morning") + " \u00b7 posted by " + personName(p.by), trip: 1,
+            remove: function(){ delete state.tripPhotos[x]; tombstone(TRIP_PHOTO_TOMB + x); save(); renderAll(); if(document.getElementById("albumBg").classList.contains("show")) openTripAlbum(t); toast(tripHalfLabel(tripHalfOf(x)) + " of day " + tripDayNumber(t, d) + " removed"); }}); });
+      } else {
+        var al = state.album || {}; Object.keys(al).sort().forEach(function(d){ state.people.slice(0, 2).forEach(function(pp){ var e = al[d] && al[d][pp.id]; if(!e || !e.photo || sealed(pp.id, d)) return;
+          out.push({v: e.photo, id: idOf(e.photo), by: pp.id, today: d === todayISO(), cap: personName(pp.id) + " \u00b7 " + (d === todayISO() ? "today" : friendlyPhotoDate(d))}); }); });
+      }
+      var at = -1; out.forEach(function(x, i){ if(x.id === id) at = i; });
+      return at < 0 ? null : {list: out, at: at};
+    }
+
+    keys().then(function(){ ping(); pumpSoon(2500); }); setInterval(function(){ try{ pump(); }catch(e){} }, 60000); setTimeout(function(){ try{ sweep(); }catch(e){} }, 45000);
+    window.__b330 = {off: OFF, file: FILE, merge: mergeFacts, wire: function(){ return stable(facts); }, any: function(){ return Object.keys(facts).length > 0; }, idOf: idOf, fact: function(id){ return facts[id] || null; }, setFrame: setFrame,
+      keep: keep, has: has, url: url, ready: ready, status: status, pump: pump, sweep: sweep, small: small, addSharp: addSharp, gallery: gallery, me: who, room: room, live: live,
+      photoOf: function(pid){ var d = (state.dailyPhotos || {})[pid]; return d ? d.photo : null; }, tripPhotoOf: function(key){ var d = (state.tripPhotos || {})[key]; return d ? d.photo : null; }, setRemove: function(f){ photoViewOnRemove = f || null; document.getElementById("photoViewRemove").style.display = f ? "" : "none"; }, pick: function(){ pickDailyPhoto(who()); }, toast: function(m){ toast(m); }, modal: function(a, b){ showModal("", a, b); }};
+  })();
+
   /* BUILD 309: cards swiped off Today stay away till their date (synced). Undo was the only way back;
      these let the Tucked away row list them and bring one back. Same record as Undo writes. */
   (function(){
@@ -48315,7 +48539,7 @@ html.b322 #view-rewards .card:has(#spinBtn){ display:none !important; }
     var duo = document.querySelector("#w2Over #duoRow.b300-cover"); if(!duo) return;
     var L = duo.querySelector(":scope > .b300-lines"), lh = (L && L.offsetParent !== null ? L.offsetHeight : 20) + "px";
     if(duo.style.getPropertyValue("--b322-lh") !== lh) duo.style.setProperty("--b322-lh", lh);
-    if(duo.classList.contains("together")) return;
+    if(duo.classList.contains("together") || R.classList.contains("b330")) return;   /* BUILD 330 frames photos now, for both phones */
     var a = all(), any = false;
     Array.prototype.forEach.call(duo.querySelectorAll(":scope > .duo-slot"), function(slot){
       if(!slot.__b322){ slot.__b322 = 1; bind(slot); }
@@ -49144,13 +49368,13 @@ html.b325 .tm-sheet .tm-actions.b326-on:not(#b325z):not(#b325y){ display:none !i
 /* the words and Undo sit on one line; a long line wraps beside the button, never under it */
 html.b325 .toast:has(.undo-btn):not(#b325z){ display:flex; align-items:center; justify-content:space-between; gap:14px; width:max-content; max-width:calc(100vw - 32px); text-align:left; } html.b325 .toast:has(.undo-btn) > span{ flex:0 1 auto; min-width:0; } html.b325 .toast .undo-btn:not(#b325z){ flex:none; white-space:nowrap; margin:-6px -10px -6px 0; }
 /* BUILD 326: every pop-up is one piece of WeDO Glass. The glow is painted INSIDE it: a blur on the task sheet broke it on iPhone once (Build 204), Safari drops a blur inside a blur, and the veil behind already blurs the page. */
-html.b325 :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read, .b310-card):not(#b325z):not(#b325y){
+html.b325 :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read, .b310-card, .b330-sheet):not(#b325z):not(#b325y){
   --sg:radial-gradient(circle at 12% 0%,#8a4c18 0%,transparent 54%),radial-gradient(circle at 104% 38%,#4d2a78 0%,transparent 48%),radial-gradient(circle at 20% 108%,#6b3a16 0%,transparent 50%),#1b110a;
   border:1.5px solid var(--wg-bd) !important; color:var(--wg-ink); outline:none !important;
   background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"), var(--sg) !important;
   box-shadow:var(--wg-sh) !important; }
 html.b325 .tm-sheet .tm-fact:first-child:not(#b325z){ flex-grow:1.35; }
-html.b325[data-mode="light"] :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read, .b310-card):not(#b325z):not(#b325y){ --sg:radial-gradient(circle at 10% 0%,#ffe2ad 0%,transparent 54%),radial-gradient(circle at 104% 36%,#f7dcee 0%,transparent 46%),radial-gradient(circle at 18% 108%,#ffd6b4 0%,transparent 50%),#fff8ea; }
+html.b325[data-mode="light"] :is(.tm-sheet, .sheet, .album-sheet, .modal, .gd1-pkin, .lt-sheet, .u9-sheet, .b305-sheet, .b307-sheet, .b300-read, .b310-card, .b330-sheet):not(#b325z):not(#b325y){ --sg:radial-gradient(circle at 10% 0%,#ffe2ad 0%,transparent 54%),radial-gradient(circle at 104% 36%,#f7dcee 0%,transparent 46%),radial-gradient(circle at 18% 108%,#ffd6b4 0%,transparent 50%),#fff8ea; }
 html.b325 .tmorph .tm-sheet .tm-body:not(#b325z){ padding:22px 20px 20px; gap:0; }
 html.b325 .tmorph .tm-sheet .tm-handle:not(#b325z){ width:40px; height:5px; margin:10px auto -12px; background:var(--wg-bd); border-radius:99px; }
 html.b325 .tm-sheet:not(#b325z):not(#b325y){ border-radius:var(--wg-r-card) !important; }
@@ -49934,6 +50158,241 @@ html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#
   h.addEventListener("click", flip); h.addEventListener("keydown", function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); flip(); } });
 })();
 
+</script>
+<style id="b330-css">
+/* BUILD 330: sharper photos, framing, and the full-screen viewer. Every surface from the WeDO Glass tokens. */
+html.b330 #w2Over #duoRow .duo-slot{ touch-action:pan-y; }
+html.b330 #w2Over #duoRow .duo-slot.b330-drag .duo-frame > img{ transition:none !important; }
+html.b330 .duo-frame > .b330-bg, .b330-half > .b330-bg{ position:absolute; inset:-28px; background-position:50% 50%; background-size:cover; filter:blur(22px) saturate(1.15); pointer-events:none; }
+html.b330 #w2Over #duoRow.b300-cover .duo-frame{ overflow:hidden; }
+/* on its way */
+html.b330 #w2Over #duoRow.b300-cover .duo-slot > .b330-up{ position:absolute; z-index:3; top:calc(var(--b300-otop, 100px) + 46px); display:inline-flex; align-items:center; height:26px; padding:0 11px; border-radius:99px; overflow:hidden; color:#FFF3DC; background:rgba(16,9,5,.62); border:1px solid rgba(255,236,200,.24); box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 8px 16px -10px rgba(0,0,0,.7); pointer-events:none; }
+html.b330 #w2Over #duoRow.b300-cover.together .duo-slot > .b330-up{ top:calc(var(--b300-otop, 100px) + 88px); }
+html.b330 #w2Over #duoRow .duo-slot[data-side="left"] > .b330-up{ left:12px; } html.b330 #w2Over #duoRow .duo-slot[data-side="right"] > .b330-up{ right:12px; }
+html.b330 .b330-up i{ position:absolute; left:0; top:0; bottom:0; width:var(--p, 0%); background:rgba(255,226,170,.3); transition:width .3s ease; }
+html.b330 .b330-up b{ position:relative; font:650 13px/1 var(--wg-ui) !important; }
+html.b330[data-mode="light"] #w2Over #duoRow.b300-cover .duo-slot > .b330-up:not(#a){ color:var(--wg-ink) !important; background:rgba(255,248,232,.9); border-color:#fff; box-shadow:0 0 0 1px rgba(160,110,56,.12), 0 8px 16px -8px rgba(120,72,30,.45); } html.b330[data-mode="light"] .b330-up i{ background:rgba(214,150,60,.3); }
+/* the framing sheet (its panel is the shared glass list) */
+.b330-veil{ position:fixed; inset:0; z-index:9000; background:rgba(10,6,3,.62); animation:b330f .24s ease both; } html[data-mode="light"] .b330-veil{ background:rgba(60,36,14,.4); }
+.b330-sheet{ position:fixed; left:0; right:0; bottom:0; z-index:9001; max-width:520px; margin:0 auto; max-height:96svh; overflow-y:auto; overscroll-behavior:contain; border-radius:30px 30px 0 0; padding:18px 20px calc(18px + env(safe-area-inset-bottom)); color:var(--wg-ink); animation:b330u .34s cubic-bezier(.2,.9,.25,1.05) both; }
+.b330-sheet.bye{ animation:b330d .22s ease-in both; } .b330-veil.bye{ animation:b330f .22s ease reverse both; }
+@keyframes b330u{ from{ transform:translateY(100%); } } @keyframes b330d{ to{ transform:translateY(102%); } } @keyframes b330f{ from{ opacity:0; } }
+.b330-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; } .b330-top h4{ margin:0; font:400 26px/1.05 var(--wg-serif); color:var(--wg-ink); }
+html.b330 .b330-x:not(#a){ width:44px; height:44px; display:grid; place-items:center; padding:0; border-radius:99px; color:var(--wg-ink); background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); }
+.b330-cov{ position:relative; display:flex; gap:2px; width:auto; height:min(54svh, 460px); margin:0 auto; max-width:100%; border-radius:24px; overflow:hidden; background:var(--wg-bd); box-shadow:0 0 0 1px var(--wg-bd), 0 22px 40px -22px rgba(0,0,0,.8); }
+.b330-half{ position:relative; flex:1; overflow:hidden; background:#1a100a; } html[data-mode="light"] .b330-half{ background:#F6E4C6; }
+.b330-half img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:50% 28%; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; } .b330-half:not(.me) img{ opacity:.5; }
+.b330-half.me{ touch-action:none; cursor:grab; outline:none; } .b330-half.me:focus-visible{ box-shadow:inset 0 0 0 3px var(--wg-lilac); }
+/* where the logo and the headline will be */
+.b330-cov u{ position:absolute; inset:0; pointer-events:none; background:linear-gradient(rgba(13,8,6,.6), transparent var(--t), transparent calc(var(--b) - 6%), rgba(13,8,6,.8) calc(var(--b) + 8%), rgba(13,8,6,.92)); } html[data-mode="light"] .b330-cov u{ background:linear-gradient(rgba(252,240,216,.86), transparent var(--t), transparent calc(var(--b) - 6%), rgba(252,240,216,.86) calc(var(--b) + 6%), rgba(252,240,216,.97)); }
+.b330-tip{ margin:12px 0; min-height:19px; text-align:center; font:500 15px/1.25 var(--wg-ui); color:var(--wg-ink2); }
+.b330-seg{ position:relative; display:grid; grid-template-columns:1fr 1fr; padding:4px; border-radius:99px; background:var(--wg-in); border:1px solid var(--wg-in-bd); box-shadow:var(--wg-well); }
+.b330-seg i{ position:absolute; z-index:0; top:4px; bottom:4px; left:4px; width:calc(50% - 4px); border-radius:99px; background:var(--wg-btn2); border:1px solid var(--wg-btn2-bd); box-shadow:var(--wg-btn2-sh); transition:transform .28s cubic-bezier(.2,.9,.25,1.1); } .b330-sheet[data-w="1"] .b330-seg i{ transform:translateX(100%); }
+html.b330 .b330-seg button:not(#a){ position:relative; z-index:1; min-height:44px; border:0; background:none; box-shadow:none; font:650 15px/1 var(--wg-ui); color:var(--wg-ink2); } html.b330 .b330-seg button[aria-checked="true"]:not(#a){ color:var(--wg-ink); }
+.b330-go{ display:flex; align-items:center; justify-content:center; gap:8px; margin-top:16px; }
+html.b330 .b330-main:not(#a){ min-height:50px; padding:0 30px; border:0; border-radius:99px; font:650 17px/1 var(--wg-ui); color:var(--wg-btn-ink); background:var(--wg-btn); box-shadow:var(--wg-btn-sh); }
+html.b330 .b330-txt:not(#a){ min-height:50px; padding:0 16px; border:0; background:none; box-shadow:none; font:650 15px/1 var(--wg-ui); color:var(--wg-ink2); }
+.b330-sheet button:active{ transform:scale(.965); } .b330-sheet button:focus-visible{ outline:3px solid var(--wg-lilac); outline-offset:2px; }
+@media (max-height:640px){ .b330-cov{ height:46svh; } .b330-tip{ margin:8px 0; } }
+/* full screen */
+html.b330 #photoViewBg.show{ padding:16px 0; gap:14px; touch-action:none; overscroll-behavior:contain; }
+html.b330 #photoViewBg.show #photoViewImg:not(#a){ max-height:calc(100svh - 236px) !important; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; cursor:zoom-in; will-change:transform; }
+html.b330 #photoViewBg.v330-in #photoViewImg:not(#a){ z-index:2; position:relative; cursor:grab; } html.b330 #photoViewBg.v330-in :is(.v330-acts, .photo-view-cap, .photo-view-close, .photo-view-remove){ opacity:0; pointer-events:none; transition:opacity .2s ease; }
+html.b330 #photoViewBg #photoViewCap:not(#a){ font:650 13px/1.3 var(--wg-ui) !important; max-width:calc(100% - 32px); }
+.v330-acts{ display:flex; flex-wrap:wrap; justify-content:center; gap:8px; padding:0 16px; } .v330-acts:empty{ display:none; }
+html.b330 .v330-b:not(#a), html.b330 #photoViewBg.show #photoViewClose:not(#a), html.b330 #photoViewBg.show #photoViewRemove:not(#a){ min-height:44px; margin:0; padding:0 18px !important; border-radius:99px; font:650 15px/1 var(--wg-ui) !important; color:#FFF3DC !important; background:linear-gradient(180deg,rgba(255,240,210,.18),rgba(255,240,210,.07)) !important; border:1px solid rgba(255,236,200,.3) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.3), 0 10px 24px -12px rgba(0,0,0,.8) !important; }
+html.b330 #photoViewBg.show #photoViewRemove:not(#a){ color:#FFB3A8 !important; background:none !important; border-color:transparent !important; box-shadow:none !important; }
+.v330-n{ position:absolute; top:calc(14px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%); padding:7px 12px; border-radius:99px; font:650 13px/1 var(--wg-ui); color:#FFF3DC; background:rgba(255,240,210,.12); border:1px solid rgba(255,236,200,.2); } .v330-n:empty{ display:none; }
+@media (prefers-reduced-motion:reduce){ .b330-sheet, .b330-veil{ animation:none !important; } .b330-seg i{ transition:none; } }
+.b330-sheet{ outline:none; }
+html.b330 #w2Over #duoRow.b300-cover .duo-slot > .b330-up:not(#a) b{ color:inherit !important; text-shadow:none !important; }
+</style>
+<script id="b330-js">
+/* BUILD 330 - sharper photos and a better way to look at them (Moody, 23 Dec 17:40). The storing, sending and shared facts are in
+   window.__b330 (main script). Here: the sharp copy replaces the small one wherever a photo is shown big, the framing sheet, how a
+   framed photo sits on the cover, the full-screen viewer, and the small "Sending" line. Off on one phone: localStorage["us-b330-off"] = "1". */
+(function(){
+  "use strict";
+  var P = window.__b330, H = document.documentElement; if(!P || P.off) return;
+  H.classList.add("b330");
+  function $(q, r){ return (r || document).querySelector(q); } function $$(q, r){ return [].slice.call((r || document).querySelectorAll(q)); }
+  function el(t, c, h){ var e = document.createElement(t); if(c) e.className = c; if(h != null) e.innerHTML = h; return e; }
+  function tr(n, p){ try{ window.__b300.track(n, p || {}); }catch(e){} }
+  function calm(){ try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } }
+  var EXTRA = 1.06;   /* the cover draws a photo 6% large so it can drift with the scroll */
+  function imp(e, k, v){ if(e.style.getPropertyValue(k) !== v || e.style.getPropertyPriority(k) !== "important") e.style.setProperty(k, v, "important"); }
+  function smallOf(i){ return i.__sm || i.src; }
+
+  /* ---------- 1. the sharp copy, wherever a photo is shown bigger than its small one can fill ---------- */
+  function big(i){
+    var r = i.getBoundingClientRect(), w = i.offsetWidth, h = i.offsetHeight; if(!w || !h || !i.naturalWidth) return false;
+    if(r.bottom < -400 || r.top > innerHeight + 700) return false;
+    var a = w / i.naturalWidth, b = h / i.naturalHeight, fit = getComputedStyle(i).objectFit === "contain" ? Math.min(a, b) : Math.max(a, b);
+    return fit * (window.devicePixelRatio || 1) > 1.25;
+  }
+  function look(i){
+    if(!i || i.tagName !== "IMG" || i.src.indexOf("data:image") !== 0) return;
+    var s = i.src, id = P.idOf(s); if(!id || !P.has(id)) return;
+    var u = P.ready(id);
+    if(u && (i.__want === id || !i.complete || big(i))){ swap(i, s, u); return; }
+    if(!i.complete || !i.naturalWidth){ i.addEventListener("load", function(){ look(i); }, {once: true}); return; }
+    if(!big(i)) return;
+    P.url(id).then(function(u2){ if(u2 && i.src === s) swap(i, s, u2); });
+  }
+  function swap(i, s, u){ i.__sm = s; i.src = u; }
+  function all(){ $$("img").forEach(look); }
+  new MutationObserver(function(ms){ for(var k = 0; k < ms.length; k++){ var m = ms[k];
+    if(m.type === "attributes"){ if(m.target.src.indexOf("data:image") === 0) look(m.target); continue; }
+    [].forEach.call(m.addedNodes, function(n){ if(n.nodeType !== 1) return; if(n.tagName === "IMG") look(n); else if(n.getElementsByTagName) [].forEach.call(n.getElementsByTagName("img"), look); }); }
+    placeSoon(); }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["src"]});
+  var sT = 0; addEventListener("scroll", function(){ clearTimeout(sT); sT = setTimeout(all, 160); }, {passive: true, capture: true});
+
+  /* ---------- 2. how a photo sits in its half of the cover ---------- */
+  function oldX(slot){ try{ var pid = slot.getAttribute("data-pid"), p = pid && window.__b300.photo(pid), a = JSON.parse(localStorage.getItem("us-b322-fx-v1") || "{}"); var v = p ? a[pid + "|" + p.date + "|" + (p.at || "")] : null; return v == null ? null : +v; }catch(e){ return null; } }
+  function mineX(){ try{ return JSON.parse(localStorage.getItem("us-b330-mine-v1") || "{}") || {}; }catch(e){ return {}; } }
+  function frameOf(id, slot){
+    var f = P.fact(id), o = f && f.m ? {x: f.x, y: f.y, z: f.z, w: f.w} : null, m = mineX()[id];
+    if(!o){ var x = slot ? oldX(slot) : null; if(x == null && m == null) return null; o = {x: x == null ? 50 : x, y: 28, z: 1, w: 0}; }
+    if(m != null && !o.w) o.x = m;
+    return o;
+  }
+  function put(i, f, frame){
+    var bg = frame && $(":scope > .b330-bg", frame);
+    if(!f){ if(i.__pl){ ["object-fit", "object-position", "transform-origin", "scale", "transform"].forEach(function(k){ i.style.removeProperty(k); }); i.__pl = 0; } if(bg) bg.remove(); return; }
+    i.__pl = 1;
+    if(f.w){
+      imp(i, "object-fit", "contain"); imp(i, "object-position", "50% " + f.y + "%"); imp(i, "scale", "none"); imp(i, "transform", "translate3d(0, calc(var(--b300-y, 0) * .32px), 0)"); i.style.removeProperty("transform-origin");
+      if(frame){ if(!bg){ bg = el("i", "b330-bg"); bg.setAttribute("aria-hidden", "true"); frame.insertBefore(bg, frame.firstChild); } var s = 'url("' + smallOf(i) + '")'; if(bg.__s !== s){ bg.__s = s; bg.style.backgroundImage = s; } }
+    } else {
+      imp(i, "object-fit", "cover"); imp(i, "object-position", f.x + "% " + f.y + "%"); imp(i, "transform-origin", f.x + "% " + f.y + "%"); imp(i, "scale", String(f.z || 1)); i.style.removeProperty("transform"); if(bg) bg.remove();
+    }
+  }
+  /* where the picture's edges are, for the rub-to-reveal canvas (drawn by the app, so it has to land on the same pixels) */
+  window.__geom330 = function(src, nw, nh, W, H2){ var f = frameOf(P.idOf(src), null) || {x: 50, y: 28, z: 1}; if(f.w){ var k0 = Math.min(W / nw, H2 / nh); return {whole: 1, x: (W - nw * k0) / 2, y: (H2 - nh * k0) * f.y / 100, w: nw * k0, h: nh * k0}; }
+    var k = Math.max(W / nw, H2 / nh) * (f.z || 1) * EXTRA; return {x: (W - nw * k) * f.x / 100, y: (H2 - nh * k) * f.y / 100, w: nw * k, h: nh * k}; };
+  function slots(){ return $$("#duoRow .duo-slot"); }
+  function imgOf(s){ return $(".duo-frame > img", s); }
+  function place(){ slots().forEach(function(s){ var i = imgOf(s); if(!i) return; bind(s); if(s.classList.contains("b330-drag")) return; put(i, frameOf(P.idOf(smallOf(i)), s), i.parentNode); sending(s, i); }); }
+  var pT = 0; function placeSoon(){ if(pT) return; pT = requestAnimationFrame(function(){ pT = 0; try{ place(); }catch(e){} }); }
+  document.addEventListener("wedo-photo", function(){ placeSoon(); all(); viewButtons(); }); addEventListener("resize", placeSoon);
+
+  function ownerOf(s){ return s.getAttribute("data-pid") || s.getAttribute("data-by") || ""; }
+  function bind(s){
+    if(s.__b330) return; s.__b330 = 1; var st = null;
+    s.addEventListener("pointerdown", function(e){ var i = imgOf(s); if(e.button || !i || !i.naturalWidth || $(".lq-rub, .lq-cv, .lq-lock", s) || s.querySelector(".duo-frame").matches(".lq-rub, .lq-lock")) return;
+      var id = P.idOf(smallOf(i)), f = frameOf(id, s) || {x: 50, y: 28, z: 1, w: 0}; if(f.w) return;
+      var k = Math.max(s.clientWidth / i.naturalWidth, s.clientHeight / i.naturalHeight) * (f.z || 1) * EXTRA; st = {p: e.pointerId, x: e.clientX, y: e.clientY, f: f, id: id, i: i, room: i.naturalWidth * k - s.clientWidth, on: false}; });
+    s.addEventListener("pointermove", function(e){ if(!st || e.pointerId !== st.p) return; var dx = e.clientX - st.x, dy = e.clientY - st.y;
+      if(!st.on){ if(Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.3) return; if(st.room < 8){ st = null; return; } st.on = true; s.classList.add("b330-drag"); try{ s.setPointerCapture(e.pointerId); }catch(x){} }
+      st.f.x = Math.max(0, Math.min(100, (st.x0 == null ? (st.x0 = st.f.x) : st.x0) - dx / st.room * 100)); put(st.i, st.f, st.i.parentNode); e.preventDefault(); });
+    function end(e){ if(!st || (e && e.pointerId !== st.p)) return; var o = st; st = null; if(!o.on) return; s.classList.remove("b330-drag"); s.__skip = Date.now(); var own = ownerOf(s) === P.me();
+      if(own) P.setFrame(o.id, o.f); else { var m = mineX(), ks; m[o.id] = Math.round(o.f.x * 10) / 10; ks = Object.keys(m); if(ks.length > 40) delete m[ks[0]]; try{ localStorage.setItem("us-b330-mine-v1", JSON.stringify(m)); }catch(x){} }
+      tr("photo_framed", {own: own, x: Math.round(o.f.x), how: "drag"}); }
+    s.addEventListener("pointerup", end); s.addEventListener("pointercancel", end);
+    s.addEventListener("click", function(e){ if(s.__skip && Date.now() - s.__skip < 450){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  }
+
+  /* ---------- 3. your own photo says when its sharp copy is still on its way ---------- */
+  function sending(s, i){
+    var id = P.idOf(smallOf(i)), t = ownerOf(s) === P.me() ? P.status(id) : null, u = $(":scope > .b330-up", s);
+    if(!t){ if(u) u.remove(); return; }
+    if(!u){ u = el("span", "b330-up", "<i></i><b></b>"); s.appendChild(u); }
+    var w = t.k === "wait" ? (navigator.onLine === false ? "Sends when you\u2019re online" : "Trying again soon") : t.pct ? "Sending " + t.pct + "%" : "Sending";
+    if(u.lastChild.textContent !== w) u.lastChild.textContent = w; u.style.setProperty("--p", (t.k === "wait" ? 0 : t.pct) + "%");
+  }
+
+  /* ---------- 4. the framing sheet: the real cover, your half live ---------- */
+  function frameSheet(o){
+    var row = $("#duoRow"), R = row && row.getBoundingClientRect(), W = R && R.width > 200 ? R.width : innerWidth, Hh = 0; slots().forEach(function(s){ Hh = Math.max(Hh, s.clientHeight); }); if(Hh < 200) Hh = 500;
+    /* the free part of the cover right now: under the time chips, above the headline */
+    var T = 30, B = 58; try{ var c0 = $("#duoRow .b300-t") || $("#duoRow .trip-pair .duo-name") || $("#duoRow > .duo-heart"), l0 = $("#duoRow .b300-lines"), k0 = R.height ? 100 / Hh : 0; if(k0 && l0){ B = Math.max(40, Math.min(80, (l0.getBoundingClientRect().top - R.top) * k0)); if(c0) T = Math.max(12, Math.min(B - 14, (c0.getBoundingClientRect().bottom - R.top) * k0 + 2)); } }catch(e){}
+    function wholeY(){ var h = Hh, ih = o.nh * Math.min(W / 2 / o.nw, h / o.nh), top = (T + B) / 200 * h - ih / 2; return h - ih < 8 ? 50 : Math.round(Math.max(0, Math.min(100, top / (h - ih) * 100))); }
+    var ar = o.nw / o.nh, side = o.side === "right" ? "right" : "left", f = Object.assign({x: 50, y: ar > 1.15 ? wholeY() : 28, z: 1, w: ar > 1.15 ? 1 : 0}, o.fact || {});
+    var veil = el("div", "b330-veil"), sh = el("div", "b330-sheet"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "Frame your photo"); sh.tabIndex = -1;
+    var other = ""; slots().forEach(function(s){ if(s.getAttribute("data-side") === side) return; var i = imgOf(s); if(i && !$(".lq-rub, .lq-lock", s)) other = smallOf(i); });
+    sh.innerHTML = '<div class="b330-top"><h4>Frame it</h4><button type="button" class="b330-x" aria-label="Close without posting"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
+      '<div class="b330-cov" style="aspect-ratio:' + Math.round(W) + "/" + Math.round(Hh) + ";--t:" + T.toFixed(1) + "%;--b:" + B.toFixed(1) + '%"><div class="b330-half"></div><div class="b330-half"></div><u></u></div>' +
+      '<p class="b330-tip"></p><div class="b330-seg" role="radiogroup" aria-label="How it fits"><button type="button" role="radio" data-w="0">Fill</button><button type="button" role="radio" data-w="1">Whole photo</button><i></i></div>' +
+      '<div class="b330-go"><button type="button" class="b330-main">' + (o.again ? "Save" : "Post it") + '</button>' + (o.again ? "" : '<button type="button" class="b330-txt">Choose another</button>') + "</div>";
+    var hs = $$(".b330-half", sh), mine = hs[side === "left" ? 0 : 1], ot = hs[side === "left" ? 1 : 0], im = new Image(); im.alt = "Your photo"; im.draggable = false; im.src = o.src; mine.appendChild(im); mine.classList.add("me"); mine.tabIndex = 0; mine.setAttribute("role", "group"); mine.setAttribute("aria-label", "Your half. Drag to move, pinch to zoom, or use the arrow keys");
+    if(other) ot.innerHTML = '<img alt="" src="' + other + '">'; else ot.classList.add("none");
+    document.body.appendChild(veil); document.body.appendChild(sh);
+    function show(){ put(im, f, mine); if(!f.w) imp(im, "scale", String((f.z || 1) * EXTRA)); sh.setAttribute("data-w", f.w ? "1" : "0"); $(".b330-tip", sh).textContent = f.w ? "All of it, over a soft blur of itself. Drag up or down." : "Drag to move, pinch to zoom. The faded part sits behind your words."; $$(".b330-seg button", sh).forEach(function(b){ var on = (b.getAttribute("data-w") === "1") === !!f.w; b.setAttribute("aria-checked", on ? "true" : "false"); }); }
+    function size(){ var w = mine.clientWidth, h = mine.clientHeight; return f.w ? {w: w, h: h, rx: 0, ry: h - o.nh * Math.min(w / o.nw, h / o.nh)} : (function(){ var k = Math.max(w / o.nw, h / o.nh) * f.z * EXTRA; return {w: w, h: h, rx: o.nw * k - w, ry: o.nh * k - h}; })(); }
+    function move(dx, dy){ var s = size(), g = f.w ? -1 : 1;
+      /* pulling a photo up when it has no more room makes the room: it grows a little, so faces can come out from behind the headline */
+      if(!f.w && dy < 0){ var over2 = -dy - s.ry * (100 - f.y) / 100; if(over2 > 0 && f.z < 2){ var ph = s.h + s.ry; f.z = Math.min(2, f.z * (ph + over2) / ph); s = size(); f.y = 100; show(); if(s.rx > 1) f.x = Math.max(0, Math.min(100, f.x - dx / s.rx * 100)); show(); return; } } if(s.rx > 1) f.x = Math.max(0, Math.min(100, f.x - dx / s.rx * 100)); if(Math.abs(s.ry) > 1) f.y = Math.max(0, Math.min(100, f.y - g * dy / Math.abs(s.ry) * 100)); show(); }
+    var pts = {}, dist = 0, moved = 0, lastTap = 0; function n(){ return Object.keys(pts); }
+    mine.addEventListener("pointerdown", function(e){ e.preventDefault(); pts[e.pointerId] = [e.clientX, e.clientY]; try{ mine.setPointerCapture(e.pointerId); }catch(x){} dist = 0; if(n().length === 1) moved = 0; });
+    mine.addEventListener("pointermove", function(e){ var q = pts[e.pointerId]; if(!q) return; var dx = e.clientX - q[0], dy = e.clientY - q[1], ks = n(); pts[e.pointerId] = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
+      if(ks.length === 1){ move(dx, dy); return; }
+      var a = pts[ks[0]], b = pts[ks[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(dist && !f.w){ f.z = Math.max(1, Math.min(4, f.z * d / dist)); } dist = d; move(dx / 2, dy / 2); });
+    function up(e){ delete pts[e.pointerId]; dist = 0; if(!n().length && moved < 8){ if(Date.now() - lastTap < 320 && !f.w){ f.z = f.z > 1.05 ? 1 : 2; show(); lastTap = 0; } else lastTap = Date.now(); } }
+    mine.addEventListener("pointerup", up); mine.addEventListener("pointercancel", up);
+    mine.addEventListener("keydown", function(e){ var k = {ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, -8], ArrowDown: [0, 8]}[e.key]; if(k){ e.preventDefault(); move(k[0], k[1]); } else if((e.key === "+" || e.key === "=" || e.key === "-") && !f.w){ e.preventDefault(); f.z = Math.max(1, Math.min(4, f.z * (e.key === "-" ? .9 : 1.1))); show(); } });
+    $$(".b330-seg button", sh).forEach(function(b){ b.addEventListener("click", function(){ var w = b.getAttribute("data-w") === "1" ? 1 : 0; if(w === f.w) return; f.w = w; f.y = w ? wholeY() : 28; if(w){ f.z = 1; f.x = 50; } show(); }); });
+    var over = false; function close(){ if(over) return; over = true; document.removeEventListener("keydown", esc, true); sh.classList.add("bye"); veil.classList.add("bye"); setTimeout(function(){ sh.remove(); veil.remove(); }, calm() ? 0 : 230); if(o.closed) o.closed(); }
+    function esc(e){ if(e.key === "Escape"){ e.stopPropagation(); close(); } else if(e.key === "Tab"){ var fs = $$("button, [tabindex='0']", sh), i = fs.indexOf(document.activeElement); if(e.shiftKey && i <= 0){ e.preventDefault(); fs[fs.length - 1].focus(); } else if(!e.shiftKey && i === fs.length - 1){ e.preventDefault(); fs[0].focus(); } } }
+    document.addEventListener("keydown", esc, true);
+    $(".b330-x", sh).addEventListener("click", close); veil.addEventListener("click", function(){ if(o.again) close(); });
+    $(".b330-main", sh).addEventListener("click", function(){ if(over) return; var touched = !!(f.w || f.z > 1.01 || Math.abs(f.x - 50) > 1 || Math.abs(f.y - 28) > 1); tr("photo_framed", {own: true, how: o.again ? "again" : "post", whole: !!f.w, zoom: Math.round(f.z * 10) / 10, touched: touched}); o.done({x: f.x, y: f.y, z: f.z, w: f.w}, touched); close(); });
+    var c = $(".b330-txt", sh); if(c) c.addEventListener("click", function(){ if(over) return; close(); o.another(); });
+    show(); setTimeout(function(){ try{ sh.focus({preventScroll: true}); }catch(e){} }, 60);
+  }
+  window.__frame330 = frameSheet;
+
+  /* ---------- 5. full screen: whole photo, pinch, double tap, swipe to the next, pull down to close ---------- */
+  var bg = $("#photoViewBg"), pic = $("#photoViewImg"), cap = $("#photoViewCap"), G = null, cur = null, busy = false, z = 1, tx = 0, ty = 0;
+  var acts = el("div", "v330-acts"), cnt = el("div", "v330-n"); if(cap) cap.parentNode.insertBefore(acts, cap.nextSibling); if(bg) bg.appendChild(cnt);
+  function apply(an){ pic.style.transition = an && !calm() ? "scale .22s ease, translate .22s ease, opacity .22s ease" : "none"; pic.style.scale = z === 1 ? "none" : String(z); pic.style.translate = tx || ty ? tx + "px " + ty + "px" : "none"; bg.classList.toggle("v330-in", z > 1.02); }
+  function reset(an){ z = 1; tx = ty = 0; pic.style.opacity = ""; apply(an); }
+  function item(){ return G ? G.list[G.at] : cur; }
+  window.__v330 = function(v, caption, onRemove){
+    reset(); G = P.gallery(v); cur = {v: v, id: P.idOf(v), cap: caption, remove: onRemove || null, by: ""}; if(G) sync(); else { cnt.textContent = ""; } viewButtons(); near();
+  };
+  function sync(){ var it = item(); cap.textContent = it.cap; P.setRemove(it.trip ? it.remove : null); cnt.textContent = G.list.length > 1 ? (G.at + 1) + " of " + G.list.length : ""; }
+  function near(){ if(!G) return; [G.at + 1, G.at - 1].forEach(function(k){ var it = G.list[k]; if(it){ P.small(it.v); P.url(it.id); } }); }
+  function go(d){
+    if(busy || !G) return; var it = G.list[G.at + d]; if(!it){ tx = 0; ty = 0; apply(true); return; }
+    busy = true; var w = innerWidth; tx = -d * w; ty = 0; apply(true); pic.style.opacity = "0";
+    Promise.all([P.small(it.v), new Promise(function(r){ setTimeout(r, calm() ? 0 : 200); })]).then(function(a){
+      if(!a[0]){ busy = false; reset(true); P.toast("That one is still on its way to this phone."); return; }
+      G.at += d; pic.getAnimations && pic.getAnimations().forEach(function(x){ if(x.effect && x.effect.getKeyframes && !(x instanceof (window.CSSTransition || function(){}))) x.cancel(); }); bg._from = null; bg.classList.remove("fx-shared", "from-left", "from-right");
+      pic.__sm = null; pic.src = a[0]; sync(); viewButtons(); near(); tx = d * w * .5; apply(false); pic.offsetWidth; requestAnimationFrame(function(){ tx = 0; pic.style.opacity = "1"; apply(true); setTimeout(function(){ busy = false; pic.style.opacity = ""; }, 230); }); tr("photo_swiped", {n: G.list.length}); });
+  }
+  function onCover(id){ return slots().some(function(s){ var i = imgOf(s); return i && P.idOf(smallOf(i)) === id; }); }
+  function viewButtons(){
+    if(!bg || !bg.classList.contains("show")){ return; } var it = item(); if(!it) return; acts.innerHTML = ""; var own = it.by === P.me(), can = own || it.trip;
+    function b(t, fn){ var e = el("button", "v330-b"); e.type = "button"; e.textContent = t; e.addEventListener("click", fn); acts.appendChild(e); }
+    if(can && onCover(it.id)) b("Frame it", function(){ P.small(it.v).then(function(s){ if(!s) return; var i = new Image(); i.onload = function(){ var side = "left"; slots().forEach(function(x){ var q = imgOf(x); if(q && P.idOf(smallOf(q)) === it.id) side = x.getAttribute("data-side") || side; }); var f = frameOf(it.id, null); shut(); frameSheet({src: s, nw: i.naturalWidth, nh: i.naturalHeight, side: side, fact: f, again: 1, done: function(f2){ P.setFrame(it.id, f2); P.toast(P.room() || !P.fact(it.id) ? "Framed" : "Framed for both of you"); }}); }; i.src = s; }); });
+    if(it.today && own) b("Replace", function(){ shut(); P.pick(); });
+    if(can && it.id && !P.has(it.id)) b("Add the sharp version", function(){ P.addSharp(it.v, function(r){ tr("sharp_added", {r: r});
+      P.toast(r === "ok" ? "Sharp version added. Same date, same poster." : r === "other" ? "That looks like a different photo. Pick the one you posted." : r === "small" ? "That copy isn\u2019t any sharper. Pick the original from your camera roll." : "That photo didn\u2019t come through. Try again."); if(r === "ok" && item() === it) P.small(it.v).then(function(s){ if(s){ pic.__sm = null; pic.src = s; look(pic); } }); }); });
+  }
+  function shut(){ bg.classList.remove("show", "fx-shared"); bg._from = null; reset(); }
+  if(bg) new MutationObserver(function(){ if(!bg.classList.contains("show")){ reset(); acts.innerHTML = ""; cnt.textContent = ""; } }).observe(bg, {attributes: true, attributeFilter: ["class"]});
+  var pp = {}, d0 = 0, st = null, tapAt = 0, eat = 0; function pn(){ return Object.keys(pp); }
+  if(pic){
+    pic.draggable = false;
+    pic.addEventListener("pointerdown", function(e){ if(busy) return; e.preventDefault(); pp[e.pointerId] = [e.clientX, e.clientY]; try{ pic.setPointerCapture(e.pointerId); }catch(x){} d0 = 0; if(pn().length === 1) st = {x: e.clientX, y: e.clientY, m: 0, ax: "", t: Date.now()}; else if(st) st.ax = "z"; });
+    pic.addEventListener("pointermove", function(e){ var q = pp[e.pointerId]; if(!q || !st) return; var dx = e.clientX - q[0], dy = e.clientY - q[1], ks = pn(); pp[e.pointerId] = [e.clientX, e.clientY]; st.m += Math.abs(dx) + Math.abs(dy);
+      if(ks.length > 1){ var a = pp[ks[0]], b = pp[ks[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if(d0) z = Math.max(1, Math.min(5, z * d / d0)); d0 = d; tx += dx / 2; ty += dy / 2; lim(); apply(false); return; }
+      if(z > 1.02){ tx += dx; ty += dy; lim(); apply(false); return; }
+      if(st.ax === "z") return; var X = e.clientX - st.x, Y = e.clientY - st.y; if(!st.ax){ if(Math.abs(X) + Math.abs(Y) < 8) return; st.ax = Math.abs(X) > Math.abs(Y) ? "x" : "y"; }
+      if(st.ax === "x"){ tx = G && G.list[G.at + (X < 0 ? 1 : -1)] ? X : X * .3; } else { ty = Math.max(0, Y); pic.style.opacity = String(Math.max(.35, 1 - ty / 500)); } apply(false); });
+    var fin = function(e){ if(!pp[e.pointerId]) return; delete pp[e.pointerId]; d0 = 0; if(pn().length || !st) return; var s = st; st = null; if(s.m > 8) eat = Date.now();
+      if(z > 1.02){ lim(); apply(true); dbl(e, s); return; } if(s.ax === "z"){ reset(true); return; }
+      if(s.ax === "x"){ if(Math.abs(tx) > 56 || (Math.abs(tx) > 20 && Date.now() - s.t < 220)) go(tx < 0 ? 1 : -1); else reset(true); return; }
+      if(s.ax === "y"){ if(ty > 90){ tr("photo_pulled_shut", {}); shut(); } else reset(true); return; } dbl(e, s); };
+    pic.addEventListener("pointerup", fin); pic.addEventListener("pointercancel", fin);
+  }
+  function dbl(e, s){ if(s.m > 8) return; if(Date.now() - tapAt < 320){ tapAt = 0; if(z > 1.02) reset(true); else { var r = pic.getBoundingClientRect(); z = 2.4; tx = (r.left + r.width / 2 - e.clientX) * 1.4; ty = (r.top + r.height / 2 - e.clientY) * 1.4; lim(); apply(true); tr("photo_zoomed", {}); } } else tapAt = Date.now(); }
+  function lim(){ var w = pic.offsetWidth * z, h = pic.offsetHeight * z, mx = Math.max(0, (w - innerWidth) / 2), my = Math.max(0, (h - innerHeight * .8) / 2); tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty)); }
+  document.addEventListener("click", function(e){ if(eat && Date.now() - eat < 350 && bg && bg.contains(e.target) && (e.target === bg || e.target === pic)){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("keydown", function(e){ if(!bg || !bg.classList.contains("show") || $(".b330-sheet")) return; if(e.key === "ArrowRight") go(1); else if(e.key === "ArrowLeft") go(-1); else if(e.key === "Escape") shut(); });
+
+  all(); placeSoon();
+})();
 </script>
 </body>
 </html>
