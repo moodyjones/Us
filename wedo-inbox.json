@@ -615,6 +615,25 @@
       "source": "chat",
       "link": "https://wedo-preview-git-build-329-moodyknows.vercel.app/preview.html",
       "doneWhen": "Moody has said publish, or what to change, in the WeDO chat"
+    },
+    "chat-20261223-build-330": {
+      "id": "chat-20261223-build-330",
+      "title": "Look at the WeDO photo update preview (Build 330)",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798072484964,
+      "mtime": 1798072484964,
+      "dueDate": "2026-12-24",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-330-moodyknows.vercel.app/preview.html",
+      "doneWhen": "You told the WeDO chat yes, or what to change"
     }
   },
   "tombstones": {
