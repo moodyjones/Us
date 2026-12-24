@@ -416,7 +416,7 @@ LIVE, published 23 Dec on Moody's go (22:04 in Puerto Vallarta: "Publish"). Buil
 
 ## Build 334: the opening, drawn once (Moody, 23 Dec 22:45: "Why is this animation broken / And what happened to the glass magnifying one?")
 
-NOT LIVE yet: on branch `build-334`, built from live 333. One repair.
+LIVE, published 24 Dec on Moody's go (12:41 in Puerto Vallarta: "Publish"). Built from live 333. One repair.
 
 - **One logo on screen, ever.** The openings with the two hearts (G) and the line that becomes a tick (E) played on a sheet over the finished logo and cross-faded to it, so two sets of hearts and two ticks showed (since Build 279). Now what flies in lands on the logo's own heart or tick (`.z9`, in percent of the logo's box) and becomes it. The tiles (F) and the glass one (D) are gone before the logo comes in. The logo is gone before the page is readable (`.sp-bye`).
 - **The glass one** (HorizonX Liquid Lens Logo, `#spLens`) was never removed: it was one of seven, lost its turn whenever a memory, an achievement or Sunday took its place, and its ending was cut about a second after the lens. Now `SEQ` = d g a d e b d f c (`us-w2-open-v2`): every third opening, first after the update, and a turn is only used up when that opening really played. The logo waits (`.sp-hold`) until the lens calls `__spGo`.
