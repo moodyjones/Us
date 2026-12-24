@@ -37,6 +37,7 @@ async def boot(b, state, mode, phone, settle=9000):
     u = f"http://127.0.0.1:{PORT}/index.html"
     await pg.goto(u); await pg.clock.run_for(2500); await pg.wait_for_timeout(400)
     await pg.evaluate("([P,STATE,mode])=>{" + SEED + "}", [P, state, mode])
+    await pg.add_init_script("try{localStorage.setItem('us-o5-v1','done')}catch(e){}")   # as in check327
     if not settle: await pg.evaluate("sessionStorage.removeItem('us-splash-v1')")
     await pg.goto(u)
     if settle: await pg.clock.run_for(settle); await pg.wait_for_timeout(600); await pg.evaluate("document.querySelectorAll('.wn,.b303-tour').forEach(e=>e.remove())")

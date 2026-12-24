@@ -16,6 +16,7 @@ def open_(b,state,mode,now="2026-12-23T05:34:00+00:00"):
     pg.add_init_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#b310Card{display:none!important}';document.head.appendChild(s)})")
     pg.goto(f"http://127.0.0.1:{PORT}/index.html"); pg.clock.run_for(2500); pg.wait_for_timeout(500)
     pg.evaluate("([P,STATE,mode])=>{"+SEED+"}",[P,state,mode])
+    pg.add_init_script("try{localStorage.setItem('us-o5-v1','done')}catch(e){}")   # the blank phone's welcome screen could write over the sample couple as the page left
     pg.goto(f"http://127.0.0.1:{PORT}/index.html"); pg.clock.run_for(7000); pg.wait_for_timeout(700)
     return cx,pg
 def step(pg,ms=1200): pg.clock.run_for(ms); pg.wait_for_timeout(250)
@@ -33,7 +34,8 @@ try:
       for state,day in (("day1",1),("day3",3)):
         cx,pg=open_(b,state,mode); a=pg.evaluate(AUDIT); t=f"[{state} {mode}] "
         ok(a["together"],t+"trip cover is on")
-        ok(len(a["trip"])==1 and a["trip"][0].endswith(f"Day {day} of 5"),t+f"trip is named once, as Day {day} of 5: {a['trip']}")
+        ok(len(a["trip"])==1 and a["trip"][0].endswith(f"Día {day} de 5")   # Build 336: Puerto Vallarta speaks Spanish
+               ,t+f"trip is named once, as Day {day} of 5: {a['trip']}")
         ok(a["dup"]==0,t+f"today's photos are not repeated as small frames ({len(a['imgs'])} photos)")
         ok(not a["tb"],t+"no Not there button on the cover")
         ok(a["heart"],t+"heart is between the halves")

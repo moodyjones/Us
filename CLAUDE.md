@@ -475,3 +475,18 @@ NOT LIVE yet: on branch `build-335`. No new features, only the two builds that w
 - `tools/check332/top.py` now holds four of 334's openings still, day and night, and looks for a strip above each.
 - `tools/check329/uniform.py` calls it a band only from 3 rows (60px): on 24 Dec one dark button failed it, on live 334 as well.
 - Not checkable off his phone: the real status bar, a real upload of a sharp copy to GitHub, pinch with real fingers, two real phones syncing.
+
+## Build 336: Trip Spanish (Moody, 24 Dec 16:04: "why isn't Wedo translated to Spanish while we're in Mexico"; 16:05: "Wedo translates to Nosotros hacemos"; 16:16: "Yes build")
+
+NOT LIVE yet: on branch `build-336`, built on `build-335` (which must ship first or with it). Off on one phone: "Turn off Trip Spanish" in the "..." menu (`us-b336-off`), with Undo. The menu item only shows on such a trip.
+
+- **When.** `window.__trip336(tasks, today)` (top of the page, read by the opening before any app code) returns "es" for a trip one of them said yes to, whose title names a Spanish-speaking place. Any other place returns "" and nothing changes. A new place goes in its list; a new language needs its own phrases in `window.__b336` (main script, before the 305 core).
+- **Opening**: "Nosotros hacemos." stands where "Plan. Do. Grow. / Together, to get there." is, for the trip only (`.splash[data-es]`).
+- **Cover**: one phrase a day as the headline (`cover()` kind `say`), after a real answer, a level or a note from the other person, which still lead. For the trip it takes the place of the rotating quote, archive line and December rule. When something else leads, the phrase waits as a line under the tiles (`extras()`). Holidays first, then "Nosotros hacemos." on day 1, "Hasta la próxima." on the last day, ten others between.
+- **The phrase, opened** (`#b336-js`, the glass "Read it all" sheet): what it means, how to say it, Hear it, We said it (lime tick, Undo). "Said" is kept on the trip task (`said: {day: {by, at}}`), so both phones know. No points.
+- **Hear it** uses the phone's own Spanish voice (es-MX first). It never touches the sound channel: "playback" is what stops his music (261, 274). Whether iOS dips the music while the voice speaks can only be heard on his phone.
+- Also in Spanish: the trip pill, the date, "Tu lista", the view's name on its button (the menu it opens stays English), the run on the score tile, page names in the top bar. **Tasks, notes, questions, settings and every button you decide with stay English.**
+- What's new `es336`. Events (with `who`): `trip_spanish_shown {day}`, `phrase_open`, `phrase_heard`, `phrase_said`, `trip_spanish_off / _on`.
+- Check: `python3 tools/check336/spanish.py`. check327 expects "Día N de 5" for Puerto Vallarta since this build.
+- The phrases were written by Claude and have not been read by a Spanish speaker.
+

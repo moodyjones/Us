@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="335">
+<meta name="wedo-build" content="336">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -7959,6 +7959,20 @@ html:not([data-mode="light"]) .sp-throw[data-who="p1"] .sp-tc em{ color:#A98BF2;
 <!-- The curtain. First thing in the body so it is painted before anything behind
      it, and removed from the DOM entirely once it has played - a fixed, full-screen
      element left lying around is the classic way to make a whole app untappable. -->
+<script>/* BUILD 336 · TRIP SPANISH: which language a trip speaks. Read by the opening (before any app code) and by the app. Only Spanish has phrases so far;
+   any other place returns "" and nothing changes. A trip that hasn't been said yes to doesn't count. */
+window.__trip336 = function(tasks, today){
+  try{ if(localStorage.getItem("us-b336-off") === "1") return ""; }catch(e){}
+  var P = /\b(mexico|puerto vallarta|vallarta|sayulita|punta mita|punta de mita|san pancho|cancun|tulum|playa del carmen|cozumel|isla mujeres|holbox|bacalar|merida|oaxaca|puerto escondido|zipolite|mazunte|cabo|cabos|cabo san lucas|la paz|todos santos|guadalajara|san miguel de allende|guanajuato|queretaro|puebla|mazatlan|acapulco|ixtapa|zihuatanejo|tijuana|ensenada|valle de guadalupe|monterrey|cdmx|spain|espana|madrid|barcelona|sevilla|seville|valencia|granada|malaga|marbella|ibiza|mallorca|majorca|menorca|tenerife|bilbao|san sebastian|colombia|medellin|cartagena|bogota|cali|santa marta|peru|lima|cusco|cuzco|machu picchu|argentina|buenos aires|mendoza|bariloche|patagonia|chile|santiago|valparaiso|atacama|uruguay|montevideo|punta del este|ecuador|quito|galapagos|bolivia|uyuni|paraguay|venezuela|costa rica|panama|guatemala|antigua guatemala|atitlan|el salvador|honduras|roatan|nicaragua|cuba|havana|la habana|dominican republic|punta cana|santo domingo|puerto rico|san juan)\b/;
+  var out = "";
+  (tasks || []).forEach(function(t){
+    if(out || !t || t.deleted || t.status === "deleted" || t.tripFor || !(t.trip || t.listId === "list-trips") || !t.tripStart || !t.tripEnd || today < t.tripStart || today > t.tripEnd) return;
+    if(!(t.tripLive && t.tripLive.v === true)) return;
+    var n = String(t.title || "").toLowerCase(); try{ n = n.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }catch(e){}
+    if(P.test(n.replace(/new mexico|panama city beach|lima,? ohio|granada hills/g, " "))) out = "es";
+  });
+  return out;
+};</script>
 <div class="splash" id="splash" aria-hidden="true">
   <!-- BUILD 155: the stacked lockup. Same letterforms as the header, set WE over DO,
        because the name is a sentence and stacking it is what makes you read it as one.
@@ -8044,6 +8058,9 @@ html:not([data-mode="light"]) .sp-throw[data-who="p1"] .sp-tc em{ color:#A98BF2;
     var raw = localStorage.getItem("us-tasks-rewards-v1");
     if(raw){
       var st = JSON.parse(raw), bits = [];
+      /* BUILD 336: on a trip somewhere that speaks Spanish, the slogan is Moody's "Nosotros hacemos." */
+      try{ var d6 = new Date(), t6 = d6.getFullYear() + "-" + ("0" + (d6.getMonth() + 1)).slice(-2) + "-" + ("0" + d6.getDate()).slice(-2);
+        if(window.__trip336(st.tasks, t6)){ el.setAttribute("data-es", "1"); var m6 = document.getElementById("splashMotto"); m6.lang = "es"; m6.innerHTML = '<span class="w-plan">Nosotros</span><span class="w-do">hacemos.</span>'; } }catch(e){}
       var album = st.album || {}, days = Object.keys(album);
       var first = st.installedAt;
       days.forEach(function(d){ if(!first || d < first) first = d; });
@@ -16892,7 +16909,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 335;
+  var BUILD_NUM = 336;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -23424,7 +23441,7 @@ function buildLiquidLensLogo(root, config) {
        way out of a trip you already said yes to, not something to offer on the cover all day. */
     var len327 = 1; try{ len327 = Math.max(1, Math.round((Date.parse(trip.tripEnd + "T12:00:00") - Date.parse(trip.tripStart + "T12:00:00")) / 864e5) + 1); }catch(e){}
     banner.innerHTML = icon("plane", 14, "bp-i") + " <span>" + escapeHtml(String(trip.title || "The trip").replace(/^\s*Trip:\s*/i, "")) +
-      " \u00b7 Day " + tripDayNumber(trip, today) + " of " + len327 + "</span>" + '<svg class="b328-ch" width="7" height="11" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l5 5-5 5"/></svg>';
+      " \u00b7 " + (window.__b336 ? window.__b336.line("D\u00eda ", "Day ") : "Day ") + tripDayNumber(trip, today) + (window.__b336 ? window.__b336.line(" de ", " of ") : " of ") + len327 + "</span>" + '<svg class="b328-ch" width="7" height="11" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l5 5-5 5"/></svg>';
     /* BUILD 328: the trip's name opens its album, now that the small frames are off the cover */
     banner.setAttribute("role", "button"); banner.tabIndex = 0; banner.setAttribute("aria-label", String(trip.title || "The trip") + ", day " + tripDayNumber(trip, today) + " of " + len327 + ". Open the trip\u2019s photos");
     function album328(ev){ ev.stopPropagation(); try{ track("trip_album_cover", {}); }catch(e){} openTripAlbum(trip); }
@@ -33846,7 +33863,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var hd = document.querySelector("header");
       if(hd && !motionOff()){ var q = Math.max(0, Math.min(1, y / 150)); hd.style.transform = "scale(" + (1 - q * .12).toFixed(3) + ")"; hd.style.opacity = (1 - q * .9).toFixed(3); hd.style.transformOrigin = "50% 100%"; }
       if(p > .02){
-        hb.querySelector(".hb-t").textContent = HB_NAMES[R240.getAttribute("data-view") || "today"] || "";
+        var hn = HB_NAMES[R240.getAttribute("data-view") || "today"] || ""; hb.querySelector(".hb-t").textContent = window.__b336 ? window.__b336.page(hn) : hn;
         var st = document.querySelector("#coupleStreak b"), sv = st ? st.textContent.trim() : "";
         var s = hb.querySelector(".hb-s"); if(s.getAttribute("data-v") !== sv){ s.setAttribute("data-v", sv); s.innerHTML = sv ? icon("flame", 15) + "<b>" + esc(sv) + "</b>" : ""; }
       }
@@ -35294,6 +35311,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "fr330", ico: "users", t: "Frame it before you post", s: "Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
         {b: 335, k: "vw330", ico: "heart", t: "Swipe through your photos", s: "Tap a photo to see all of it, pinch to zoom, swipe for the next. Already posted one? Add its sharp version from there."},
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
+        {b: 336, k: "es336", ico: "heart", t: "Nosotros hacemos", s: "On a trip somewhere that speaks Spanish, the cover gives you one phrase a day to say out loud. Tap it for what it means and how to say it. It goes back to English when the trip ends."},
         {b: 334, k: "op334", ico: "heart", t: "The opening, drawn once", s: "Two hearts fly in, meet and become the logo\u2019s heart. The glass opening is back in rotation, every third time you open WeDO."},
         {b: 333, k: "sz333", ico: "check", t: "Snoozed means gone", s: "A task you snooze leaves Today until the day you picked. Before, it could come straight back when you two were together."},
         {b: 331, k: "dn331", ico: "camera", t: "Day photo, night photo", s: "On a trip, Today asks for both: one from the day, one from the night. Once the first is in, it asks for the other."},
@@ -36941,6 +36959,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       try{ var tr327 = activeTrip(); if(tr327 && tr327.tripStart >= TRIP_ASK_FROM) items.splice(1, 0, ["Turn off trip mode", function(){ tripSetLive(tr327, false);
         try{ track("trip_off_menu", {}); }catch(e){}
         showUndoToast("Trip mode is off. Your two photos are back.", function(){ tripSetLive(tr327, true); }); }]); }catch(e){}
+      try{ var es336 = window.__b336 && window.__b336.menu(); if(es336) items.splice(items.length > 4 ? 2 : 1, 0, es336); }catch(e){}   /* BUILD 336 */
       items.forEach(function(it){ var b = mk("button", "", esc9(it[0])); b.type = "button"; b.setAttribute("role", "menuitem"); b.addEventListener("click", function(){ m.remove(); it[1](); }); m.appendChild(b); });
       var rb = btn.getBoundingClientRect(); m.style.setProperty("--m9top", Math.round(rb.bottom + 8) + "px"); document.body.appendChild(m);
       setTimeout(function(){ document.addEventListener("click", function off(e){ if(!m.contains(e.target)){ m.remove(); document.removeEventListener("click", off); } }); }, 0);
@@ -42064,6 +42083,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           }
         });
         if(sent) return {k: "note", kick: "A note from " + on, text: sent.text, by: on, c: o, tap: ""};
+        /* BUILD 336: on a Spanish-speaking trip, the day's phrase leads once nothing real from the other person does */
+        try{ var SP = window.__b336 && window.__b336.cover(); if(SP) return SP; }catch(e){}
         var pool = [];
         var old = (state.notes || []).filter(function(x){ return x.fromId === o && x.q && hasText(x) && x.photoDate && x.photoDate < t; });
         if(old.length){
@@ -42092,6 +42113,64 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var short328 = QUOTES.filter(function(x){ return x[0].length <= 60; }), q = short328[dayN(t) % short328.length];
         pool.push({k: "quote", kick: "", text: q[0], by: q[1], c: "", tap: ""});
         return pool[dayN(t) % pool.length];
+      }
+    };
+  })();
+
+
+  /* BUILD 336 - TRIP SPANISH. On a trip to a place that speaks Spanish: one phrase a day as the cover's headline, a few words
+     of the app in Spanish, "Nosotros hacemos." in the opening. Back to English when the trip ends.
+     - which language: window.__trip336 (top of the page). Off on this phone: us-b336-off.
+     - "We said it" rides on the trip task (said: {day: {by, at}}), like tripLive, so both phones know.
+     - tasks, notes, questions and every button you decide with stay English. */
+  (function(){
+    var DAY1 = ["Nosotros hacemos.", "We do.", "noh-SOH-tros ah-SEH-mos"], LAST = ["Hasta la pr\u00f3xima.", "Until next time.", "AHS-tah lah PROK-see-mah"];
+    var HOL = {
+      "12-24": ["Feliz Nochebuena, mi amor.", "Merry Christmas Eve, my love.", "feh-LEES noh-cheh-BWEH-nah, mee ah-MOR"],
+      "12-25": ["Feliz Navidad, mi vida.", "Merry Christmas, my love.", "feh-LEES nah-vee-DAHD, mee VEE-dah"],
+      "12-31": ["Por nosotros.", "To us. For the toast at midnight.", "por noh-SOH-tros"],
+      "01-01": ["Feliz A\u00f1o Nuevo, mi amor.", "Happy New Year, my love.", "feh-LEES AH-nyoh NWEH-voh, mee ah-MOR"],
+      "02-14": ["Feliz d\u00eda, mi amor.", "Happy Valentine\u2019s Day, my love.", "feh-LEES DEE-ah, mee ah-MOR"]
+    };
+    var SAY = [
+      ["Salud, mi amor.", "Cheers, my love.", "sah-LOOD, mee ah-MOR"],
+      ["Una mesa para dos, por favor.", "A table for two, please.", "OO-nah MEH-sah PAH-rah dohs, por fah-VOR"],
+      ["\u00bfBailamos?", "Shall we dance?", "by-LAH-mos"],
+      ["\u00bfQu\u00e9 nos recomienda?", "What do you recommend for us?", "keh nohs reh-koh-MYEN-dah"],
+      ["Te quiero mucho.", "I love you so much.", "teh KYEH-roh MOO-choh"],
+      ["Qu\u00e9 rico.", "So delicious.", "keh REE-koh"],
+      ["La cuenta, por favor.", "The check, please.", "lah KWEN-tah, por fah-VOR"],
+      ["Qu\u00e9 bonito lugar.", "What a beautiful place.", "keh boh-NEE-toh loo-GAHR"],
+      ["Otra ronda, por favor.", "Another round, please.", "OH-trah ROHN-dah, por fah-VOR"],
+      ["Muchas gracias, muy amable.", "Thank you so much, that\u2019s very kind.", "MOO-chahs GRAH-syahs, mwee ah-MAH-bleh"]
+    ];
+    var WD = ["dom", "lun", "mar", "mi\u00e9", "jue", "vie", "s\u00e1b"], MO = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+    var PAGE = {Today: "Hoy", Tasks: "Tareas", Us: "Nosotros", Keep: "Recuerdos"}, VIEW = {Mine: "Lo m\u00edo", Us: "Nosotros", Work: "Trabajo"};
+    function trip(){ try{ var t = activeTrip(); return t && window.__trip336([t], todayISO()) ? t : null; }catch(e){ return null; } }
+    function phrase(t){
+      var iso = todayISO(), n = tripDayNumber(t, iso), len = tripDayNumber(t, t.tripEnd);
+      return HOL[iso.slice(5)] || (n === len && len > 1 ? LAST : n === 1 ? DAY1 : SAY[(n - 2) % SAY.length]);
+    }
+    function me(){ return deviceOwner() || state.currentUser; }
+    function said(t, on){ t.said = t.said || {}; var d = todayISO(); if(on) t.said[d] = {by: me(), at: new Date().toISOString()}; else delete t.said[d]; touch(t); save(); renderAll(); }
+    window.__b336 = {
+      on: function(){ return !!trip(); },
+      cover: function(){ var t = trip(); if(!t) return null; var p = phrase(t); return {k: "say", kick: new Date().getHours() >= 17 ? "Say it tonight" : "Say it today", text: p[0], by: "", c: "", tap: "say", lang: "es"}; },
+      now: function(){ var t = trip(); if(!t) return null; var p = phrase(t), s = t.said || {}, d = todayISO();
+        return {es: p[0], en: p[1], how: p[2], said: !!s[d], n: Object.keys(s).filter(function(k){ return k >= t.tripStart && k <= t.tripEnd; }).length, day: tripDayNumber(t, d), kick: this.cover().kick, me: me()}; },
+      say: function(on){ var t = trip(); if(t) said(t, on); },
+      date: function(){ if(!trip()) return ""; var d = new Date(); return WD[d.getDay()] + " " + d.getDate() + " " + MO[d.getMonth()]; },
+      page: function(n){ return trip() && PAGE[n] || n; },
+      view: function(n){ return trip() && VIEW[n] || n; },
+      line: function(es, en){ return trip() ? es : en; },
+      row: function(n){ return trip() ? (n === 1 ? "1 d\u00eda" : n + " d\u00edas seguidos") : n === 1 ? "1 day in a row" : n + " days in a row"; },
+      /* the "..." menu: on this phone only, with Undo */
+      menu: function(){
+        var off = false; try{ off = localStorage.getItem("us-b336-off") === "1"; }catch(e){}
+        if(!off && !trip()) return null;
+        if(off){ var t = null; try{ t = activeTrip(); localStorage.removeItem("us-b336-off"); var could = t && window.__trip336([t], todayISO()); localStorage.setItem("us-b336-off", "1"); if(!could) return null; }catch(e){ return null; } }
+        function set(v){ try{ if(v) localStorage.setItem("us-b336-off", "1"); else localStorage.removeItem("us-b336-off"); }catch(e){} try{ track(v ? "trip_spanish_off" : "trip_spanish_on", {who: me()}); }catch(e){} renderAll(); if(window.__b336ui) window.__b336ui.refresh(); }
+        return [off ? "Turn on Trip Spanish" : "Turn off Trip Spanish", function(){ set(!off); showUndoToast(off ? "Trip Spanish is on." : "Trip Spanish is off on this phone.", function(){ set(off); }); }];
       }
     };
   })();
@@ -46239,6 +46318,7 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
         var k = lines.getAttribute("data-tap"); if(!k) return;
         ev.stopPropagation();
         var o = b.other(), m = b.me();
+        if(k === "say"){ if(window.__b336ui) window.__b336ui.open(); return; }   /* BUILD 336 */
         if(k === "note"){ readAll(duo, b); return; }   /* BUILD 308: the old note under the photo is hidden by this layer, so its toggle showed nothing */
         if(k === "post"){ var s = duo.querySelector('.duo-slot[data-pid="' + m + '"]'); if(s) s.click(); }
       });
@@ -46248,7 +46328,7 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
       lines.setAttribute("data-sig", sig);
       var kick = lines.children[0], head = lines.children[1], by = lines.children[2];
       setText(kick, c ? c.kick : "");
-      setText(head, c ? c.text : "");
+      setText(head, c ? c.text : ""); head.lang = c && c.lang || "en";
       var quoted = c && (c.k === "answer" || c.k === "note" || c.k === "archive" || c.k === "quote");
       head.classList.toggle("q", !!quoted);
       var len = c ? c.text.length : 0;
@@ -46257,7 +46337,7 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
       if(c && (c.by || c.tap)){
         var dot = el("i"); if(c.c) dot.style.setProperty("--b300-c", c.c === "p1" ? "var(--b300-lilac)" : "var(--b300-coral)"); by.appendChild(dot);
         if(c.by) by.appendChild(document.createTextNode(c.by));
-        if(c.tap){ if(c.by) by.appendChild(document.createTextNode(" \u00b7 ")); by.appendChild(el("u", "", c.tap === "post" ? "Post yours" : "Read it all")); }
+        if(c.tap){ if(c.by) by.appendChild(document.createTextNode(" \u00b7 ")); by.appendChild(el("u", "", c.tap === "post" ? "Post yours" : c.tap === "say" ? "What it means" : "Read it all")); }
       }
       by.hidden = !(c && (c.by || c.tap));
       lines.classList.toggle("tap", !!(c && c.tap));
@@ -49669,7 +49749,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     if(over) show.push({id: "more", t: cap(w(over)) + " more", m: "In Tasks", l: 0});
     ex.forEach(function(c){ show.push(c.td ? {id: c.k, t: c.k === "photo" ? "Day and night photos" : c.td.have[0] ? "Night photo" : "Day photo", m: "Till midnight", l: 0} : c.k === "hab" ? {id: "hab", t: "Habits", m: c.h.done + " of " + c.h.items.length + " done", l: 0} : {id: "q", t: "Today\u2019s question", m: C.theyAnswered() ? B().name(B().other()) + " answered" : "+5", l: 0}); });
     var was = {}; [].forEach.call(lst.querySelectorAll(".b325-tile[data-id]:not(.out)"), function(e){ was[e.getAttribute("data-id")] = {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, e: e}; });
-    var h = '<div class="b325-bar"><h2>Your list</h2><button type="button" class="b325-pill" data-a="menu" aria-haspopup="menu" aria-label="Showing ' + C.names[v] + (tog ? ", together today" : "") + '. Change it">' + (tog ? '<span class="hh" aria-hidden="true"><i></i><i></i></span>' : "") + C.names[v] + CH("d") + '</button></div><div class="b325-tiles">' +
+    var h = '<div class="b325-bar"><h2>' + (window.__b336 ? window.__b336.line("Tu lista", "Your list") : "Your list") + '</h2><button type="button" class="b325-pill" data-a="menu" aria-haspopup="menu" aria-label="Showing ' + C.names[v] + (tog ? ", together today" : "") + '. Change it">' + (tog ? '<span class="hh" aria-hidden="true"><i></i><i></i></span>' : "") + (window.__b336 ? window.__b336.view(C.names[v]) : C.names[v]) + CH("d") + '</button></div><div class="b325-tiles">' +
       show.map(function(x, i){ return '<button type="button" class="b325-tile b325-g' + (i === show.length - 1 && show.length % 2 ? " wide" : "") + '" data-a="' + (x.id === "more" ? "tasks" : "front") + '" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t + ". " + x.m + (x.id === "more" ? "" : ". Bring it up")) + '"><b>' + esc(x.t) + '</b><span class="' + (x.l ? "b325-l" + x.l : "") + '">' + esc(x.m) + '</span></button>'; }).join("") +
       (show.length ? "" : '<div class="b325-none">' + (front && M.cards[0].t ? "Nothing else for today." : "Nothing for today.") + '</div>') + '</div>';
     if(!put(lst, h) || calm() || !on()) return;
@@ -49680,7 +49760,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
   function roll(e, k, to){ var from = ran[k] == null ? to : ran[k]; ran[k] = to; if(from === to || calm() || !on()){ e.textContent = to; return; } var t0 = performance.now(); (function f(){ if(ran[k] !== to) return; var u = Math.min(1, (performance.now() - t0) / 620); e.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - u, 3))); if(u < 1) requestAnimationFrame(f); })(); }
   function paintTwo(){
     var s = C.score(), g = M.S; if(!s){ two.hidden = true; return; } two.hidden = false;
-    var me = s.m === "p1" ? "var(--wg-lilac)" : "var(--wg-coral)", th = s.m === "p1" ? "var(--wg-coral)" : "var(--wg-lilac)", run = s.days ? (s.days === 1 ? "1 day in a row" : s.days + " days in a row") : "No run yet";
+    var me = s.m === "p1" ? "var(--wg-lilac)" : "var(--wg-coral)", th = s.m === "p1" ? "var(--wg-coral)" : "var(--wg-lilac)", run = s.days ? (window.__b336 ? window.__b336.row(s.days) : s.days + " days in a row") : "No run yet";
     var line = g.has ? g.title : g.mine ? "Your pick today" : g.on + " picks today\u2019s song";
     if(put(two, '<button type="button" class="b325-sc b325-g" data-a="score" style="--me:' + me + ';--th:' + th + '"><span class="n"><b data-pid="' + s.m + '"></b><b data-pid="' + B().other() + '"></b></span><span class="w"><span>You</span><span>' + esc(s.on) + '</span></span><span class="bar"><i></i><i></i></span><span class="d">' + run + '</span></button><button type="button" class="b325-song b325-g" data-a="song" aria-label="' + esc("Today\u2019s song: " + line) + '"><i class="b325-vin"' + (g.art ? ' style="--art:url(&quot;' + esc(g.art) + '&quot;)"' : "") + '></i><b>' + esc(line) + '</b></button>')) ran = {me: ran.me, th: ran.th};
     var n = two.querySelectorAll(".n b"), i = two.querySelectorAll(".bar i"); roll(n[0], "me", s.me); roll(n[1], "th", s.them); var t = s.me + s.them; i[0].style.setProperty("--f", t ? Math.max(.04, s.me / t) : 1); i[1].style.setProperty("--f", t ? Math.max(.04, s.them / t) : 1);
@@ -49691,6 +49771,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
   function extras(){
     var b = B(), o = b.name(b.other()), out = [], A = window.__b305;
     try{ A.wins(A.me()).forEach(function(x){ if(x.book && x.book.day === b.today()) out.push({t: x.name + ", today", a: "cp"}); }); if(!gone("coupons")){ var n = A.waiting(A.other()).length; if(n) out.push({t: o + " wished for " + (n === 1 ? "something" : w(n) + " things"), a: "cp"}); } }catch(e){}
+    try{ var SY = window.__b336 && window.__b336.now(); if(SY && !SY.said && !$('#duoRow > .b300-lines[data-tap="say"]')) out.push({t: SY.kick + ": " + SY.es, a: "say"}); }catch(e){}   /* BUILD 336 */
     var ours = $("#w2Over .b307-tl"); if(ours && !gone("ours")) out.push({t: (ours.innerText || ours.textContent).split("\n")[0].trim().slice(0, 60), a: "ours"});
     var th = C.thanks(); if(th && !gone("thanks")) out.push({t: "Say thanks to " + o, n: th, p: 1});
     var st = document.getElementById("w2Stack"); if(st && st.classList.contains("has")) [].forEach.call(st.querySelectorAll("#w2StackCards > *"), function(c){ if(!vis(c) || c.classList.contains("w2-gone")) return; var h = c.querySelector("h2, h3, .setup-title, .w2r-eye, .ms-kicker, b"); out.push({t: h ? h.textContent.replace(/\s+/g, " ").trim() : "An update", p: 1}); });
@@ -49760,7 +49841,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     else if(a === "tasks") C.go("tasks");
     else if(a === "score"){ tr("today_part_open", {k: "score"}); C.go("board"); }
     else if(a === "more") openPart("more");
-    else if(a === "x"){ var x = (mor._x || [])[+t.getAttribute("data-i")]; if(!x) return; var el = x.a === "cp" ? $("#w2Over .b305-today") : $("#w2Over .b307-tl"); if(el) ((x.a === "ours" && el.querySelector("button")) || el).click(); }
+    else if(a === "x"){ var x = (mor._x || [])[+t.getAttribute("data-i")]; if(!x) return; if(x.a === "say"){ window.__b336ui.open(); return; } var el = x.a === "cp" ? $("#w2Over .b305-today") : $("#w2Over .b307-tl"); if(el) ((x.a === "ours" && el.querySelector("button")) || el).click(); }
   }
   function menu(btn){
     var old = $(".b325-menu"); if(old){ old.remove(); return; }
@@ -49797,7 +49878,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
 
   /* ---------- the cover: the issue line joins the headline; DO ME sits across from the menu ---------- */
   function cover(){
-    var L = $("#duoRow > .b300-lines"), b = B(); if(L){ var i = $(":scope > .b325-iss", L), t = "No. " + b.issue() + ", " + new Date().toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"}).replace(",", ""); if(!i){ i = document.createElement("span"); i.className = "b325-iss"; L.insertBefore(i, L.children[1] || null); } if(i.textContent !== t) i.textContent = t;
+    var L = $("#duoRow > .b300-lines"), b = B(); if(L){ var i = $(":scope > .b325-iss", L), t = "No. " + b.issue() + ", " + ((window.__b336 && window.__b336.date()) || new Date().toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric"}).replace(",", "")); if(!i){ i = document.createElement("span"); i.className = "b325-iss"; L.insertBefore(i, L.children[1] || null); } if(i.textContent !== t) i.textContent = t;
       var hd = $(".b300-head", L), cut = !!hd && !L.getAttribute("data-tap") && hd.scrollHeight > hd.clientHeight + parseFloat(getComputedStyle(hd).fontSize) * .7, rd = $(":scope > .b325-rd", L); if(cut && !rd){ rd = document.createElement("button"); rd.type = "button"; rd.className = "b325-rd"; rd.textContent = "Read it all"; rd.addEventListener("click", function(ev){ ev.stopPropagation(); tr("today_part_open", {k: "note"}); C.go("notes"); }); L.appendChild(rd); } else if(!cut && rd) rd.remove(); }
     var m = $(".h9-more"), top = document.getElementById("w2Over"); if(m && top && scrollY < 8 && on()){ var y = Math.round(m.getBoundingClientRect().top - top.getBoundingClientRect().top) + "px"; if(top.style.getPropertyValue("--b325-door") !== y) top.style.setProperty("--b325-door", y); }
   }
@@ -50561,5 +50642,58 @@ html[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover .duo-slot:
 /* the album sheet was the one bottom sheet that did not keep clear of the home bar */
 .album-bg .album-sheet:not(#te1):not(#te2){ padding-bottom:calc(24px + var(--sab)) !important; }
 </style>
+<!-- BUILD 336 · Trip Spanish: the phrase, opened -->
+<style id="b336-css">
+/* the opening on a trip: two words under the logo, in the cover's serif */
+.splash[data-es] .splash-motto{ font:400 min(2.5rem,10.4vw)/1.05 "Instrument Serif",Georgia,serif; letter-spacing:-.01em; gap:0 .24em; flex-wrap:nowrap; color:inherit; } .splash[data-es] .splash-motto span{ color:inherit; } .splash.splash[data-es] .splash-motto2{ display:none; }
+html.b329 .b300-read.b336:not(#u9a):not(#u9b):not(#u9c) .b300-rwho::before{ display:none; }
+.b336 h2{ margin:6px 0 14px; font:400 40px/1.06 var(--wg-serif,"Instrument Serif",serif); letter-spacing:-.015em; color:var(--wg-ink); text-wrap:balance; }
+.b336 .b300-rrow{ margin-top:24px !important; } .b336 .en{ margin:0 0 6px; font:650 17px/1.35 var(--wg-ui); color:var(--wg-ink); } .b336 .how{ margin:0; font:500 15px/1.45 var(--wg-ui); color:var(--wg-ink2); }
+.b336 .sofar{ display:flex; align-items:center; gap:10px; min-height:30px; margin:16px 0 0; font:650 15px/1.3 var(--wg-ui); color:var(--wg-ink); } .b336 .sofar[hidden]{ display:none; }
+.b336 .orb{ flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; color:#7ED321; background:radial-gradient(circle at 34% 26%,#5a4436,#2a1c13 55%,#120a06); box-shadow:inset 0 1px 0 rgba(255,243,220,.4),0 4px 12px -2px rgba(60,30,8,.5),0 0 14px rgba(126,211,33,.4); } .b336 .orb svg{ width:17px; height:16px; }
+@media (prefers-reduced-motion:no-preference){ .b336 .sofar.pop .orb{ animation:b336pop .5s cubic-bezier(.2,1.5,.4,1) both; } .b336 .hear.on{ animation:b336say .9s ease-in-out infinite; } @keyframes b336pop{ from{ transform:scale(.2); opacity:0; } } @keyframes b336say{ 50%{ transform:scale(1.03); } } }
+</style>
+<script id="b336-js">
+(function(){
+  var S = window.__b336, R = document.documentElement; if(!S) return;
+  var TICK = '<svg class="wg-tick" viewBox="7 6 91 86" aria-hidden="true"><path fill="currentColor" d="M12 50 C16 44 24 45 28 51 L40 67 C52 44 70 24 90 9 C95 6 99 11 94 16 C75 35 59 59 47 86 C45 91 37 92 34 87 L9 60 C6 56 8 52 12 50 Z"/></svg>';
+  function tr(n, p){ try{ p = p || {}; p.who = window.__b300.me(); window.__b300.track(n, p); }catch(e){} }
+  function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className = cls; if(txt != null) e.textContent = txt; return e; }
+  /* the phone's own Spanish voice, Mexican first. The sound channel is never touched: "playback" is what stops his music (Build 261, 274) */
+  function voice(){ try{ var v = speechSynthesis.getVoices().filter(function(x){ return /^es/i.test(x.lang); }); return v.filter(function(x){ return /es[-_]MX/i.test(x.lang); })[0] || v.filter(function(x){ return /es[-_](US|419)/i.test(x.lang); })[0] || v[0] || null; }catch(e){ return null; } }
+  try{ speechSynthesis.getVoices(); }catch(e){}
+  function hear(text, btn){
+    try{ speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text), v = voice(); u.lang = v ? v.lang : "es-MX"; if(v) u.voice = v; u.rate = .85;
+      u.onstart = function(){ btn.classList.add("on"); }; u.onend = u.onerror = function(){ btn.classList.remove("on"); }; speechSynthesis.speak(u); }catch(e){}
+  }
+  function open(){
+    if(document.querySelector(".b300-read")) return; var p = S.now(); if(!p) return;
+    var veil = el("div", "b300-rveil"), sh = el("div", "b300-read b336"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", p.kick);
+    sh.appendChild(el("div", "b300-rgrab")); sh.appendChild(el("p", "b300-rwho", p.kick));
+    var h = el("h2", "", p.es); h.lang = "es"; sh.appendChild(h); sh.appendChild(el("p", "en", p.en)); sh.appendChild(el("p", "how", p.how));
+    var so = el("p", "sofar"); so.setAttribute("role", "status"); sh.appendChild(so);
+    var row = el("div", "b300-rrow"), hb = el("button", "ghost hear", "Hear it"), go = el("button", "primary"); hb.type = go.type = "button"; if(window.speechSynthesis && window.SpeechSynthesisUtterance) row.appendChild(hb); row.appendChild(go); sh.appendChild(row);
+    function draw(pop){ p = S.now() || p; so.hidden = !p.said; if(p.said) so.innerHTML = '<span class="orb">' + TICK + '</span><span>' + (p.n > 1 ? "Said. That\u2019s " + p.n + " phrases this trip." : "Said. That\u2019s your first this trip.") + '</span>'; so.classList.toggle("pop", !!pop); go.textContent = p.said ? "Close" : "We said it"; }
+    draw(); document.body.appendChild(veil); document.body.appendChild(sh); tr("phrase_open", {day: p.day, said: p.said});
+    var back = document.activeElement, shut = false;
+    function close(){ if(shut) return; shut = true; try{ speechSynthesis.cancel(); }catch(e){} sh.classList.add("bye"); veil.classList.add("bye"); document.removeEventListener("keydown", key, true); setTimeout(function(){ sh.remove(); veil.remove(); try{ if(back && back.focus) back.focus({preventScroll: true}); }catch(e){} }, 220); }
+    function key(ev){ if(ev.key === "Escape"){ ev.preventDefault(); close(); } }
+    document.addEventListener("keydown", key, true); veil.addEventListener("click", close);
+    hb.addEventListener("click", function(){ hear(p.es, hb); tr("phrase_heard", {day: p.day}); });
+    go.addEventListener("click", function(){
+      if(p.said){ close(); return; }
+      S.say(true); tr("phrase_said", {day: p.day}); draw(true); try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+      setTimeout(function(){ close(); window.__b300.undo("Said.", function(){ S.say(false); refresh(); }); }, 1500);
+    });
+    setTimeout(function(){ try{ go.focus({preventScroll: true}); }catch(e){} }, 60);
+  }
+  function refresh(){ try{ if(window.__b325ui){ window.__b325ui.paint(); window.__b325ui.cover(); } }catch(e){} try{ dispatchEvent(new Event("resize")); dispatchEvent(new Event("scroll")); }catch(e){} }
+  /* once a day: that it was on the cover, so the next build can tell whether anyone opened it */
+  function shown(){ try{ if(!S.on() || document.hidden) return; var k = S.now().me + new Date().toDateString(); if(localStorage.getItem("us-b336-seen") === k) return; if(!document.querySelector('#duoRow .b300-lines[data-tap="say"]')) return; localStorage.setItem("us-b336-seen", k); tr("trip_spanish_shown", {day: S.now().day}); }catch(e){} }
+  setTimeout(shown, 6000); document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(shown, 3000); });
+  window.__b336ui = {open: open, refresh: refresh};
+})();
+</script>
+<!-- /BUILD 336 -->
 </body>
 </html>
