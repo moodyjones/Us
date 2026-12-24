@@ -185,6 +185,8 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 
 ## Build 313: Today's top edge and the photo-miss pill
 
+(The theme-colour switch below was removed in Build 332: the page draws under the clock now.)
+
 - iOS paints the strip under the clock from `meta[name="theme-color"]`, not from the page (cream in light mode), so a cream band sat above the dark full-bleed cover. While Today shows with the 300 layer on, `#b300-js` sets it to the cover's `#0D0806` and puts the app's own colour back on leaving Today.
 - `.duo-cost` ("−5 until midnight") sat on the same line as the time chip; it is now a small pill under the chip, on your own side.
 
@@ -202,6 +204,8 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 - `milestoneName(m)`: "5,000 points", "50 things done", "1 year".
 
 ## Build 317: the strip under the clock on Today
+
+(Removed in Build 332, which added `viewport-fit=cover`. Kept for the history of what iOS does.)
 
 - Real cause, found 21 Dec: the viewport meta has no `viewport-fit=cover`, so on the phone the page never reaches under the clock, and iOS fills that strip with the page's root background (`html{background:var(--bg)}`): cream in light mode, dark on Rewards (u10 drops light mode there), not theme-color (313's change did nothing there). Everything visible sits on `.app-ground` above the root.
 - On Today with the 300 layer on, `html` is `#0D0806` (the cover's near-black), so the strip matches the cover in light mode. Other tabs keep their own root colour.
@@ -245,7 +249,7 @@ A card swiped off Today stays away till its date (`state.hiddenCards`, synced), 
 ## Build 321: three things from Moody's phone on 320 (21 Dec, 16:47: "You messed the main thing in the main screen")
 
 - **Photos low, headline gone on Today.** The cover's parallax number (`--b300-y` on `#duoRow`) was only written on a scroll event. Scroll down on Today, open another tab, come back: the page is at the top with no scroll event, the number stayed at its last value (up to 700), so the photos sat up to 224px low and the headline's opacity went to 0. Present since Build 300. `#b300-js` now writes it on every fit of the cover, and fits again 380 and 900 ms after a tab change, on `pageshow` and when the app comes back to the front.
-- **Cream strip under the clock.** iOS 26 ignores `theme-color` (313) and the root background (317): it tints the status bar from a fixed or sticky element touching the top edge, else from `<body>`'s background-color. WeDO's ground (`.app-ground` / `#appGround` / `.n-ground`, fixed, full screen) and `<body>` are cream. `#b321-js` sets `html.b321-top` while Today's cover is under the clock (not once you scroll past it); in day mode that class gives `<body>` and the grounds the cover's `#0D0806` as background COLOUR (their picture still covers it: a full-page diff shows only the 4px bar) and shows `#b321Bar`, an opaque 4px fixed bar at top 0. Night mode is left alone. Not checkable off a phone.
+- **Cream strip under the clock (removed in Build 332: `b321-top`, `#b321Bar` and `#b321-js` are gone).** iOS 26 ignores `theme-color` (313) and the root background (317): it tints the status bar from a fixed or sticky element touching the top edge, else from `<body>`'s background-color. WeDO's ground (`.app-ground` / `#appGround` / `.n-ground`, fixed, full screen) and `<body>` are cream. `#b321-js` sets `html.b321-top` while Today's cover is under the clock (not once you scroll past it); in day mode that class gives `<body>` and the grounds the cover's `#0D0806` as background COLOUR (their picture still covers it: a full-page diff shows only the 4px bar) and shows `#b321Bar`, an opaque 4px fixed bar at top 0. Night mode is left alone. Not checkable off a phone.
 - **Tasks > Day in day mode** was a cool grey-pink card (the night card's lilac lights, turned by 318). `#dpRoot` now has one flat ground whose turned colour is warm cream, like Us and Today.
 - Rule: any Today change is checked in this order before it is shown: fresh load, scrolled, another tab and back, pull to sync. Not only a fresh load.
 
@@ -397,10 +401,31 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 LIVE, published 23 Dec on Moody's go (20:36 in Puerto Vallarta: "Yes", to "publish this repair to the live app for you and Rae now?"). Built from live 329 (not from 330). 330 (sharper photos) is rebuilt on top of it afterwards. Repairs only.
 
 - **329's cream wash over the cover is deleted at the source**, not overridden: its five shade rules are gone. One block (`BUILD 331` in `#b329-css`) shades the cover by day. `html.b331-full` (both halves have a photo, set by `#b331-js`): the photo is the cover, light words, a soft shade only behind the words and the logo (deeper on a very bright photo: `--b331-kt`, `--b331-kb`), and 325's melt into the page. Otherwise (a half still empty) the page is day around the photo, dark words, and the top of the photo is not covered. **Never lay a page colour over a photo.**
-- **The strip under the clock** takes the photos' own top colour by day (`--b331-top`, sampled from the pictures), and the first 22px of the cover start from it. The photo itself still can't run under the clock: that needs `viewport-fit=cover`, which moves the top of every tab.
+- **The strip under the clock** took the photos' own top colour by day (`--b331-top`, sampled from the pictures), and the first 22px of the cover started from it. (Build 332 added `viewport-fit=cover`, so the photo itself runs under the clock; `--b331-top` and that 22px layer are gone.)
 - **Two photos on a trip day.** The card names both: Day photo, Night photo (`.b331-p`, `data-a="half"`). None in: the current half is the main button. One in: that one shows the tick, the other is the main button; it is the front card from 5 pm, and before that it waits behind the tasks and first in Your list (`photo2`). The night one opens at noon. Core: `__b325.tripDay()`.
 - Toasts and the partner's update say "Day photo" / "Night photo". The album still says "Day 1, morning".
 - **An older photo opens again** (`openPhotoView` resolves `ref:<id>`): since 265 it opened blank, from the album and from the cover.
 - What's new `dn331`, `tp331`. Events: `today_step {k: photo_day | photo_night}`.
 - Check: `python3 tools/check331/trip.py` and `tools/check331/older.py`. Run both on every build.
 - Seen, not changed: at night, the small line over the headline is weak on an almost white photo (live since 325).
+
+## Build 332: THE TOP EDGE. The page draws under the clock (Moody, 23 Dec 18:07: "the photos don't bleed till the edge"; 18:30, in the chat "Trip cover design fixes": "Let's get this fixed once and for all")
+
+Branch `build-332`, built on `build-331` (not on live 329, and not on 330). Not live until he says so. **Only his iPhone, opened from the Home Screen icon, can confirm it**: the test browser imitates the insets, not the real status bar.
+
+The strip under the clock came back from his phone five times (313, 317, 321, 329, 331). Every build recoloured it. The cause never changed: without `viewport-fit=cover` the page stops below the clock and iOS paints the strip itself.
+
+- **`viewport-fit=cover` is in the viewport line.** The page reaches the top and bottom edges; iPhone reports the clock and home-bar heights as `env(safe-area-inset-top / -bottom)`.
+- **One block decides the top: `<style id="top-edge">` + `<script id="top-edge-js">`, last in `<body>`.** `--sat`, `--sab`, and `--vh1` (1% of the height between the two insets; use it instead of `svh` when a height must not grow with the insets). `body{padding-top:var(--sat)}` moves everything in the flow below the clock, once. **Never add `env(safe-area-inset-top)` to something in the page's flow** (the "..." button did, and was pushed down twice); a `position:fixed; inset:0` overlay still pads itself, as they all already did.
+- **Removed, not overridden**: 313's theme-colour switch, 317's dark root on Today, 321's `b321-top` / `#b321Bar` / `#b321-js`, 329's strip rules, 331's `--b331-top` and the 22px of strip colour at the top of its shade.
+- **Today**: the cover is as tall as before plus the strip it now fills (`--b325-h0` is the old height, set beside the 325 / 329 cover rules; `--b325-h` adds the inset). 331's looks are kept as they are: a full cover (both halves posted) has its soft shade and light words; that shade now starts at the top of the screen, under the clock. Night is unchanged.
+- **Day mode, one half posted and one empty**: 331 leaves the logo in ink, which disappears on a dark photo. Each half of the logo takes its ink from what is behind it: `top-edge-js` reads the top of the posted photo and sets `html[data-top]` to two letters, left then right (`d` dark, `l` light; an empty half is light). The W crosses the middle and is drawn in both inks (`#teW`, a gradient with a hard stop at the logo's centre); E follows the right, D the left. Never set while `html.b331-full`.
+- A sealed (blurred) photo fades into dark in day mode too; its blur had a pale rim against the cream half.
+- **`#teCap`**: off Today, once a page has scrolled, the page's colour covers the clock's strip so words don't run into the time before the top bar arrives. Never on Today, never at the top of a page, zero height with no inset.
+- `#b318ScrimTop` is taller by the inset; the top bar (`.hb`) already padded itself.
+- `preview.html?photos=1` posts two drawn photos for today in the sample (one light, one dark), so the cover can be judged on a phone with something on it.
+- What's new `te332`. Event `top_edge {sat, sab, app, ink, h}` once per open: `sat` is what the phone really reports, so PostHog can say whether the page reached under the clock on his phone and Rae's.
+- If iOS does not honour `viewport-fit=cover` for the Home Screen app, the strip comes back in the page's own colour (cream by day, dark at night) and the event shows `sat: 0`. Nothing else depends on it.
+- **Check: `python3 tools/check332/top.py` must print ALL PASS, on every build.** With the insets imitated (62 / 34), day and night: a posted photo starts at the very top with no cream over it and no band at the clock's edge; no other tab and not the opening screen shows a strip; every part of Today (three states) and of the other tabs (top and scrolled) sits exactly where it sits with no insets, moved down by the clock's height; the logo's inks follow the photos; the cap shows only when it should; the old strip code is gone.
+- Rules from this build: (1) a complaint names a part: fix that part, and when the fix needs more than that part (this one touches every tab's top), say so and show it first. (2) **Before pushing a branch, `git ls-remote` for it.** Two chats built from 329 on the same evening (330, 331) while this one built a third; the first push was refused because `build-330` already existed, and the work had to be moved onto 331. Fetch `main` and the newest `build-*` branch at the start of work and again before pushing.
+

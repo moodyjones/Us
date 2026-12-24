@@ -55,6 +55,7 @@ Glow drift 16s. Glare sweep every 7s, staggered per card. Cards rise in on arriv
 - One face per sentence. A number inside a serif line is serif.
 - Text on glass passes AA against the busiest part behind it.
 - Nothing disappears without Moody's yes.
+- The page draws under the clock (Build 332). Today's photos reach the top edge of the screen, day and night. One block (`top-edge`) decides the top of the screen; nothing recolours a strip. `tools/check332/top.py` holds it.
 - Every part has one job and shows once (Build 327). Before a screen is shown, list each part, what it is for and where else it appears, in the states he will really see. `tools/check327/check327.py` holds this for the trip-day cover.
 
 ## The counted gate

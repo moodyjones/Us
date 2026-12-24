@@ -23,7 +23,26 @@
   function go(){ location.replace("index.html"); }
   if(LIVE){ go(); return; }
   var K = "us-tasks-rewards-v1";
-  try{ if(localStorage.getItem("us-preview-seeded") === "1" && localStorage.getItem(K)){ go(); return; } }catch(e){ go(); return; }
+  /* preview.html?photos=1 also posts two drawn "photos" for today (one light, one dark), so the cover can be judged with
+     something on it: whether it reaches the top of the screen, and how the logo reads on it. Sample data only. */
+  var PHOTOS = /[?&]photos=1/.test(location.search);
+  function draw(sky, ground, dots){
+    var c = document.createElement("canvas"); c.width = c.height = 620; var g = c.getContext("2d"), l = g.createLinearGradient(0, 0, 0, 620);
+    l.addColorStop(0, sky); l.addColorStop(1, ground); g.fillStyle = l; g.fillRect(0, 0, 620, 620);
+    for(var i = 0; i < 46; i++){ g.globalAlpha = .28 + (i % 5) * .08; g.fillStyle = dots[i % dots.length]; g.beginPath(); g.arc((i * 137) % 620, (i * 71) % 330, 12 + (i * 13) % 34, 0, 7); g.fill(); }
+    g.globalAlpha = 1; g.fillStyle = "#3a2a22"; g.beginPath(); g.ellipse(200, 450, 130, 190, 0, 0, 7); g.fill(); g.fillStyle = "#d6a082"; g.beginPath(); g.ellipse(205, 470, 105, 160, 0, 0, 7); g.fill();
+    g.fillStyle = "#1a1412"; g.beginPath(); g.ellipse(430, 380, 135, 200, 0, 0, 7); g.fill(); g.fillStyle = "#aa785a"; g.beginPath(); g.ellipse(435, 400, 110, 170, 0, 0, 7); g.fill();
+    return c.toDataURL("image/jpeg", .8);
+  }
+  function photos(s, iso){
+    var d = new Date(); function at(h, m){ var x = new Date(d); x.setHours(h, m, 0, 0); return x.toISOString(); }
+    s.dailyPhotos = {p1: {date: iso, photo: draw("#8ec3dc", "#e8caa0", ["#bfe3f0", "#7fb7d6", "#f2e2b8"]), at: at(10, 42)},
+                     p2: {date: iso, photo: draw("#141a22", "#3a3038", ["#2a3442", "#4b2f4f", "#20262e"]), at: at(21, 15)}};
+  }
+  function today(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  try{ if(localStorage.getItem("us-preview-seeded") === "1" && localStorage.getItem(K)){
+    if(PHOTOS){ try{ var s0 = JSON.parse(localStorage.getItem(K)); photos(s0, today()); localStorage.setItem(K, JSON.stringify(s0)); }catch(e){} }
+    go(); return; } }catch(e){ go(); return; }
   /* let the app write its own empty state first, then fill it in */
   var f = document.createElement("iframe"); f.src = "index.html"; f.setAttribute("aria-hidden", "true"); document.body.appendChild(f);
   var tries = 0;
@@ -61,6 +80,7 @@
       s.points.p1 = {personal: 340, thoughtful: 120, totalCompleted: 41, spinsAvailable: 1, spinsUsedTowardNext: 0};
       s.points.p2 = {personal: 410, thoughtful: 90, totalCompleted: 47, spinsAvailable: 0, spinsUsedTowardNext: 0};
       s.streaks = {p1: {current: 6, lastDate: iso}, p2: {current: 9, lastDate: iso}};
+      if(PHOTOS) photos(s, iso);
       localStorage.setItem(K, JSON.stringify(s));
       localStorage.setItem("us-o5-v1", "done"); localStorage.setItem("us-tour-done-v1", "1");
       localStorage.setItem("us-device-owner-v1", "p1");
