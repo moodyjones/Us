@@ -634,6 +634,25 @@
       "source": "chat",
       "link": "https://wedo-preview-git-build-330-moodyknows.vercel.app/preview.html",
       "doneWhen": "You told the WeDO chat yes, or what to change"
+    },
+    "chat-20261223-build-332": {
+      "id": "chat-20261223-build-332",
+      "title": "WeDO 332: add the preview to your Home Screen and see if the photos reach the top",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798080458639,
+      "mtime": 1798080458639,
+      "dueDate": "2026-12-24",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-332-moodyknows.vercel.app/preview.html?photos=1",
+      "doneWhen": "You told the WeDO chat (Trip cover design fixes) yes, or what looks off under the clock."
     }
   },
   "tombstones": {
