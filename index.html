@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="333">
+<meta name="wedo-build" content="334">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -7771,6 +7771,75 @@
   @keyframes sp-gone{ to{ opacity:0; visibility:hidden; } }
 }
 
+/* ===== BUILD 334 (Moody, 23 Dec: "Why is this animation broken"). Openers E, F and G used to play on a sheet over the finished logo and
+   cross-fade to it, so for half a second there were two sets of hearts and two ticks. Now there is one logo: what flies in lands on the
+   logo's own heart or tick, at its size and place, and becomes it. .z9 is laid over the logo in percent of the logo's own box. */
+.splash.sp-hold .splash-lockup, .splash.sp-hold .splash-motto, .splash.sp-hold .splash-motto2, .splash.sp-hold .splash-receipts, .splash.sp-hold .splash-pill, .splash.sp-hold .sp-fx{ visibility:hidden; }
+/* the glass one is always played on the dark (day glass was tried: its colours go weak); by day it starts dark, so it no longer goes cream, black, cream */
+html .splash.splash.sp-hold:not(:has(#spLens)){ background:#1E1713; } .splash > .sp-lens{ position:absolute !important; inset:0 !important; z-index:6 !important; background:#1E1713; }
+/* a ring waits unseen until its beat; it used to sit there as a small green circle from the first frame */
+.splash[data-y] .sp-ring{ animation-fill-mode:forwards !important; }
+.z9w{ position:relative; display:block; line-height:0; } .z9w .splash-lockup{ overflow:visible; }
+.z9{ position:absolute; pointer-events:none; } .z9 svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; display:block; }
+@keyframes z9on{ from{ opacity:0; } to{ opacity:1; } } @keyframes z9off{ to{ opacity:0; visibility:hidden; } }
+@keyframes z9ink{ from{ opacity:0; translate:0 120px; } to{ opacity:1; translate:0 0; } }
+@media (prefers-reduced-motion:no-preference){
+.splash.splash[data-y][data-z="e"] .splash-lockup :is(.wm-r1,.wm-r2), .splash.splash[data-y][data-z="g"] .splash-lockup :is(.wm-r1,.wm-r2){ animation:none; }
+/* G: two hearts circle in, meet, close into the logo's one heart; the tick is struck; the letters rise */
+.splash.splash[data-y][data-z="g"]{ background-color:#1B110A; background-image:radial-gradient(70% 40% at 15% 35%,rgba(214,134,38,.46),transparent 70%),radial-gradient(60% 40% at 95% 72%,rgba(123,79,214,.35),transparent 70%),radial-gradient(60% 30% at 20% 95%,rgba(242,104,74,.3),transparent 70%); }
+html[data-mode="light"] .splash.splash[data-y][data-z="g"]{ background-color:#FFF3D1; background-image:radial-gradient(70% 40% at 15% 35%,rgba(255,178,74,.5),transparent 70%),radial-gradient(60% 40% at 95% 72%,rgba(169,139,242,.32),transparent 70%),radial-gradient(60% 30% at 20% 95%,rgba(255,132,102,.32),transparent 70%); }
+.splash.splash[data-y][data-z="g"] .splash-lockup .wm-i{ animation:z9ink .5s cubic-bezier(.2,.9,.3,1) 2.3s both; }
+.splash.splash[data-y][data-z="g"] .splash-lockup .wm-r2 .wm-i{ animation-delay:2.4s; }
+.splash.splash[data-y][data-z="g"] .splash-lockup :is(.dr-a,.dr-b){ animation:none; stroke-dashoffset:0; }
+.splash.splash[data-y][data-z="g"] .splash-lockup :is(.wm-a,.wm-b){ animation:z9on .08s linear 1.9s both; }
+.splash.splash[data-y][data-z="g"] .splash-lockup .dr-c{ animation:splash-draw .34s cubic-bezier(.2,.8,.2,1) 2.12s both; }
+.z9.z9h{ animation:z9off .14s linear 2.04s both; }
+.z9.z9h > i{ position:absolute; inset:0; display:block; animation:z9a 1.92s linear both; } .z9.z9h > i.z9y{ animation-name:z9b; }
+.z9.z9h > i > b{ position:absolute; inset:0; display:block; animation:z9s 1.92s linear both; }
+/* each flying heart is whole until it closes in: then it lets go of the half that is the other one's */
+.z9.z9h > i.z9x path:last-child, .z9.z9h > i.z9y path:first-child{ animation:z9off .22s ease-out 1.5s forwards; }
+@keyframes z9a{ 0%{ transform:rotate(-230deg) translateX(-190%); opacity:0; animation-timing-function:cubic-bezier(.5,0,.2,1); } 14%{ opacity:1; } 70%, 78%{ transform:rotate(0) translateX(-46%); opacity:1; animation-timing-function:cubic-bezier(.6,0,.2,1.15); } 100%{ transform:none; opacity:1; } }
+@keyframes z9b{ 0%{ transform:rotate(-230deg) translateX(190%); opacity:0; animation-timing-function:cubic-bezier(.5,0,.2,1); } 14%{ opacity:1; } 70%, 78%{ transform:rotate(0) translateX(46%); opacity:1; animation-timing-function:cubic-bezier(.6,0,.2,1.15); } 100%{ transform:none; opacity:1; } }
+@keyframes z9s{ 0%{ transform:rotate(230deg) scale(.5); animation-timing-function:cubic-bezier(.5,0,.2,1); } 70%, 78%{ transform:scale(.8); animation-timing-function:cubic-bezier(.6,0,.2,1.15); } 100%{ transform:none; } }
+.z9.z9p{ aspect-ratio:1; height:auto !important; border-radius:50%; border:3px solid #FFF3DC; opacity:0; animation:z9pu .8s cubic-bezier(.2,.8,.2,1) 1.88s forwards; } html[data-mode="light"] .z9.z9p{ border-color:#fff; }
+@keyframes z9pu{ from{ transform:scale(.7); opacity:.9; } to{ transform:scale(3); opacity:0; } }
+/* E: the line draws the tick; the tick flies to its place in the logo; the hearts are drawn round it */
+#sp279{ position:absolute; inset:0; z-index:9; overflow:hidden; color:#FFF3DC; font-family:var(--ui,system-ui); pointer-events:none; }
+#sp279 svg.ln{ position:absolute; inset:0; width:100%; height:100%; }
+#sp279 .ln path{ fill:none; stroke:#7ED321; stroke-width:13; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1; stroke-dashoffset:1; opacity:0; animation:z9on .01s linear .2s forwards, s9draw 1.25s cubic-bezier(.6,0,.2,1) .15s both, z9off .2s ease 1.36s forwards; filter:drop-shadow(0 6px 14px rgba(126,211,33,.5)); }
+@keyframes s9draw{ to{ stroke-dashoffset:0; } }
+.z9.z9t{ animation:z9tk 1.15s linear 1.3s both, z9off .1s linear 2.56s forwards; } .z9.z9t path{ fill:#7ED321; } .z9.z9t svg{ filter:drop-shadow(0 4px 10px rgba(126,211,33,.35)); }
+@keyframes z9tk{ 0%{ opacity:0; transform:translate(var(--tx), var(--ty)) scale(calc(var(--ts) * .72)); animation-timing-function:cubic-bezier(.3,1.5,.5,1); } 34%{ opacity:1; transform:translate(var(--tx), var(--ty)) scale(var(--ts)); } 50%{ opacity:1; transform:translate(var(--tx), var(--ty)) scale(var(--ts)); animation-timing-function:cubic-bezier(.6,0,.2,1.1); } 100%{ opacity:1; transform:none; } }
+.splash.splash[data-y][data-z="e"] .splash-lockup .dr-c{ animation:none; stroke-dashoffset:0; } .splash.splash[data-y][data-z="e"] .splash-lockup .wm-c{ animation:z9on .08s linear 2.44s both; }
+.splash.splash[data-y][data-z="e"] .splash-lockup .dr-a{ animation:splash-draw .42s cubic-bezier(.45,.05,.55,.95) 2.0s both; } .splash.splash[data-y][data-z="e"] .splash-lockup .dr-b{ animation:splash-draw .42s cubic-bezier(.45,.05,.55,.95) 2.36s both; }
+.splash.splash[data-y][data-z="e"] .splash-lockup .wm-i{ animation:z9ink .5s cubic-bezier(.2,.9,.3,1) 2.3s both; } .splash.splash[data-y][data-z="e"] .splash-lockup .wm-r2 .wm-i{ animation-delay:2.4s; }
+/* the logo is gone before the page is readable, so the two never lie over each other */
+.splash.sp-bye > *{ opacity:0 !important; transition:opacity .12s linear; }
+.sp-lens canvas{ animation:z9on .3s ease-in both; }
+.splash.splash[data-y]:is([data-z="f"],[data-late]){ animation-delay:calc(var(--o, 0s) + 4.4s); }
+body:has(#splash) #b310Card{ visibility:hidden; }   /* "not connected" waits for the opening to finish */
+/* F, and D after its lens: whatever played first is gone before the logo comes in, whole */
+.splash.splash[data-y]:is([data-z="f"],[data-y="d"]) .splash-lockup :is(.wm-r1,.wm-r2){ animation:none; opacity:1; transform:none; } .splash.splash[data-y]:is([data-z="f"],[data-y="d"]) .splash-lockup .dr{ animation:none; stroke-dashoffset:0; }
+.splash.splash[data-y]:is([data-z="f"],[data-y="d"]) .splash-lockup{ animation:sp4-in .5s cubic-bezier(.2,1.2,.3,1) calc(var(--o, 0s) + 2.12s) both, sp-beat .469s cubic-bezier(.3,0,.3,1) calc(var(--o, 0s) + 2.65s) 3; }
+#sp279.zf{ background:radial-gradient(70% 40% at 15% 30%,rgba(214,134,38,.5),transparent 70%),radial-gradient(60% 40% at 95% 70%,rgba(123,79,214,.35),transparent 70%),radial-gradient(60% 30% at 20% 95%,rgba(242,104,74,.3),transparent 70%),#1B110A; animation:z9off .38s ease 3.05s forwards; }
+#sp279 .ph{ position:absolute; inset:-20px; background-position:center 15%; background-size:cover; animation:s9kb 3.6s linear both; } @keyframes s9kb{ from{ transform:scale(1.12); } to{ transform:scale(1); } }
+#sp279 .sh{ position:absolute; inset:0; background:linear-gradient(rgba(12,8,5,.55),rgba(12,8,5,.2) 35%,rgba(21,14,9,.85)); }
+@keyframes s9up{ from{ opacity:0; transform:translateY(18px); } to{ opacity:1; transform:none; } }
+#sp279 .hi{ position:absolute; left:24px; right:24px; top:17%; text-align:center; font:650 26px/1.08 var(--display,system-ui); letter-spacing:-.02em; text-shadow:0 6px 24px rgba(0,0,0,.6); animation:s9up .6s cubic-bezier(.2,.8,.2,1) 1.5s both; }
+#sp279 .hi small{ display:block; font:650 13px/1 var(--ui,system-ui); letter-spacing:0; text-transform:none; opacity:.7; margin-bottom:12px; }
+#sp279 .hi span{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+#sp279 .ts{ position:absolute; left:16px; right:16px; top:46%; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+#sp279 .t{ padding:14px 12px; border-radius:24px; text-align:center; background:linear-gradient(150deg,rgba(120,72,30,.5),rgba(52,30,16,.56)); -webkit-backdrop-filter:blur(22px) saturate(1.6); backdrop-filter:blur(22px) saturate(1.6); border:1px solid rgba(255,236,200,.2); box-shadow:inset 0 1px 0 rgba(255,240,210,.38),0 26px 44px -22px rgba(0,0,0,.75); animation:s9drop .75s cubic-bezier(.3,1.5,.5,1) both; }
+#sp279 .t:nth-child(1){ animation-delay:.35s; } #sp279 .t:nth-child(2){ animation-delay:.5s; } #sp279 .t:nth-child(3){ animation-delay:.65s; }
+@keyframes s9drop{ from{ opacity:0; transform:scale(1.7) translateY(-60px); filter:blur(10px); } to{ opacity:1; transform:none; filter:none; } }
+#sp279 .t b{ display:block; font:650 40px/1 var(--display,system-ui); letter-spacing:-.04em; } #sp279 .t i{ display:block; font:650 13px/1.2 var(--ui,system-ui); font-style:normal; letter-spacing:0; text-transform:none; opacity:.6; margin-top:8px; }
+/* by day, with no photo behind it, the tiles are day glass on the day ground */
+html[data-mode="light"] #sp279.zf:not(.ph1){ color:#2A1B12; background:radial-gradient(70% 40% at 15% 35%,rgba(255,178,74,.5),transparent 70%),radial-gradient(60% 40% at 95% 72%,rgba(169,139,242,.32),transparent 70%),radial-gradient(60% 30% at 20% 95%,rgba(255,132,102,.32),transparent 70%),#FFF3D1; }
+html[data-mode="light"] #sp279.zf:not(.ph1) .hi{ text-shadow:none; }
+html[data-mode="light"] #sp279.zf:not(.ph1) .t{ background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,246,226,.6)); border-color:rgba(255,255,255,.9); box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(120,72,30,.1),0 26px 44px -22px rgba(120,72,30,.42); }
+html[data-mode="light"] #sp279.zf:not(.ph1) :is(.t i,.hi small){ opacity:.75; }
+}
+
 /* ===== BUILD 224: the linen welcome (in the head, so the very first frame is already linen) ===== */
 html[data-w2-day], html{ }
 .splash[data-open="4"]{ background:#FFF3D1; background-image:none; color:#2B1D14; animation:splash-out .45s cubic-bezier(.4,0,.6,1) 2.15s both; }
@@ -7941,16 +8010,17 @@ html:not([data-mode="light"]) .sp-throw[data-who="p1"] .sp-tc em{ color:#A98BF2;
     document.documentElement.setAttribute("data-w2-day", DAY);
     /* BUILD 232: three openings in turn - A your numbers, B the split, C straight in -
        and every one then plays the full draw and the three-beat pulse. */
-    var yi = parseInt(localStorage.getItem("us-w2-open-v1"), 10) || 0;
-    /* BUILD 245: four in turn. D is the liquid lens (HorizonX Liquid Lens Logo). */
-    /* BUILD 279: seven in turn. E the line becomes the tick, F your day assembles, G two hearts
-       find each other. They play over the straight opener (C) and hand back to the logo. */
-    localStorage.setItem("us-w2-open-v1", String((yi + 1) % 7));
-    var y7 = ["a", "b", "c", "d", "e", "f", "g"][yi % 7];
-    if(/[efg]/.test(y7)){ var rm7 = false; try{ rm7 = !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches); }catch(e){} if(DAY !== "sun" && !rm7) el.setAttribute("data-z", y7); y7 = "c"; }
+    /* BUILD 279: seven openings. A your numbers, B the split, C straight in, D the glass lens (HorizonX Liquid Lens Logo, 245),
+       E the line becomes the tick, F your day assembles, G two hearts find each other.
+       BUILD 334: the glass one comes round every third opening, and an opening that couldn't play (a memory or an achievement
+       took its place, Sunday, reduced motion) keeps its turn instead of losing it. The turn moves on further down, once we know. */
+    var SEQ = ["d", "g", "a", "d", "e", "b", "d", "f", "c"], yi = parseInt(localStorage.getItem("us-w2-open-v2"), 10) || 0;
+    var y7 = SEQ[yi % SEQ.length], want = y7, calm = false;
+    try{ calm = !!(window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches); }catch(e){}
+    if(/[defg]/.test(y7) && (DAY === "sun" || calm)) y7 = "c";
+    if(/[efg]/.test(y7)){ el.setAttribute("data-z", y7); y7 = "c"; }
     el.setAttribute("data-y", y7);
-    if(DAY === "sun" && yi % 7 === 0) el.setAttribute("data-y", "b");   /* Sunday has its own numbers */
-    try{ if(el.getAttribute("data-y") === "d" && (DAY === "sun" || (window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches))) el.setAttribute("data-y", "c"); }catch(e){}
+    if(DAY === "sun" && y7 === "a") el.setAttribute("data-y", "b");   /* Sunday has its own numbers */
     var fx = document.createElement("div"); fx.className = "sp-fx";
     fx.innerHTML = '<i class="sp-pa"></i><i class="sp-pb"></i><i class="sp-ring r2"></i><i class="sp-ring r3"></i><i class="sp-ring"></i>';
     el.insertBefore(fx, el.firstChild);
@@ -8069,12 +8139,18 @@ html:not([data-mode="light"]) .sp-throw[data-who="p1"] .sp-tc em{ color:#A98BF2;
       }
     }
   }catch(e){}
-  try{ if(el.getAttribute("data-x") && el.getAttribute("data-y") === "d") el.setAttribute("data-y", "c"); }catch(e){}
-  try{ sessionStorage.setItem("us-w2-opener", (el.getAttribute("data-y") || "") + (el.getAttribute("data-ach") ? "+ach" : (el.getAttribute("data-x") ? "+" + el.getAttribute("data-x") : ""))); }catch(e){}
+  try{ if(el.getAttribute("data-x")){ if(el.getAttribute("data-y") === "d") el.setAttribute("data-y", "c"); el.removeAttribute("data-z"); } }catch(e){}
+  try{ var got = el.getAttribute("data-z") || el.getAttribute("data-y"); if(got === want || (want === "a" && got === "b")) localStorage.setItem("us-w2-open-v2", String((yi + 1) % SEQ.length)); }catch(e){}
+  try{ sessionStorage.setItem("us-w2-opener", (el.getAttribute("data-z") || el.getAttribute("data-y") || "") + (el.getAttribute("data-ach") ? "+ach" : (el.getAttribute("data-x") ? "+" + el.getAttribute("data-x") : ""))); }catch(e){}
   try{ if(el.getAttribute("data-y") === "a" && !el.getAttribute("data-counts")) el.setAttribute("data-y", "c"); }catch(e){}
   var spO = 0;
   try{ var yy = el.getAttribute("data-y"); spO = yy === "a" ? .3 + Math.min(3, parseInt(el.style.getPropertyValue("--n"), 10) || 3) * .42 : (yy === "b" ? .85 : (yy === "d" ? 2.95 : 0));
-       el.style.setProperty("--o", spO + "s"); }catch(e){}
+       /* BUILD 334: one logo on screen at a time. While something else plays first, the logo is off (.sp-hold) and comes in when __spGo says so. */
+       var zz = el.getAttribute("data-z"); if(zz) spO = {e: .5, f: 1.35, g: .35}[zz];
+       el.style.setProperty("--o", spO + "s");
+       if(yy === "d"){ var t334 = performance.now(), gone334 = false; el.classList.add("sp-hold"); el.style.setProperty("--o", "60s");
+         window.__spGo = function(){ if(gone334 || !el) return; gone334 = true; el.setAttribute("data-late", "1"); el.style.setProperty("--o", ((performance.now() - t334) / 1000 - 2.1).toFixed(2) + "s"); el.classList.remove("sp-hold"); };
+         setTimeout(window.__spGo, 4600); } }catch(e){}
   spLong = Math.max(spLong, (spO + 6.2) * 1000);
   try{ var sr = document.getElementById("splashReceipts"); if(sr && el.getAttribute("data-open") === "4" && sr.textContent) sr.hidden = false; }catch(e){}
   function end(){
@@ -8095,49 +8171,31 @@ html:not([data-mode="light"]) .sp-throw[data-who="p1"] .sp-tc em{ color:#A98BF2;
   el.addEventListener("animationend", function(ev){
     if(ev.target === el && !ev.pseudoElement && ev.animationName === "splash-out") end();
   });
+  el.addEventListener("animationstart", function(ev){ if(ev.target === el && !ev.pseudoElement && ev.animationName === "splash-out") el.classList.add("sp-bye"); });
   setTimeout(end, spLong);
 })();</script>
 <script>/* BUILD 279 - openers E, F, G. Moody, 15 Dec: "all of them. keep building these."
-   Each plays about three seconds over the splash, then fades to the logo underneath.
+   BUILD 334: E and G are drawn on the logo itself (.z9, in percent of its box) and turn into it. The look and the timing are in the head's style.
    Skipped on Sundays, with reduced motion, and when a throwback or achievement card is up.
    F reads the save itself (no app code has run yet) and leads with the user's own next task. */
 (function(){
   var el = document.getElementById("splash"); if(!el) return;
   var z = el.getAttribute("data-z"); if(!z || el.getAttribute("data-x")) return;
   try{
-    var T = "M12 50 C16 44 24 45 28 51 L40 67 C52 44 70 24 90 9 C95 6 99 11 94 16 C75 35 59 59 47 86 C45 91 37 92 34 87 L9 60 C6 56 8 52 12 50 Z", H = "M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.600-7 10-7 10z";
-    var css = [
-      "#sp279{position:absolute;inset:0;z-index:9;overflow:hidden;color:#FFF3DC;font-family:var(--ui,system-ui);transition:opacity .45s ease}",
-      "#sp279.ze{background:var(--bg,#FBF1D6)}",
-      "#sp279.zf,#sp279.zg{background:radial-gradient(70% 40% at 15% 30%,rgba(214,134,38,.5),transparent 70%),radial-gradient(60% 40% at 95% 70%,rgba(123,79,214,.35),transparent 70%),radial-gradient(60% 30% at 20% 95%,rgba(242,104,74,.3),transparent 70%),#1B110A}",
-      "#sp279 svg.ln{position:absolute;inset:0;width:100%;height:100%}",
-      "#sp279 .ln path{fill:none;stroke:#7ED321;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:s9draw 1.25s cubic-bezier(.6,0,.2,1) .15s both,s9out .3s ease 1.5s forwards;filter:drop-shadow(0 6px 14px rgba(126,211,33,.5))}",
-      "@keyframes s9draw{to{stroke-dashoffset:0}}@keyframes s9out{to{opacity:0}}",
-      "#sp279 .tk{position:absolute;left:50%;top:50%;width:190px;margin:-90px 0 0 -95px;fill:#7ED321;animation:s9pop .5s cubic-bezier(.3,1.5,.5,1) 1.35s both;filter:drop-shadow(0 10px 20px rgba(126,211,33,.45))}",
-      "@keyframes s9pop{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}",
-      "@keyframes s9up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}",
-      "#sp279 .ph{position:absolute;inset:-20px;background-position:center 15%;background-size:cover;animation:s9kb 3.6s linear both}@keyframes s9kb{from{transform:scale(1.12)}to{transform:scale(1)}}",
-      "#sp279 .sh{position:absolute;inset:0;background:linear-gradient(rgba(12,8,5,.55),rgba(12,8,5,.2) 35%,rgba(21,14,9,.85))}",
-      "#sp279 .hi{position:absolute;left:24px;right:24px;top:17%;text-align:center;font:650 26px/1.08 var(--display,system-ui);letter-spacing:-.02em;text-shadow:0 6px 24px rgba(0,0,0,.6);animation:s9up .6s cubic-bezier(.2,.8,.2,1) 1.9s both}",
-      "#sp279 .hi small{display:block;font:650 13px/1 var(--ui,system-ui);letter-spacing:0;text-transform:none;opacity:.7;margin-bottom:12px}",
-      "#sp279 .hi span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}",
-      "#sp279 .ts{position:absolute;left:16px;right:16px;top:46%;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}",
-      "#sp279 .t{padding:14px 12px;border-radius:24px;text-align:center;background:linear-gradient(150deg,rgba(120,72,30,.5),rgba(52,30,16,.56));-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,236,200,.2);box-shadow:inset 0 1px 0 rgba(255,240,210,.38),0 26px 44px -22px rgba(0,0,0,.75);animation:s9drop .75s cubic-bezier(.3,1.5,.5,1) both}",
-      "#sp279 .t:nth-child(2){animation-delay:.5s}#sp279 .t:nth-child(1){animation-delay:.35s}#sp279 .t:nth-child(3){animation-delay:.65s}",
-      "@keyframes s9drop{from{opacity:0;transform:scale(1.7) translateY(-60px);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}",
-      "#sp279 .t b{display:block;font:650 40px/1 var(--display,system-ui);letter-spacing:-.04em}#sp279 .t i{display:block;font:650 13px/1.2 var(--ui,system-ui);font-style:normal;letter-spacing:0;text-transform:none;opacity:.6;margin-top:8px}",
-      "#sp279 .orb{position:absolute;left:50%;top:46%;width:0;height:0}",
-      "#sp279 .arm{position:absolute;left:0;top:0;animation:s9sa 2s cubic-bezier(.5,0,.2,1) both}#sp279 .arm.b{animation-name:s9sb}",
-      "@keyframes s9sa{from{transform:rotate(-200deg) translateX(-150px)}to{transform:rotate(0) translateX(-31px)}}@keyframes s9sb{from{transform:rotate(-200deg) translateX(150px)}to{transform:rotate(0) translateX(31px)}}",
-      "#sp279 .arm svg{position:absolute;width:86px;height:86px;left:-43px;top:-43px;animation:s9un 2s cubic-bezier(.5,0,.2,1) both}@keyframes s9un{from{transform:rotate(200deg) scale(.6)}to{transform:none}}",
-      "#sp279 .tk2{position:absolute;left:50%;top:46%;width:44px;margin:-17px 0 0 -22px;fill:#7ED321;animation:s9pop .45s cubic-bezier(.3,1.5,.5,1) 2s both;filter:drop-shadow(0 0 16px rgba(126,211,33,.7))}",
-      "#sp279 .pu{position:absolute;left:50%;top:46%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;border:2px solid #7ED321;animation:s9rip .9s cubic-bezier(.2,.8,.2,1) 2s both}@keyframes s9rip{from{transform:scale(.4);opacity:.9}to{transform:scale(3.2);opacity:0}}",
-      "#sp279 .l1{position:absolute;left:0;right:0;top:calc(46% + 96px);text-align:center;font:650 26px var(--display,system-ui);letter-spacing:-.02em;animation:s9up .55s cubic-bezier(.2,.8,.2,1) 2.25s both}"
-    ].join("\n");
-    var st = document.createElement("style"); st.id = "sp279css"; st.textContent = css; document.head.appendChild(st);
+    var svg = el.querySelector(".splash-lockup"), heart = svg.querySelector(".wm-r2 > g"), pa = heart.querySelector(".wm-a"), pb = heart.querySelector(".wm-b"), pc = heart.querySelector(".wm-c");
     var w = document.createElement("div"); w.id = "sp279"; w.className = "z" + z; w.setAttribute("aria-hidden", "true");
+    var wrap = document.createElement("div"); wrap.className = "z9w"; svg.parentNode.insertBefore(wrap, svg); wrap.appendChild(svg);
+    /* a box over part of the logo, from the part's own outline: the heart sits at translate(631.1,70.5) scale(4.2117) in the logo's drawing */
+    var V = svg.viewBox.baseVal, box = function(els){ var l = 1e9, t = 1e9, r = -1e9, b = -1e9; els.forEach(function(p){ var q = p.getBBox(); l = Math.min(l, q.x); t = Math.min(t, q.y); r = Math.max(r, q.x + q.width); b = Math.max(b, q.y + q.height); }); return {x: l, y: t, w: r - l, h: b - t}; };
+    var over = function(cls, q){ var d = document.createElement("div"); d.className = "z9 " + cls; d.setAttribute("aria-hidden", "true"); var k = 4.2117; d.style.left = ((631.1 + k * q.x - V.x) / V.width * 100) + "%"; d.style.top = ((70.5 + k * q.y - V.y) / V.height * 100) + "%"; d.style.width = (k * q.w / V.width * 100) + "%"; d.style.height = (k * q.h / V.height * 100) + "%"; wrap.appendChild(d); return d; };
+    var draw = function(q, ps, c){ return '<svg viewBox="' + [q.x, q.y, q.w, q.h].join(" ") + '">' + ps.map(function(p){ return '<path fill-rule="evenodd"' + (c ? ' fill="' + c + '"' : "") + ' d="' + p.getAttribute("d") + '"/>'; }).join("") + "</svg>"; };
     if(z === "e"){
-      w.innerHTML = '<svg class="ln" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><path pathLength="1" d="M-30 700 C 60 720, 70 560, 40 470 C 20 400, 90 380, 128 420 L 172 478 C 205 400, 262 330, 330 268"/></svg><svg class="tk" viewBox="7 6 91 86"><path d="' + T + '"/></svg>';
+      w.innerHTML = '<svg class="ln" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice"><path pathLength="1" d="M-30 700 C 60 720, 70 560, 40 470 C 20 400, 90 380, 128 420 L 172 478 C 205 400, 262 330, 330 268"/></svg>';
+      var qc = box([pc]), tk = over("z9t", qc); tk.innerHTML = draw(qc, [pc]);
+      /* it starts where the line ended, big, in the middle of the screen */
+      var an = svg.style.animation; svg.style.animation = "none"; var R0 = tk.getBoundingClientRect(), sc = Math.max(innerWidth / 390, innerHeight / 844); svg.style.animation = an;
+      tk.style.setProperty("--ts", (196 * sc / R0.width).toFixed(3)); tk.style.setProperty("--tx", (innerWidth / 2 + 34 * sc - R0.left - R0.width / 2).toFixed(1) + "px"); tk.style.setProperty("--ty", (innerHeight / 2 - 49 * sc - R0.top - R0.height / 2).toFixed(1) + "px");
+      el.appendChild(w);
     } else if(z === "f"){
       var st0 = {}; try{ st0 = JSON.parse(localStorage.getItem("us-tasks-rewards-v1") || "{}") || {}; }catch(e){}
       var me0 = ""; try{ me0 = localStorage.getItem("us-device-owner-v1") || st0.currentUser || "p1"; }catch(e){ me0 = "p1"; }
@@ -8152,17 +8210,18 @@ html:not([data-mode="light"]) .sp-throw[data-who="p1"] .sp-tc em{ color:#A98BF2;
       var ph = ""; try{ var dp = (st0.dailyPhotos || {})[me0]; if(dp && typeof dp.photo === "string" && dp.photo.indexOf("data:image") === 0) ph = dp.photo; }catch(e){}
       var day = d0.toLocaleDateString(undefined, {weekday: "long"});
       w.innerHTML = (ph ? '<div class="ph"></div><div class="sh"></div>' : '') + '<div class="hi"><small></small><span></span></div><div class="ts"><div class="t"><b>' + mine.length + '</b><i>for today</i></div><div class="t"><b>' + done7 + '</b><i>done this week</i></div><div class="t"><b>' + both + '</b><i>days you both posted</i></div></div>';
-      if(ph) w.querySelector(".ph").style.backgroundImage = 'url("' + ph + '")';
+      if(ph) w.classList.add("ph1"), w.querySelector(".ph").style.backgroundImage = 'url("' + ph + '")';
       w.querySelector(".hi small").textContent = day;
       w.querySelector(".hi span").textContent = mine.length ? "First up: " + mine[0].title : "Nothing due. Your call.";
+      el.appendChild(w);
     } else {
-      w.innerHTML = '<div class="orb"><div class="arm"><svg viewBox="0 0 24 24" fill="none" stroke="#A98BF2" stroke-width="2.2" stroke-linejoin="round"><path d="' + H + '"/></svg></div><div class="arm b"><svg viewBox="0 0 24 24" fill="none" stroke="#FF8466" stroke-width="2.2" stroke-linejoin="round"><path d="' + H + '"/></svg></div></div><i class="pu"></i><svg class="tk2" viewBox="7 6 91 86"><path d="' + T + '"/></svg><div class="l1">Together, to get there.</div>';
+      var css = getComputedStyle(pa).fill, css2 = getComputedStyle(pb).fill, qh = box([pa, pb]), hb = over("z9h", qh);
+      hb.innerHTML = '<i class="z9x"><b>' + draw(qh, [pa, pb], css) + '</b></i><i class="z9y"><b>' + draw(qh, [pa, pb], css2) + "</b></i>"; over("z9p", qh);
     }
-    el.appendChild(w);
-    setTimeout(function(){ try{ w.style.opacity = "0"; setTimeout(function(){ if(w.parentNode) w.parentNode.removeChild(w); }, 500); }catch(e){} }, z === "e" ? 2000 : 3300);
     try{ localStorage.setItem("us-w2-open-279", z); }catch(e){}
-  }catch(e){ try{ var x = document.getElementById("sp279"); if(x && x.parentNode) x.parentNode.removeChild(x); }catch(e2){} }
+  }catch(e){ try{ el.removeAttribute("data-z"); var x = document.getElementById("sp279"); if(x && x.parentNode) x.parentNode.removeChild(x); [].forEach.call(el.querySelectorAll(".z9"), function(n){ n.parentNode.removeChild(n); }); }catch(e2){} }
 })();</script>
+
 <script>/* BUILD 245 - opener D: the logo seen through a lens of oil.
    HorizonX "Liquid Lens Logo", inlined as exported; it only runs on the launch
    whose turn it is, and any failure drops straight to the still logo. */
@@ -8172,9 +8231,10 @@ html:not([data-mode="light"]) .sp-throw[data-who="p1"] .sp-tc em{ color:#A98BF2;
   var done = false;
   function out(ms){
     if(done) return; done = true;
-    var w = document.getElementById("spLens"); if(!w) return;
+    var go = function(){ try{ window.__spGo(); }catch(e){} };
+    var w = document.getElementById("spLens"); if(!w){ go(); return; }
     w.style.transition = "opacity " + (ms || 420) + "ms ease"; w.style.opacity = "0";
-    setTimeout(function(){ try{ if(w.__stop) w.__stop(); }catch(e){} if(w.parentNode) w.parentNode.removeChild(w); }, (ms || 420) + 40);
+    setTimeout(function(){ try{ if(w.__stop) w.__stop(); }catch(e){} if(w.parentNode) w.parentNode.removeChild(w); go(); }, (ms || 420) + 40);
   }
   try{
     
@@ -16828,7 +16888,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 333;
+  var BUILD_NUM = 334;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35214,6 +35274,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
+        {b: 334, k: "op334", ico: "heart", t: "The opening, drawn once", s: "Two hearts fly in, meet and become the logo\u2019s heart. The glass opening is back in rotation, every third time you open WeDO."},
         {b: 333, k: "sz333", ico: "check", t: "Snoozed means gone", s: "A task you snooze leaves Today until the day you picked. Before, it could come straight back when you two were together."},
         {b: 331, k: "dn331", ico: "camera", t: "Day photo, night photo", s: "On a trip, Today asks for both: one from the day, one from the night. Once the first is in, it asks for the other."},
         {b: 331, k: "tp331", ico: "heart", t: "Your photos fill the top again", s: "In the daytime your photos reach the top of the screen and melt into the page. Older trip photos open when you tap them."},
@@ -44334,8 +44395,6 @@ main.pt-back, #w2Over .w2-shot.pt-back{ transition:transform .5s cubic-bezier(.2
 /* --- opener D: the lens sits over the still logo and fades away --- */
 .splash > .sp-lens{ position:absolute !important; inset:0 !important; z-index:6 !important; background:#1E1713; }
 .sp-lens .llg-viewport{ width:100% !important; height:100% !important; max-height:none; }
-.splash[data-y="d"]{ animation:splash-out .45s cubic-bezier(.4,0,.6,1) calc(var(--o, 0s) + 1.25s) both !important; }
-.splash[data-y="d"] *:not(.sp-lens):not(.sp-lens *){ animation-duration:.01s !important; animation-delay:0s !important; }
 .splash[data-y="d"] .sp-fx{ display:none !important; }
 /* --- the achievement card rides the throwback's slot --- */
 .sp-ach{ cursor:default; }
@@ -45342,6 +45401,8 @@ html.b298:not([data-view="today"]) header{ margin-bottom:var(--b298-head, 0px) !
       var e = o.parentNode.firstElementChild;
       var first = true;
       while(e && e !== o){ var vis = !!e.getClientRects().length && !(e instanceof SVGElement) && e.getAttribute("aria-hidden") !== "true"; e.classList.toggle("b298-on-stage", vis); e.classList.toggle("b298-first", vis && first); if(vis) first = false; e = e.nextElementSibling; }
+      /* BUILD 334: only what is above the stage wears its look. A card that was up there for a moment while the page loads kept it for good. */
+      for(e = o; e; e = e.nextElementSibling) e.classList.remove("b298-on-stage", "b298-first");
       /* where the stage's top would sit with no lift, from where it sits now */
       var cur = parseFloat(R.style.getPropertyValue("--b298-lift")) || 0;
       if(!R.classList.contains("b298-up")) cur = 0;
