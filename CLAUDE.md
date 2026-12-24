@@ -406,4 +406,6 @@ NOT LIVE: on branch `build-330`, waits for Moody's go. Off on one phone: `localS
 - Fixed with it: since 265 an older photo (kept as `ref:<id>`) opened as a blank viewer, from the trip album too.
 - What's new `ph330`, `fr330`, `vw330`. Events: `photo_framed`, `photo_swiped`, `photo_zoomed`, `photo_pulled_shut`, `sharp_sent {tries}`, `sharp_waiting {status}`, `sharp_added`.
 - Check: `python3 tools/check330/photos.py light` and `dark` (42 each, with a pretend GitHub and two phones).
+- Check: `python3 tools/check330/older.py`: an older photo opens from the album and from the cover (fails on live 329: both blank).
+- **Goes out after the repair of 329's cream veil** over the top of Today's photos in day mode (Moody, 23 Dec 18:07), and is rebuilt on top of it.
 - Not here: video. It needs proper media storage, planned for after the trip.
