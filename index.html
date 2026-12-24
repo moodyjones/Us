@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="331">
+<meta name="wedo-build" content="333">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 331;
+  var BUILD_NUM = 333;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35004,8 +35004,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var r = _sp248.apply(this, arguments);
         try{
           if(wyOn() && view() !== "work" && view() !== "mine"){
-            var extra = (d.open || []).filter(function(t){ return t && t.assignedTo === "both" && !t.work && r.both.indexOf(t) < 0 && r.late.indexOf(t) < 0 && !(t.dueDate && t.dueDate < today); })
-              .sort(function(a, b){ return String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")); }).slice(0, Math.max(0, 2 - r.both.length));
+            var extra = (d.open || []).filter(function(t){ return t && t.assignedTo === "both" && !t.work && r.both.indexOf(t) < 0 && r.late.indexOf(t) < 0 && !(t.dueDate && t.dueDate !== today); })   /* BUILD 333: a task with a later day is not for today */
+              .slice(0, Math.max(0, 2 - r.both.length));
             r = {mine: r.both.concat(extra, r.mine), both: [], theirs: r.theirs, late: r.late};
           }
         }catch(e){}
@@ -35214,6 +35214,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
+        {b: 333, k: "sz333", ico: "check", t: "Snoozed means gone", s: "A task you snooze leaves Today until the day you picked. Before, it could come straight back when you two were together."},
         {b: 331, k: "dn331", ico: "camera", t: "Day photo, night photo", s: "On a trip, Today asks for both: one from the day, one from the night. Once the first is in, it asks for the other."},
         {b: 331, k: "tp331", ico: "heart", t: "Your photos fill the top again", s: "In the daytime your photos reach the top of the screen and melt into the page. Older trip photos open when you tap them."},
         {b: 329, k: "us329", ico: "heart", go: function(){ try{ window.__b305ui.go(); }catch(e){} }, t: "Us, made simpler", s: "Your level leads, with one button to thank each other. Coupons are a stack you swipe through. Pick what to earn next from one list. Scores opens with the two of you side by side."},
@@ -42319,6 +42320,15 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var with_ = both ? "With " + personName(otherPerson(m)) : t.addedBy === otherPerson(m) ? personName(t.addedBy) + " asked" : "";
       return {id: t.id, title: t.title, c: both ? "ab" : t.assignedTo === "p1" ? "a" : "b", late: d !== null && d < 0 ? -d : 0, when: when, with_: with_, pts: p, link: !!t.link};
     }
+    /* BUILD 333: a snoozed task stays off Today until its day, Your list included. `snz` is the day it was snoozed to; a date changed by hand later
+       clears it by no longer matching. Tasks snoozed before 333 carry no mark: once per phone, a later date set in the last three days counts as one. */
+    var old333 = null;
+    function snoozed(t){
+      if(t.snz && t.snz === t.dueDate) return true;
+      if(!old333){ try{ old333 = JSON.parse(localStorage.getItem("us-snz-v1") || "null"); }catch(e){}
+        if(!old333){ old333 = {}; var n = Date.now(), d = todayISO(); open().forEach(function(x){ if(x.dueDate && x.dueDate > d && x.mtime > n - 2592e5 && x.createdAt && x.mtime - new Date(x.createdAt).getTime() > 6e4) old333[x.id] = x.dueDate; }); try{ localStorage.setItem("us-snz-v1", JSON.stringify(old333)); }catch(e){} } }
+      return !!t.dueDate && old333[t.id] === t.dueDate;
+    }
     window.__b325 = {
       names: NAMES, view: view,
       setView: function(v){ try{ localStorage.setItem(VK, v); }catch(e){} try{ track("today_view", {view: v}); }catch(e){} try{ renderAll(); }catch(e){} },
@@ -42326,11 +42336,13 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       list: function(){
         var m = who(), t = todayISO(), v = view(), o = open(), due = o.filter(function(x){ return x.dueDate && x.dueDate <= t; }).sort(byDue), out = {due: due.filter(function(x){ return inView(x, v, m); }), other: [], next: []};
         if(v === "us" && together()){
-          var ex = o.filter(function(x){ return x.assignedTo === "both" && !x.work && !(x.dueDate && x.dueDate <= t); }).sort(function(a, b){ return String(a.dueDate || "9999").localeCompare(String(b.dueDate || "9999")); }).slice(0, Math.max(0, 2 - out.due.length));
+          /* BUILD 333: only tasks with no day of their own fill a quiet day together. This used to take the nearest dated ones too, so a task
+             snoozed to Monday was back on the card at once (Moody, 23 Dec: "I snoozed front license plate 5x"). */
+          var ex = o.filter(function(x){ return x.assignedTo === "both" && !x.work && !x.dueDate; }).sort(function(a, b){ return (a.createdAt || 0) - (b.createdAt || 0); }).slice(0, Math.max(0, 2 - out.due.length));
           out.due = out.due.concat(ex);
         }
         ["mine", "us", "work"].forEach(function(k){ if(k === v) return; var n = due.filter(function(x){ return inView(x, k, m) && out.due.indexOf(x) < 0; }).length; if(n) out.other.push({v: k, n: n}); });
-        var end = shiftISO(t, 7); out.next = o.filter(function(x){ return x.dueDate && x.dueDate > t && x.dueDate <= end && inView(x, v, m) && out.due.indexOf(x) < 0; }).sort(byDue).map(info);
+        var end = shiftISO(t, 7); out.next = o.filter(function(x){ return x.dueDate && x.dueDate > t && x.dueDate <= end && inView(x, v, m) && out.due.indexOf(x) < 0 && !snoozed(x); }).sort(byDue).map(info);
         out.due = out.due.map(info); out.done = (((state.dailyCompletions || {})[m]) || {})[t] || 0;
         return out;
       },
@@ -42357,12 +42369,12 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       snooze: function(id, iso, k, from){
         function find(){ return (state.tasks || []).filter(function(x){ return x.id === id; })[0]; }
         var t = find(); if(!t || t.status !== "open" || !/^\d{4}-\d\d-\d\d$/.test(iso) || iso <= todayISO()) return false;
-        var was = {dueDate: t.dueDate, planDate: t.planDate, planDow: t.planDow};
-        t.dueDate = iso; if(t.planDate) t.planDate = null; if(t.planDow != null) t.planDow = null; touch(t);
-        if(save() === false){ t.dueDate = was.dueDate; return false; }
+        var was = {dueDate: t.dueDate, planDate: t.planDate, planDow: t.planDow, snz: t.snz};
+        t.dueDate = iso; t.snz = iso; if(t.planDate) t.planDate = null; if(t.planDow != null) t.planDow = null; touch(t);
+        if(save() === false){ t.dueDate = was.dueDate; t.snz = was.snz; return false; }
         try{ scheduleSync(); }catch(e){} try{ track("task_snoozed", {to: k, days: daysBetweenISO(todayISO(), iso), both: t.assignedTo === "both", from: from}); }catch(e){}
         try{ renderAll(); }catch(e){}
-        try{ showUndoToast("Back on " + new Date(iso + "T12:00:00").toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"}), function(){ var u = find(); if(!u) return; u.dueDate = was.dueDate; if(was.planDate !== undefined) u.planDate = was.planDate; if(was.planDow !== undefined) u.planDow = was.planDow; touch(u); save(); try{ scheduleSync(); }catch(e){} try{ track("task_snooze_undo", {}); }catch(e){} try{ renderAll(); }catch(e){} }); }catch(e){}
+        try{ showUndoToast("Back on " + new Date(iso + "T12:00:00").toLocaleDateString(undefined, {weekday: "long", month: "short", day: "numeric"}), function(){ var u = find(); if(!u) return; u.dueDate = was.dueDate; if(was.snz) u.snz = was.snz; else delete u.snz; if(was.planDate !== undefined) u.planDate = was.planDate; if(was.planDow !== undefined) u.planDow = was.planDow; touch(u); save(); try{ scheduleSync(); }catch(e){} try{ track("task_snooze_undo", {}); }catch(e){} try{ renderAll(); }catch(e){} }); }catch(e){}
         return true;
       },
       open: function(id, el){ var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; if(t) try{ tmOpen(t, el); }catch(e){} },
@@ -49429,7 +49441,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     var was = {}; [].forEach.call(lst.querySelectorAll(".b325-tile[data-id]:not(.out)"), function(e){ was[e.getAttribute("data-id")] = {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, e: e}; });
     var h = '<div class="b325-bar"><h2>Your list</h2><button type="button" class="b325-pill" data-a="menu" aria-haspopup="menu" aria-label="Showing ' + C.names[v] + (tog ? ", together today" : "") + '. Change it">' + (tog ? '<span class="hh" aria-hidden="true"><i></i><i></i></span>' : "") + C.names[v] + CH("d") + '</button></div><div class="b325-tiles">' +
       show.map(function(x, i){ return '<button type="button" class="b325-tile b325-g' + (i === show.length - 1 && show.length % 2 ? " wide" : "") + '" data-a="' + (x.id === "more" ? "tasks" : "front") + '" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t + ". " + x.m + (x.id === "more" ? "" : ". Bring it up")) + '"><b>' + esc(x.t) + '</b><span class="' + (x.l ? "b325-l" + x.l : "") + '">' + esc(x.m) + '</span></button>'; }).join("") +
-      (show.length ? "" : '<div class="b325-none">' + (front && M.cards[0].t ? "Nothing else due this week." : "Nothing due this week.") + '</div>') + '</div>';
+      (show.length ? "" : '<div class="b325-none">' + (front && M.cards[0].t ? "Nothing else for today." : "Nothing for today.") + '</div>') + '</div>';
     if(!put(lst, h) || calm() || !on()) return;
     var now = {}; [].forEach.call(lst.querySelectorAll(".b325-tile[data-id]"), function(e){ var id = e.getAttribute("data-id"), o = was[id]; now[id] = 1; if(o && e.animate){ var dx = o.x - e.offsetLeft, dy = o.y - e.offsetTop; if(dx || dy) e.animate([{transform: "translate(" + dx + "px," + dy + "px)"}, {transform: "none"}], {duration: 520, easing: "cubic-bezier(.3,1.3,.5,1)"}); } else if(!o && Object.keys(was).length && e.animate) e.animate([{opacity: 0, transform: "scale(.9)"}, {opacity: 1, transform: "none"}], {duration: 360, easing: "ease-out"}); });
     var box = $(".b325-tiles", lst); Object.keys(was).forEach(function(id){ if(now[id]) return; var o = was[id], g = o.e.cloneNode(true); g.removeAttribute("data-id"); g.setAttribute("aria-hidden", "true"); g.tabIndex = -1; g.style.cssText = "left:" + o.x + "px;top:" + o.y + "px;width:" + o.w + "px;height:" + o.h + "px"; lst.style.position = "relative"; lst.appendChild(g); void g.offsetWidth; g.classList.add("out"); setTimeout(function(){ g.remove(); }, 320); });

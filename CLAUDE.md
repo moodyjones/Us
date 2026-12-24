@@ -404,3 +404,12 @@ LIVE, published 23 Dec on Moody's go (20:36 in Puerto Vallarta: "Yes", to "publi
 - What's new `dn331`, `tp331`. Events: `today_step {k: photo_day | photo_night}`.
 - Check: `python3 tools/check331/trip.py` and `tools/check331/older.py`. Run both on every build.
 - Seen, not changed: at night, the small line over the headline is weak on an almost white photo (live since 325).
+
+## Build 333: snoozed means gone (Moody, 23 Dec 21:06: "I snoozed front license plate 5x and clicked next week and it's still there and hasn't moved")
+
+NOT LIVE: on branch `build-333`, built from live 331. One repair. `build-332` (the page under the clock) is a separate branch and is not in it; whichever ships second is moved onto the other.
+
+- The snooze always saved. Together (or on a trip), the Us view fills a quiet day up to two shared tasks, and took the nearest ones whatever their date, so a task snoozed to Monday was back on the card at once. Now only shared tasks with **no date** fill it. Same rule in both places: `__b325.list()` and the 299 `split` wrapper. **A task with a later day is never on today's card.**
+- A snoozed task also stays out of Your list's "next 7 days" until its day: `t.snz` is the day it was snoozed to (rides on the task; Undo clears it; a date changed by hand stops matching). Tasks snoozed before 333: once per phone, a later date set in the last three days counts as a snooze (`us-snz-v1`).
+- Your list's empty line says "Nothing for today." / "Nothing else for today."
+- What's new `sz333`. Check: `python3 tools/check333/snooze.py` (a real swipe, Next week, reload, other tab, back on its day, Undo, every choice; 9 fail on live 331).
