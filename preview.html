@@ -26,6 +26,20 @@
   /* preview.html?photos=1 also posts two drawn "photos" for today (one light, one dark), so the cover can be judged with
      something on it: whether it reaches the top of the screen, and how the logo reads on it. Sample data only. */
   var PHOTOS = /[?&]photos=1/.test(location.search);
+  /* preview.html?trip=1 puts the sample couple on day 3 of 5 in Puerto Vallarta (Build 336, Trip Spanish), with both of today's photos in,
+     and lets the opening play each time the link is opened */
+  var TRIP = /[?&]trip=1/.test(location.search);
+  function trip(s, iso){
+    function plus(n){ var x = new Date(iso + "T12:00:00"); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); }
+    var now = Date.now(); s.tasks = (s.tasks || []).filter(function(t){ return t.id !== "pv-trip"; });
+    s.tasks.push({id: "pv-trip", title: "Puerto Vallarta", trip: true, assignedTo: "both", difficulty: "hard", status: "open", createdMonth: iso.slice(0, 7), completedBy: null, completedAt: null, repeat: "none", listId: "list-trips", addedBy: "p1",
+      createdAt: now - 864e5 * 4, mtime: now, tripStart: plus(-2), tripEnd: plus(2), tripLive: {v: true, day: plus(-2), by: "p1", at: new Date(now - 1728e5).toISOString()}});
+    s.tripPhotos = s.tripPhotos || {}; var a = new Date(), b = new Date(); a.setHours(10, 42, 0, 0); b.setHours(13, 12, 0, 0);
+    s.tripPhotos[iso] = {photo: draw("#8ec3dc", "#e8caa0", ["#bfe3f0", "#7fb7d6", "#f2e2b8"]), at: a.toISOString(), by: "p1"};
+    s.tripPhotos[iso + "~pm"] = {photo: draw("#241a3a", "#3a3038", ["#3a2f5c", "#5b3560", "#28283a"]), at: b.toISOString(), by: "p2"};
+    s.notes = (s.notes || []).filter(function(n){ return n.text !== "Proud of you today."; });   /* a note would lead the cover instead of the phrase */
+    try{ sessionStorage.removeItem("us-splash-v1"); localStorage.setItem("us-w2-wn-v1", "336"); }catch(e){}   /* no tour in the way */
+  }
   function draw(sky, ground, dots){
     var c = document.createElement("canvas"); c.width = c.height = 620; var g = c.getContext("2d"), l = g.createLinearGradient(0, 0, 0, 620);
     l.addColorStop(0, sky); l.addColorStop(1, ground); g.fillStyle = l; g.fillRect(0, 0, 620, 620);
@@ -41,7 +55,7 @@
   }
   function today(){ var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   try{ if(localStorage.getItem("us-preview-seeded") === "1" && localStorage.getItem(K)){
-    if(PHOTOS){ try{ var s0 = JSON.parse(localStorage.getItem(K)); photos(s0, today()); localStorage.setItem(K, JSON.stringify(s0)); }catch(e){} }
+    if(PHOTOS || TRIP){ try{ var s0 = JSON.parse(localStorage.getItem(K)); if(PHOTOS) photos(s0, today()); if(TRIP) trip(s0, today()); localStorage.setItem(K, JSON.stringify(s0)); }catch(e){} }
     go(); return; } }catch(e){ go(); return; }
   /* let the app write its own empty state first, then fill it in */
   var f = document.createElement("iframe"); f.src = "index.html"; f.setAttribute("aria-hidden", "true"); document.body.appendChild(f);
@@ -81,6 +95,7 @@
       s.points.p2 = {personal: 410, thoughtful: 90, totalCompleted: 47, spinsAvailable: 0, spinsUsedTowardNext: 0};
       s.streaks = {p1: {current: 6, lastDate: iso}, p2: {current: 9, lastDate: iso}};
       if(PHOTOS) photos(s, iso);
+      if(TRIP) trip(s, iso);
       localStorage.setItem(K, JSON.stringify(s));
       localStorage.setItem("us-o5-v1", "done"); localStorage.setItem("us-tour-done-v1", "1");
       localStorage.setItem("us-device-owner-v1", "p1");

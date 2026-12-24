@@ -488,5 +488,5 @@ NOT LIVE yet: on branch `build-336`, built on `build-335` (which must ship first
 - Also in Spanish: the trip pill, the date, "Tu lista", the view's name on its button (the menu it opens stays English), the run on the score tile, page names in the top bar. **Tasks, notes, questions, settings and every button you decide with stay English.**
 - What's new `es336`. Events (with `who`): `trip_spanish_shown {day}`, `phrase_open`, `phrase_heard`, `phrase_said`, `trip_spanish_off / _on`.
 - Check: `python3 tools/check336/spanish.py`. check327 expects "Día N de 5" for Puerto Vallarta since this build.
+- `preview.html?trip=1` puts the sample couple on day 3 of 5 in Puerto Vallarta and plays the opening each time the link is opened.
 - The phrases were written by Claude and have not been read by a Spanish speaker.
-
