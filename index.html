@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="329">
+<meta name="wedo-build" content="331">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -16828,7 +16828,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 329;
+  var BUILD_NUM = 331;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -23418,14 +23418,14 @@ function buildLiquidLensLogo(root, config) {
       slot.addEventListener("click", function(){
         if(future && old){ openPhotoView(old.photo, trip.title + " · Day " + tripDayNumber(trip, day328) + " · posted by " + personName(old.by)); return; }
         if(future){
-          toast("The evening slot opens at noon — morning one first 📸");
+          toast("The night photo opens at noon");
           return;
         }
         /* BUILD 327: today's two small frames are gone from the strip (they repeated the cover), so the cover half itself
            opens the photo, with Remove, as those frames did. An empty half still opens the camera. */
         if(d){ openPhotoView(d.photo, trip.title + " · Day " + tripDayNumber(trip, today) + " · posted by " + personName(d.by),
             function(){ delete state.tripPhotos[key]; tombstone(TRIP_PHOTO_TOMB + key); save(); renderDailyPhotos();
-              toast(tripHalfLabel(half) + " of day " + tripDayNumber(trip, today) + " removed"); });
+              toast((half ? "Night" : "Day") + " photo removed"); });
           return; }
         pickTripPhoto(trip, key);
       });
@@ -23454,14 +23454,12 @@ function buildLiquidLensLogo(root, config) {
         // so the album no longer competes with tasks and notes for one 1 MB budget. The
         // binding limit is this phone's own browser storage, which saveOrThrow reports below.
         if(saveWithRoom(saveOrThrow, null)){
-          announce("posted the " + tripHalfLabel(tripHalfOf(dateISO)).toLowerCase() +
-            " of Day " + tripDayNumber(trip, tripDateOf(dateISO)) + " on " + trip.title + " \uD83D\uDCF8");
+          announce("posted the " + (tripHalfOf(dateISO) ? "night" : "day") + " photo of Day " + tripDayNumber(trip, tripDateOf(dateISO)) + " on " + trip.title + " \uD83D\uDCF8");
           save();
           renderDailyPhotos();
           renderActivityFeed();
           renderNotes();
-          toast(tripHalfLabel(tripHalfOf(dateISO)) + " of day " +
-            tripDayNumber(trip, tripDateOf(dateISO)) + " saved \uD83D\uDC9E");
+          toast((tripHalfOf(dateISO) ? "Night" : "Day") + " photo saved");
         } else {
           if(prev) state.tripPhotos[dateISO] = prev; else delete state.tripPhotos[dateISO];
           save();
@@ -25689,7 +25687,10 @@ function buildLiquidLensLogo(root, config) {
      the left, right slot hinges on the right. Anything opened from somewhere else (the
      album, a trip day) just fades, because it has no side to come from. */
   function openPhotoView(src, caption, onRemove, from){
-    document.getElementById("photoViewImg").src = src;
+    /* BUILD 331: since 265 a photo that isn't today's is kept as "ref:<id>"; handed to <img> as it was, it opened blank. */
+    var im331 = document.getElementById("photoViewImg"), v331 = src; im331.__v331 = v331;
+    if(isPhotoRef(src)){ src = photoSrc(src) || ""; if(!src) pdbGetMany([v331.slice(PHOTO_REF.length)]).then(function(m){ var t = m[v331.slice(PHOTO_REF.length)]; if(t && im331.__v331 === v331) im331.src = t; }); }
+    if(src) im331.src = src; else im331.removeAttribute("src");
     document.getElementById("photoViewCap").textContent = caption || "";
     photoViewOnRemove = (typeof onRemove === "function") ? onRemove : null;
     document.getElementById("photoViewRemove").style.display = photoViewOnRemove ? "" : "none";
@@ -35213,8 +35214,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 319, k: "tr319", ico: "heart", t: "Trip days look right, and keep your run", s: "On a trip, Today’s cover is your shared Morning and Evening photo, edge to edge. One photo together now keeps the day run going for both of you."},
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
+        {b: 331, k: "dn331", ico: "camera", t: "Day photo, night photo", s: "On a trip, Today asks for both: one from the day, one from the night. Once the first is in, it asks for the other."},
+        {b: 331, k: "tp331", ico: "heart", t: "Your photos fill the top again", s: "In the daytime your photos reach the top of the screen and melt into the page. Older trip photos open when you tap them."},
         {b: 329, k: "us329", ico: "heart", go: function(){ try{ window.__b305ui.go(); }catch(e){} }, t: "Us, made simpler", s: "Your level leads, with one button to thank each other. Coupons are a stack you swipe through. Pick what to earn next from one list. Scores opens with the two of you side by side."},
-        {b: 329, k: "dy329", ico: "spark", t: "Day looks like day", s: "Today is cream from top to bottom in the daytime, and dark at night. Every tab now uses the same text sizes, and nothing overlaps on smaller screens."},
+        {b: 329, k: "dy329", ico: "spark", t: "Day looks like day", s: "Today is light in the daytime, and dark at night. Every tab now uses the same text sizes, and nothing overlaps on smaller screens."},
         {b: 328, k: "yp328", ico: "heart", t: "Your last photos stay up", s: "On a trip, the cover keeps yesterday\u2019s photos until you post today\u2019s. Tap the trip\u2019s name for every photo so far."},
         {b: 327, k: "tc327", ico: "heart", t: "A cleaner trip day", s: "The trip and its day sit right under the logo. Each photo shows when it was posted, in your colour, with the heart back between you. Tap a photo to open it. The next step is a smaller card."},
         {b: 326, k: "sn326", ico: "check", t: "Swipe left to snooze", s: "Swipe a task left on Today and pick when it comes back: later today, tomorrow, next week, after your trip or any day. Undo is right there. It is in every task too, under More."},
@@ -42386,6 +42389,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       },
       together: function(){ return together(); },
       trip: function(){ try{ return !!activeTrip(); }catch(e){ return false; } },
+      /* BUILD 331: the two photos of a trip day: which are in, and which half of the day it is */
+      tripDay: function(){ try{ var t = activeTrip(); if(!t) return null; var d = todayISO(); return {n: tripDayNumber(t, d), have: [!!tripPhotoFor(tripSlotKey(d, 0)), !!tripPhotoFor(tripSlotKey(d, 1))], now: tripHalfNow(), hour: new Date().getHours()}; }catch(e){ return null; } },
+      nightWait: function(){ toast("The night photo opens at noon"); },
       setTogether: function(on){ try{ window.__wy325.set(on); }catch(e){} },
       idea: function(){ try{ var i = together() && window.__wy325.idea(); return i && i.exp ? {id: i.exp.id, title: i.exp.title} : null; }catch(e){ return null; } },
       plan: function(){ try{ var i = window.__wy325.idea(); if(i && i.exp) window.__wy325.plan(i.exp); }catch(e){} },
@@ -47986,7 +47992,7 @@ html.b300 #w2Over #duoRow.b300-cover.together:not(#b300z) > .trip-strip .tt-day{
       var L = duo.querySelector(":scope > .b300-lines"), h = (L ? L.offsetHeight : 190) + "px";
       if(duo.style.getPropertyValue("--b319-lh") !== h) duo.style.setProperty("--b319-lh", h);
       Array.prototype.forEach.call(duo.querySelectorAll(".trip-pair > .duo-slot"), function(s, i){
-        var e = s.querySelector(".duo-empty"), n = i === 0 ? "Morning" : "Evening";
+        var e = s.querySelector(".duo-empty"), n = i === 0 ? "Day" : "Night";
         if(e && e.getAttribute("data-b319") !== n) e.setAttribute("data-b319", n);
         /* the chip is type only: the app's label carries an emoji heart, which the cover's mono chip drops */
         var nm = s.querySelector(":scope > .duo-name");
@@ -49320,12 +49326,17 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
   function habits(){ try{ var h = window.__dd325(); return h && h.items.length ? h : null; }catch(e){ return null; } }
   function model(){
     var b = B(), me = b.me(), d = b.day(me), L = C.list(), H = habits(), S = C.song(), core = [], done = L.done, ph = b.photo(me);
-    if(d.photo) done++; else core.push({k: "photo"});
+    /* BUILD 331: a trip day has two photos, day and night (Moody, 23 Dec). With one in, the other one is still a step: up front from 5 pm (or
+       when it is the day photo that is missing in the morning), after the tasks before that. The night one opens at noon. */
+    var TD = C.tripDay(), n2 = TD ? TD.have[0] + TD.have[1] : 0, two2 = null;
+    if(TD && n2 === 1){ if(TD.have[0] && TD.now === 0) done++; else { done++; two2 = {k: "photo2", td: TD}; if(TD.have[0] && TD.hour >= 17) core.push(two2); } }
+    else if(d.photo) done++; else core.push({k: "photo", td: TD});
     if(off){ L.due = L.due.filter(function(t){ return t.id !== off; }); L.next = L.next.filter(function(t){ return t.id !== off; }); done++; }
     L.due.forEach(function(t){ core.push({k: "t:" + t.id, t: t}); });
     if(H){ if(H.done >= H.items.length) done++; else core.push({k: "hab", h: H}); }
     if(d.answered) done++; else if(ph && ph.date === b.today()) core.push({k: "q"});
     if(S.job) core.push({k: "song", s: S}); else if(S.done) done++;
+    if(two2 && core.indexOf(two2) < 0) core.push(two2);
     var total = done + core.length, lt = day().later, first = core.filter(function(c){ return lt.indexOf(c.k) < 0; }), back = lt.map(function(k){ return core.filter(function(c){ return c.k === k; })[0]; }).filter(Boolean);
     var q = first.concat(back);
     if(pin){ var i = -1; q.forEach(function(c, j){ if(c.k === pin) i = j; }); if(i > 0) q.unshift(q.splice(i, 1)[0]); else if(i < 0){ var pt = pin.slice(0, 2) === "t:" && C.task(pin.slice(2)); if(pt) q.unshift({k: pin, t: pt, extra: 1}); else pin = ""; } }
@@ -49361,6 +49372,9 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     var b = B(), on_ = b.name(b.other());
     if(c.t){ var t = c.t, meta = t.when && t.with_ ? t.when + ", " + (/^With /.test(t.with_) ? "w" + t.with_.slice(1) : t.with_) : t.when || t.with_, l = t.late ? (t.late > 2 ? 3 : 1) : 0;
       return '<div class="b325-in b327-t"><button type="button" class="b325-tap" data-a="open" aria-label="' + esc(t.title + (meta ? ". " + meta : "") + ". Open it") + '"></button><button type="button" class="b325-ring ' + t.c + '" data-a="tick" aria-label="Mark done: ' + esc(t.title) + '"><i class="r"></i><i class="h"></i><i class="b325-orb">' + TICK + '</i></button><div class="b327-w"><h3>' + esc(t.title) + '</h3><div class="b327-ml">' + (meta ? '<span class="b325-m' + (l ? " b325-l" + l : "") + '">' + esc(meta) + '</span>' : "") + '<span class="b325-pt">+' + t.pts + '</span></div></div></div>'; }
+    if(c.td){ var D = c.td, q9 = c.k === "photo" ? (D.now ? "Two photos today, day and night." : "Day photo first, night after noon.") : D.have[0] ? "Now the night photo." : "The day photo can still go in.";
+      return '<div class="b325-in b331-p"><p class="q">' + q9 + '</p><div class="b331-two">' + [0, 1].map(function(h){ var in_ = D.have[h], wait = h && D.now === 0, nm = h ? "Night photo" : "Day photo";
+        return in_ ? '<span class="b331-b in" role="img" aria-label="' + nm + ' is in"><i class="b325-orb">' + TICK + '</i>' + nm + '</span>' : '<button type="button" class="b325-btn b331-b' + (wait || (h !== D.now && !D.have[D.now]) ? " two" : "") + (wait ? " wait" : "") + '" data-a="half" data-h="' + h + '">' + (h ? MOON : SUN) + nm + '</button>'; }).join("") + '</div></div>'; }
     if(c.k === "photo"){ var po = b.photo(b.other()), in_ = po && po.date === b.today(); if(C.trip()) return '<div class="b325-in b327-t b328-p"><p class="q">A photo of you two first.</p><button type="button" class="b325-btn" data-a="photo">Post it</button></div>'; return '<div class="b325-in b327-t b328-p"><p class="q">Today\u2019s photo first.</p><button type="button" class="b325-btn" data-a="photo">Post it</button></div>'; }
     if(c.k === "hab"){ var n = c.h.items.length; return '<div class="b325-in"><div class="b325-hh"><h4>Habits</h4><button type="button" data-a="dd">' + (c.h.week || "All of it") + CH("r", 13) + '</button></div><div class="b325-hs' + (n > 3 ? " many" : "") + '" style="--n:' + (n > 4 ? Math.ceil(n / 2) : n) + '">' + c.h.items.map(function(i){ return '<button type="button" data-a="hab" data-i="' + i.i + '" aria-pressed="' + i.on + '"><i class="' + (i.on ? "b325-orb" : "") + '">' + (i.on ? TICK : i.icon) + '</i><span>' + esc(i.label) + '</span></button>'; }).join("") + '</div></div>'; }
     if(c.k === "q") return '<div class="b325-in"><p class="q">' + esc(C.question()) + '</p><div class="b325-w" hidden><textarea rows="3" aria-label="Your answer" placeholder="' + esc(on_) + ' reads it once you\u2019ve both answered"></textarea></div><div class="b325-f"><button type="button" class="b325-btn" data-a="answer">Answer</button><small>' + (C.theyAnswered() ? esc(on_) + " answered. " : "") + '+5</small></div></div>';
@@ -49369,6 +49383,8 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     if(c.k === "view"){ var N = C.names; return '<div class="b325-in"><p class="q">' + N[c.now] + ' is done.</p><div class="b325-f"><button type="button" class="b325-btn" data-a="view" data-v="' + c.o.v + '">Show ' + N[c.o.v] + '</button><small>' + cap(w(c.o.n)) + ' left there today</small></div></div>'; }
     return '<div class="b325-in b325-done"><i class="b325-orb">' + TICK + '</i><p class="q">Day done.</p><div class="b325-m">' + esc(partner()) + '</div></div>';
   }
+  var IC = function(p){ return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; },
+    SUN = IC('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>'), MOON = IC('<path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.4 8.4 0 1 0 10.4 10.4z"/>');
   var root, deck, segs, lst, two, mor, live = {}, M = null, snz = "", went = "", hold = 0, busy = false;
   function make(){
     root = document.createElement("section"); root.id = "b325"; root.setAttribute("aria-label", "Today");
@@ -49380,7 +49396,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     var over = document.getElementById("w2Over"), host = over && over.parentNode; if(!host) return false;
     if(!root) make(); if(root.parentNode !== host || !(over.compareDocumentPosition(root) & 4)) host.insertBefore(root, over.nextSibling); return true;
   }
-  function fitDeck(){ var f = M && M.cards[0] && live[M.cards[0].k], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(inn.classList.contains("b327-t") ? 104 : 188, Math.min(620, inn.offsetHeight + 2)) + "px"; }
+  function fitDeck(){ var f = M && M.cards[0] && live[M.cards[0].k], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(inn.classList.contains("b327-t") || inn.classList.contains("b331-p") ? 104 : 188, Math.min(620, inn.offsetHeight + 2)) + "px"; }
   function paintDeck(){
     if(snz && (!M.cards[0] || M.cards[0].k !== snz)) snz = "";
     var top = M.cards.slice(0, 3), keys = top.map(function(c){ return c.k; });
@@ -49405,11 +49421,11 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
   }
   function paintList(){
     var v = C.view(), tog = C.together(), front = M.cards[0] && M.cards[0].k, due = M.q.filter(function(c){ return c.t && c.k !== front; }).map(function(c){ return c.t; }), nx = M.L.next.filter(function(t){ return "t:" + t.id !== front; }), show = due, over = 0;
-    var ex = M.q.filter(function(c){ return (c.k === "hab" || c.k === "q") && c.k !== front; }), room = 4;
+    var ex = M.q.filter(function(c){ return (c.k === "hab" || c.k === "q" || c.td) && c.k !== front; }).sort(function(a, b){ return (b.td ? 1 : 0) - (a.td ? 1 : 0); }), room = 4;
     if(due.length > room){ over = due.length - room + 1; show = due.slice(0, room - 1); } else show = due.concat(nx.slice(0, Math.max(0, 4 - ex.length - due.length)));
     show = show.map(function(t){ return {id: "t:" + t.id, t: t.title, m: t.when || "Today", l: t.late ? (t.late > 2 ? 3 : 1) : 0}; });
     if(over) show.push({id: "more", t: cap(w(over)) + " more", m: "In Tasks", l: 0});
-    ex.forEach(function(c){ show.push(c.k === "hab" ? {id: "hab", t: "Habits", m: c.h.done + " of " + c.h.items.length + " done", l: 0} : {id: "q", t: "Today\u2019s question", m: C.theyAnswered() ? B().name(B().other()) + " answered" : "+5", l: 0}); });
+    ex.forEach(function(c){ show.push(c.td ? {id: c.k, t: c.k === "photo" ? "Day and night photos" : c.td.have[0] ? "Night photo" : "Day photo", m: "Till midnight", l: 0} : c.k === "hab" ? {id: "hab", t: "Habits", m: c.h.done + " of " + c.h.items.length + " done", l: 0} : {id: "q", t: "Today\u2019s question", m: C.theyAnswered() ? B().name(B().other()) + " answered" : "+5", l: 0}); });
     var was = {}; [].forEach.call(lst.querySelectorAll(".b325-tile[data-id]:not(.out)"), function(e){ was[e.getAttribute("data-id")] = {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, e: e}; });
     var h = '<div class="b325-bar"><h2>Your list</h2><button type="button" class="b325-pill" data-a="menu" aria-haspopup="menu" aria-label="Showing ' + C.names[v] + (tog ? ", together today" : "") + '. Change it">' + (tog ? '<span class="hh" aria-hidden="true"><i></i><i></i></span>' : "") + C.names[v] + CH("d") + '</button></div><div class="b325-tiles">' +
       show.map(function(x, i){ return '<button type="button" class="b325-tile b325-g' + (i === show.length - 1 && show.length % 2 ? " wide" : "") + '" data-a="' + (x.id === "more" ? "tasks" : "front") + '" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t + ". " + x.m + (x.id === "more" ? "" : ". Bring it up")) + '"><b>' + esc(x.t) + '</b><span class="' + (x.l ? "b325-l" + x.l : "") + '">' + esc(x.m) + '</span></button>'; }).join("") +
@@ -49485,6 +49501,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     var t = ev.target.closest("[data-a]"); if(!t || !root.contains(t)) return; var a = t.getAttribute("data-a"), e = t.closest(".b325-card"), id = t.getAttribute("data-id");
     if(a === "tick") tick(e);
     else if(a === "open") C.open(e.getAttribute("data-k").slice(2), e);
+    else if(a === "half"){ var h9 = +t.getAttribute("data-h"); tr("today_step", {k: h9 ? "photo_night" : "photo_day", how: "open"}); if(t.classList.contains("wait")){ C.nightWait(); return; } var hs = document.querySelectorAll("#duoRow .trip-pair > .duo-slot")[h9]; if(hs) hs.click(); }
     else if(a === "photo"){ tr("today_step", {k: "photo", how: "open"}); var s = $("#duoRow .trip-pair .duo-slot.is-now") || $("#duoRow .trip-pair .duo-slot:not(:has(.duo-frame img))") || $('#duoRow .duo-slot[data-pid="' + B().me() + '"]'); if(s) s.click(); }
     else if(a === "hab"){ C.sound(); try{ window.__dd325.tick(+t.getAttribute("data-i")); }catch(x){} setTimeout(paint, 30); }
     else if(a === "dd"){ tr("today_part_open", {k: "dd"}); var dm = $("#dh2 .dh2-more"); if(dm) dm.click(); }
@@ -49700,23 +49717,39 @@ html.b329 .b310-card:not(#u9a):not(#u9b) input{ background:var(--wg-in) !importa
 /* ===== 23 Dec, from Moody's phone ===== */
 /* 1. Day mode is day from the top: the cover, its empty halves, its chips and its words. The photos stay as they are. */
 html.b329[data-mode="light"][data-view="today"]{ --cv:#FCF0D8; }
-html.b329[data-mode="light"][data-view="today"], html.b329.b321-top[data-mode="light"] body:not(#b321z):not(#u9a){ background-color:#FCF0D8 !important; }
-html.b329.b321-top[data-mode="light"] :is(.app-ground,#appGround,.n-ground):not(#b321z):not(#u9a){ background-color:#FCF0D8 !important; }
+html.b329[data-mode="light"][data-view="today"], html.b329.b321-top[data-mode="light"] body:not(#b321z):not(#u9a){ background-color:var(--b331-top, #FCF0D8) !important; }
+html.b329.b321-top[data-mode="light"] :is(.app-ground,#appGround,.n-ground):not(#b321z):not(#u9a){ background-color:var(--b331-top, #FCF0D8) !important; }
 html.b329[data-mode="light"] #b321Bar:not(#u9a){ display:none !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a){ background:#FCF0D8 !important; }
-html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::before{ background:linear-gradient(rgba(252,240,216,.96), rgba(252,240,216,.72) 48%, transparent) !important; }
-html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::after{ background:linear-gradient(transparent, rgba(252,240,216,.6) 26%, rgba(252,240,216,.93) 48%, #FCF0D8 64%) !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#u9a) .duo-slot{ background:#F6E4C6 !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#u9a) .duo-slot:not(:has(.duo-frame img)):not(#u9b){ background:radial-gradient(110% 62% at 30% 34%, rgba(169,139,242,.42), transparent 72%), #FBEBD0 !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#u9a) .duo-slot[data-side="right"]:not(:has(.duo-frame img)):not(#u9b), html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#u9a) .trip-pair > .duo-slot:last-child:not(:has(.duo-frame img)):not(#u9b){ background:radial-gradient(110% 62% at 70% 34%, rgba(255,132,102,.38), transparent 72%), #FBEBD0 !important; }
-html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y):not(#u9a), html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y):not(#u9a) *{ color:var(--wg-ink) !important; text-shadow:none !important; border-color:rgba(43,29,20,.4) !important; }
+html.b329:not(.b331-full)[data-mode="light"][data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y):not(#u9a), html.b329:not(.b331-full)[data-mode="light"][data-view="today"] #w2Over #duoRow .b300-lines:not(#b325z):not(#b325y):not(#u9a) *{ color:var(--wg-ink) !important; text-shadow:none !important; border-color:rgba(43,29,20,.4) !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#b327z):not(#u9a):not(#u9b) :is(.duo-heart, .b300-t, .duo-name, .trip-banner, .duo-cost, .lq-badge), html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#b327z):not(#u9a):not(#u9b) > .duo-heart, html.b329[data-mode="light"][data-view="today"] #w2Over:not(#b300z):not(#u9a):not(#u9b) > .w2-otop.b300-otop .j-door{ color:var(--wg-ink) !important; background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,246,228,.78)) !important; border:1px solid rgba(255,255,255,.98) !important; box-shadow:0 0 0 1px rgba(160,110,56,.12), 0 8px 16px -8px rgba(120,72,30,.45) !important; text-shadow:none !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow :is(.b300-t, .duo-name, .trip-banner, .duo-cost, .lq-badge) *:not(i):not(#u9a):not(#u9b){ color:inherit !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#b327z):not(#u9a) :is(.duo-empty, .duo-when, .b300-wait):not(#u9b){ color:var(--wg-ink2) !important; text-shadow:none !important; }
 html.b329[data-mode="light"][data-view="today"] #duoRow :is(.b300-old, .b328-old) .duo-frame img:not(#u9a){ filter:saturate(.75) !important; }
-html.b329[data-mode="light"][data-view="today"] header .wm-i:not(#u9a){ fill:var(--wg-ink) !important; }
+html.b329:not(.b331-full)[data-mode="light"][data-view="today"] header .wm-i:not(#u9a){ fill:var(--wg-ink) !important; }
 html.b329[data-mode="light"][data-view="today"] header .h9-more:not(#u9a):not(#u9b):not(#u9c){ color:var(--wg-ink) !important; background:linear-gradient(180deg,#fff,#FFF6E4) !important; border-color:#fff !important; box-shadow:0 0 0 1px rgba(160,110,56,.12), 0 8px 16px -8px rgba(120,72,30,.45) !important; }
 html.b329[data-mode="light"][data-view="today"] header .h9-more:not(#u9a):not(#u9b):not(#u9c) *{ color:var(--wg-ink) !important; fill:var(--wg-ink) !important; }
+/* BUILD 331 (Moody, 23 Dec 18:07 and 19:06: "the photos don't bleed till the edge", "the pictures aren't fading like before").
+   329 laid cream over the photos, top and bottom. This is the one place that shades the cover in day mode now:
+   both halves have a photo (.b331-full, set by #b331-js): the photo is the cover. Light words, a soft shade only where they sit (a little more on a bright photo: --b331-kt, --b331-kb), and 325's melt into the page.
+   a half is still empty: the page is day around the photo, dark words; the photo itself is not covered at the top. */
+html.b329.b331-full[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::before{ height:calc(var(--b300-otop, 100px) + 40px) !important; background:linear-gradient(rgba(var(--b331-rgb, 14,9,6),1), rgba(var(--b331-rgb, 14,9,6),0) 22px), linear-gradient(rgba(20,12,7,calc(.34 + .24 * var(--b331-kt, 0))), rgba(20,12,7,calc(.22 + .3 * var(--b331-kt, 0))) 55%, transparent) !important; }
+html.b329.b331-full[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::after{ height:calc(var(--b322-lh, 120px) + var(--b325-lap) + 120px) !important; background:linear-gradient(transparent, rgba(24,13,7,calc(.18 + .16 * var(--b331-kb, 0))) 18%, rgba(24,13,7,calc(.52 + .26 * var(--b331-kb, 0))) 38%, rgba(24,13,7,calc(.58 + .16 * var(--b331-kb, 0))) 66%, rgba(24,13,7,.42)) !important; }
+html.b329.b331-full[data-mode="light"][data-view="today"] header .wm-i:not(#u9a){ fill:#FFF3DC !important; }
+html.b329.b331-full[data-mode="light"][data-view="today"] header .wm:not(#u9a){ filter:drop-shadow(0 1px 10px rgba(14,8,4,.45)) !important; }
+html.b329:not(.b331-full)[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::before{ background:none !important; }
+html.b329:not(.b331-full)[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b)::after{ height:calc(var(--b322-lh, 120px) + var(--b325-lap) + 74px) !important; background:linear-gradient(transparent, rgba(252,240,216,.34) 14%, rgba(252,240,216,.78) 28%, rgba(252,240,216,.93) 44%, #FCF0D8 66%) !important; }
+html.b329:not(.b331-full)[data-mode="light"][data-view="today"] header .wm:not(#u9a):not(#u9b){ filter:drop-shadow(0 0 7px rgba(255,246,228,.95)) drop-shadow(0 0 16px rgba(255,246,228,.8)) !important; }
+/* the trip day's two photos, day and night, on the card */
+#b325 .b325-in.b331-p{ min-height:0; padding:18px 18px 36px; } #b325 .b331-p > p.q{ margin:0 0 14px; }
+#b325 .b331-two{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#b325 .b331-b{ display:flex; align-items:center; justify-content:center; gap:8px; min-width:0; min-height:48px; padding:0 10px !important; font:650 15px/1 var(--wg-ui); }
+#b325 .b331-b.in{ border-radius:99px; color:var(--wg-ink2); background:var(--wg-in); border:1px solid var(--wg-in-bd); }
+#b325 .b331-b.in .b325-orb{ width:26px; height:26px; flex:none; }
+#b325 .b331-b svg{ flex:none; } #b325 .b331-b.wait{ color:var(--wg-ink2); box-shadow:none; }
 /* 2. Nothing on the cover shares a line: an empty half's camera and "Waiting on" live between the chips and the words, whatever the screen's height */
 html.b329[data-view="today"] #w2Over:not(#b325z):not(#b325y):not(:has(#duoRow.together)):not(#u9a){ --b325-h:clamp(452px, 63svh, 560px); }
 html.b329[data-view="today"] #w2Over #duoRow:not(.together) .duo-slot > :is(.b300-post, .u9-wait):not(#b325z):not(#b325y):not(#u9a):not(#u9b){ position:absolute !important; top:calc(var(--b300-otop, 100px) + 42px) !important; bottom:calc(var(--b325-lap) + var(--b322-lh, 100px) + 36px) !important; left:8px !important; right:8px !important; height:auto !important; margin:0 !important; display:grid !important; place-items:center !important; text-align:center; transform:none !important; }
@@ -49739,8 +49772,8 @@ html.u9-pv #syncFailCard{ display:none !important; }
 html.b329[data-view="today"] #w2Over #duoRow.b300-cover:not(.together):not(#b300z):not(#b325z):not(#u9a):not(#u9b) .duo-slot .duo-empty{ position:absolute !important; top:calc(var(--b300-otop, 100px) + 42px) !important; bottom:calc(var(--b325-lap) + var(--b322-lh, 100px) + 36px) !important; left:12px !important; right:12px !important; height:auto !important; margin:0 !important; padding:0 !important; place-items:center !important; align-content:center !important; justify-items:center; text-align:center !important; transform:none !important; font:650 13px/1.3 var(--wg-ui) !important; opacity:1 !important; }
 html.b329[data-view="today"] #w2Over #duoRow.b300-cover:not(.together):not(#b300z):not(#b325z):not(#u9a):not(#u9b) .duo-slot:not(.b300-empty) .duo-empty{ display:grid !important; }
 html.b329[data-view="today"] #w2Over #duoRow.b300-cover:not(.together):not(#b300z):not(#u9a) .duo-empty .plus{ display:none !important; }
-html.b329[data-mode="light"][data-view="today"] header .wm:not(#u9a){ filter:none !important; }
-html.b329[data-mode="light"][data-view="today"] header :is(.wm, .wm *, .brand-row):not(#u9a):not(#u9b){ filter:none !important; text-shadow:none !important; }
+html.b329:not(.b331-full)[data-mode="light"][data-view="today"] header .wm:not(#u9a){ filter:none !important; }
+html.b329:not(.b331-full)[data-mode="light"][data-view="today"] header :is(.wm, .wm *, .brand-row):not(#u9a):not(#u9b){ filter:none !important; text-shadow:none !important; }
 .u329 p{ text-wrap:pretty; }
 html.b329 .w2-av i:not(#u9a){ font-size:13px !important; font-weight:650 !important; }
 html.b329 #w2Dock :is(.badge, .w2-badge, .ct, b, i, em, span):not(#u9a){ font-weight:650 !important; }
@@ -49749,16 +49782,43 @@ html.b329 #w2Dock .w2-n:not(#u9a):not(#u9b){ font-weight:650 !important; }
 /* icons are line icons: the grey second tone read as smudged */
 html.b329 .wd-ph > path[opacity]:not(#u9a){ fill:none !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b300z):not(#b327z):not(#u9a):not(#u9b):not(#u9c) .duo-empty{ color:rgba(43,29,20,.82) !important; }
-/* the cream only sits where the logo and the words are; the photo between them stays clear */
-html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b):not(#u9c)::before{ height:calc(var(--b300-otop, 100px) + 30px) !important; background:linear-gradient(rgba(252,240,216,.9), rgba(252,240,216,.7) 50%, transparent) !important; }
-html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b):not(#u9c)::after{ height:calc(var(--b322-lh, 120px) + var(--b325-lap) + 74px) !important; background:linear-gradient(transparent, rgba(252,240,216,.8) 26%, rgba(252,240,216,.95) 46%, #FCF0D8 62%) !important; }
 html.b329[data-mode="light"][data-view="today"] #duoRow :is(.b300-old, .b328-old) .duo-frame img:not(#u9a):not(#u9b){ filter:saturate(.9) !important; }
 /* buttons fit their words, on Notes too */
 html.b329 #view-notes .daily-q-card button.primary:not(#u9a):not(#u9b){ width:auto !important; flex:none !important; align-self:flex-start; justify-self:start; padding:0 22px !important; }
 html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z):not(#u9a):not(#u9b) .duo-empty::before{ color:var(--wg-ink) !important; text-shadow:none !important; opacity:1 !important; }
-html.b329[data-mode="light"][data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):not(#u9a):not(#u9b):not(#u9c):not(#u9d)::after{ height:calc(var(--b322-lh, 120px) + var(--b325-lap) + 92px) !important; background:linear-gradient(transparent, rgba(252,240,216,.9) 27%, rgba(252,240,216,.96) 46%, #FCF0D8 62%) !important; }
 
 </style>
+<script id="b331-js">
+/* BUILD 331: is the whole cover photo (both halves), and what colour is its top edge? iPhone paints the strip under the clock in one plain
+   colour taken from the page, so it gets the photos' own top colour and the first 22px of the cover start from it. Read only; day mode only in the CSS. */
+(function(){
+  "use strict";
+  var R = document.documentElement, t = 0, seen = "";
+  function part(img, from, tall){
+    var W = img.clientWidth, H = img.clientHeight, w = img.naturalWidth, h = img.naturalHeight; if(!w || !W) return null;
+    var k = Math.max(W / w, H / h), p = getComputedStyle(img).objectPosition.split(" "), px = parseFloat(p[0]) / 100, py = parseFloat(p[1]) / 100, sx = (w - W / k) * (px >= 0 ? px : .5), sy = (h - H / k) * (py >= 0 ? py : .3);
+    var c = document.createElement("canvas"); c.width = 8; c.height = 2; var x = c.getContext("2d", {willReadFrequently: true}); x.drawImage(img, sx, sy + H / k * from, W / k, Math.max(1, H / k * tall), 0, 0, 8, 2);
+    var d = x.getImageData(0, 0, 8, 2).data, o = [0, 0, 0]; for(var i = 0; i < d.length; i += 4){ o[0] += d[i]; o[1] += d[i + 1]; o[2] += d[i + 2]; } return o.map(function(v){ return v / 16; });
+  }
+  function fit(){
+    t = 0;
+    try{
+      var duo = document.querySelector("#w2Over #duoRow.b300-cover"), slots = duo ? [].slice.call(duo.querySelectorAll(".duo-slot")) : [], im = slots.map(function(s){ return s.querySelector(".duo-frame img"); }), full = slots.length > 1 && im.every(Boolean);
+      if(full !== R.classList.contains("b331-full")) R.classList.toggle("b331-full", full);
+      if(!full){ if(seen){ seen = ""; R.style.removeProperty("--b331-top"); R.style.removeProperty("--b331-rgb"); } return; }
+      if(R.getAttribute("data-view") !== "today") return;
+      im.forEach(function(i){ if(!i.complete || !i.naturalWidth) i.addEventListener("load", soon, {once: true}); });
+      var c = im.map(function(i){ try{ return part(i, .01, .05); }catch(e){ return null; } }); if(!c.every(Boolean)) return;
+      var lum = function(from, tall){ var m = Math.max.apply(null, im.map(function(i){ var p = part(i, from, tall); return (p[0] * .3 + p[1] * .59 + p[2] * .11) / 255; })); return Math.max(0, Math.min(1, (m - .45) / .5)).toFixed(2); };
+      var kt = +lum(.02, .16), kb = +lum(.55, .35), a = [0, 1, 2].map(function(n){ var v = (c[0][n] + c[1][n]) / 2, s = .34 + .24 * kt; return Math.round(v * (1 - s) + [20, 12, 7][n] * s); }).join(",") + "|" + kt + "|" + kb; if(a === seen) return; seen = a;
+      a = a.split("|")[0]; R.style.setProperty("--b331-rgb", a); R.style.setProperty("--b331-top", "rgb(" + a + ")"); R.style.setProperty("--b331-kt", kt); R.style.setProperty("--b331-kb", kb);
+    }catch(e){}
+  }
+  function soon(){ if(!t) t = setTimeout(fit, 60); }
+  try{ new MutationObserver(soon).observe(document.body, {childList: true, subtree: true}); new MutationObserver(soon).observe(R, {attributes: true, attributeFilter: ["data-view", "data-mode"]}); }catch(e){}
+  addEventListener("resize", soon); addEventListener("pageshow", soon); fit(); setTimeout(fit, 500); setTimeout(fit, 1800);
+})();
+</script>
 <script id="b329-js">
 /* BUILD 329 - Us, designed on purpose (Moody, 22 Dec 20:07 and 23 Dec 11:53). Rewards and Scores drawn from the approved pictures.
    Reads window.__b305 (coupons), __b307 (levels), __b329 (scores); every write goes through 305 and 307, so both phones and older

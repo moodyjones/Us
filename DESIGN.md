@@ -91,3 +91,8 @@ Tasks (323), Keep (324), then Us, Today. One tab per build. Each tab's old look 
 - Three modules: a card (one job, one heading), a pair of tiles (two small facts of the same kind), a rail (things you flip through; the next one is cut off at the edge).
 - A module with nothing in it isn't drawn. More than fits goes in a sheet, opened by its count ("All 26").
 
+## The cover (Build 331)
+
+- Photos are never washed with the page's colour. A shade is dark, soft, and only as tall as the words it is there for.
+- Both halves have a photo: light words in day and night. A half is empty: day is light with dark words.
+- The cover melts into the page at the bottom (its mask); it does not stop at a line.

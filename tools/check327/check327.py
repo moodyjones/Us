@@ -25,7 +25,7 @@ AUDIT="""(() => { const vis=e=>{const b=e.getBoundingClientRect(),c=getComputedS
  const small=[...document.querySelectorAll('#w2Over button, #b325 button')].filter(vis).map(e=>{const b=e.getBoundingClientRect();const a=getComputedStyle(e,'::after'),bf=getComputedStyle(e,'::before');return [Math.round(b.width),Math.round(b.height),(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,30)]}).filter(x=>x[1]<30);
  return {together:duo.classList.contains('together'), trip:txt.filter(t=>/Puerto Vallarta/.test(t)), imgs, dup:(()=>{const c=[...duo.querySelectorAll('.trip-pair img')].map(i=>i.src);return [...duo.querySelectorAll('.trip-strip img')].filter(i=>c.includes(i.src)).length + duo.querySelectorAll('.trip-strip .is-today').length})(), tb:!!duo.querySelector('.tb271'), heart:!!(duo.querySelector('.duo-heart')&&vis(duo.querySelector('.duo-heart'))),
   dots:[...duo.querySelectorAll('.trip-pair .duo-slot')].map(s=>getComputedStyle(s.querySelector('.duo-name'),'::before').backgroundColor), names:[...duo.querySelectorAll('.trip-pair .duo-name')].filter(vis).map(e=>e.textContent),
-  halfwords:txt.filter(t=>/^(Morning|Evening)$/.test(t)), by:txt.filter(t=>/^by /.test(t)), deckH:document.querySelector('.b325-deck').offsetHeight, inH:(document.querySelector('.b325-card[data-p="0"] .b325-in')||{}).offsetHeight, small, sw:document.documentElement.scrollWidth}; })()"""
+  halfwords:txt.filter(t=>/^(Morning|Evening|Day|Night)$/.test(t)), by:txt.filter(t=>/^by /.test(t)), deckH:document.querySelector('.b325-deck').offsetHeight, inH:(document.querySelector('.b325-card[data-p="0"] .b325-in')||{}).offsetHeight, small, sw:document.documentElement.scrollWidth}; })()"""
 try:
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path=os.environ.get('CHROME','/usr/bin/google-chrome'),args=['--no-sandbox'])
@@ -39,7 +39,7 @@ try:
         ok(a["heart"],t+"heart is between the halves")
         ok(a["names"]==["10:42 AM","9:15 PM"],t+f"each half shows its time: {a['names']}")
         ok(len(set(a["dots"]))==2 and all("255, 243, 220" not in d for d in a["dots"]),t+f"dots are the two people's colours: {a['dots']}")
-        ok(not a["halfwords"] and not a["by"],t+"no Morning/Evening label or by-line on a posted half")
+        ok(not a["halfwords"] and not a["by"],t+"no Day/Night label or by-line on a posted half")
         ok(a["deckH"]<=a["inH"]+4 and a["deckH"]<150,t+f"task card is as tall as its words: {a['deckH']} for {a['inH']}")
         ok(a["sw"]==393,t+"no sideways scroll"); ok(not pg.errs,t+f"no page errors {pg.errs}")
         if state=="day1" and mode=="dark":
@@ -95,7 +95,7 @@ try:
           if note: pg.evaluate(NOTE); pg.reload(); pg.clock.run_for(7000); pg.wait_for_timeout(600)
           a=pg.evaluate(OV); ok(not a["bad"],t+f"no text on top of other text {a['bad']}"); ok(not a["strip"],t+"no small frames")
           ok(len(a["imgs"])==len(names),t+f"photos on the cover: {len(a['imgs'])}"); ok([w for w in a["words"] if w in ("Yesterday","10:42 AM","9:15 PM")]==names,t+f"chips {names}")
-          if state=="day0": lum=pg.evaluate("[...document.querySelectorAll('#duoRow .trip-pair .duo-empty')].map(e=>getComputedStyle(e,'::before').color.match(/\\d+/g).slice(0,3).reduce((x,y)=>x+ +y,0)/3)"); ok(lum and all((x<120) if mode=="light" else (x>150) for x in lum),t+f"Morning and Evening are dark ink by day, cream by night {lum}")
+          if state=="day0": lum=pg.evaluate("[...document.querySelectorAll('#duoRow .trip-pair .duo-empty')].map(e=>getComputedStyle(e,'::before').color.match(/\\d+/g).slice(0,3).reduce((x,y)=>x+ +y,0)/3)"); ok(lum and all((x<120) if mode=="light" else (x>150) for x in lum),t+f"Day and Night are dark ink by day, cream by night {lum}")
           if names: ok(a["op"]==["1","1"] or state=="day3",t+f"photos at full strength {a['op']}")
           ok(not pg.errs,t+f"no page errors {pg.errs}"); step(pg,900); pg.screenshot(path=OUT+f"/y-{state}-{mode}-{note}.png")
           if state=="day2" and mode=="dark" and not note:
@@ -105,7 +105,7 @@ try:
             ok("Day 1" in pg.evaluate("document.getElementById('photoViewCap').textContent"),t+"before noon, tap yesterday's evening = open it"); pg.click("#photoViewClose"); step(pg,500)
             pg.click("#duoRow .trip-banner"); step(pg,800); n=pg.evaluate("document.querySelectorAll('#albumGrid .album-cell:not(.b328-add)').length"); lb=pg.evaluate("[...document.querySelectorAll('#albumGrid .album-lab')].map(e=>e.textContent)"); ok(lb==["Day 1, morning","Day 1, evening"],t+f"album labels {lb}"); ok(n==2,t+f"tap the trip = its album ({n} photos)"); pg.screenshot(path=OUT+"/y-album.png")
             pg.evaluate("document.getElementById('albumBg').classList.remove('show')")
-            with pg.expect_file_chooser(timeout=4000) as fc: pg.click("#b325 [data-a='photo']")
+            with pg.expect_file_chooser(timeout=4000) as fc: pg.click("#b325 .b331-b[data-h='0']")
             fc.value.set_files(OUT+"/post.jpg"); step(pg,4000); pg.wait_for_timeout(1500); step(pg,4000)
             z=pg.evaluate("(()=>{const s=JSON.parse(localStorage['us-tasks-rewards-v1']);return [Object.keys(s.tripPhotos).length,[...document.querySelectorAll('#duoRow .trip-pair .duo-name')].map(e=>e.textContent)]})()"); ok(z[0]==3 and z[1][0]!="Yesterday" and z[1][1]=="Yesterday",t+f"Post it puts today's morning in, yesterday's evening stays: {z}")
           cx.close()

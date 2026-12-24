@@ -391,3 +391,16 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 - **The top bar is there or it isn't** (it was half see-through between 70 and 160px of scroll), solid glass, and the scrims fade to the page's colour (`--gr`) instead of blurring dark buttons into a smudge.
 - The menu tip sits in the page (`.w2-tip-in`), not over it. The photo card is one row on every day. Icons are line only (`.wd-ph`). Progress on a name pill runs round the letter.
 - Check: `python3 tools/check329/uniform.py` (theme top to bottom, overlaps at 600 / 680 / 760 / 874, text styles, top bar) must print ALL PASS. Run it on every build.
+
+## Build 331: the trip day asks for both photos, and by day the photos fill the top again (Moody, 23 Dec 18:07: "the photos don't bleed till the edge"; 19:06: "it says post one photo", "the pictures aren't fading like before", "no call to action to post a day and night photo")
+
+NOT LIVE: on branch `build-331`, built from live 329 (not from 330). 330 (sharper photos) is rebuilt on top of it afterwards. Repairs only.
+
+- **329's cream wash over the cover is deleted at the source**, not overridden: its five shade rules are gone. One block (`BUILD 331` in `#b329-css`) shades the cover by day. `html.b331-full` (both halves have a photo, set by `#b331-js`): the photo is the cover, light words, a soft shade only behind the words and the logo (deeper on a very bright photo: `--b331-kt`, `--b331-kb`), and 325's melt into the page. Otherwise (a half still empty) the page is day around the photo, dark words, and the top of the photo is not covered. **Never lay a page colour over a photo.**
+- **The strip under the clock** takes the photos' own top colour by day (`--b331-top`, sampled from the pictures), and the first 22px of the cover start from it. The photo itself still can't run under the clock: that needs `viewport-fit=cover`, which moves the top of every tab.
+- **Two photos on a trip day.** The card names both: Day photo, Night photo (`.b331-p`, `data-a="half"`). None in: the current half is the main button. One in: that one shows the tick, the other is the main button; it is the front card from 5 pm, and before that it waits behind the tasks and first in Your list (`photo2`). The night one opens at noon. Core: `__b325.tripDay()`.
+- Toasts and the partner's update say "Day photo" / "Night photo". The album still says "Day 1, morning".
+- **An older photo opens again** (`openPhotoView` resolves `ref:<id>`): since 265 it opened blank, from the album and from the cover.
+- What's new `dn331`, `tp331`. Events: `today_step {k: photo_day | photo_night}`.
+- Check: `python3 tools/check331/trip.py` and `tools/check331/older.py`. Run both on every build.
+- Seen, not changed: at night, the small line over the headline is weak on an almost white photo (live since 325).
