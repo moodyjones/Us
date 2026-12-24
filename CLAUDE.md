@@ -394,7 +394,7 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 
 ## Build 331: the trip day asks for both photos, and by day the photos fill the top again (Moody, 23 Dec 18:07: "the photos don't bleed till the edge"; 19:06: "it says post one photo", "the pictures aren't fading like before", "no call to action to post a day and night photo")
 
-NOT LIVE: on branch `build-331`, built from live 329 (not from 330). 330 (sharper photos) is rebuilt on top of it afterwards. Repairs only.
+LIVE, published 23 Dec on Moody's go (20:36 in Puerto Vallarta: "Yes", to "publish this repair to the live app for you and Rae now?"). Built from live 329 (not from 330). 330 (sharper photos) is rebuilt on top of it afterwards. Repairs only.
 
 - **329's cream wash over the cover is deleted at the source**, not overridden: its five shade rules are gone. One block (`BUILD 331` in `#b329-css`) shades the cover by day. `html.b331-full` (both halves have a photo, set by `#b331-js`): the photo is the cover, light words, a soft shade only behind the words and the logo (deeper on a very bright photo: `--b331-kt`, `--b331-kb`), and 325's melt into the page. Otherwise (a half still empty) the page is day around the photo, dark words, and the top of the photo is not covered. **Never lay a page colour over a photo.**
 - **The strip under the clock** takes the photos' own top colour by day (`--b331-top`, sampled from the pictures), and the first 22px of the cover start from it. The photo itself still can't run under the clock: that needs `viewport-fit=cover`, which moves the top of every tab.
