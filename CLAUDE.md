@@ -493,7 +493,7 @@ LIVE, published 24 Dec with 335 on Moody's go (18:00 in Puerto Vallarta: "Build"
 
 ## Build 337: a photo always gets in (Moody, 24 Dec 19:22: "Photos aren't uploading now and stuck at iOS photo with loading")
 
-A repair of 335, from live 336. Waits on his go.
+LIVE, published 25 Dec on Moody's go (13:21 in Puerto Vallarta: "Yes publish"). A repair of 335 and 336, built from live 336.
 
 - **What it was** (his picture, 20:03): Apple's own picker, the chosen photo dimmed with an empty ring. iPhone was still fetching the full photo from iCloud, so WeDO had received nothing. WeDO can't speed that up; it can stop making it worse, and keep waiting.
 - **The picker**: the page waits 15 minutes for a file (it was 2, and then the late photo arrived to nobody); a new tap replaces a picker that never came back.
