@@ -397,7 +397,7 @@ Core `window.__b329` (`board()`, `months()`, `read(mk)`: read only). UI `<style 
 - Check: `python3 tools/check329/uniform.py` (theme top to bottom, overlaps at 600 / 680 / 760 / 874, text styles, top bar) must print ALL PASS. Run it on every build.
 ## Build 330: sharper photos, framed the way you want (Moody, 23 Dec 17:39: "What can we do to have better media uplaods and displays"; 17:40: "Ok Lets do that")
 
-Ships in Build 335 (moved onto live 334 with 332); not live before that. Off on one phone: `localStorage["us-b330-off"] = "1"`. Core `window.__b330` (main script, before the 309 bridge), UI `<style id="b330-css">` + `<script id="b330-js">` at the end of the page.
+LIVE since Build 335 (24 Dec, with 332). Off on one phone: `localStorage["us-b330-off"] = "1"`. Core `window.__b330` (main script, before the 309 bridge), UI `<style id="b330-css">` + `<script id="b330-js">` at the end of the page.
 
 - **Two copies of a photo.** The small one (620px) still rides in the state and shows at once on both phones. A sharp one (1600px, under 1 MB as text) follows it. **A sharp copy never goes in the shared gist or the state**: every sync downloads the whole gist, so that would slow every sync. Each sharp copy is its own unlisted gist (`photo.txt`, "WeDO photo"), and each phone keeps what it has in IndexedDB `wedo-sharp`.
 - **`wedo-photos.json`** in the shared gist holds one small fact per photo id: framing (`x`, `y`, `z`, `w`), where the sharp copy is (`g`), sender and times. Merged newest-wins per part. No photo in it.
@@ -448,7 +448,7 @@ LIVE, published 24 Dec on Moody's go (12:41 in Puerto Vallarta: "Publish"). Buil
 
 ## Build 332: THE TOP EDGE. The page draws under the clock (Moody, 23 Dec 18:07: "the photos don't bleed till the edge"; 18:30, in the chat "Trip cover design fixes": "Let's get this fixed once and for all")
 
-Ships in Build 335 (moved onto live 334 with 330); not live before that. **Only his iPhone, opened from the Home Screen icon, can confirm it**: the test browser imitates the insets, not the real status bar.
+LIVE since Build 335 (24 Dec, with 330). **Only his iPhone, opened from the Home Screen icon, can confirm it**: the test browser imitates the insets, not the real status bar.
 
 The strip under the clock came back from his phone five times (313, 317, 321, 329, 331). Every build recoloured it. The cause never changed: without `viewport-fit=cover` the page stops below the clock and iOS paints the strip itself.
 
@@ -468,7 +468,7 @@ The strip under the clock came back from his phone five times (313, 317, 321, 32
 
 ## Build 335: 330 and 332 together, on live 334 (Moody, 24 Dec 12:58: "Why can't we do this now?")
 
-NOT LIVE yet: on branch `build-335`. No new features, only the two builds that were waiting. `build-330` and `build-332` are closed: do not build on them.
+LIVE, published 24 Dec with 336 on Moody's go (18:00 in Puerto Vallarta: "Build", to "publish Builds 335 and 336 to the live app for you and Rae now?"). His call over the one-a-day rule. No new features, only the two builds that were waiting. `build-330` and `build-332` are closed: do not build on them.
 
 - Moved, not rewritten. Only two things changed on the way: by day the framing sheet's shade is dark and soft, as 331 made the cover (330 had copied 329's cream wash), and an empty other half shows clean, without that shade.
 - Posting a day or night photo goes through "Frame it" too, in its own half (`tools/check331/trip.py` checks the side).
@@ -478,7 +478,7 @@ NOT LIVE yet: on branch `build-335`. No new features, only the two builds that w
 
 ## Build 336: Trip Spanish (Moody, 24 Dec 16:04: "why isn't Wedo translated to Spanish while we're in Mexico"; 16:05: "Wedo translates to Nosotros hacemos"; 16:16: "Yes build")
 
-NOT LIVE yet: on branch `build-336`, built on `build-335` (which must ship first or with it). Off on one phone: "Turn off Trip Spanish" in the "..." menu (`us-b336-off`), with Undo. The menu item only shows on such a trip.
+LIVE, published 24 Dec with 335 on Moody's go (18:00 in Puerto Vallarta: "Build", to "publish Builds 335 and 336 to the live app for you and Rae now?"). His call over the one-a-day rule. Off on one phone: "Turn off Trip Spanish" in the "..." menu (`us-b336-off`), with Undo. The menu item only shows on such a trip.
 
 - **When.** `window.__trip336(tasks, today)` (top of the page, read by the opening before any app code) returns "es" for a trip one of them said yes to, whose title names a Spanish-speaking place. Any other place returns "" and nothing changes. A new place goes in its list; a new language needs its own phrases in `window.__b336` (main script, before the 305 core).
 - **Opening**: "Nosotros hacemos." stands where "Plan. Do. Grow. / Together, to get there." is, for the trip only (`.splash[data-es]`).
