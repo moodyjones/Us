@@ -39,7 +39,7 @@ try:
         ok(a["dup"]==0,t+f"today's photos are not repeated as small frames ({len(a['imgs'])} photos)")
         ok(not a["tb"],t+"no Not there button on the cover")
         ok(a["heart"],t+"heart is between the halves")
-        ok(a["names"]==["10:42 AM","9:15 PM"],t+f"each half shows its time: {a['names']}")
+        ok(a["names"]==[],t+f"both photos in: no times on them (337): {a['names']}")
         ok(len(set(a["dots"]))==2 and all("255, 243, 220" not in d for d in a["dots"]),t+f"dots are the two people's colours: {a['dots']}")
         ok(not a["halfwords"] and not a["by"],t+"no Day/Night label or by-line on a posted half")
         ok(a["deckH"]<=a["inH"]+4 and a["deckH"]<150,t+f"task card is as tall as its words: {a['deckH']} for {a['inH']}")
@@ -96,7 +96,7 @@ try:
           cx,pg=open_(b,state,mode,now); t=f"[{state} {mode}{' long note' if note else ''}] "
           if note: pg.evaluate(NOTE); pg.reload(); pg.clock.run_for(7000); pg.wait_for_timeout(600)
           a=pg.evaluate(OV); ok(not a["bad"],t+f"no text on top of other text {a['bad']}"); ok(not a["strip"],t+"no small frames")
-          ok(len(a["imgs"])==len(names),t+f"photos on the cover: {len(a['imgs'])}"); ok([w for w in a["words"] if w in ("Yesterday","10:42 AM","9:15 PM")]==names,t+f"chips {names}")
+          ok(len(a["imgs"])==len(names),t+f"photos on the cover: {len(a['imgs'])}"); ok([w for w in a["words"] if w in ("Yesterday","10:42 AM","9:15 PM")]==(names if "Yesterday" in names or len(names)<2 else []),t+f"chips {names}")   # 337: none once both are in
           if state=="day0": lum=pg.evaluate("[...document.querySelectorAll('#duoRow .trip-pair .duo-empty')].map(e=>getComputedStyle(e,'::before').color.match(/\\d+/g).slice(0,3).reduce((x,y)=>x+ +y,0)/3)"); ok(lum and all((x<120) if mode=="light" else (x>150) for x in lum),t+f"Day and Night are dark ink by day, cream by night {lum}")
           if names: ok(a["op"]==["1","1"] or state=="day3",t+f"photos at full strength {a['op']}")
           ok(not pg.errs,t+f"no page errors {pg.errs}"); step(pg,900); pg.screenshot(path=OUT+f"/y-{state}-{mode}-{note}.png")

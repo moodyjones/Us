@@ -27,8 +27,8 @@ try:
         pg.evaluate("document.getElementById('splash').getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=4300})"); pg.wait_for_timeout(300); pg.screenshot(path=f"{OUT}/1-{mode}.png")
         m=pg.evaluate("(()=>{const r=document.querySelector('#splashMotto').getBoundingClientRect(),l=document.querySelector('.splash-lockup').getBoundingClientRect(),a=[...document.querySelectorAll('#splashMotto span')].map(e=>e.getBoundingClientRect());return [a[0].top===a[1].top,a[0].left>8&&a[1].right<innerWidth-8,r.top>=l.bottom-2]})()"); ok(all(m),t+f"on one line, inside the screen, under the logo {m}")
         pg.evaluate("document.getElementById('splash').getAnimations({subtree:true}).forEach(a=>a.play())"); settle(pg); a=pg.evaluate(READ)
-        ok(a["head"]=="Feliz Nochebuena, mi amor." and a["lang"]=="es",t+f"tonight's phrase leads {a}"); ok("What it means" in a["by"],t+"and offers what it means"); ok(a["kick"]=="Say it tonight",t+"with when to say it")
-        ok(a["iss"].endswith("jue 24 dic") and a["trip"]=="Puerto Vallarta · Día 3 de 5" and a["list"]=="Tu lista" and a["pill"] in("Nosotros","Lo mío"),t+"date, trip, list and view are in Spanish"); ok(a["sw"]==393,t+"no sideways scroll")
+        ok(a["head"]=="Feliz Nochebuena, mi amor." and a["lang"]=="es",t+f"tonight's phrase leads {a}"); ok(not a["by"] and not a["kick"] and not a["iss"],t+f"with no small lines around it (337) {a}")
+        ok(a["trip"]=="Puerto Vallarta · Día 3 de 5" and a["list"]=="Tu lista" and a["pill"] in("Nosotros","Lo mío"),t+"trip, list and view are in Spanish"); ok(a["sw"]==393,t+"no sideways scroll")
         eng=pg.evaluate("()=>{"+VIS+"return [...document.querySelectorAll('#b325 .b325-btn, #b325 .b325-tile b, #b325 .b325-card h3')].filter(vis).map(e=>e.textContent.trim())}"); ok(eng and not any("ñ" in x or x.startswith("¿") for x in eng),t+f"what you decide with stays English {eng[:4]}")
         ov=pg.evaluate("()=>{"+VIS+"const L=[...document.querySelectorAll('#duoRow .b300-lines > *')].filter(vis).map(e=>[e.className,e.getBoundingClientRect()]);const o=[];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i][1],c=L[j][1];if(Math.min(a.right,c.right)-Math.max(a.left,c.left)>2&&Math.min(a.bottom,c.bottom)-Math.max(a.top,c.top)>2)o.push([L[i][0],L[j][0]])}return o}"); ok(not ov,t+f"no words on words {ov}")
         pg.screenshot(path=f"{OUT}/2-{mode}.png")
@@ -43,16 +43,16 @@ try:
         ok(got==["Tareas","Nosotros","Recuerdos"],t+f"page names {got}"); pg.evaluate("document.body.style.minHeight='';document.querySelectorAll('#w2Dock [data-place]')[0].click()"); step(pg,2200); pg.evaluate("scrollTo(0,0)"); step(pg,900)
         # the menu turns it off on this phone, Undo turns it on
         pg.click(".h9-more"); step(pg,400); it=pg.evaluate("[...document.querySelectorAll('#m9 button')].map(b=>b.textContent)"); ok("Turn off Trip Spanish" in it and "Turn off trip mode" in it,t+f"menu {it}"); pg.screenshot(path=f"{OUT}/5-{mode}.png")
-        pg.click("#m9 button:has-text('Turn off Trip Spanish')"); step(pg,1500); a=pg.evaluate(READ); ok(a["trip"].endswith("Day 3 of 5") and a["list"]=="Your list" and a["lang"]=="en" and "Dec" in a["iss"] and a["pill"] in("Us","Mine"),t+f"off: all English {a}")
+        pg.click("#m9 button:has-text('Turn off Trip Spanish')"); step(pg,1500); a=pg.evaluate(READ); ok(a["trip"].endswith("Day 3 of 5") and a["list"]=="Your list" and a["lang"]=="en" and a["pill"] in("Us","Mine"),t+f"off: all English {a}")
         pg.click(".toast .undo-btn"); step(pg,1500); a=pg.evaluate(READ); ok(a["list"]=="Tu lista" and a["lang"]=="es",t+"Undo: back in Spanish"); ok(not pg.errs,t+f"no page errors {pg.errs}"); cx.close()
     cases=[("a note from Rae leads, the phrase waits below",AFT,NONOTE+";s.notes.push({id:'nx',fromId:'p2',toId:'p1',text:'Proud of you today.',date:'2026-12-24T18:00:00.000Z'})",lambda a:a["head"]=="Proud of you today." and a["lang"]=="en" and "Feliz Nochebuena" in a["more"]),
-     ("Christmas Day","2026-12-25T18:00:00+00:00",NONOTE,lambda a:a["head"]=="Feliz Navidad, mi vida." and a["kick"]=="Say it today"),
+     ("Christmas Day","2026-12-25T18:00:00+00:00",NONOTE,lambda a:a["head"]=="Feliz Navidad, mi vida."),
      ("day 1",AFT,NONOTE+";t.tripStart='2026-12-24';t.tripEnd='2026-12-28';t.title='Mexico'",lambda a:a["head"]=="Feliz Nochebuena, mi amor." and a["trip"]=="Mexico · Día 1 de 5"),
      ("the last day says Hasta la próxima.",AFT,NONOTE+";t.title='Trip: Cancún';t.tripStart='2026-12-19';t.tripEnd='2026-12-24'",lambda a:"Feliz" in a["head"]),
      ("Thailand stays English",AFT,NONOTE+";t.title='Thailand'",lambda a:a["lang"]=="en" and a["trip"].endswith("Day 3 of 5") and a["list"]=="Your list"),
      ("New Mexico stays English",AFT,NONOTE+";t.title='New Mexico'",lambda a:a["lang"]=="en" and a["list"]=="Your list"),
      ("a trip nobody said yes to stays English",AFT,NONOTE+";delete t.tripLive",lambda a:a["lang"]=="en" and a["list"]=="Your list"),
-     ("home again, all English",AFT,NONOTE+";t.tripStart='2026-12-18';t.tripEnd='2026-12-22'",lambda a:a["lang"]=="en" and a["list"]=="Your list" and "Dec" in a["iss"])]
+     ("home again, all English",AFT,NONOTE+";t.tripStart='2026-12-18';t.tripEnd='2026-12-22'",lambda a:a["lang"]=="en" and a["list"]=="Your list")]
     for name,now,edit,f in cases:
         cx,pg=boot(b,"light",now,edit); es=pg.motto and pg.motto[0]; settle(pg); a=pg.evaluate(READ); ok(f(a),f"{name}: {a}"); ok((es=="1")==(a["list"]=="Tu lista"),f"{name}: the opening agrees {pg.motto}"); ok(not pg.errs,f"{name}: no errors {pg.errs}"); cx.close()
     # every phrase: fits, one per day, no repeats before the list runs out

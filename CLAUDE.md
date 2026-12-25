@@ -502,4 +502,6 @@ A repair of 335, from live 336. Waits on his go.
 - Reading: straight from the file (`createObjectURL`); if that fails, the old FileReader way.
 - Event `photo_picked {s, mb}`: how long the phone took to hand over the file, and its size.
 - What's new `pk337`; the `fr330` card says "after you post".
+- **Fewer words on a trip day** (Moody, 20:06, on his own cover: "there's so much text again"). With both of today's photos in: the pill, one phrase, the task. Off the cover: the issue line and date (the pill says the day), "Say it tonight", "What it means" (now a speaker button; the whole phrase still opens the sheet) and the two times. The times stay while a half still shows an earlier day's photo. A task over 40 characters is two lines at 17px. **Do not add a label over or a link under the cover's words again**: 328 had already taken "For today" off for the same reason, and 336 put one back.
+- **The top edge works on his phone** (his picture, 20:06: the photos run under the clock). iPhone blurs what sits right under its clock, and the top of the logo was soft, so `--sat` is the inset plus 10px. The scrolled top bar keeps its own 24px.
 - Check: `python3 tools/check337/picker.py`. check327, check330, check331 now expect the photo first and the framing after.

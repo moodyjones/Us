@@ -16,6 +16,7 @@ from PIL import Image
 from playwright.async_api import async_playwright
 HERE = pathlib.Path(__file__).resolve().parent; ROOT = HERE.parents[1]
 W, H, TOP, BOT, PORT = 402, 874, 62, 34, 8397
+DOWN = TOP + 10   # Build 337: things start 10px below the clock, clear of iPhone's own blur there
 OUT = pathlib.Path(os.environ.get("OUT", "/tmp/check332")); OUT.mkdir(parents=True, exist_ok=True)
 subprocess.run([sys.executable, str(HERE / "photos.py"), str(OUT)], check=True)
 P = json.loads((OUT / "photos.json").read_text()); SEED = (HERE / "seed.js").read_text(); RECTS = (HERE / "rects.js").read_text()
@@ -26,7 +27,7 @@ def ck(ok, what, info=""):
 def tab(t): return "document.querySelector('#w2Dock [data-place=\"%s\"]').click()" % t
 async def step(pg, ms=1200): await pg.clock.run_for(ms); await pg.wait_for_timeout(250)
 async def boot(b, state, mode, phone, settle=9000):
-    c = await b.new_context(viewport={"width": W, "height": H if phone else H - TOP - BOT}, device_scale_factor=1, is_mobile=True, has_touch=True, timezone_id="America/Mexico_City", color_scheme=mode)
+    c = await b.new_context(viewport={"width": W, "height": H if phone else H - DOWN - BOT}, device_scale_factor=1, is_mobile=True, has_touch=True, timezone_id="America/Mexico_City", color_scheme=mode)
     await c.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort())
     pg = await c.new_page(); pg.errs = []; pg.on("pageerror", lambda e: pg.errs.append(str(e)[:200]))
     cdp = await c.new_cdp_session(pg)
@@ -48,15 +49,16 @@ def moved(a, b):
     """parts that are not where they were, moved down by the clock. Backgrounds may grow into the strip or the home bar's zone."""
     A = {r[0]: r for r in a}; B = {r[0]: r for r in b}; out = []
     for k, ra in A.items():
-        if ra[2] + ra[4] < 0 or ra[2] > H - TOP - BOT: continue
+        if ra[2] + ra[4] < 0 or ra[2] > H - DOWN - BOT: continue
         rb = B.get(k)
         if not rb: out.append(("gone", k[:70])); continue
-        dy, dx, dw, dh = rb[2] - (ra[2] + TOP), rb[1] - ra[1], rb[3] - ra[3], rb[4] - ra[4]
+        dy, dx, dw, dh = rb[2] - (ra[2] + DOWN), rb[1] - ra[1], rb[3] - ra[3], rb[4] - ra[4]
         if max(abs(dy), abs(dx), abs(dw), abs(dh)) <= 1: continue
+        if ("hb>" in k or "hb-in>" in k) and dy == TOP - DOWN and max(abs(dx), abs(dw), abs(dh)) <= 1: continue   # the scrolled top bar has its own 24px below the clock already
         grows = dh >= 0 and abs(dx) <= 1 and abs(dw) <= 2
         if "n9pop" in k or "w2-di>" in k: continue                                          # the dock icon's pop, mid-animation
         if ra[5] == "fixed" and dh >= 0 and abs(dx) <= 24 and abs(dw) <= 40 and (rb[2] <= 0 or abs(dy) <= 1): continue   # grounds, the drifting glow, scrims, the top bar's box
-        if ("duo-slot" in k or "duo-frame>img" in k) and grows and rb[2] <= 0 and abs((rb[2] + rb[4]) - (ra[2] + ra[4] + TOP)) <= 3: continue   # the cover: up to the top, same foot
+        if ("duo-slot" in k or "duo-frame>img" in k) and grows and rb[2] <= 0 and abs((rb[2] + rb[4]) - (ra[2] + ra[4] + DOWN)) <= 3: continue   # the cover: up to the top, same foot
         out.append((f"dy{dy:+} dx{dx:+} dw{dw:+} dh{dh:+}", k[:70]))
     return out
 async def main():

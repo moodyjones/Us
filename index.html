@@ -35338,6 +35338,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "fr330", ico: "users", t: "Frame it your way", s: "Tap Frame it after you post, or tap the photo. Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
         {b: 335, k: "vw330", ico: "heart", t: "Swipe through your photos", s: "Tap a photo to see all of it, pinch to zoom, swipe for the next. Already posted one? Add its sharp version from there."},
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
+        {b: 337, k: "tx337", ico: "users", t: "Fewer words on a trip day", s: "Your photos, the trip and one phrase. Tap the speaker to hear it and see what it means."},
         {b: 337, k: "pk337", ico: "camera", t: "Photos post first again", s: "Pick a photo and it posts. To move it in its half, tap Frame it on the message, or tap the photo later."},
         {b: 336, k: "es336", ico: "heart", t: "Nosotros hacemos", s: "On a trip somewhere that speaks Spanish, the cover gives you one phrase a day to say out loud. Tap it for what it means and how to say it. It goes back to English when the trip ends."},
         {b: 334, k: "op334", ico: "heart", t: "The opening, drawn once", s: "Two hearts fly in, meet and become the logo\u2019s heart. The glass opening is back in rotation, every third time you open WeDO."},
@@ -42183,9 +42184,9 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function said(t, on){ t.said = t.said || {}; var d = todayISO(); if(on) t.said[d] = {by: me(), at: new Date().toISOString()}; else delete t.said[d]; touch(t); save(); renderAll(); }
     window.__b336 = {
       on: function(){ return !!trip(); },
-      cover: function(){ var t = trip(); if(!t) return null; var p = phrase(t); return {k: "say", kick: new Date().getHours() >= 17 ? "Say it tonight" : "Say it today", text: p[0], by: "", c: "", tap: "say", lang: "es"}; },
+      cover: function(){ var t = trip(); if(!t) return null; var p = phrase(t); return {k: "say", kick: "", text: p[0], by: "", c: "", tap: "say", lang: "es"}; },
       now: function(){ var t = trip(); if(!t) return null; var p = phrase(t), s = t.said || {}, d = todayISO();
-        return {es: p[0], en: p[1], how: p[2], said: !!s[d], n: Object.keys(s).filter(function(k){ return k >= t.tripStart && k <= t.tripEnd; }).length, day: tripDayNumber(t, d), kick: this.cover().kick, me: me()}; },
+        return {es: p[0], en: p[1], how: p[2], said: !!s[d], n: Object.keys(s).filter(function(k){ return k >= t.tripStart && k <= t.tripEnd; }).length, day: tripDayNumber(t, d), kick: new Date().getHours() >= 17 ? "Say it tonight" : "Say it today", me: me()}; },
       say: function(on){ var t = trip(); if(t) said(t, on); },
       date: function(){ if(!trip()) return ""; var d = new Date(); return WD[d.getDay()] + " " + d.getDate() + " " + MO[d.getMonth()]; },
       page: function(n){ return trip() && PAGE[n] || n; },
@@ -46363,12 +46364,14 @@ html.b300[data-view="today"] #w2Over:not(#b300z) .gd1-h > b{ font-family:var(--b
       var len = c ? c.text.length : 0;
       lines.style.setProperty("--b300-hs", len < 34 ? "46px" : len < 70 ? "40px" : len < 120 ? "34px" : "28px");
       by.innerHTML = "";
-      if(c && (c.by || c.tap)){
+      if(c && (c.by || c.tap && c.k !== "say")){
         var dot = el("i"); if(c.c) dot.style.setProperty("--b300-c", c.c === "p1" ? "var(--b300-lilac)" : "var(--b300-coral)"); by.appendChild(dot);
         if(c.by) by.appendChild(document.createTextNode(c.by));
-        if(c.tap){ if(c.by) by.appendChild(document.createTextNode(" \u00b7 ")); by.appendChild(el("u", "", c.tap === "post" ? "Post yours" : c.tap === "say" ? "What it means" : "Read it all")); }
+        if(c.tap){ if(c.by) by.appendChild(document.createTextNode(" \u00b7 ")); by.appendChild(el("u", "", c.tap === "post" ? "Post yours" : "Read it all")); }
       }
-      by.hidden = !(c && (c.by || c.tap));
+      by.hidden = !by.firstChild;
+      lines.classList.toggle("b337-say", !!(c && c.k === "say"));   /* BUILD 337: a speaker beside the phrase, no label over it and no link under it */
+      if(c && c.k === "say") lines.setAttribute("aria-label", c.text + " Hear it and see what it means"); else lines.removeAttribute("aria-label");
       lines.classList.toggle("tap", !!(c && c.tap));
       if(c && c.tap){ lines.setAttribute("data-tap", c.tap); lines.setAttribute("role", "button"); lines.tabIndex = 0; }
       else { lines.removeAttribute("data-tap"); lines.removeAttribute("role"); lines.removeAttribute("tabindex"); }
@@ -49722,7 +49725,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     if(c.t && snz === c.k) return '<div class="b325-in">' + whenHTML(c.t.id) + '</div>';
     var b = B(), on_ = b.name(b.other());
     if(c.t){ var t = c.t, meta = t.when && t.with_ ? t.when + ", " + (/^With /.test(t.with_) ? "w" + t.with_.slice(1) : t.with_) : t.when || t.with_, l = t.late ? (t.late > 2 ? 3 : 1) : 0;
-      return '<div class="b325-in b327-t"><button type="button" class="b325-tap" data-a="open" aria-label="' + esc(t.title + (meta ? ". " + meta : "") + ". Open it") + '"></button><button type="button" class="b325-ring ' + t.c + '" data-a="tick" aria-label="Mark done: ' + esc(t.title) + '"><i class="r"></i><i class="h"></i><i class="b325-orb">' + TICK + '</i></button><div class="b327-w"><h3>' + esc(t.title) + '</h3><div class="b327-ml">' + (meta ? '<span class="b325-m' + (l ? " b325-l" + l : "") + '">' + esc(meta) + '</span>' : "") + '<span class="b325-pt">+' + t.pts + '</span></div></div></div>'; }
+      return '<div class="b325-in b327-t' + (t.title.length > 40 ? " b337-long" : "") + '"><button type="button" class="b325-tap" data-a="open" aria-label="' + esc(t.title + (meta ? ". " + meta : "") + ". Open it") + '"></button><button type="button" class="b325-ring ' + t.c + '" data-a="tick" aria-label="Mark done: ' + esc(t.title) + '"><i class="r"></i><i class="h"></i><i class="b325-orb">' + TICK + '</i></button><div class="b327-w"><h3>' + esc(t.title) + '</h3><div class="b327-ml">' + (meta ? '<span class="b325-m' + (l ? " b325-l" + l : "") + '">' + esc(meta) + '</span>' : "") + '<span class="b325-pt">+' + t.pts + '</span></div></div></div>'; }
     if(c.td){ var D = c.td, q9 = c.k === "photo" ? (D.now ? "Two photos today, day and night." : "Day photo first, night after noon.") : D.have[0] ? "Now the night photo." : "The day photo can still go in.";
       return '<div class="b325-in b331-p"><p class="q">' + q9 + '</p><div class="b331-two">' + [0, 1].map(function(h){ var in_ = D.have[h], wait = h && D.now === 0, nm = h ? "Night photo" : "Day photo";
         return in_ ? '<span class="b331-b in" role="img" aria-label="' + nm + ' is in"><i class="b325-orb">' + TICK + '</i>' + nm + '</span>' : '<button type="button" class="b325-btn b331-b' + (wait || (h !== D.now && !D.have[D.now]) ? " two" : "") + (wait ? " wait" : "") + '" data-a="half" data-h="' + h + '">' + (h ? MOON : SUN) + nm + '</button>'; }).join("") + '</div></div>'; }
@@ -50490,7 +50493,7 @@ html.b330 #w2Over #duoRow.b300-cover .duo-slot > .b330-up:not(#a) b{ color:inher
   function frameSheet(o){
     var row = $("#duoRow"), R = row && row.getBoundingClientRect(), W = R && R.width > 200 ? R.width : innerWidth, Hh = 0; slots().forEach(function(s){ Hh = Math.max(Hh, s.clientHeight); }); if(Hh < 200) Hh = 500;
     /* the free part of the cover right now: under the time chips, above the headline */
-    var T = 30, B = 58; try{ var c0 = $("#duoRow .b300-t") || $("#duoRow .trip-pair .duo-name") || $("#duoRow > .duo-heart"), l0 = $("#duoRow .b300-lines"), k0 = R.height ? 100 / Hh : 0; if(k0 && l0){ B = Math.max(40, Math.min(80, (l0.getBoundingClientRect().top - R.top) * k0)); if(c0) T = Math.max(12, Math.min(B - 14, (c0.getBoundingClientRect().bottom - R.top) * k0 + 2)); } }catch(e){}
+    var T = 30, B = 58; try{ var c1 = $("#duoRow .trip-pair .duo-name"), c0 = $("#duoRow .b300-t") || (c1 && c1.offsetParent && c1) || $("#duoRow > .duo-heart"), l0 = $("#duoRow .b300-lines"), k0 = R.height ? 100 / Hh : 0; if(k0 && l0){ B = Math.max(40, Math.min(80, (l0.getBoundingClientRect().top - R.top) * k0)); if(c0) T = Math.max(12, Math.min(B - 14, (c0.getBoundingClientRect().bottom - R.top) * k0 + 2)); } }catch(e){}
     function wholeY(){ var h = Hh, ih = o.nh * Math.min(W / 2 / o.nw, h / o.nh), top = (T + B) / 200 * h - ih / 2; return h - ih < 8 ? 50 : Math.round(Math.max(0, Math.min(100, top / (h - ih) * 100))); }
     var ar = o.nw / o.nh, side = o.side === "right" ? "right" : "left", f = Object.assign({x: 50, y: ar > 1.15 ? wholeY() : 28, z: 1, w: ar > 1.15 ? 1 : 0}, o.fact || {});
     var veil = el("div", "b330-veil"), sh = el("div", "b330-sheet"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "Frame your photo"); sh.tabIndex = -1;
@@ -50648,7 +50651,8 @@ html.b330 #w2Over #duoRow.b300-cover .duo-slot > .b330-up:not(#a) b{ color:inher
    The page draws under the clock and the home bar (viewport-fit=cover in the viewport line). iPhone reports their heights as
    env(safe-area-inset-top / -bottom). Everything in the page's flow starts below the clock through this one padding; only
    backgrounds (the grounds, the glow, Today's cover photos) run up under it. */
-html{ --sat:env(safe-area-inset-top, 0px); --sab:env(safe-area-inset-bottom, 0px); --vh1:calc((100svh - var(--sat) - var(--sab)) / 100); }
+/* BUILD 337: iPhone blurs what sits right under its clock (his picture, 24 Dec 20:06: the top of the logo was soft), so the page starts 10px lower there */
+html{ --sat:calc(env(safe-area-inset-top, 0px) + min(10px, env(safe-area-inset-top, 0px))); --sab:env(safe-area-inset-bottom, 0px); --vh1:calc((100svh - var(--sat) - var(--sab)) / 100); }
 body{ padding-top:var(--sat) !important; }
 /* Off Today, the page scrolls up under the clock before the top bar arrives. This cap keeps words from running into the time:
    the page's own colour over the clock's strip, fading out just below it. It is not shown on Today (the photo is meant to be there)
@@ -50724,5 +50728,15 @@ html.b329 .b300-read.b336:not(#u9a):not(#u9b):not(#u9c) .b300-rwho::before{ disp
 })();
 </script>
 <!-- /BUILD 336 -->
+<style id="b337-css">
+/* BUILD 337 (Moody, 24 Dec 20:06: "there's so much text again"). On a trip day the pill already says where and which day, so the issue line
+   and date are off the cover; once both of today's photos are in, their times are too (who and when are in the photo itself). */
+html.b300 #w2Over #duoRow.together .b325-iss:not(#u9a):not(#u9b):not(#u9c):not(#u9d), html.b300:has(#duoRow.together) #w2Over .b300-iss:not(#u9a):not(#u9b){ display:none !important; }
+html.b300.b331-full #w2Over #duoRow.together:not(:has(.b328-old)) .trip-pair .duo-name:not(#u9a):not(#u9b):not(#u9c):not(#u9d):not(#u9e){ display:none !important; }
+#duoRow .b300-lines.b337-say{ padding-right:64px !important; } #duoRow .b300-lines.b337-say .b300-kick{ display:none; }
+#duoRow .b300-lines.b337-say::after{ content:""; position:absolute; right:0; bottom:8px; width:44px; height:44px; border-radius:50%; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFF3DC' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9.5v5h3.4L12 18.500V5.500L7.400 9.500zM15.500 9.200a4 4 0 0 1 0 5.600M18.200 6.800a7.500 7.500 0 0 1 0 10.400'/%3E%3C/svg%3E") center/22px no-repeat,linear-gradient(180deg,rgba(255,243,220,.26),rgba(255,243,220,.1)),rgba(30,18,10,.42); box-shadow:inset 0 0 0 1px rgba(255,243,220,.34),inset 0 1px 0 rgba(255,243,220,.5),0 8px 20px -6px rgba(0,0,0,.55); }
+/* a long task reads in two short lines; all of it is one tap away */
+#b325 .b325-in.b327-t.b337-long:not(#u9a) h3{ font-size:17px !important; line-height:1.28 !important; -webkit-line-clamp:2 !important; }
+</style>
 </body>
 </html>
