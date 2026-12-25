@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="336">
+<meta name="wedo-build" content="337">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -12792,8 +12792,18 @@ function buildLiquidLensLogo(root, config) {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function(){ toastEl.classList.remove("show"); }, 2600);
   }
+  var frame337 = null;
+  function photoToast(msg){
+    var fn = frame337; frame337 = null;
+    if(!fn){ toast(msg); return; }
+    /* on an everyday photo today's question opens over the message: say it's posted now, offer the framing once that sheet is closed */
+    var q = document.getElementById("photoQBg");
+    if(q && q.classList.contains("show")){ toast(msg); var n = 0, t = setInterval(function(){ if(++n > 600){ clearInterval(t); return; } if(q.classList.contains("show")) return; clearInterval(t); frame337 = fn; photoToast("Photo posted"); }, 300); return; }
+    if(Date.now() < celBusyUntil){ setTimeout(function(){ frame337 = fn; photoToast(msg); }, celBusyUntil - Date.now() + 140); return; }
+    showUndoToast(msg, function(){ try{ fn(); }catch(e){} }, "Frame it");
+  }
   // a toast with an inline Undo action — stays up longer, cancels on tap
-  function showUndoToast(msg, onUndo){
+  function showUndoToast(msg, onUndo, label){
     toastEl.innerHTML = "";
     clearTimeout(toastTimer);
     var span = document.createElement("span");
@@ -12801,7 +12811,7 @@ function buildLiquidLensLogo(root, config) {
     var btn = document.createElement("button");
     btn.className = "undo-btn";
     btn.type = "button";
-    btn.textContent = "Undo";
+    btn.textContent = label || "Undo";
     var done = false;
     btn.addEventListener("click", function(ev){
       ev.stopPropagation();
@@ -16909,7 +16919,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 336;
+  var BUILD_NUM = 337;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -20544,10 +20554,11 @@ function buildLiquidLensLogo(root, config) {
       vr.readAsDataURL(file);
       return;
     }
-    var reader = new FileReader();
-    reader.onload = function(e){
+    var reader = new FileReader(), quick = "";
+    function done337(){ if(quick){ var q = quick; quick = ""; setTimeout(function(){ try{ URL.revokeObjectURL(q); }catch(e){} }, 60000); } }
+    function show337(src){
       var img = new Image();
-      img.onload = function(){
+      img.onload = function(){ done337();
         var maxDim = opts.maxDim || 900;
         var w = img.width, h = img.height;
         if(w > h && w > maxDim){ h = Math.round(h * maxDim / w); w = maxDim; }
@@ -20562,28 +20573,40 @@ function buildLiquidLensLogo(root, config) {
           cb(out330, "image");
           setTimeout(function(){ try{ window.__b330.keep(id, img); }catch(e){} }, 350);
         }
-        if(opts.frame && window.__frame330 && out330.length > 100)
-          window.__frame330({src: out330, nw: w, nh: h, side: opts.frame, done: function(f, touched){ go330(touched ? f : null); }, another: opts.again || function(){}});
-        else go330(null);
+        /* BUILD 337: the photo posts first, always, the way it did before 335. "Frame it" is offered on the message afterwards (and by
+           tapping the photo); it never stands between a photo and the cover again. */
+        frame337 = null;
+        if(opts.frame && window.__frame330 && out330.length > 100) frame337 = function(){
+          var id = window.__b330.idOf(out330);
+          window.__frame330({src: out330, nw: w, nh: h, side: opts.frame, fact: window.__b330.fact(id), again: 1, done: function(f){ window.__b330.setFrame(id, f); }}); };
+        go330(null);
       };
       img.onerror = function(){
+        if(quick){ done337(); reader.readAsDataURL(file); return; }
         showModal("📸","Couldn't read that photo",
           "Your phone handed over a file WeDO can't decode. Try a different photo, or take a new one with the camera.");
       };
-      img.src = e.target.result;
-    };
+      img.src = src;
+    }
+    reader.onload = function(e){ show337(e.target.result); };
     reader.onerror = function(){
       showModal("📸","Couldn't open that photo",
         "Your phone wouldn't hand the file over. Try picking it again, or choose a different photo.");
     };
-    reader.readAsDataURL(file);
+    try{ quick = URL.createObjectURL(file); }catch(e){ quick = ""; }
+    if(quick) show337(quick); else reader.readAsDataURL(file);
   }
 
   // Opens the photo picker. The input MUST be in the document: iOS Safari quietly ignores
   // .click() on a detached <input type="file">, which is why tapping a photo slot appeared
   // to do nothing at all. Parked off-screen rather than display:none — some Safari versions
   // refuse to click a hidden input too.
+  /* BUILD 337 (Moody, 24 Dec 19:22: "Photos aren't uploading now and stuck at iOS photo with loading"). A photo that lives in iCloud is
+     downloaded by the phone before the page hears anything, minutes on hotel Wi-Fi. The input used to be thrown away after two, so a slow
+     one could arrive to nobody. Now it waits 15, is held on to, and the sharp copies stop sending while a photo is being picked. */
+  var pickNow = null; window.__picking = function(){ return !!pickNow && Date.now() - pickNow.at < 900000; };
   function openFilePicker(accept, onFile){
+    if(pickNow) pickNow.drop();   /* a new tap replaces one that never came back */
     var input = document.createElement("input");
     input.type = "file";
     input.accept = accept;
@@ -20592,18 +20615,21 @@ function buildLiquidLensLogo(root, config) {
     var cleaned = false;
     function cleanup(){
       if(cleaned) return;
-      cleaned = true;
+      cleaned = true; if(pickNow === me) pickNow = null;
       try{ if(input.parentNode) input.parentNode.removeChild(input); }catch(e){}
+      try{ if(window.__b330) window.__b330.pump(); }catch(e){}
     }
+    var me = pickNow = {input: input, at: Date.now(), drop: cleanup}; try{ if(window.__b330 && window.__b330.hold) window.__b330.hold(); }catch(e){}
     input.addEventListener("change", function(){
       var f = input.files && input.files[0];
       if(!f){ cleanup(); return; }
       // hand the file over BEFORE removing the node, so .files stays readable
+      try{ track("photo_picked", {s: Math.round((Date.now() - me.at) / 1000), mb: Math.round(f.size / 1e5) / 10}); }catch(e){}
       try{ onFile(f); } finally { cleanup(); }
     });
     input.addEventListener("cancel", cleanup);
     // backstop: if neither event ever fires (older Safari), don't leak the node
-    setTimeout(cleanup, 120000);
+    setTimeout(cleanup, 900000);
     input.click();
   }
 
@@ -23529,7 +23555,7 @@ function buildLiquidLensLogo(root, config) {
 
   function pickTripPhoto(trip, dateISO){
     openFilePicker("image/*", function(f){
-      if(!window.__frame330) toast("Adding your photo…");
+      toast("Adding your photo…");
       readAndCompress(f, function(dataUrl){
         if(!dataUrl || dataUrl.length < 100){
           showModal("📸","Couldn't read that photo",
@@ -23549,7 +23575,7 @@ function buildLiquidLensLogo(root, config) {
           renderDailyPhotos();
           renderActivityFeed();
           renderNotes();
-          toast((tripHalfOf(dateISO) ? "Night" : "Day") + " photo saved");
+          photoToast((tripHalfOf(dateISO) ? "Night" : "Day") + " photo saved");
         } else {
           if(prev) state.tripPhotos[dateISO] = prev; else delete state.tripPhotos[dateISO];
           save();
@@ -25658,7 +25684,7 @@ function buildLiquidLensLogo(root, config) {
 
   function pickDailyPhoto(pid){
     openFilePicker("image/*", function(f){
-      if(!window.__frame330) toast("Adding your photo…");
+      toast("Adding your photo…");
       readAndCompress(f, function(dataUrl){
         if(!dataUrl || dataUrl.length < 100){
           showModal("📸","Couldn't read that photo",
@@ -25685,7 +25711,7 @@ function buildLiquidLensLogo(root, config) {
           celebrate("medium", {origin: slotOrigin(pid), sound: "photo", moment: "photo"});
           openPhotoQ(pid);
           var pq288 = null; try{ pq288 = quoteNext("photo"); }catch(e){}
-          toast(pq288 ? "Photo posted. " + pq288.q : "Photo posted \u2014 " + personName(otherPerson(pid)) + " will see it");
+          photoToast(pq288 ? "Photo posted. " + pq288.q : "Photo posted \u2014 " + personName(otherPerson(pid)) + " will see it");
         } else {
           // put the old one back rather than leaving the slot in a half-saved state
           if(prev) state.dailyPhotos[pid] = prev; else delete state.dailyPhotos[pid];
@@ -27643,7 +27669,7 @@ function buildLiquidLensLogo(root, config) {
         // Reloading is fine when the app is starting up, and rude when it is already in
         // someone's hands — a foreground check that yanks the page mid-sentence loses
         // whatever they were typing. So: cold start updates itself, a live session is told.
-        if(quiet){
+        if(quiet || (window.__picking && window.__picking())){   /* 337: never reload under an open photo picker */
           setVerLine("update", live);
           return;
         }
@@ -27651,6 +27677,7 @@ function buildLiquidLensLogo(root, config) {
         setVerLine("busy");
         toast("Updating to Build " + live + "…");
         setTimeout(function(){
+          if(window.__picking && window.__picking()){ setVerLine("update", live); return; }
           location.replace(location.pathname + "?_v=" + live);
         }, 600);
       })
@@ -35308,9 +35335,10 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 320, k: "dn320", ico: "check", t: "What’s left today, at a glance", s: "Under the photos: photo, habits, list and question as four marks. Tap it to go to what’s left. When all four are in, the rest of Today folds into one row."},
         {b: 320, k: "rm320", ico: "clock", t: "DO ME reminders rest when you don’t use them", s: "After three quiet nights you get one last reminder, then they stop. Open DO ME, or Settings, to turn them back on."},
         {b: 335, k: "ph330", ico: "camera", t: "Sharper photos", s: "Photos you post now keep a sharp copy. The small one shows right away, and the sharp one follows by itself, even on weak Wi-Fi."},
-        {b: 335, k: "fr330", ico: "users", t: "Frame it before you post", s: "Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
+        {b: 335, k: "fr330", ico: "users", t: "Frame it your way", s: "Tap Frame it after you post, or tap the photo. Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
         {b: 335, k: "vw330", ico: "heart", t: "Swipe through your photos", s: "Tap a photo to see all of it, pinch to zoom, swipe for the next. Already posted one? Add its sharp version from there."},
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
+        {b: 337, k: "pk337", ico: "camera", t: "Photos post first again", s: "Pick a photo and it posts. To move it in its half, tap Frame it on the message, or tap the photo later."},
         {b: 336, k: "es336", ico: "heart", t: "Nosotros hacemos", s: "On a trip somewhere that speaks Spanish, the cover gives you one phrase a day to say out loud. Tap it for what it means and how to say it. It goes back to English when the trip ends."},
         {b: 334, k: "op334", ico: "heart", t: "The opening, drawn once", s: "Two hearts fly in, meet and become the logo\u2019s heart. The glass opening is back in rotation, every third time you open WeDO."},
         {b: 333, k: "sz333", ico: "check", t: "Snoozed means gone", s: "A task you snooze leaves Today until the day you picked. Before, it could come straight back when you two were together."},
@@ -42540,12 +42568,13 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     }
 
     /* ---------- sending it: one at a time, tried again until it is there ---------- */
+    var held = null; function hold(){ var x = held; held = null; if(x) try{ x.__hold = 1; x.abort(); }catch(e){} }
     var now = null, pct = 0, pumpT = 0, BACK = [4e3, 12e3, 4e4, 12e4, 3e5, 9e5];
     function live(){ var out = {}; eachPhotoSlot(state, function(o){ var i = idOf(o.photo); if(i) out[i] = 1; }); (state.milestones || []).forEach(function(m){ var i = m && idOf(m.photo); if(i) out[i] = 1; });
       var j = "", re = /"ref:(-?[0-9a-f]+-[0-9a-z]+)"/g, m; try{ j = JSON.stringify(state, function(k, v){ return typeof v === "string" && v.length > 2000 ? "" : v; }); }catch(e){} while((m = re.exec(j))) out[m[1]] = 1; return out; }
     function pumpSoon(ms){ clearTimeout(pumpT); pumpT = setTimeout(pump, ms || 0); }
     function pump(){
-      if(OFF || now || !canSend() || navigator.onLine === false) return;
+      if(OFF || now || !canSend() || navigator.onLine === false || (window.__picking && window.__picking())) return;
       var u = rd(UKEY), ids = Object.keys(u); if(!ids.length) return;
       var alive = live(), t = Date.now(), pick = null, next = 0, ch = false;
       ids.forEach(function(id){
@@ -42559,17 +42588,17 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       get(pick).then(function(b){ if(!b){ var q = rd(UKEY); delete q[pick]; wr(UKEY, q); throw {gone: 1}; }
         return new Promise(function(res, rej){ var f = new FileReader(); f.onload = function(){ res(f.result); }; f.onerror = rej; f.readAsDataURL(b); }); })
       .then(function(txt){ return new Promise(function(res, rej){
-        var x = new XMLHttpRequest(); x.open("POST", "https://api.github.com/gists"); x.timeout = 180000;
+        var x = held = new XMLHttpRequest(); x.open("POST", "https://api.github.com/gists"); x.timeout = 180000;
         x.setRequestHeader("Authorization", "Bearer " + ghToken()); x.setRequestHeader("Accept", "application/vnd.github+json"); x.setRequestHeader("Content-Type", "application/json");
         x.upload.onprogress = function(e){ if(e.lengthComputable){ pct = Math.min(99, Math.round(e.loaded / e.total * 100)); ping(); } };
-        x.onload = function(){ var g = null; try{ g = JSON.parse(x.responseText); }catch(e){} if(x.status === 201 && g && g.id && g.owner && g.owner.login) res(g.owner.login + "/" + g.id); else rej({s: x.status}); };
-        x.onerror = x.ontimeout = x.onabort = function(){ rej({s: 0}); };
+        x.onload = function(){ held = null; var g = null; try{ g = JSON.parse(x.responseText); }catch(e){} if(x.status === 201 && g && g.id && g.owner && g.owner.login) res(g.owner.login + "/" + g.id); else rej({s: x.status}); };
+        x.onerror = x.ontimeout = x.onabort = function(){ held = null; rej({s: 0, hold: x.__hold}); };
         x.send(JSON.stringify({"public": false, description: "WeDO photo", files: {"photo.txt": {content: txt}}}));
       }); }).then(function(g){
         var a = Object.assign({}, facts[pick]); a.g = g; a.gm = Date.now(); a.by = who(); facts[pick] = a; wr(FKEY, facts);
         var q = rd(UKEY), n = q[pick] && q[pick].n || 0; delete q[pick]; wr(UKEY, q); now = null; ping(); scheduleSync(); trim(); try{ track("sharp_sent", {tries: n + 1}); }catch(e){} pumpSoon(800);
       }).catch(function(e){
-        now = null; ping(); if(e && e.gone){ pumpSoon(500); return; }
+        now = null; ping(); if(e && e.gone){ pumpSoon(500); return; } if(e && e.hold) return;
         var q = rd(UKEY); if(q[pick]){ var n = q[pick].n = (q[pick].n || 0) + 1, w = BACK[Math.min(n, BACK.length) - 1]; if(e && (e.s === 401 || e.s === 403 || e.s === 404 || e.s === 422 || e.s === 429)) w = 9e5; q[pick].t = Date.now() + w; q[pick].s = e && e.s || 0; wr(UKEY, q); pumpSoon(w); if(n === 3) try{ track("sharp_waiting", {status: e && e.s || 0}); }catch(x){} }
       });
     }
@@ -42629,7 +42658,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
 
     keys().then(function(){ ping(); pumpSoon(2500); }); setInterval(function(){ try{ pump(); }catch(e){} }, 60000); setTimeout(function(){ try{ sweep(); }catch(e){} }, 45000);
     window.__b330 = {off: OFF, file: FILE, merge: mergeFacts, wire: function(){ return stable(facts); }, any: function(){ return Object.keys(facts).length > 0; }, idOf: idOf, fact: function(id){ return facts[id] || null; }, setFrame: setFrame,
-      keep: keep, has: has, url: url, ready: ready, status: status, pump: pump, sweep: sweep, small: small, addSharp: addSharp, gallery: gallery, me: who, room: room, live: live,
+      keep: keep, has: has, url: url, ready: ready, status: status, pump: pump, hold: hold, sweep: sweep, small: small, addSharp: addSharp, gallery: gallery, me: who, room: room, live: live,
       photoOf: function(pid){ var d = (state.dailyPhotos || {})[pid]; return d ? d.photo : null; }, tripPhotoOf: function(key){ var d = (state.tripPhotos || {})[key]; return d ? d.photo : null; }, setRemove: function(f){ photoViewOnRemove = f || null; document.getElementById("photoViewRemove").style.display = f ? "" : "none"; }, pick: function(){ pickDailyPhoto(who()); }, toast: function(m){ toast(m); }, modal: function(a, b){ showModal("", a, b); }};
   })();
 
@@ -50466,7 +50495,7 @@ html.b330 #w2Over #duoRow.b300-cover .duo-slot > .b330-up:not(#a) b{ color:inher
     var ar = o.nw / o.nh, side = o.side === "right" ? "right" : "left", f = Object.assign({x: 50, y: ar > 1.15 ? wholeY() : 28, z: 1, w: ar > 1.15 ? 1 : 0}, o.fact || {});
     var veil = el("div", "b330-veil"), sh = el("div", "b330-sheet"); sh.setAttribute("role", "dialog"); sh.setAttribute("aria-modal", "true"); sh.setAttribute("aria-label", "Frame your photo"); sh.tabIndex = -1;
     var other = ""; slots().forEach(function(s){ if(s.getAttribute("data-side") === side) return; var i = imgOf(s); if(i && !$(".lq-rub, .lq-lock", s)) other = smallOf(i); });
-    sh.innerHTML = '<div class="b330-top"><h4>Frame it</h4><button type="button" class="b330-x" aria-label="Close without posting"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
+    sh.innerHTML = '<div class="b330-top"><h4>Frame it</h4><button type="button" class="b330-x" aria-label="' + (o.again ? "Close" : "Close without posting") + '"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg></button></div>' +
       '<div class="b330-cov" style="aspect-ratio:' + Math.round(W) + "/" + Math.round(Hh) + ";--t:" + T.toFixed(1) + "%;--b:" + B.toFixed(1) + '%"><div class="b330-half"></div><div class="b330-half"></div><u></u></div>' +
       '<p class="b330-tip"></p><div class="b330-seg" role="radiogroup" aria-label="How it fits"><button type="button" role="radio" data-w="0">Fill</button><button type="button" role="radio" data-w="1">Whole photo</button><i></i></div>' +
       '<div class="b330-go"><button type="button" class="b330-main">' + (o.again ? "Save" : "Post it") + '</button>' + (o.again ? "" : '<button type="button" class="b330-txt">Choose another</button>') + "</div>";

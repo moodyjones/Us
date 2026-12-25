@@ -47,14 +47,20 @@ async def go(pg):
 async def quiet(pg): await pg.evaluate("document.querySelectorAll('.wn,.b303-tour,.b310-card').forEach(e=>e.remove())")
 async def post(pg,f,click="document.querySelector('#duoRow .duo-slot[data-pid=\"'+window.__b330.me()+'\"]').click()"):
     async with pg.expect_file_chooser() as fc: await pg.evaluate(click)
-    await (await fc.value).set_files(f); await pg.wait_for_selector('.b330-sheet',timeout=9000); await pg.wait_for_timeout(500)
+    old=await pg.evaluate("window.__b330.idOf(window.__b330.photoOf(window.__b330.me())||'')"); await (await fc.value).set_files(f)
+    # Build 337: the photo posts first, with no step in between; Frame it is on the message afterwards
+    try: await pg.wait_for_function("o=>{const p=window.__b330.photoOf(window.__b330.me());return p&&window.__b330.idOf(p)!==o}",arg=old,timeout=4000); ok(await pg.evaluate("!document.querySelector('.b330-sheet')"),'337: '+f+' is posted with nothing to confirm')
+    except Exception: ok(False,'337: '+f+' is posted with nothing to confirm')
+    await pg.wait_for_timeout(1500); await pg.evaluate("(()=>{const q=document.getElementById('photoQBg');if(q)q.classList.remove('show')})()")
+    await pg.wait_for_function("(document.querySelector('.toast.show .undo-btn')||{}).textContent==='Frame it'",timeout=9000); await pg.wait_for_timeout(300); await pg.screenshot(path=f'f-{sc}-posted.png')
+    await pg.click('.toast.show .undo-btn'); await pg.wait_for_selector('.b330-sheet',timeout=4000); await pg.wait_for_timeout(500)
 COV="""p=>{const i=document.querySelector('#duoRow .duo-slot[data-pid="'+p+'"] .duo-frame > img');if(!i)return null;const c=getComputedStyle(i);return {blob:i.src.startsWith('blob:'),nw:i.naturalWidth,nh:i.naturalHeight,pos:c.objectPosition,fit:c.objectFit,scale:c.scale,bg:!!i.parentNode.querySelector('.b330-bg'),up:(i.closest('.duo-slot').querySelector('.b330-up')||{}).textContent||''}}"""
 async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(); hub=Hub()
     ca,a=await phone(b,hub,'p1'); cb,r=await phone(b,hub,'p2')
     # --- post with framing
-    hub.slow=2.5
+    hub.slow=14
     await post(a,'am.jpg'); await a.screenshot(path=f'f-{sc}-sheet.png')
     ok(await a.evaluate("document.querySelector('.b330-sheet').getAttribute('data-w')")=='0','a tall photo opens on Fill')
     bx=await a.locator('.b330-half.me').bounding_box(); x=bx['x']+bx['width']/2; y=bx['y']+bx['height']/2
@@ -62,12 +68,11 @@ async def main():
     before=await a.evaluate("getComputedStyle(document.querySelector('.b330-half.me img')).objectPosition")
     await a.mouse.move(x,y); await a.mouse.down(); await a.mouse.move(x+40,y,steps=5); await a.mouse.up(); await a.wait_for_timeout(200)
     after=await a.evaluate("getComputedStyle(document.querySelector('.b330-half.me img')).objectPosition"); ok(before!=after,'drag moves the photo in the sheet',(before,after))
-    ok(await a.evaluate("!((JSON.parse(localStorage['us-tasks-rewards-v1']).dailyPhotos||{}).p1)"),'nothing is posted while framing')
-    async with a.expect_file_chooser() as fc2: await a.click('.b330-txt')
-    await (await fc2.value).set_files('am.jpg'); await a.wait_for_timeout(1500); bx=await a.locator('.b330-half.me').bounding_box(); x=bx['x']+bx['width']/2; y=bx['y']+bx['height']/2
+    ok(await a.evaluate("!!((JSON.parse(localStorage['us-tasks-rewards-v1']).dailyPhotos||{}).p1)"),'the photo is already in while framing')
+    bx=await a.locator('.b330-half.me').bounding_box(); x=bx['x']+bx['width']/2; y=bx['y']+bx['height']/2
     await a.mouse.move(x,y); await a.mouse.down(); await a.mouse.move(x+30,y-80,steps=12); await a.mouse.up(); await a.wait_for_timeout(200); await a.screenshot(path=f'f-{sc}-up.png')
     after=await a.evaluate("getComputedStyle(document.querySelector('.b330-half.me img')).objectPosition"); zz=float(await a.evaluate("getComputedStyle(document.querySelector('.b330-half.me img')).scale"))/1.06
-    ok(after.endswith('100%') and 1.1<zz<1.5,'Choose another works, and pulling up lifts the photo',(after,zz)); ok(await a.evaluate("document.querySelectorAll('.b330-sheet').length")==1,'one sheet at a time')
+    ok(after.endswith('100%') and 1.1<zz<1.5,'pulling up lifts the photo',(after,zz)); ok(await a.evaluate("document.querySelectorAll('.b330-sheet').length")==1,'one sheet at a time')
     await a.click('.b330-main'); await a.wait_for_timeout(1700); await quiet(a); await a.evaluate("document.querySelectorAll('.pq-bg,.modal-bg.show,#photoQBg').forEach(e=>e.classList.remove('show'))")
     v=await a.evaluate(COV,'p1'); ok(v and v['blob'] and max(v['nw'],v['nh'])==1600,'the cover shows the 1600px copy',v)
     ok(v and near(v['pos'],after),'the cover frames it exactly as in the sheet',(v,after))
@@ -78,7 +83,11 @@ async def main():
         if v and v['up']: pill=v['up']; await a.screenshot(path=f'f-{sc}-sending.png'); break
         await a.wait_for_timeout(250)
     ok(v and await a.evaluate("(()=>{const u=document.querySelector('.b330-up b');if(!u)return true;const l=getComputedStyle(u).color.match(/\\d+/g).slice(0,3).reduce((x,y)=>x+ +y,0)/3;return document.documentElement.dataset.mode==='light'?l<110:l>170})()"),'the Sending line is readable'); ok('Sending' in pill,'it says Sending while the sharp copy goes up',pill)
-    await a.wait_for_timeout(5500); hub.slow=0; v=await a.evaluate(COV,'p1'); ok(v['up']=='','the line goes away when it is there',v)
+    hub.slow=0
+    for _ in range(60):
+        if not (await a.evaluate(COV,'p1'))['up']: break
+        await a.wait_for_timeout(300)
+    v=await a.evaluate(COV,'p1'); ok(v['up']=='','the line goes away when it is there',v)
     ok(hub.n==1 and hub.bytes[0]<1000000,'one photo, one secret gist, under 1 MB',(hub.n,hub.bytes))
     await a.wait_for_timeout(6500); m=hub.g[MAIN]; ok('wedo-photos.json' in m,'the facts file is in the shared gist',list(m)); fx=json.loads(m.get('wedo-photos.json','{}')); ok(len(fx)==1 and list(fx.values())[0]['g'].startswith('moody/'),'it says where the sharp copy is',fx)
     ok('photo.txt' not in m and len(m['wedo-state.json'])<200000,'the sharp copy is not in the shared gist, the state stays small',{k:len(z) for k,z in m.items()})

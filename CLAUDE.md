@@ -490,3 +490,16 @@ LIVE, published 24 Dec with 335 on Moody's go (18:00 in Puerto Vallarta: "Build"
 - Check: `python3 tools/check336/spanish.py`. check327 expects "Día N de 5" for Puerto Vallarta since this build.
 - `preview.html?trip=1` puts the sample couple on day 3 of 5 in Puerto Vallarta and plays the opening each time the link is opened.
 - The phrases were written by Claude and have not been read by a Spanish speaker.
+
+## Build 337: a photo always gets in (Moody, 24 Dec 19:22: "Photos aren't uploading now and stuck at iOS photo with loading")
+
+A repair of 335, from live 336. Waits on his go.
+
+- **What it was** (his picture, 20:03): Apple's own picker, the chosen photo dimmed with an empty ring. iPhone was still fetching the full photo from iCloud, so WeDO had received nothing. WeDO can't speed that up; it can stop making it worse, and keep waiting.
+- **The picker**: the page waits 15 minutes for a file (it was 2, and then the late photo arrived to nobody); a new tap replaces a picker that never came back.
+- **`window.__picking()`** is true while a picker is open: sharp copies stop sending (the one on its way is aborted and goes again after), so the phone's connection is free for the photo, and a new build never reloads the page under the picker.
+- **The photo posts the moment it arrives, with nothing to confirm.** 335 had put "Frame it" between picking and posting and removed "Adding your photo…". "Frame it" is now a button on the message afterwards (`photoToast`; on an everyday photo it waits until today's question is closed) and still in the viewer. **Never put a step between a picked photo and the cover.**
+- Reading: straight from the file (`createObjectURL`); if that fails, the old FileReader way.
+- Event `photo_picked {s, mb}`: how long the phone took to hand over the file, and its size.
+- What's new `pk337`; the `fr330` card says "after you post".
+- Check: `python3 tools/check337/picker.py`. check327, check330, check331 now expect the photo first and the framing after.
