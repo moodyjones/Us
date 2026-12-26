@@ -653,6 +653,25 @@
       "source": "chat",
       "link": "https://wedo-preview-git-build-332-moodyknows.vercel.app/preview.html?photos=1",
       "doneWhen": "You told the WeDO chat (Trip cover design fixes) yes, or what looks off under the clock."
+    },
+    "chat-20261225-rae-photo-post": {
+      "id": "chat-20261225-rae-photo-post",
+      "title": "Rae's photo: tap the slot, choose Take Photo, then tell Claude what happened",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798256091423,
+      "mtime": 1798256091423,
+      "dueDate": "2026-12-26",
+      "source": "chat",
+      "link": "https://moodyjones.github.io/Us/",
+      "doneWhen": "Rae has posted a photo from her phone, or Claude knows which screen it stops on and which fixes she tried."
     }
   },
   "tombstones": {
