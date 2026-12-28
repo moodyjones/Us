@@ -716,6 +716,25 @@
       "source": "chat",
       "link": "https://wedo-preview-git-build-339-moodyknows.vercel.app/preview.html",
       "doneWhen": "You told Claude go or no on Build 339 (the quote line on Today, Day done and milestones)"
+    },
+    "chat-20261228-wedo-yearend-mock": {
+      "id": "chat-20261228-wedo-yearend-mock",
+      "title": "WeDO: look at the year-end mock, say build or change",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798478376975,
+      "mtime": 1798478376975,
+      "dueDate": "2026-12-28",
+      "source": "chat",
+      "link": "https://claude.ai/artifact/AzjwRAmjjLtjddpvfMb13V",
+      "doneWhen": "You've said build it, or what to change"
     }
   },
   "tombstones": {
