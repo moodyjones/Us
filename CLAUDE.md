@@ -525,3 +525,16 @@ LIVE, published 27 Dec on Moody's go (22:44 in Puerto Vallarta: "Build", after t
 - The + and the dock are untouched: their computed styles on live 337 and on this branch are the same, down to the glint (he asked, 22:33). If the + looks like an overlay, it is in the pictures or on live already.
 - Not changed, said to him: the "Hoy" bar at the top of a scrolled page (the same bar on every tab, 329); the space under a short pile is the room the dock needs.
 - Still on the old look inside the pile, not rebuilt here: Date night's and One reward's option chips and second-button "Ask for it", the Daily check-in panel, Get set up. They need their own pass on the module rules (card, tiles, rail).
+
+## Build 339: the quotes come back (Moody, 27 Dec 22:58: "haven't seen them in a while even though we had 100s"; 23:02: "Yes to all")
+
+NOT LIVE. On branch `build-339`, built from live 338, waiting on Moody's go (338 went out the same day; one a day). Off on one phone: `localStorage["us-b339-off"] = "1"` (the line on Today; the Day done and milestone lines stay).
+
+- **Why he stopped seeing them.** The daily line was `#heroQuote` in Today's greeting card, and 325 hides that card (`#view-today .hero`); 325's notes never listed it. Since 24 Dec the trip's Spanish phrase also takes the cover headline's quote turn. The celebration line (`sweepQuote`, 70 characters at most), the photo line and the achievement opening were never removed.
+- **Today**: `#b339Q` (`<style id="b339-css">` + `<script id="b339-js">`, last in `<body>`), a child of `<main>` right after `#b325`, order 11. One line in the serif, no card, from `window.__q339.day()` (the app's own `quoteOfDay`: by moment, the same all day). Not drawn while a part is open (`data-b325-open`) or when the cover's headline is the same words. Event `quote_shown {m, where}` once a day.
+- **Day done** (`dayDone`, the full-screen moment): a line under the count, `together` when something shared was finished, else `win`.
+- **Every milestone card** (`renderMilestoneBanner`): a `milestone` line (`.ms-q`).
+- **`quoteHeld(slot, moment, max)`**: the same line every time a slot asks (`us-b339-held`, last 60), so a card that is drawn again does not use up the list. Use it for anything that re-renders.
+- **The library is 233 lines** (130 before). The 103 new ones are WeDO's own (no author), 70 characters at most, weighted to milestone, win and together. No new attributed quotes: an attribution has to be checked first.
+- What's new `qt339`. Check: `python3 tools/check339/quotes.py`.
+- Not photographed: the Day done moment and a milestone card with their lines.
