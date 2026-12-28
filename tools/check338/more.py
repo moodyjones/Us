@@ -13,7 +13,7 @@ def rgb(s):
     v=s[s.index("(")+1:s.index(")")].replace(","," ").replace("/"," ").split(); f=v[0]=="srgb"; v=[float(x) for x in (v[1:] if f else v)]
     return tuple(int(x*255) if f else int(x) for x in v[:3])
 CARD="""(()=>{const c=document.querySelector('#w2Reset'),q=s=>c.querySelector(s),g=(e,p)=>getComputedStyle(e,p||null),b=q('.w2r-go'),r=b.getBoundingClientRect(),h=q('h2').getBoundingClientRect(),cr=c.getBoundingClientRect();
- return {ink:g(q('h2')).color,sub:g(q('.w2r-sub')).color,eye:g(q('.w2r-eye')).color,face:g(q('h2')).fontFamily,ring:g(c,'::after').content,btn:g(b).backgroundColor+' '+g(b).backgroundImage,bw:r.width,bh:r.height,cw:cr.width,at:[Math.round(h.left-14),Math.round(h.top+h.height/2)],
+ return {ink:g(q('h2')).color,sub:g(q('.w2r-sub')).color,eye:g(q('.w2r-eye')).color,face:g(q('h2')).fontFamily,ring:g(c,'::after').backgroundImage+' '+g(c,'::after').backgroundColor,btn:g(b).backgroundColor+' '+g(b).backgroundImage,bw:r.width,bh:r.height,cw:cr.width,at:[Math.round(h.left-14),Math.round(h.top+h.height/2)],
   nudge:(()=>{const n=document.getElementById('nudgeCard');return !!n&&/No photo from Day/.test(n.textContent)})(),h2s:[...document.querySelectorAll('#w2StackCards > .card h2')].map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/"/g,''))}})()"""
 try:
   with sync_playwright() as p:
@@ -25,7 +25,7 @@ try:
       pg.evaluate("scrollTo(0,document.querySelector('#w2Reset').getBoundingClientRect().top+scrollY-130)"); step(pg,700); pg.wait_for_timeout(300)
       c=pg.evaluate(CARD); im=Image.open(io.BytesIO(pg.screenshot())).convert("RGB"); bg=im.getpixel((c["at"][0]*2,c["at"][1]*2)); pg.screenshot(path=OUT+f"/x338-more-{mode}.png")
       ok(con(rgb(c["ink"]),bg)>=4.5,t+f"Sunday Reset's heading reads on its card ({con(rgb(c['ink']),bg):.1f})"); ok(con(rgb(c["sub"]),bg)>=4.5,t+f"and its line ({con(rgb(c['sub']),bg):.1f})")
-      ok("126, 211, 33" not in c["eye"]+c["btn"] and c["ring"] in ("none","normal"),t+f"no lime before it is done, no ring ({c['eye']}, {c['ring']})")
+      ok("126, 211, 33" not in c["eye"]+c["btn"]+c["ring"] and "conic" in c["ring"],t+f"no lime before it is done; the ring is the two colours ({c['eye']})")
       ok("Instrument Serif" in c["face"] and all(x=="Instrument Serif" for x in c["h2s"]),t+f"every heading in the pile is the serif {sorted(set(c['h2s']))}")
       ok(c["bh"]>=44 and c["bw"]<c["cw"]*.6,t+f"Start fits its word ({c['bw']:.0f} of {c['cw']:.0f}px, {c['bh']:.0f} tall)"); ok(not c["nudge"],t+"the old 'No photo from Day N yet' card is not drawn")
       ok(not pg.errs,t+f"no page errors {pg.errs}"); cx.close()

@@ -50750,10 +50750,24 @@ html.b300.b331-full #w2Over #duoRow.together:not(:has(.b328-old)) .trip-pair .du
 <style id="b338-css">
 /* ---------- 1. Sunday Reset: the app's ink on the app's glass, the usual main button, lime only for done ---------- */
 html.b338 .w2-reset-card:not(#b338a):not(#b338b){ color:var(--wg-ink) !important; }
-html.b338 .w2-reset-card:not(#b338a):not(#b338b) h2{ color:var(--wg-ink) !important; font:400 26px/1.12 var(--wg-serif) !important; letter-spacing:0 !important; margin:8px 0 0 !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b):not(#b338c):not(#b338d) h2{ color:var(--wg-ink) !important; font:400 34px/1.06 var(--wg-serif) !important; letter-spacing:0 !important; margin:10px 0 0 !important; max-width:68%; }
 html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-eye{ color:var(--wg-ink2) !important; font:650 13px/1.2 var(--wg-ui) !important; }
-html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-sub{ color:var(--wg-ink2) !important; max-width:none !important; font:500 15px/1.4 var(--wg-ui) !important; }
-html.b338 .w2-reset-card:not(#b338a):not(#b338b)::after{ content:none !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-sub{ color:var(--wg-ink2) !important; max-width:66% !important; font:500 15px/1.4 var(--wg-ui) !important; }
+/* its mark: a ring of five parts, one per step, in the two of you (lilac into coral), lit and slowly turning. Lime only once the week is locked. */
+html.b338 .w2-reset-card:not(#b338a):not(#b338b)::after{ content:"" !important; position:absolute; z-index:0; right:-44px !important; top:-44px !important; width:176px !important; height:176px !important; border:0 !important; border-radius:50%; opacity:1 !important;
+  background:conic-gradient(from 40deg, var(--wg-lilac), var(--wg-coral) 50%, var(--wg-lilac));
+  -webkit-mask:radial-gradient(closest-side, transparent 76%, #000 77.5%, #000 98%, transparent 100%), repeating-conic-gradient(from 3deg, #000 0 66deg, transparent 66deg 72deg); -webkit-mask-composite:source-in;
+  mask:radial-gradient(closest-side, transparent 76%, #000 77.5%, #000 98%, transparent 100%), repeating-conic-gradient(from 3deg, #000 0 66deg, transparent 66deg 72deg); mask-composite:intersect;
+  animation:b338-turn 48s linear infinite; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b)::before{ content:""; position:absolute; z-index:0; right:-70px; top:-70px; width:230px; height:230px; border-radius:50%; pointer-events:none;
+  background:radial-gradient(closest-side, color-mix(in srgb, var(--wg-coral) 34%, transparent), color-mix(in srgb, var(--wg-lilac) 16%, transparent) 55%, transparent 72%); }
+html.b338 .w2-reset-card.locked:not(#b338a):not(#b338b)::after{ background:var(--wg-done); opacity:1 !important; animation:none; }
+html.b338 .w2-reset-card.locked:not(#b338a):not(#b338b)::before{ background:radial-gradient(closest-side, color-mix(in srgb, var(--wg-done) 30%, transparent), transparent 70%); }
+@keyframes b338-turn{ to{ transform:rotate(360deg); } }
+@media (prefers-reduced-motion:reduce){ html.b338 .w2-reset-card::after{ animation:none !important; } }
+/* the ring's five parts are the five steps, so the row of five dashes under the line is not drawn a second time */
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-dots{ display:none !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-go{ margin-top:18px !important; }
 html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-dots i{ background:color-mix(in srgb, var(--wg-ink) 24%, transparent) !important; }
 html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-dots i.on{ background:var(--wg-done) !important; box-shadow:0 0 10px -2px var(--wg-done); }
 html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-go{ width:auto !important; min-height:48px; padding:0 26px !important; margin-top:2px; align-self:flex-start; }
