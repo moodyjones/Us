@@ -508,7 +508,7 @@ LIVE, published 25 Dec on Moody's go (13:21 in Puerto Vallarta: "Yes publish"). 
 
 ## Build 338: the trip cover and "More for today", from his own screen (Moody, 27 Dec 18:11: "Improve these designs"; 21:03: "Yes let's do it")
 
-NOT LIVE. On branch `build-338`, waiting on Moody's go after the before and after screens. Built from live 337. Off on one phone: `localStorage["us-b338-off"] = "1"` (the look; the two script changes below stay).
+LIVE, published 27 Dec on Moody's go (22:44 in Puerto Vallarta: "Build", after the before and after screens and the second pass on Sunday Reset). Built from live 337. Not yet confirmed on his phone. Before publishing, after the second pass, only check329 uniform and check338 were run again; check327 did not finish in the time given (it passed before the second pass, which did not touch the cover). Off on one phone: `localStorage["us-b338-off"] = "1"` (the look; the two script changes below stay).
 
 `<script id="b338-js">` + `<style id="b338-css">`, last in `<body>`, scoped to `html.b338`.
 
