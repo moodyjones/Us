@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="337">
+<meta name="wedo-build" content="338">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -14848,7 +14848,7 @@ function buildLiquidLensLogo(root, config) {
           include_aliases: {external_id: ids},
           target_channel: "push",
           headings: {en: "WeDO · " + trip.title},
-          contents: {en: "Day " + tripDayNumber(trip, today) + " — one photo of the two of you 📸"},
+          contents: {en: "Day " + tripDayNumber(trip, today) + ": your day and night photos"},
           send_after: at.toISOString()
       }).catch(function(){
         // let tomorrow's open try again rather than marking today done on a failed request
@@ -16919,7 +16919,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 337;
+  var BUILD_NUM = 338;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -21695,7 +21695,7 @@ function buildLiquidLensLogo(root, config) {
     // Goes first, and only from mid-afternoon: nagging at 8am about a day that's barely
     // started is the fastest way to teach someone to ignore this card.
     var nTrip = activeTrip();
-    if(nTrip && !tripPhotoFor(todayISO()) && new Date().getHours() >= 15){
+    if(nTrip && !tripPhotoFor(todayISO()) && new Date().getHours() >= 15 && !document.documentElement.classList.contains("b325")){   /* BUILD 338: under the 325 Today the photo card asks for both photos; this older card said "one picture" and stayed after a photo was in */
       var pb = document.createElement("div");
       pb.className = "nudge-blk";
       var pt = document.createElement("div");
@@ -35338,6 +35338,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "fr330", ico: "users", t: "Frame it your way", s: "Tap Frame it after you post, or tap the photo. Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
         {b: 335, k: "vw330", ico: "heart", t: "Swipe through your photos", s: "Tap a photo to see all of it, pinch to zoom, swipe for the next. Already posted one? Add its sharp version from there."},
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
+        {b: 338, k: "cv338", ico: "camera", t: "A cleaner trip cover", s: "A photo that is still sending shows a thin line under its time, not a second label. The line between your two photos is soft, and an earlier day\u2019s photo sits further back until today\u2019s is in."},
+        {b: 338, k: "sr338", ico: "refresh", t: "Sunday Reset you can read", s: "Its words are in the app\u2019s ink, the button is the usual one, and green is kept for what is done. The old \u201cNo photo yet\u201d card is gone: the photo card on Today asks for the day and night photo."},
         {b: 337, k: "tx337", ico: "users", t: "Fewer words on a trip day", s: "Your photos, the trip and one phrase. Tap the speaker to hear it and see what it means."},
         {b: 337, k: "pk337", ico: "camera", t: "Photos post first again", s: "Pick a photo and it posts. To move it in its half, tap Frame it on the message, or tap the photo later."},
         {b: 336, k: "es336", ico: "heart", t: "Nosotros hacemos", s: "On a trip somewhere that speaks Spanish, the cover gives you one phrase a day to say out loud. Tap it for what it means and how to say it. It goes back to English when the trip ends."},
@@ -43729,7 +43731,7 @@ html:root[data-w2] #w2Reset.card, .w2-reset-card{ background:var(--text) !import
 .w2-reset-card h2{ color:var(--bg) !important; display:flex; align-items:center; gap:10px; font:400 1.625rem/1.1 var(--display) !important; letter-spacing:-.005em; margin:6px 0 0; }
 .w2-reset-card .w2r-sub{ color:color-mix(in srgb, var(--bg) 72%, transparent); }
 .w2-reset-card .w2r-eye{ color:var(--done); }
-html:root[data-w2] #w2Reset .primary, .w2-reset-card .primary{ background:var(--done) !important; color:var(--done-ink) !important; -webkit-text-fill-color:var(--done-ink) !important; }
+html:root:not(.b338)[data-w2] #w2Reset .primary, html:not(.b338) .w2-reset-card .primary{ background:var(--done) !important; color:var(--done-ink) !important; -webkit-text-fill-color:var(--done-ink) !important; }
 html:root[data-w2] #w2Reset .ghost, .w2-reset-card .ghost{ color:var(--bg) !important; border-color:color-mix(in srgb, var(--bg) 35%, transparent) !important; background:transparent !important; }
 .w2-reset-card > *{ position:relative; z-index:1; } .w2-reset-card .w2r-sub{ max-width:74%; }
 .w2-reset-card::after{ content:""; position:absolute; z-index:0; right:-56px; top:-56px; width:150px; height:150px; border-radius:50%; border:14px solid var(--done); opacity:.9; }
@@ -44250,7 +44252,7 @@ html[data-w2] .primary:active:not(:disabled){ transform:scale(.97); box-shadow:i
 html[data-w2] .ghost:active:not(:disabled), html[data-w2] .w2-sv-chips button:active, html[data-w2] .fr-skip:active{ transform:scale(.97); }
 html[data-w2] .ghost{ transition:transform .12s cubic-bezier(.2,.8,.2,1); }
 html[data-w2] .primary:disabled{ box-shadow:none !important; opacity:.45; }
-html:root[data-w2][data-w2][data-w2] .w2-reset-card .primary, html:root[data-w2][data-w2][data-w2] #w2Reset .primary, html:root[data-w2][data-w2][data-w2] .w2-reset .w2r-next.lime:not(#x){ background:linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0) 52%), #7ED321 !important; color:#1F4000 !important; -webkit-text-fill-color:#1F4000 !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 12px 24px -10px rgba(94,160,20,.7) !important; }
+html:root:not(.b338)[data-w2][data-w2][data-w2] .w2-reset-card .primary, html:root:not(.b338)[data-w2][data-w2][data-w2] #w2Reset .primary, html:root:not(.b338)[data-w2][data-w2][data-w2] .w2-reset .w2r-next.lime:not(#x){ background:linear-gradient(rgba(255,255,255,.3), rgba(255,255,255,0) 52%), #7ED321 !important; color:#1F4000 !important; -webkit-text-fill-color:#1F4000 !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.55), 0 12px 24px -10px rgba(94,160,20,.7) !important; }
 /* photos fade in as they arrive */
 .duo-frame img, .mem-cell img, #w2Over .w2-shot img{ animation:w2imgin .45s ease both; }
 @keyframes w2imgin{ from{ opacity:0; filter:blur(6px); } }
@@ -50486,7 +50488,7 @@ html.b330 #w2Over #duoRow.b300-cover .duo-slot > .b330-up:not(#a) b{ color:inher
     if(!t){ if(u) u.remove(); return; }
     if(!u){ u = el("span", "b330-up", "<i></i><b></b>"); s.appendChild(u); }
     var w = t.k === "wait" ? (navigator.onLine === false ? "Sends when you\u2019re online" : "Trying again soon") : t.pct ? "Sending " + t.pct + "%" : "Sending";
-    if(u.lastChild.textContent !== w) u.lastChild.textContent = w; u.style.setProperty("--p", (t.k === "wait" ? 0 : t.pct) + "%");
+    if(u.lastChild.textContent !== w) u.lastChild.textContent = w; u.style.setProperty("--p", (t.k === "wait" ? 0 : t.pct) + "%"); u.setAttribute("data-k", t.k === "wait" ? "wait" : "send"); u.setAttribute("role", "status");   /* BUILD 338 */
   }
 
   /* ---------- 4. the framing sheet: the real cover, your half live ---------- */
@@ -50738,5 +50740,45 @@ html.b300.b331-full #w2Over #duoRow.together:not(:has(.b328-old)) .trip-pair .du
 /* a long task reads in two short lines; all of it is one tap away */
 #b325 .b325-in.b327-t.b337-long:not(#u9a) h3{ font-size:17px !important; line-height:1.28 !important; -webkit-line-clamp:2 !important; }
 </style>
+<!-- BUILD 338 -->
+<script id="b338-js">
+/* BUILD 338 (Moody, 27 Dec 18:11, on his own trip cover and "More for today": "Improve these designs"; 21:03: "Yes let's do it").
+   Look only, plus two small script changes beside the code they belong to (the old trip-photo nudge, the sending chip's state).
+   Off on one phone: localStorage["us-b338-off"] = "1". */
+(function(){ try{ if(localStorage.getItem("us-b338-off") !== "1") document.documentElement.classList.add("b338"); }catch(e){ document.documentElement.classList.add("b338"); } })();
+</script>
+<style id="b338-css">
+/* ---------- 1. Sunday Reset: the app's ink on the app's glass, the usual main button, lime only for done ---------- */
+html.b338 .w2-reset-card:not(#b338a):not(#b338b){ color:var(--wg-ink) !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) h2{ color:var(--wg-ink) !important; font:400 26px/1.12 var(--wg-serif) !important; letter-spacing:0 !important; margin:8px 0 0 !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-eye{ color:var(--wg-ink2) !important; font:650 13px/1.2 var(--wg-ui) !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-sub{ color:var(--wg-ink2) !important; max-width:none !important; font:500 15px/1.4 var(--wg-ui) !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b)::after{ content:none !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-dots i{ background:color-mix(in srgb, var(--wg-ink) 24%, transparent) !important; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-dots i.on{ background:var(--wg-done) !important; box-shadow:0 0 10px -2px var(--wg-done); }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-go{ width:auto !important; min-height:48px; padding:0 26px !important; margin-top:2px; align-self:flex-start; }
+html.b338 .w2-reset-card:not(#b338a):not(#b338b) .w2r-go.ghost{ color:var(--wg-ink) !important; -webkit-text-fill-color:var(--wg-ink) !important; }
+/* every card in the More for today pile has the same heading as the rest of the app: the serif, 26 */
+html.b338 #w2StackCards > .card:not(#b338a):not(#b338b) h2{ font:400 26px/1.12 var(--wg-serif) !important; letter-spacing:0 !important; }
+html.b338 #o5Later:not(#b338a):not(#b338b) > b{ display:block; font:400 26px/1.12 var(--wg-serif) !important; letter-spacing:0 !important; }
+/* ---------- 2. the trip cover ---------- */
+/* a photo on its way: a thin line under its time. Words only when it is waiting (offline, trying again) */
+html.b338.b330 #w2Over #duoRow.b300-cover .duo-slot > .b330-up[data-k="send"]:not(#b338a){ top:calc(var(--b300-otop, 100px) + var(--b338-ct, 30px)) !important; height:4px !important; width:56px; padding:0 !important; border:0 !important; background:rgba(255,243,220,.26) !important; box-shadow:0 1px 6px rgba(0,0,0,.4) !important; }
+html.b338.b330 #w2Over #duoRow.b300-cover.together .duo-slot > .b330-up[data-k="send"]:not(#b338a){ --b338-ct:77px; }
+html.b338.b330 #w2Over #duoRow .duo-slot[data-side="left"] > .b330-up[data-k="send"]:not(#b338a){ left:26px !important; } html.b338.b330 #w2Over #duoRow .duo-slot[data-side="right"] > .b330-up[data-k="send"]:not(#b338a){ right:26px !important; }
+html.b338.b330 .b330-up[data-k="send"] i{ background:#FFF3DC !important; border-radius:99px; }
+html.b338.b330 .b330-up[data-k="send"] b{ position:absolute !important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+/* the line between the two photos: no gap, one soft light seam that fades out at both ends */
+html.b338.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b338a) > .trip-pair{ gap:0 !important; }
+html.b338.b300 #w2Over #duoRow.b300-cover.together > .trip-pair > .duo-slot[data-side="right"]::before{ content:""; position:absolute; z-index:2; left:-.5px; top:0; bottom:0; width:1px; pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,243,220,0), rgba(255,243,220,.42) 22%, rgba(255,243,220,.42) 58%, rgba(255,243,220,0) 86%); box-shadow:0 0 14px 1px rgba(0,0,0,.28); }
+/* an earlier day's photo standing in sits further back, so it never reads as today's */
+html.b338.b300 #w2Over #duoRow.b300-cover.together .duo-slot.b328-old .duo-frame img:not(#b338a):not(#b338b):not(#b338c){ filter:saturate(.5) brightness(.7) !important; }
+/* ---------- 3. the photo card: the one that is in is a quiet tick, the one to post is the only button ---------- */
+html.b338 #b325 .b331-two:has(> .b331-b.in:first-child){ grid-template-columns:auto 1fr; gap:14px; }
+html.b338 #b325 .b331-two:has(> .b331-b.in:last-child){ grid-template-columns:1fr auto; gap:14px; }
+html.b338 #b325 .b331-two > .b331-b.in:not(#b338a){ background:none !important; border-color:transparent !important; box-shadow:none !important; padding:0 4px !important; }
+</style>
+<!-- /BUILD 338 -->
 </body>
 </html>
