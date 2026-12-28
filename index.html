@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="338">
+<meta name="wedo-build" content="339">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -11622,6 +11622,111 @@ function buildLiquidLensLogo(root, config) {
   // Entries with no `a` render with no attribution rather than inventing one — the pool
   // used to be 10 long, which is why the same quote kept coming round.
   var QUOTES = [
+    /* BUILD 339 (Moody, 27 Dec: "haven't seen them in a while even though we had 100s"; "Yes to all"): 103 more lines, all WeDO's own (no author), 70 characters at most so every one fits a celebration,
+       weighted to milestones, wins and together, where the list was thinnest. */
+    {q:"Look how far the two of you have come.", m:"milestone"},
+    {q:"This one took both of you.", m:"milestone"},
+    {q:"A year from now, you'll be glad you started.", m:"milestone"},
+    {q:"Mark the day. You earned it together.", m:"milestone"},
+    {q:"Big things are small things, repeated together.", m:"milestone"},
+    {q:"Not luck. The two of you, showing up.", m:"milestone"},
+    {q:"Remember this one. It's yours.", m:"milestone"},
+    {q:"You built this a day at a time.", m:"milestone"},
+    {q:"Every milestone started as an ordinary Tuesday.", m:"milestone"},
+    {q:"Worth a photo. Worth a toast.", m:"milestone"},
+    {q:"This is what showing up looks like.", m:"milestone"},
+    {q:"Another one for the book.", m:"milestone"},
+    {q:"You don't get here by accident.", m:"milestone"},
+    {q:"Keep this feeling. Then go again.", m:"milestone"},
+    {q:"The best view comes after the climb, together.", m:"milestone"},
+    {q:"Proof that the little things add up.", m:"milestone"},
+    {q:"One more thing that is just yours.", m:"milestone"},
+    {q:"Slow down for a second. This matters.", m:"milestone"},
+    {q:"From here, the next one looks closer.", m:"milestone"},
+    {q:"You two make it look easy. It wasn't.", m:"milestone"},
+    {q:"That's a chapter. Turn the page together.", m:"milestone"},
+    {q:"Today you get to be proud of each other.", m:"milestone"},
+    {q:"Made by two people who kept going.", m:"milestone"},
+    {q:"Celebrate properly. You've both earned it.", m:"milestone"},
+    {q:"First of many.", m:"milestone"},
+    {q:"Done. That's one less thing between you and tonight.", m:"win"},
+    {q:"Small win. Real win.", m:"win"},
+    {q:"That's how a good day gets built.", m:"win"},
+    {q:"One thing off the list, a little more room for you two.", m:"win"},
+    {q:"You said you would, and you did.", m:"win"},
+    {q:"Quiet progress still counts.", m:"win"},
+    {q:"Finished beats perfect.", m:"win"},
+    {q:"That's momentum. Keep it.", m:"win"},
+    {q:"Tell them you did it. Let them be proud.", m:"win"},
+    {q:"Another promise to yourself, kept.", m:"win"},
+    {q:"The list got shorter. The day got lighter.", m:"win"},
+    {q:"Nice. Now go tell your person.", m:"win"},
+    {q:"You showed up for it.", m:"win"},
+    {q:"Done is a love language too.", m:"win"},
+    {q:"One step. Same direction.", m:"win"},
+    {q:"That took effort. It shows.", m:"win"},
+    {q:"Crossed off, for real.", m:"win"},
+    {q:"A good habit, one more time.", m:"win"},
+    {q:"You made today easier for both of you.", m:"win"},
+    {q:"That one was hard. You did it anyway.", m:"win"},
+    {q:"Little by little is still forward.", m:"win"},
+    {q:"Spend a minute on this small win.", m:"win"},
+    {q:"Tell your partner one little thing you appreciate today.", m:"win"},
+    {q:"Better because you did it together.", m:"together"},
+    {q:"Two people, one job, done.", m:"together"},
+    {q:"Teamwork looks good on you two.", m:"together"},
+    {q:"That counted for both of you.", m:"together"},
+    {q:"You carried it together.", m:"together"},
+    {q:"Side by side is the fastest way through.", m:"together"},
+    {q:"One of you is good. Both of you is better.", m:"together"},
+    {q:"Shared work, shared win.", m:"together"},
+    {q:"That's what a team does.", m:"together"},
+    {q:"Done together, remembered together.", m:"together"},
+    {q:"You make a good pair.", m:"together"},
+    {q:"Nobody did that alone.", m:"together"},
+    {q:"Together is the whole point.", m:"together"},
+    {q:"Same team. Always.", m:"together"},
+    {q:"That's us, doing it.", m:"together"},
+    {q:"We do.", m:"together"},
+    {q:"Day after day. That's the whole secret.", m:"streak"},
+    {q:"You kept the promise again today.", m:"streak"},
+    {q:"A run like this is built, not found.", m:"streak"},
+    {q:"Consistency is its own kind of romance.", m:"streak"},
+    {q:"Still here. Still showing up.", m:"streak"},
+    {q:"Habits are just love on a schedule.", m:"streak"},
+    {q:"Don't break what you've both built.", m:"streak"},
+    {q:"Another day in a row. It adds up.", m:"streak"},
+    {q:"The run is long because you both care.", m:"streak"},
+    {q:"Keep the chain. Keep each other.", m:"streak"},
+    {q:"One more day, the same two people.", m:"streak"},
+    {q:"This is what steady looks like.", m:"streak"},
+    {q:"One more day you'll be able to look back on.", m:"photo"},
+    {q:"Today, kept.", m:"photo"},
+    {q:"That's how the two of you looked today.", m:"photo"},
+    {q:"A small proof of an ordinary good day.", m:"photo"},
+    {q:"Someday this one will mean a lot.", m:"photo"},
+    {q:"Posted. Now you're both in today.", m:"photo"},
+    {q:"The days you save are the days you keep.", m:"photo"},
+    {q:"There you are.", m:"photo"},
+    {q:"A good week starts with ten quiet minutes together.", m:"sunday"},
+    {q:"Plan it together, live it lighter.", m:"sunday"},
+    {q:"Sunday is for looking at each other, then the week.", m:"sunday"},
+    {q:"Pick the one thing that matters most this week.", m:"sunday"},
+    {q:"Start the week on the same page.", m:"sunday"},
+    {q:"Good to see you. Pick up where you left off.", m:"comeback"},
+    {q:"No catching up needed. Just start today.", m:"comeback"},
+    {q:"You came back. That's the part that counts.", m:"comeback"},
+    {q:"Missed days don't erase the good ones.", m:"comeback"},
+    {q:"Welcome back. One small thing is enough.", m:"comeback"},
+    {q:"Starting again is still starting.", m:"comeback"},
+    {q:"Heavy list. Take one, then breathe.", m:"hard"},
+    {q:"Late isn't lost. Pick the smallest one.", m:"hard"},
+    {q:"Be on each other's side today.", m:"hard"},
+    {q:"Ask for help. That's what the other one is for.", m:"hard"},
+    {q:"Not every day is a good one. Stay close anyway.", m:"hard"},
+    {q:"One thing. Then the next.", m:"hard"},
+    {q:"Go easy on yourself, and on each other.", m:"hard"},
+    {q:"A hard week, shared, is half as hard.", m:"hard"},
     /* BUILD 288: every line carries the moment it belongs to (m). Lines with no author are WeDO's own. */
     {q:"Love does not consist in gazing at each other, but in looking outward together in the same direction.", a:"Antoine de Saint-Exupéry", m:"morning"},
     {q:"A successful marriage requires falling in love many times, always with the same person.", a:"Mignon McLaughlin", m:"morning"},
@@ -11775,6 +11880,18 @@ function buildLiquidLensLogo(root, config) {
       return pick;
     }catch(e){ return null; }
   }
+  function quoteHeld(slot, m, max){
+    try{
+      var K = "us-b339-held", H = {}; try{ H = JSON.parse(localStorage.getItem(K) || "{}") || {}; }catch(e){ H = {}; }
+      if(H[slot]){ var hit = QUOTES.filter(function(x){ return quoteKey(x.q) === H[slot]; })[0]; if(hit) return hit; }
+      var q = quoteNext(m, max); if(!q) return null;
+      H[slot] = quoteKey(q.q); var ks = Object.keys(H); if(ks.length > 60) delete H[ks[0]];
+      try{ localStorage.setItem(K, JSON.stringify(H)); }catch(e){}
+      return q;
+    }catch(e){ return null; }
+  }
+  /* BUILD 339: the day's line for the Today layer (the greeting card that used to show it is hidden by 325) */
+  try{ window.__q339 = {day: function(){ try{ return quoteOfDay(deviceOwner() || state.currentUser); }catch(e){ return null; } }, held: quoteHeld, n: function(){ return QUOTES.length; }}; }catch(e){}
   /* Today's line: which moment is it? Back after days away, Sunday, a late pile, a round week
      of your run, or an ordinary morning. It holds still for the day once chosen. */
   function quoteMoment(me){
@@ -16919,7 +17036,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 338;
+  var BUILD_NUM = 339;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -23056,6 +23173,7 @@ function buildLiquidLensLogo(root, config) {
         (hasPhoto ? escapeHtml(fmtDueDate(m.at)) + "."
                   : "Take a picture together \u2014 it goes in Memories and onto the calendar.") +
       '</div>' +
+      (function(){ try{ var q9 = quoteHeld("ms-" + m.key, "milestone", 70); return q9 ? '<div class="ms-q">' + escapeHtml(q9.q) + '</div>' : ""; }catch(e){ return ""; } })() +   /* BUILD 339 */
       (m.kind === "trip" ? (function(){
         var tid = String(m.key).replace(/^trip-/, ""), tt = (state.tasks || []).filter(function(x){ return x && x.id === tid; })[0];
         var nth = milestonesList().filter(function(x){ return x.kind === "trip" && String(x.at || "") <= String(m.at || ""); }).length;
@@ -35338,6 +35456,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "fr330", ico: "users", t: "Frame it your way", s: "Tap Frame it after you post, or tap the photo. Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
         {b: 335, k: "vw330", ico: "heart", t: "Swipe through your photos", s: "Tap a photo to see all of it, pinch to zoom, swipe for the next. Already posted one? Add its sharp version from there."},
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
+        {b: 339, k: "qt339", ico: "heart", t: "Your lines are back", s: "A line for the day sits under your tiles on Today again, picked for the moment. Day done and every milestone carry one too, and there are more than 200 of them now."},
         {b: 338, k: "cv338", ico: "camera", t: "A cleaner trip cover", s: "A photo that is still sending shows a thin line under its time, not a second label. The line between your two photos is soft, and an earlier day\u2019s photo sits further back until today\u2019s is in."},
         {b: 338, k: "sr338", ico: "refresh", t: "Sunday Reset you can read", s: "Its words are in the app\u2019s ink, the button is the usual one, and green is kept for what is done. The old \u201cNo photo yet\u201d card is gone: the photo card on Today asks for the day and night photo."},
         {b: 337, k: "tx337", ico: "users", t: "Fewer words on a trip day", s: "Your photos, the trip and one phrase. Tap the speaker to hear it and see what it means."},
@@ -37920,7 +38039,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var t = todayISO(), mine = 0, both = 0;
       (state.tasks || []).forEach(function(x){ if(x && x.status === "done" && String(x.completedAt || "").slice(0, 10) === t){ if(x.assignedTo === "both") both++; else if(x.completedBy === me()) mine++; } });
       var ov = mk("div", "dd", '<div class="dd-glow"></div><div class="dd-lw" style="--a:0;--b:0;--c:1;--ink:1">' + LOGO + '</div>' +
-        '<h2>Day done.</h2><p>' + (mine + both) + (mine + both === 1 ? " thing" : " things") + ' crossed off' + (both ? ", " + both + " together" : "") + '.</p>');
+        '<h2>Day done.</h2><p>' + (mine + both) + (mine + both === 1 ? " thing" : " things") + ' crossed off' + (both ? ", " + both + " together" : "") + '.</p>' + (function(){ try{ var q9 = window.__q339 && window.__q339.held("dd-" + todayISO(), both ? "together" : "win", 70); return q9 ? '<p class="dd-q">' + escapeHtml(q9.q) + '</p>' : ""; }catch(e){ return ""; } })());   /* BUILD 339 */
       ov.setAttribute("role", "status");
       document.body.appendChild(ov);
       requestAnimationFrame(function(){ requestAnimationFrame(function(){ var lw = ov.querySelector(".dd-lw"); if(lw) lw.style.setProperty("--c", "0"); }); });
@@ -50794,5 +50913,44 @@ html.b338 #b325 .b331-two:has(> .b331-b.in:last-child){ grid-template-columns:1f
 html.b338 #b325 .b331-two > .b331-b.in:not(#b338a){ background:none !important; border-color:transparent !important; box-shadow:none !important; padding:0 4px !important; }
 </style>
 <!-- /BUILD 338 -->
+<!-- BUILD 339 -->
+<style id="b339-css">
+/* BUILD 339: the day's line on Today. One quiet line in the serif under the tiles, no card around it. */
+html.b325[data-view="today"] main > #b339Q{ order:11 !important; }
+#b339Q{ display:none; }
+html.b325.b339[data-view="today"]:not([data-b325-open]) #b339Q:not(:empty){ display:block; margin:22px 22px 0; text-align:center; }
+#b339Q q{ quotes:none; display:block; font:400 26px/1.18 var(--wg-serif); color:var(--wg-ink); text-wrap:balance; }
+#b339Q small{ display:block; margin-top:8px; font:500 13px/1.3 var(--wg-ui); color:var(--wg-ink2); }
+.dd p.dd-q{ max-width:300px; margin:16px auto 0 !important; font:400 26px/1.18 var(--wg-serif, var(--display)) !important; color:inherit !important; text-wrap:balance; animation-delay:1.05s !important; }
+.ms-q{ margin-top:14px; font:400 26px/1.18 var(--wg-serif, var(--display)); text-wrap:balance; }
+</style>
+<script id="b339-js">
+/* BUILD 339 (Moody, 27 Dec 22:58: "haven't seen them in a while"; 23:02: "Yes to all"). The daily line was in Today's greeting card, which 325 hides.
+   It is drawn again here, from the app's own pick for the day (window.__q339.day: the same line all day, by moment).
+   Off on one phone: localStorage["us-b339-off"] = "1". */
+(function(){
+  var R = document.documentElement; try{ if(localStorage.getItem("us-b339-off") === "1") return; }catch(e){}
+  if(!window.__q339) return; R.classList.add("b339");
+  var sent = "";
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function paint(){
+    try{
+      var host = document.getElementById("b325"); if(!host || !host.parentNode) return;
+      var el = document.getElementById("b339Q");
+      if(!el){ el = document.createElement("div"); el.id = "b339Q"; el.setAttribute("role", "note"); }
+      if(el.previousElementSibling !== host) host.parentNode.insertBefore(el, host.nextSibling);
+      var q = window.__q339.day(); if(!q || !q.q){ if(el.innerHTML) el.innerHTML = ""; return; }
+      /* not twice: when the cover's own headline is already this line, the cover has it */
+      var head = document.querySelector("#duoRow .b300-head"), same = head && head.textContent.replace(/[\u201c\u201d"]/g, "").trim() === q.q.trim();
+      var h = same ? "" : "<q>" + esc(q.q) + "</q>" + (q.a ? "<small>" + esc(q.a) + "</small>" : "");
+      if(el.innerHTML !== h) el.innerHTML = h;
+      var day = new Date().toDateString(); if(h && sent !== day){ sent = day; try{ window.__b300.track("quote_shown", {m: q.m || "", where: "today"}); }catch(e){} }
+    }catch(e){}
+  }
+  paint(); setTimeout(paint, 1200); setInterval(paint, 4000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(paint, 300); });
+})();
+</script>
+<!-- /BUILD 339 -->
 </body>
 </html>
