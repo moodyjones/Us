@@ -514,12 +514,18 @@
       "listId": "list-trips",
       "trip": true,
       "tripStart": "2026-12-22",
-      "tripEnd": "2026-12-26",
+      "tripEnd": "2026-12-30",
       "addedBy": "p1",
       "createdAt": 1797649832484,
-      "mtime": 1797651893818,
+      "mtime": 1798419852619,
       "source": "chat",
-      "doneWhen": "Back from Puerto Vallarta after 5 days together (Dec 22–26)"
+      "doneWhen": "Back from Puerto Vallarta (Dec 22–30)",
+      "tripLive": {
+        "v": true,
+        "day": "2026-12-22",
+        "by": "p1",
+        "at": "2026-12-22T21:08:00.000Z"
+      }
     },
     "chat-20261220-posthog-connector": {
       "id": "chat-20261220-posthog-connector",
