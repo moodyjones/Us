@@ -528,7 +528,7 @@ LIVE, published 27 Dec on Moody's go (22:44 in Puerto Vallarta: "Build", after t
 
 ## Build 339: the quotes come back (Moody, 27 Dec 22:58: "haven't seen them in a while even though we had 100s"; 23:02: "Yes to all")
 
-NOT LIVE. On branch `build-339`, built from live 338, waiting on Moody's go (338 went out the same day; one a day). Off on one phone: `localStorage["us-b339-off"] = "1"` (the line on Today; the Day done and milestone lines stay).
+LIVE, published 27 Dec on Moody's go (23:44 in Puerto Vallarta: "Publish", to "tomorrow morning, or do you want it tonight?"). Second build that day, his call over the one-a-day rule. Built from live 338. Not yet confirmed on his phone. Run before publishing: check339, check329 uniform, check338; the older checks were not rerun. Off on one phone: `localStorage["us-b339-off"] = "1"` (the line on Today; the Day done and milestone lines stay).
 
 - **Why he stopped seeing them.** The daily line was `#heroQuote` in Today's greeting card, and 325 hides that card (`#view-today .hero`); 325's notes never listed it. Since 24 Dec the trip's Spanish phrase also takes the cover headline's quote turn. The celebration line (`sweepQuote`, 70 characters at most), the photo line and the achievement opening were never removed.
 - **Today**: `#b339Q` (`<style id="b339-css">` + `<script id="b339-js">`, last in `<body>`), a child of `<main>` right after `#b325`, order 11. One line in the serif, no card, from `window.__q339.day()` (the app's own `quoteOfDay`: by moment, the same all day). Not drawn while a part is open (`data-b325-open`) or when the cover's headline is the same words. Event `quote_shown {m, where}` once a day.
