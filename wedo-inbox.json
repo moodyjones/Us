@@ -678,6 +678,25 @@
       "source": "chat",
       "link": "https://moodyjones.github.io/Us/",
       "doneWhen": "Rae has posted a photo from her phone, or Claude knows which screen it stops on and which fixes she tried."
+    },
+    "chat-20261227-wedo-338-go": {
+      "id": "chat-20261227-wedo-338-go",
+      "title": "WeDO Build 338: look at the before and after, say go or no",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798432042313,
+      "mtime": 1798432042313,
+      "dueDate": "2026-12-28",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-338-moodyknows.vercel.app/preview.html?trip=1",
+      "doneWhen": "You told Claude go or no on Build 338 (trip cover and More for today)"
     }
   },
   "tombstones": {
