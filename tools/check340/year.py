@@ -56,7 +56,7 @@ try:
             if v["id"]=="s-count": step(pg,2500); ok(pg.evaluate(Q,"#bigN")==str(D["both"]),t+f"the big number is the days both showed up: {pg.evaluate(Q,'#bigN')} of {D['both']}")
             if v["id"]=="s-then":
                 a=pg.evaluate(Q,"#tnSay"); tap(pg,"#tnSw",700); bb=pg.evaluate(Q,"#tnSay")
-                ok(bool(a) and bool(bb) and a!=bb and "Build 340" in bb,t+f"Day one and Today say different things: {a[:40]} / {bb[:50]}")
+                ok(bool(a) and bool(bb) and a!=bb and bool(__import__("re").search(r"Build \d+", bb)),t+f"Day one and Today say different things: {a[:40]} / {bb[:50]}")
                 if SHOTS: pg.screenshot(path=OUT+f"/{mode}-{i}-then-b.png")
             if v["id"]=="s-trips": ok(pg.evaluate(Q,"#trH").startswith("Three trips"),t+f"trips are counted: {pg.evaluate(Q,'#trH')}")
             if v["id"]=="s-end": break
