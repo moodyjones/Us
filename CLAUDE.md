@@ -538,3 +538,20 @@ LIVE, published 27 Dec on Moody's go (23:44 in Puerto Vallarta: "Publish", to "t
 - **The library is 233 lines** (130 before). The 103 new ones are WeDO's own (no author), 70 characters at most, weighted to milestone, win and together. No new attributed quotes: an attribution has to be checked first.
 - What's new `qt339`. Check: `python3 tools/check339/quotes.py`.
 - Not photographed: the Day done moment and a milestone card with their lines.
+
+## Build 340: the year, part one (Moody, 28 Dec 17:35: "Yes", to "start building the Dec 29 part on a branch now?")
+
+LIVE, published 28 Dec on Moody's go (18:38 in Puerto Vallarta: "Yes finish", to "finish the remaining checks and publish Build 340 to the live app for you and Rae?"). The only build that day. Built from live 339. Not yet confirmed on his phone or on their real data. Run before publishing, all passing: check340 (104), 327, 329 uniform and glass, 330 photos (light, dark) and older, 331 trip and older, 332 top, 333 snooze, 334 opening, 336 spanish, 337 picker, 338, 339. Mock and the three passes on it: project doc claude/wedo-yearend-mock-28dec.md. Off on one phone: `localStorage["us-b340-off"] = "1"`.
+
+Core `window.__y340` (main script, just before the 300 bridge). UI `<style id="b340-css">` + `<script id="b340-js">`, last in `<body>`.
+
+- **The screens live in their own shadow root** (`#y340`, a full-screen dialog appended to `<body>`). None of the app's rules reach inside and none of its rules reach the app, so it has its own copy of the WeDO Glass values (`:host`, day on `:host([data-mode="light"])`, following `html[data-mode]`). Reach inside with `document.getElementById("y340").shadowRoot`.
+- **The card on Today** (`#y340Card`, a child of `<main>` after the day's line, order 11; 26 Dec to 7 Jan only): "Three trophies for <name>." with Pick three and Look back at <year>; once sealed, "Sealed until the 31st." It is in 324's `PARTS`, so it can be swiped away.
+- **Look back** (`__y340ui.open("look")`): the year counted (a bead for every day since day one; two-colour = both in), day one and today, where you went (every trip that started), what you did (ticked Experiences), milestones, photos, songs ("The fives"), firsts, then what comes next. A screen with nothing in it is skipped.
+- **Three trophies** (`open("give")`): suggestions are only offered when their number is real (posted first, carried a month, longest run, picks that got a five, coupons given); "Name your own" always. Three picks, a toast each, Seal three.
+- **The only write**: `state.year[<year>].give[<pid>] = {items: [{f, n, w, s}], at}`. Each phone writes only its own slot. `mergeStates` has a rule for `year` (newest write of a slot wins); without it the other phone's slot would be dropped on merge. Sealed is a rule of the UI: the other person's three are in the shared state.
+- Nothing here opens the trophies. The handover, the title, 2027 and January's habits are the next build.
+- In scope where the core sits: `save`, `scheduleSync`, `track`, `memSrc`, `loadAlbumMonth`, `activeOn`. `persist` is not (it is defined in later closures); calling it there threw and the trophies silently did not save.
+- What's new `yr340`. Events (with `who`): `year_card_shown {sealed}`, `year_open {m}`, `year_moment {k, i}`, `trophy_pick {own}`, `trophy_sealed {n, own}`.
+- Check: `python3 tools/check340/year.py` (a made-up year from Sep 14; day and night; every screen for sideways scroll, button size, typefaces, sizes and "undefined"; picks and seals three; reload; merges two phones both ways; a couple with almost nothing; the off switch). `SHOTS=1` saves pictures.
+- Not done: no entry in the "..." menu (a swiped-away card is brought back from the put-away row); the screens do not follow Trip Spanish; the first photo of a ref-kept month can show a drawn stand-in for a moment until its file arrives.
