@@ -830,6 +830,25 @@
       "source": "chat",
       "link": "https://moodyjones.github.io/Us/",
       "doneWhen": "You told Claude in the WEDO chat how the chips, buttons and messages look on your phone by day."
+    },
+    "chat-20261229-wedo-342-go": {
+      "id": "chat-20261229-wedo-342-go",
+      "title": "WeDO Build 342 (the 31st): say go or what to change",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798567718220,
+      "mtime": 1798567718220,
+      "dueDate": "2026-12-30",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-342-moodyknows.vercel.app/preview.html",
+      "doneWhen": "You've said go, or what to change"
     }
   },
   "tombstones": {
