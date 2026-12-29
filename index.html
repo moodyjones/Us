@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="340">
+<meta name="wedo-build" content="341">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -17041,7 +17041,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 340;
+  var BUILD_NUM = 341;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -23578,6 +23578,7 @@ function buildLiquidLensLogo(root, config) {
   // One shared frame for the day, plus the days already captured underneath. Either phone
   // can post or replace it — unlike the two-slot version there's nothing to "own", so the
   // merge just keeps whichever copy was written last for that date.
+  function on341(){ try{ return localStorage.getItem("us-b341-off") !== "1"; }catch(e){ return true; } }
   function renderTogetherPhoto(row, trip){
     var me = deviceOwner() || state.currentUser;
     var today = todayISO();
@@ -23604,7 +23605,7 @@ function buildLiquidLensLogo(root, config) {
     pair.className = "trip-pair";
     /* BUILD 328: like any other day, the cover keeps the last photo until a new one is in. A half with nothing today shows the
        newest earlier trip photo of the same half, else the newest one the other half isn't showing. */
-    var last328 = [null, null], used328 = {};
+    var last328 = [null, null], used328 = {}; window.__ask341 = [false, false];
     try{ var past328 = tripDatesSoFar(trip).filter(function(k){ return tripDateOf(k) !== today && tripPhotoFor(k); }).reverse();
       [0, 1].forEach(function(h){ if(tripPhotoFor(tripSlotKey(today, h))) return; past328.some(function(k){ if(tripHalfOf(k) !== h) return false; last328[h] = k; used328[k] = 1; return true; }); });
       [0, 1].forEach(function(h){ if(last328[h] || tripPhotoFor(tripSlotKey(today, h))) return; past328.some(function(k){ if(used328[k]) return false; last328[h] = k; used328[k] = 1; return true; }); });
@@ -23615,10 +23616,13 @@ function buildLiquidLensLogo(root, config) {
       var isNow = half === nowHalf;
       var future = half > nowHalf;
       var o328 = d ? null : last328[half], old = o328 ? tripPhotoFor(o328) : null, day328 = old ? tripDateOf(o328) : "";
+      /* BUILD 341 (Moody, 28 Dec: "What's the point of saying yesterday?"): a half that is waiting for today's photo says so and is the
+         button for it. An earlier photo behind it is a memory (blurred, set back), not a status. Off: localStorage["us-b341-off"] = "1". */
+      var ask341 = !!old && !future && on341(); window.__ask341[half] = ask341;
 
       var slot = document.createElement("button");
       slot.type = "button";
-      slot.className = "duo-slot us half" + (isNow ? " is-now" : "") + (future ? " ahead" : "") + (old ? " b328-old" : "");
+      slot.className = "duo-slot us half" + (isNow ? " is-now" : "") + (future ? " ahead" : "") + (old ? " b328-old" : "") + (ask341 ? " b341-ask" : "");
       slot.dataset.side = half ? "right" : "left";
       if(d || old){ slot.dataset.by = (d || old).by || ""; }
 
@@ -23642,9 +23646,11 @@ function buildLiquidLensLogo(root, config) {
       name.className = "duo-name";
       /* BUILD 327: a posted half shows when it was posted; the dot beside it is the poster's colour (set from data-by). */
       var at327 = ""; try{ if(d && d.at){ var x327 = new Date(d.at); if(!isNaN(x327)) at327 = x327.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"}); } }catch(e){}
-      name.textContent = d ? (at327 || tripHalfLabel(half)) : old ? (day328 === shiftISO(today, -1) ? "Yesterday" : new Date(day328 + "T12:00:00").toLocaleDateString(undefined, {weekday: "short"})) : tripHalfLabel(half);
+      name.textContent = d ? (at327 || tripHalfLabel(half)) : old ? (day328 === shiftISO(today, -1) ? (on341() && tripHalfOf(o328) === 1 ? "Last night" : "Yesterday") : new Date(day328 + "T12:00:00").toLocaleDateString(undefined, {weekday: "short"})) : tripHalfLabel(half);
+      if(ask341) name.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (half ? '<path d="M20.2 14.2A8.4 8.4 0 0 1 9.8 3.8a8.4 8.4 0 1 0 10.4 10.4z"/>' : '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/>') + '</svg><span>' + (half ? "Night photo" : "Day photo") + '</span>';
       slot.appendChild(name);
       slot.setAttribute("aria-label", tripHalfLabel(half) + " photo" + (d ? ", posted by " + personName(d.by) + (at327 ? " at " + at327 : "") + ". Open it" : old ? ", showing " + (day328 === shiftISO(today, -1) ? "yesterday\u2019s" : "day " + tripDayNumber(trip, day328)) + (future ? ". Open it" : ". Tap to add today\u2019s") : future ? ", opens at noon" : ". Add it"));
+      if(ask341){ slot.setAttribute("aria-label", "Post " + (half ? "tonight\u2019s" : "today\u2019s") + " photo"); try{ var k341 = "us-b341-seen", v341 = today + ":" + half; if(localStorage.getItem(k341) !== v341){ localStorage.setItem(k341, v341); track("cover_ask_shown", {h: half}); } }catch(e){} }
 
       var when = document.createElement("div");
       when.className = "duo-when" + (d ? " today" : (isNow ? " today" : ""));
@@ -23666,6 +23672,7 @@ function buildLiquidLensLogo(root, config) {
             function(){ delete state.tripPhotos[key]; tombstone(TRIP_PHOTO_TOMB + key); save(); renderDailyPhotos();
               toast((half ? "Night" : "Day") + " photo removed"); });
           return; }
+        if(ask341){ try{ track("cover_ask_tap", {h: half}); }catch(e){} }
         pickTripPhoto(trip, key);
       });
       pair.appendChild(slot);
@@ -35461,6 +35468,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "fr330", ico: "users", t: "Frame it your way", s: "Tap Frame it after you post, or tap the photo. Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
         {b: 335, k: "vw330", ico: "heart", t: "Swipe through your photos", s: "Tap a photo to see all of it, pinch to zoom, swipe for the next. Already posted one? Add its sharp version from there."},
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
+        {b: 341, k: "ca341", ico: "camera", t: "The cover asks for the photo", s: "On a trip, the half that is waiting for today\u2019s photo says Day photo or Night photo. Tap that side to post it. The earlier photo sits blurred behind it until yours is in."},
         {b: 340, k: "yr340", ico: "heart", t: "Your year, and three trophies", s: "On Today: pick three trophies for each other and say why. They stay sealed until the 31st. Look back opens your year so far: the days you both showed up, your trips, adventures, milestones, photos and songs."},
         {b: 339, k: "qt339", ico: "heart", t: "Your lines are back", s: "A line for the day sits under your tiles on Today again, picked for the moment. Day done and every milestone carry one too, and there are more than 200 of them now."},
         {b: 338, k: "cv338", ico: "camera", t: "A cleaner trip cover", s: "A photo that is still sending shows a thin line under its time, not a second label. The line between your two photos is soft, and an earlier day\u2019s photo sits further back until today\u2019s is in."},
@@ -43062,6 +43070,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       together: function(){ return together(); },
       trip: function(){ try{ return !!activeTrip(); }catch(e){ return false; } },
       /* BUILD 331: the two photos of a trip day: which are in, and which half of the day it is */
+      ask341: function(h){ try{ return on341() && !!activeTrip() && !!(window.__ask341 && window.__ask341[h]); }catch(e){ return false; } },
       tripDay: function(){ try{ var t = activeTrip(); if(!t) return null; var d = todayISO(); return {n: tripDayNumber(t, d), have: [!!tripPhotoFor(tripSlotKey(d, 0)), !!tripPhotoFor(tripSlotKey(d, 1))], now: tripHalfNow(), hour: new Date().getHours()}; }catch(e){ return null; } },
       nightWait: function(){ toast("The night photo opens at noon"); },
       setTogether: function(on){ try{ window.__wy325.set(on); }catch(e){} },
@@ -49959,13 +49968,18 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     if(H){ if(H.done >= H.items.length) done++; else core.push({k: "hab", h: H}); }
     if(d.answered) done++; else if(ph && ph.date === b.today()) core.push({k: "q"});
     if(S.job) core.push({k: "song", s: S}); else if(S.done) done++;
+    /* BUILD 341: a half of the cover that is waiting is the button for its photo, so the same ask is not also a card or a line in
+       Your list (nothing is listed twice). It still counts on the bar. When it is the only thing left, the card says so.
+       Only when the cover really shows the button (C.ask341): on the first morning the halves are empty and the card still asks. */
+    var hid341 = 0, p341 = two2 || core.filter(function(c){ return c.k === "photo" && c.td; })[0];
     if(two2 && core.indexOf(two2) < 0) core.push(two2);
-    var total = done + core.length, lt = day().later, first = core.filter(function(c){ return lt.indexOf(c.k) < 0; }), back = lt.map(function(k){ return core.filter(function(c){ return c.k === k; })[0]; }).filter(Boolean);
+    if(p341 && C.ask341 && C.ask341(p341 === two2 ? (TD.have[0] ? 1 : 0) : 0)){ core.splice(core.indexOf(p341), 1); if(core.length) hid341 = 1; else { p341.last = 1; core.push(p341); } }
+    var total = done + core.length + hid341, lt = day().later, first = core.filter(function(c){ return lt.indexOf(c.k) < 0; }), back = lt.map(function(k){ return core.filter(function(c){ return c.k === k; })[0]; }).filter(Boolean);
     var q = first.concat(back);
     if(pin){ var i = -1; q.forEach(function(c, j){ if(c.k === pin) i = j; }); if(i > 0) q.unshift(q.splice(i, 1)[0]); else if(i < 0){ var pt = pin.slice(0, 2) === "t:" && C.task(pin.slice(2)); if(pt) q.unshift({k: pin, t: pt, extra: 1}); else pin = ""; } }
     var tail = [], id = C.idea(); if(id && lt.indexOf("idea:" + id.id) < 0 && !gone("idea")) tail.push({k: "idea:" + id.id, i: id});
     if(L.other.length) tail.push({k: "view", o: L.other[0], all: core.length === 0, now: C.view()}); else tail.push({k: "done"});
-    return {q: q, tail: tail, cards: q.concat(tail), total: total, done: done, part: H && H.done < H.items.length ? H.done / H.items.length : 0, L: L, S: S, H: H, me: me, over: core.length === 0 && !L.other.length};
+    return {q: q, tail: tail, cards: q.concat(tail), total: total, done: done, part: H && H.done < H.items.length ? H.done / H.items.length : 0, L: L, S: S, H: H, me: me, over: core.length === 0 && !L.other.length && !hid341};
   }
   function gone(k){ return (" " + (R.getAttribute("data-b324-away") || "") + " ").indexOf(" " + k + " ") > -1; }
   function partner(){
@@ -49995,7 +50009,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     var b = B(), on_ = b.name(b.other());
     if(c.t){ var t = c.t, meta = t.when && t.with_ ? t.when + ", " + (/^With /.test(t.with_) ? "w" + t.with_.slice(1) : t.with_) : t.when || t.with_, l = t.late ? (t.late > 2 ? 3 : 1) : 0;
       return '<div class="b325-in b327-t' + (t.title.length > 40 ? " b337-long" : "") + '"><button type="button" class="b325-tap" data-a="open" aria-label="' + esc(t.title + (meta ? ". " + meta : "") + ". Open it") + '"></button><button type="button" class="b325-ring ' + t.c + '" data-a="tick" aria-label="Mark done: ' + esc(t.title) + '"><i class="r"></i><i class="h"></i><i class="b325-orb">' + TICK + '</i></button><div class="b327-w"><h3>' + esc(t.title) + '</h3><div class="b327-ml">' + (meta ? '<span class="b325-m' + (l ? " b325-l" + l : "") + '">' + esc(meta) + '</span>' : "") + '<span class="b325-pt">+' + t.pts + '</span></div></div></div>'; }
-    if(c.td){ var D = c.td, q9 = c.k === "photo" ? (D.now ? "Two photos today, day and night." : "Day photo first, night after noon.") : D.have[0] ? "Now the night photo." : "The day photo can still go in.";
+    if(c.td){ var D = c.td, q9 = c.k === "photo" ? (c.last ? "One left: today\u2019s two photos." : D.now ? "Two photos today, day and night." : "Day photo first, night after noon.") : c.last ? (D.have[0] ? "One left: the night photo." : "One left: the day photo.") : D.have[0] ? "Now the night photo." : "The day photo can still go in.";
       return '<div class="b325-in b331-p"><p class="q">' + q9 + '</p><div class="b331-two">' + [0, 1].map(function(h){ var in_ = D.have[h], wait = h && D.now === 0, nm = h ? "Night photo" : "Day photo";
         return in_ ? '<span class="b331-b in" role="img" aria-label="' + nm + ' is in"><i class="b325-orb">' + TICK + '</i>' + nm + '</span>' : '<button type="button" class="b325-btn b331-b' + (wait || (h !== D.now && !D.have[D.now]) ? " two" : "") + (wait ? " wait" : "") + '" data-a="half" data-h="' + h + '">' + (h ? MOON : SUN) + nm + '</button>'; }).join("") + '</div></div>'; }
     if(c.k === "photo"){ var po = b.photo(b.other()), in_ = po && po.date === b.today(); if(C.trip()) return '<div class="b325-in b327-t b328-p"><p class="q">A photo of you two first.</p><button type="button" class="b325-btn" data-a="photo">Post it</button></div>'; return '<div class="b325-in b327-t b328-p"><p class="q">Today\u2019s photo first.</p><button type="button" class="b325-btn" data-a="photo">Post it</button></div>'; }
@@ -51396,5 +51410,26 @@ html.y340-open, html.y340-open body{ overflow:hidden !important; }
 })();
 </script>
 <!-- /BUILD 340 -->
+
+<!-- BUILD 341: the waiting half of the trip cover is the button for its photo -->
+<style id="b341-css">
+/* the chip is the main button (DESIGN.md: --wg-btn), no poster dot: nobody has posted it yet */
+html.b341.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z):not(#b341a):not(#b341b):not(#b341c):not(#b341d) > .trip-pair > .duo-slot.b341-ask > .duo-name{
+  height:40px; gap:7px; padding:0 15px 0 12px !important; color:var(--wg-btn-ink, #2A1B10) !important; background:var(--wg-btn, linear-gradient(180deg,#FFF6E2,#F3DDB4)) !important;
+  border:0 !important; box-shadow:var(--wg-btn-sh, inset 0 1px 0 rgba(255,255,255,.8), 0 10px 24px -10px rgba(0,0,0,.6)) !important; -webkit-backdrop-filter:none; backdrop-filter:none;
+  top:calc(var(--b300-otop, 100px) + 40px) !important; font:650 15px/1 var(--wg-ui, 'WeUI', sans-serif) !important; animation:wg-breathe 3.6s ease-in-out infinite; }
+html.b341.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z):not(#b341a):not(#b341b):not(#b341c):not(#b341d) > .trip-pair > .duo-slot.b341-ask > .duo-name::before{ display:none; }
+html.b341.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z):not(#b341a):not(#b341b):not(#b341c):not(#b341d) > .trip-pair > .duo-slot.b341-ask > .duo-name :is(span, svg):not(#b341e){ color:var(--wg-btn-ink, #23170E) !important; stroke:currentColor; flex:none; opacity:1 !important; text-shadow:none !important; filter:none !important; }
+html.b341.b300 #w2Over #duoRow.b300-cover.together:not(#b300z):not(#b327z):not(#b341a):not(#b341b):not(#b341c):not(#b341d) > .trip-pair > .duo-slot.b341-ask > .duo-name svg *:not(#b341e){ color:var(--wg-btn-ink, #23170E) !important; stroke:var(--wg-btn-ink, #23170E) !important; filter:none !important; }
+html.b341 #duoRow.together .duo-slot.b341-ask:active > .duo-name{ transform:scale(.965); }
+/* the earlier photo behind it is a memory: out of focus and further back than 338 set it */
+html.b341.b300 #w2Over #duoRow.b300-cover.together .duo-slot.b341-ask .duo-frame img:not(#b341a):not(#b341b):not(#b341c):not(#b341d){ filter:blur(9px) saturate(.45) brightness(.6) !important; }
+html.b341 #duoRow.together .duo-slot.b341-ask .duo-frame{ overflow:hidden; }
+@media (prefers-reduced-motion: reduce){ html.b341 #duoRow.together .duo-slot.b341-ask > .duo-name{ animation:none !important; } }
+</style>
+<script id="b341-js">
+(function(){ try{ if(localStorage.getItem("us-b341-off") !== "1") document.documentElement.classList.add("b341"); }catch(e){ document.documentElement.classList.add("b341"); } })();
+</script>
+<!-- /BUILD 341 -->
 </body>
 </html>

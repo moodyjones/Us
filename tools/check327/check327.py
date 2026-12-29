@@ -16,7 +16,8 @@ def open_(b,state,mode,now="2026-12-23T05:34:00+00:00"):
     pg.add_init_script("addEventListener('DOMContentLoaded',()=>{const s=document.createElement('style');s.textContent='#b310Card{display:none!important}';document.head.appendChild(s)})")
     pg.goto(f"http://127.0.0.1:{PORT}/index.html"); pg.clock.run_for(2500); pg.wait_for_timeout(500)
     pg.evaluate("([P,STATE,mode])=>{"+SEED+"}",[P,state,mode])
-    pg.add_init_script("try{localStorage.setItem('us-o5-v1','done')}catch(e){}")   # the blank phone's welcome screen could write over the sample couple as the page left
+    pg.add_init_script("try{localStorage.setItem('us-o5-v1','done')}catch(e){}")
+    if os.environ.get("B341OFF"): pg.add_init_script("try{localStorage.setItem('us-b341-off','1')}catch(e){}")   # checks of the 331 photo card itself: it still shows on a first morning and as the last step   # the blank phone's welcome screen could write over the sample couple as the page left
     pg.goto(f"http://127.0.0.1:{PORT}/index.html"); pg.clock.run_for(7000); pg.wait_for_timeout(700)
     return cx,pg
 def step(pg,ms=1200): pg.clock.run_for(ms); pg.wait_for_timeout(250)
@@ -91,12 +92,12 @@ try:
      return {bad,strip:im.length,words:L.map(x=>x[0]),imgs:[...document.querySelectorAll('#duoRow .trip-pair img')].map(i=>i.src.length),op:[...document.querySelectorAll('#duoRow .trip-pair .duo-slot')].map(s=>getComputedStyle(s).opacity),head:document.querySelector('.b300-head').offsetHeight}})()"""
     NOTE="(()=>{const K='us-tasks-rewards-v1',s=JSON.parse(localStorage[K]);s.notes=[{id:'n9',fromId:'p2',toId:'p1',text:'Best day in a long time. Thank you for planning all of it, and for the tacos, and for dancing with me until they closed the place.',date:new Date().toISOString()}];localStorage[K]=JSON.stringify(s)})()"
     for mode in ("dark","light"):
-      for state,now,names in (("day2","2026-12-23T17:31:00+00:00",["Yesterday","Yesterday"]),("day2am","2026-12-23T17:31:00+00:00",["10:42 AM","Yesterday"]),("day0","2026-12-22T15:31:00+00:00",[]),("day3","2026-12-23T05:34:00+00:00",["10:42 AM","9:15 PM"])):
+      for state,now,names in (("day2","2026-12-23T17:31:00+00:00",["Day photo","Last night"]),("day2am","2026-12-23T17:31:00+00:00",["10:42 AM","Last night"]),("day0","2026-12-22T15:31:00+00:00",[]),("day3","2026-12-23T05:34:00+00:00",["10:42 AM","9:15 PM"])):
         for note in (0,1):
           cx,pg=open_(b,state,mode,now); t=f"[{state} {mode}{' long note' if note else ''}] "
           if note: pg.evaluate(NOTE); pg.reload(); pg.clock.run_for(7000); pg.wait_for_timeout(600)
           a=pg.evaluate(OV); ok(not a["bad"],t+f"no text on top of other text {a['bad']}"); ok(not a["strip"],t+"no small frames")
-          ok(len(a["imgs"])==len(names),t+f"photos on the cover: {len(a['imgs'])}"); ok([w for w in a["words"] if w in ("Yesterday","10:42 AM","9:15 PM")]==(names if "Yesterday" in names or len(names)<2 else []),t+f"chips {names}")   # 337: none once both are in
+          ok(len(a["imgs"])==len(names),t+f"photos on the cover: {len(a['imgs'])}"); ok([w for w in a["words"] if w in ("Yesterday","Last night","Day photo","Night photo","10:42 AM","9:15 PM")]==(names if "Last night" in names or len(names)<2 else []),t+f"chips {names}")   # 337: none once both are in
           if state=="day0": lum=pg.evaluate("[...document.querySelectorAll('#duoRow .trip-pair .duo-empty')].map(e=>getComputedStyle(e,'::before').color.match(/\\d+/g).slice(0,3).reduce((x,y)=>x+ +y,0)/3)"); ok(lum and all((x<120) if mode=="light" else (x>150) for x in lum),t+f"Day and Night are dark ink by day, cream by night {lum}")
           if names: ok(a["op"]==["1","1"] or state=="day3",t+f"photos at full strength {a['op']}")
           ok(not pg.errs,t+f"no page errors {pg.errs}"); step(pg,900); pg.screenshot(path=OUT+f"/y-{state}-{mode}-{note}.png")
@@ -107,9 +108,9 @@ try:
             ok("Day 1" in pg.evaluate("document.getElementById('photoViewCap').textContent"),t+"before noon, tap yesterday's evening = open it"); pg.click("#photoViewClose"); step(pg,500)
             pg.click("#duoRow .trip-banner"); step(pg,800); n=pg.evaluate("document.querySelectorAll('#albumGrid .album-cell:not(.b328-add)').length"); lb=pg.evaluate("[...document.querySelectorAll('#albumGrid .album-lab')].map(e=>e.textContent)"); ok(lb==["Day 1, morning","Day 1, evening"],t+f"album labels {lb}"); ok(n==2,t+f"tap the trip = its album ({n} photos)"); pg.screenshot(path=OUT+"/y-album.png")
             pg.evaluate("document.getElementById('albumBg').classList.remove('show')")
-            with pg.expect_file_chooser(timeout=4000) as fc: pg.click("#b325 .b331-b[data-h='0']")
+            with pg.expect_file_chooser(timeout=4000) as fc: pg.click("#duoRow .trip-pair .duo-slot[data-side='left']",position={"x":90,"y":300})   # 341: the cover half is the button
             fc.value.set_files(OUT+"/post.jpg"); step(pg,1500); pg.wait_for_timeout(900); step(pg,900); pg.screenshot(path=OUT+"/y-frame.png"); ok(pg.evaluate("!document.querySelector('.b330-sheet')"),t+"Post it posts, with no step in between"); step(pg,4000); pg.wait_for_timeout(1500); step(pg,4000)
-            z=pg.evaluate("(()=>{const s=JSON.parse(localStorage['us-tasks-rewards-v1']);return [Object.keys(s.tripPhotos).length,[...document.querySelectorAll('#duoRow .trip-pair .duo-name')].map(e=>e.textContent)]})()"); ok(z[0]==3 and z[1][0]!="Yesterday" and z[1][1]=="Yesterday",t+f"Post it puts today's morning in, yesterday's evening stays: {z}")
+            z=pg.evaluate("(()=>{const s=JSON.parse(localStorage['us-tasks-rewards-v1']);return [Object.keys(s.tripPhotos).length,[...document.querySelectorAll('#duoRow .trip-pair .duo-name')].map(e=>e.textContent)]})()"); ok(z[0]==3 and z[1][0] not in ("Yesterday","Day photo") and z[1][1]=="Last night",t+f"Post it puts today's morning in, yesterday's evening stays: {z}")
           cx.close()
     b.close()
 finally: srv.terminate()
