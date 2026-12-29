@@ -722,6 +722,25 @@
       "title": "WeDO: look at the year-end mock, say build or change",
       "assignedTo": "p1",
       "difficulty": "easy",
+      "status": "done",
+      "createdMonth": "2026-12",
+      "completedBy": "p1",
+      "completedAt": 1798507346309,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798478376975,
+      "mtime": 1798507346309,
+      "dueDate": "2026-12-28",
+      "source": "chat",
+      "link": "https://claude.ai/artifact/AzjwRAmjjLtjddpvfMb13V",
+      "doneWhen": "You've said build it, or what to change"
+    },
+    "chat-20261229-wedo-340-go": {
+      "id": "chat-20261229-wedo-340-go",
+      "title": "WeDO Build 340: look at the year preview, say go or what to change",
+      "assignedTo": "p1",
+      "difficulty": "easy",
       "status": "open",
       "createdMonth": "2026-12",
       "completedBy": null,
@@ -729,12 +748,12 @@
       "repeat": "none",
       "listId": "list-todo",
       "addedBy": "p1",
-      "createdAt": 1798478376975,
-      "mtime": 1798478376975,
-      "dueDate": "2026-12-28",
+      "createdAt": 1798507346309,
+      "mtime": 1798507346309,
+      "dueDate": "2026-12-29",
       "source": "chat",
-      "link": "https://claude.ai/artifact/AzjwRAmjjLtjddpvfMb13V",
-      "doneWhen": "You've said build it, or what to change"
+      "link": "https://wedo-preview-git-build-340-moodyknows.vercel.app/preview.html",
+      "doneWhen": "You've said go, or what to change"
     }
   },
   "tombstones": {
