@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="341">
+<meta name="wedo-build" content="342">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -17041,7 +17041,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 341;
+  var BUILD_NUM = 342;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35468,6 +35468,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "fr330", ico: "users", t: "Frame it your way", s: "Tap Frame it after you post, or tap the photo. Move it, zoom in, or show the whole photo. Both of your phones see it the way you set it."},
         {b: 335, k: "vw330", ico: "heart", t: "Swipe through your photos", s: "Tap a photo to see all of it, pinch to zoom, swipe for the next. Already posted one? Add its sharp version from there."},
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
+        {b: 342, k: "gl342", ico: "sparkle", t: "Glass on your photos, by day too", s: "The chips, the trip pill and the buttons on the cover are see-through glass in day mode, as they are at night, and a little slimmer. Messages at the bottom are one slim line."},
         {b: 341, k: "ca341", ico: "camera", t: "The cover asks for the photo", s: "On a trip, the half that is waiting for today\u2019s photo says Day photo or Night photo. Tap that side to post it. The earlier photo sits blurred behind it until yours is in."},
         {b: 340, k: "yr340", ico: "heart", t: "Your year, and three trophies", s: "On Today: pick three trophies for each other and say why. They stay sealed until the 31st. Look back opens your year so far: the days you both showed up, your trips, adventures, milestones, photos and songs."},
         {b: 339, k: "qt339", ico: "heart", t: "Your lines are back", s: "A line for the day sits under your tiles on Today again, picked for the moment. Day done and every milestone carry one too, and there are more than 200 of them now."},
@@ -51431,5 +51432,60 @@ html.b341 #duoRow.together .duo-slot.b341-ask .duo-frame{ overflow:hidden; }
 (function(){ try{ if(localStorage.getItem("us-b341-off") !== "1") document.documentElement.classList.add("b341"); }catch(e){ document.documentElement.classList.add("b341"); } })();
 </script>
 <!-- /BUILD 341 -->
+
+<!-- BUILD 342: glass over a photo is glass in both modes; slimmer chips; one slim line for messages -->
+<style id="b342-css">
+/* Moody, 29 Dec 11:16, day mode on his phone: "Everything looks chunky - it doesn't look sleek or translucent liquid so the visuals are highlighted. The buttons and notifications look sloppy".
+   Measured on live 341: by day every chip on the cover was 94% to 78% white; at night the same chips are 20% to 5%. Over a photo the part follows the photo, not the mode. */
+html.b342{ --b342-g:linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.05) 52%, rgba(255,255,255,.08)); --b342-gc:rgba(24,14,9,.34); --b342-gb:1px solid rgba(255,255,255,.26);
+  --b342-gs:inset 0 1px 0 rgba(255,255,255,.42), inset 0 -1px 0 rgba(0,0,0,.22), 0 10px 28px -12px rgba(0,0,0,.65); --b342-gi:#FFF3DC; --b342-gf:blur(20px) saturate(1.8) brightness(.72); }
+/* slimmer, both modes: chips and hearts 28, the trip pill 30. Their middles stay where they were. */
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) #duoRow.b300-cover .duo-slot > .b300-t.b300-glass,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) #duoRow.b300-cover .duo-slot:not(.b341-ask) > .duo-name{ height:28px !important; min-height:0 !important; padding-top:0 !important; padding-bottom:0 !important; translate:0 2px; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) #duoRow.b300-cover > .duo-heart{ height:28px !important; min-height:0 !important; margin-top:2px !important; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) #duoRow.b300-cover > .trip-banner{ height:30px !important; min-height:0 !important; translate:0 2px; }
+/* one glass for every part that sits on a photo: by day when both halves show a photo, and always at night. Day and night are the same rule, so they cannot drift apart. */
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full #duoRow.b300-cover .duo-slot:not(.b341-ask) > .duo-name,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full #duoRow.b300-cover .duo-slot > .b300-glass,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full #duoRow.b300-cover > .duo-heart,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full #duoRow.b300-cover > .trip-banner,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full[data-view="today"] .w2-otop > #jDoor,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full.b342-top[data-view="today"] header .h9-more,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]) #duoRow.b300-cover .duo-slot:not(.b341-ask) > .duo-name,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]) #duoRow.b300-cover .duo-slot > .b300-glass,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]) #duoRow.b300-cover > .duo-heart,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]) #duoRow.b300-cover > .trip-banner,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"])[data-view="today"] .w2-otop > #jDoor,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]).b342-top[data-view="today"] header .h9-more,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) #duoRow.b300-cover .lq-badge{ background:var(--b342-g), var(--b342-gc) !important; border:var(--b342-gb) !important; box-shadow:var(--b342-gs) !important; color:var(--b342-gi) !important;
+  -webkit-backdrop-filter:var(--b342-gf) !important; backdrop-filter:var(--b342-gf) !important; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full #duoRow.b300-cover .duo-slot:not(.b341-ask) > .duo-name *,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full #duoRow.b300-cover .duo-slot > .b300-glass *,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full #duoRow.b300-cover > .trip-banner *,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full.b342-top[data-view="today"] header .h9-more *,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]) #duoRow.b300-cover .duo-slot:not(.b341-ask) > .duo-name *,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]) #duoRow.b300-cover .duo-slot > .b300-glass *,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]) #duoRow.b300-cover > .trip-banner *,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]).b342-top[data-view="today"] header .h9-more *,
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) #duoRow.b300-cover .lq-badge *{ color:var(--b342-gi) !important; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full #duoRow.b300-cover > .trip-banner svg *, html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full.b342-top[data-view="today"] header .h9-more svg *, html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]) #duoRow.b300-cover > .trip-banner svg *, html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]).b342-top[data-view="today"] header .h9-more svg *{ stroke:var(--b342-gi) !important; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"].b331-full.b342-top[data-view="today"] header .h9-more svg :is(circle, [fill]:not([fill="none"])), html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8):not([data-mode="light"]).b342-top[data-view="today"] header .h9-more svg :is(circle, [fill]:not([fill="none"])){ fill:var(--b342-gi) !important; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) #duoRow.b300-cover .lq-badge{ height:30px !important; min-height:0 !important; }
+/* an everyday cover: the hearts sat 6px above the two times (seen in 327, never fixed) */
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) #duoRow.b300-cover:not(.together) > .duo-heart{ margin-top:8px !important; }
+/* messages: one slim glass line; Undo is compact with a 44px target */
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) .toast{ padding:10px 18px !important; border-radius:99px !important; background:rgba(41,32,26,.62) !important; border:1px solid rgba(255,236,200,.2) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 14px 30px -16px rgba(10,6,14,.7) !important; -webkit-backdrop-filter:blur(22px) saturate(1.7); backdrop-filter:blur(22px) saturate(1.7); }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8)[data-mode="light"] .toast{ background:rgba(255,250,238,.66) !important; border:1px solid rgba(255,255,255,.9) !important; box-shadow:inset 0 1px 0 #fff, 0 14px 30px -16px rgba(120,72,30,.5) !important; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) .toast:has(.undo-btn){ padding:6px 6px 6px 18px !important; gap:12px !important; min-height:44px; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) .toast .undo-btn{ position:relative; height:32px !important; min-height:32px !important; margin:0 !important; padding:0 14px !important; font:650 13px/1 var(--wg-ui, 'WeUI', sans-serif) !important; }
+html.b342:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6):not(#z7):not(#z8) .toast .undo-btn::after{ content:""; position:absolute; inset:-6px -6px; }
+</style>
+<script id="b342-js">
+(function(){ var H = document.documentElement; try{ if(localStorage.getItem("us-b342-off") === "1") return; }catch(e){} H.classList.add("b342");
+  /* the "..." sits on the photo only while the page is at the top; scrolled, it is on the top bar and keeps the bar's look */
+  function top(){ H.classList.toggle("b342-top", (window.scrollY || 0) < 40); } top(); addEventListener("scroll", top, {passive: true}); addEventListener("pageshow", top); })();
+</script>
+<!-- /BUILD 342 -->
 </body>
 </html>

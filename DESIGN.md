@@ -56,6 +56,7 @@ Glow drift 16s. Glare sweep every 7s, staggered per card. Cards rise in on arriv
 - Text on glass passes AA against the busiest part behind it.
 - Nothing disappears without Moody's yes.
 - The page draws under the clock (Build 332). Today's photos reach the top edge of the screen, day and night. One block (`top-edge`) decides the top of the screen; nothing recolours a strip. `tools/check332/top.py` holds it.
+- A part that sits on a photo is glass in both modes, from one rule (Build 342: `--b342-*`). Never a solid pill on a photo. Every part is compared with itself in the other mode: `tools/check342/glass.py`.
 - Nothing on the cover only reports (Build 341). A chip names something you can open, or it is the button for the next thing. A half waiting for its photo is that photo's button; the same ask is not also a card. `tools/check341/cover.py` holds it.
 - Every part has one job and shows once (Build 327). Before a screen is shown, list each part, what it is for and where else it appears, in the states he will really see. `tools/check327/check327.py` holds this for the trip-day cover.
 
