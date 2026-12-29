@@ -1,6 +1,7 @@
 """Build 337: a photo always gets in. Run: python3 tools/check337/picker.py [folder with index.html]
 Slow iCloud (the file arrives 4 minutes after the tap), a sharp copy going up at the same moment, a new build found while the picker is open,
 a framing sheet that breaks, a picker that never came back. Pictures land in /tmp/check337."""
+import os; os.environ["B341OFF"]="1"   # Build 341: on a trip the cover asks for the photo; 337 posts through the photo card, which still shows on a first morning and as the last step. The cover is checked by tools/check341/cover.py
 import os,sys,json,subprocess,atexit,time
 from playwright.sync_api import sync_playwright
 HERE=os.path.dirname(os.path.abspath(__file__)); REPO=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 else os.path.join(HERE,"..",".."); OUT="/tmp/check337"; os.makedirs(OUT,exist_ok=True)

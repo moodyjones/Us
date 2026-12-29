@@ -3,6 +3,7 @@
 # 2. the old "No photo from Day N yet" card is not drawn on a trip day   3. a sending photo is a thin line, not a second label
 # 4. no gap between the two trip photos   5. on the photo card the one that is in is smaller than the one to post
 # Sample trip and drawn photos from check327; everything outside is blocked.
+import os; os.environ["B341OFF"]="1"   # Build 341: on a trip the cover asks for the photo; 338 checks the photo card's two parts, which still shows on a first morning and as the last step. The cover is checked by tools/check341/cover.py
 import os,sys,io
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","check327","check327.py"); __file__=R; exec(open(R).read().split("\ntry:\n")[0])
 from PIL import Image

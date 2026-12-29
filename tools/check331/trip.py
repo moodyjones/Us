@@ -1,6 +1,7 @@
 # Build 331 (Moody, 23 Dec 18:07 and 19:06). Run: python3 tools/check331/trip.py [folder with index.html]
 # 1. a trip day asks for the day photo AND the night photo, at every hour, until both are in   2. by day the photos reach the top edge uncovered and melt into the page
 # 3. an older photo opens. Sample trip and drawn photos from check327; everything outside is blocked.
+import os; os.environ["B341OFF"]="1"   # Build 341: on a trip the cover asks for the photo; 331 checks the photo card itself, which still shows on a first morning and as the last step. The cover is checked by tools/check341/cover.py
 import os,sys,io,re
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","check327","check327.py"); __file__=R; exec(open(R).read().split("\ntry:\n")[0])
 from PIL import Image
