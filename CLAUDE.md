@@ -541,7 +541,7 @@ LIVE, published 27 Dec on Moody's go (23:44 in Puerto Vallarta: "Publish", to "t
 
 ## Build 340: the year, part one (Moody, 28 Dec 17:35: "Yes", to "start building the Dec 29 part on a branch now?")
 
-NOT LIVE. Branch `build-340`. Built from live 339. Waiting on his go. Mock and the three passes on it: project doc claude/wedo-yearend-mock-28dec.md. Off on one phone: `localStorage["us-b340-off"] = "1"`.
+LIVE, published 28 Dec on Moody's go (18:38 in Puerto Vallarta: "Yes finish", to "finish the remaining checks and publish Build 340 to the live app for you and Rae?"). The only build that day. Built from live 339. Not yet confirmed on his phone or on their real data. Run before publishing, all passing: check340 (104), 327, 329 uniform and glass, 330 photos (light, dark) and older, 331 trip and older, 332 top, 333 snooze, 334 opening, 336 spanish, 337 picker, 338, 339. Mock and the three passes on it: project doc claude/wedo-yearend-mock-28dec.md. Off on one phone: `localStorage["us-b340-off"] = "1"`.
 
 Core `window.__y340` (main script, just before the 300 bridge). UI `<style id="b340-css">` + `<script id="b340-js">`, last in `<body>`.
 
