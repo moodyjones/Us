@@ -779,6 +779,25 @@
       "title": "WeDO Build 341 (cover asks for the photo): say go or what to change",
       "assignedTo": "p1",
       "difficulty": "easy",
+      "status": "done",
+      "createdMonth": "2026-12",
+      "completedBy": "p1",
+      "completedAt": 1798517400000,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798515951000,
+      "mtime": 1798517400000,
+      "dueDate": "2026-12-29",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-341-moodyknows.vercel.app/preview.html?trip=1",
+      "doneWhen": "You told Claude in the WEDO chat to publish 341 or what to change."
+    },
+    "chat-20261229-wedo-341-try": {
+      "id": "chat-20261229-wedo-341-try",
+      "title": "WeDO 341: post tonight's photo from the cover's Night photo button, tell Claude if it worked",
+      "assignedTo": "p1",
+      "difficulty": "easy",
       "status": "open",
       "createdMonth": "2026-12",
       "completedBy": null,
@@ -786,12 +805,12 @@
       "repeat": "none",
       "listId": "list-todo",
       "addedBy": "p1",
-      "createdAt": 1798515951000,
-      "mtime": 1798515951000,
+      "createdAt": 1798517400001,
+      "mtime": 1798517400001,
       "dueDate": "2026-12-29",
       "source": "chat",
-      "link": "https://wedo-preview-git-build-341-moodyknows.vercel.app/preview.html?trip=1",
-      "doneWhen": "You told Claude in the WEDO chat to publish 341 or what to change."
+      "link": "https://moodyjones.github.io/Us/",
+      "doneWhen": "You told Claude in the WEDO chat whether the button posted the photo and how the cover looks on your phone."
     }
   },
   "tombstones": {
