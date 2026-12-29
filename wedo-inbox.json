@@ -754,6 +754,25 @@
       "source": "chat",
       "link": "https://wedo-preview-git-build-340-moodyknows.vercel.app/preview.html",
       "doneWhen": "You've said go, or what to change"
+    },
+    "chat-20261229-wedo-340-try": {
+      "id": "chat-20261229-wedo-340-try",
+      "title": "WeDO 340: open Look back, pick three trophies, tell Claude what's off",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798510440106,
+      "mtime": 1798510440106,
+      "dueDate": "2026-12-29",
+      "source": "chat",
+      "link": "https://moodyjones.github.io/Us/",
+      "doneWhen": "You've told Claude what looked right and what didn't on your own year"
     }
   },
   "tombstones": {
