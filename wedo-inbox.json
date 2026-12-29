@@ -773,6 +773,25 @@
       "source": "chat",
       "link": "https://moodyjones.github.io/Us/",
       "doneWhen": "You've told Claude what looked right and what didn't on your own year"
+    },
+    "chat-20261229-wedo-341-go": {
+      "id": "chat-20261229-wedo-341-go",
+      "title": "WeDO Build 341 (cover asks for the photo): say go or what to change",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798515951000,
+      "mtime": 1798515951000,
+      "dueDate": "2026-12-29",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-341-moodyknows.vercel.app/preview.html?trip=1",
+      "doneWhen": "You told Claude in the WEDO chat to publish 341 or what to change."
     }
   },
   "tombstones": {
