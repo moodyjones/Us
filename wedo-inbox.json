@@ -811,6 +811,25 @@
       "source": "chat",
       "link": "https://moodyjones.github.io/Us/",
       "doneWhen": "You told Claude in the WEDO chat whether the button posted the photo and how the cover looks on your phone."
+    },
+    "chat-20261229-wedo-342-look": {
+      "id": "chat-20261229-wedo-342-look",
+      "title": "WeDO 342: look at the cover in day mode, tell Claude if the glass looks right",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798567663062,
+      "mtime": 1798567663062,
+      "dueDate": "2026-12-29",
+      "source": "chat",
+      "link": "https://moodyjones.github.io/Us/",
+      "doneWhen": "You told Claude in the WEDO chat how the chips, buttons and messages look on your phone by day."
     }
   },
   "tombstones": {

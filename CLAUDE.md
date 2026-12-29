@@ -572,6 +572,8 @@ LIVE, published 28 Dec on Moody's go (20:49 in Puerto Vallarta: "Yes", to "publi
 
 ## Build 342: glass over a photo is glass by day too; slimmer chips; messages as one slim line (Moody, 29 Dec 11:16, day mode on his phone: "Everything looks chunky - it doesn't look sleek or translucent liquid so the visuals are highlighted. The buttons and notifications look sloppy"; 11:19: "Publish now.")
 
+LIVE, published 29 Dec on Moody's go (11:19 in Puerto Vallarta: "Publish now.", to the mock and the offer to build it on a branch and show the real screens first). The only build that day. Not yet confirmed on his phone. Run on the published files before publishing, all passing: check342, 341, 329 uniform, 332 top, 327.
+
 Built on live 341. `<style id="b342-css">` + `<script id="b342-js">`, last in `<body>`, scoped to `html.b342`. Off on one phone: `localStorage["us-b342-off"] = "1"`.
 
 - **What it was.** Measured on live 341: by day every part on the cover (the two times, "Last night", the trip pill, the hearts, the heart button, the "..." button, "Rub to reveal") was 94% to 78% white, a solid cream pill on the photo. At night the same parts were 20% to 5%. Cream chips came with 329's second pass (23 Dec, "day mode is day from the top"); 331 gave the photos their own look back a day later and the chips never followed. About twelve builds passed their checks with it, because no check compared a part by day with the same part at night.
