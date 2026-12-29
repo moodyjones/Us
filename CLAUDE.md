@@ -569,3 +569,18 @@ LIVE, published 28 Dec on Moody's go (20:49 in Puerto Vallarta: "Yes", to "publi
 - **Rule from this build: nothing on the cover only reports.** Every chip either names something you can open or is the button for the next thing. A label that describes a state ("Yesterday", "Waiting", "Not yet") is replaced by the action it implies, or cut.
 - Check: `python3 tools/check341/cover.py` (fails on live 339). check327 expects the new chips; check331 trip, check337 and check338 run with `us-b341-off` because they test the photo card itself.
 - Not reached by taps in the sample: the "One left" card (the sample day ends on the song step).
+
+## Build 342: the year, part two. The 31st (Moody, 28 Dec 18:38: "Yes finish"; part two was promised for the 30th)
+
+NOT LIVE. Branch `build-342`, built from live 341. Waiting on his go. Same files as 340: core in the main script right after the 340 core (extends `window.__y340`), UI inside `#b340-js`, so it goes off with `us-b340-off`.
+
+- **340 flipped to the new year at midnight**: `Y()` was today's year, so from 1 Jan the card (shown till 7 Jan) would have read an empty 2027 and lost the sealed trophies. Now 1 to 7 Jan still belongs to the year just ended. Never live on a January day.
+- **The card on Today from the 31st**: both sealed → "Your 2026 is ready." / Open 2026; only yours sealed → "Waiting on <name>."; yours missing → "Today is the day. Seal yours to open the year together."; once opened (this phone, `us-y342-opened-<year>-<me>`) → "2026, kept." / Your trophies / Open it again.
+- **Open** (`__y340ui.open("open")`): the handover (their three for you, one at a time: the trophy lands, their toast word by word, a line from the quote library through `__q339.held`, Raise a glass), your title (picked by rule from the year's real numbers), next year, January (only if this person is in Discipline December), the trophy room. `open("room")` is the room alone.
+- **Their three are handed over only by `Y.gifts()`**, and only when `Y.canOpen()` (the 31st or later, both have three). Before that the room shows only what you gave; theirs is not written into the page.
+- **Next year** (`s-next`): places (past trips as "<place> again", plus any you type) and open Experiences. Saved as `state.year[<year>].next[<me>] = {places, things: [{id, t}], at}`. The other person's picks show only after yours are saved; "You both picked …" matches places without regard to capitals or spaces. **Nothing is created from them yet** (no someday trip, no reordering of Experiences).
+- **January** (`s-jan`): this person's December habits (`window.__dd325().items`), keep up to three. Saved as `.jan[<me>] = {keep: [labels], at}`. **It only records the choice**: no habit list for January exists yet, nothing is ticked or reminded.
+- `mergeStates`: the `year` rule now keeps every per-person slot (`give`, `next`, `jan`), newest write of a slot wins.
+- What's new `op342`. Events (with `who`): `trophy_toasted {n}`, `year_next_saved {places, things}`, `january_locked {kept}`, `trophy_room_tap {mine}`, plus 340's `year_open {m: open | room}` and `year_moment`.
+- Check: `python3 tools/check342/open.py` (the 29th: sealed stays sealed and theirs is not in the page; the 31st, day and night: every screen, the three in order with their toasts, a typed place, the cap of three habits, reload, two phones merged both ways, both-picked; 3 Jan; the 31st with nothing sealed). `SHOTS=1` saves pictures.
+- Not done: what January's three DO from the 1st; turning a both-picked place into a trip; the 2026 book; coupons and wishes, "just us now", Discipline December and the year's questions as their own moments; Trip Spanish on these screens; an entry in the "..." menu.
