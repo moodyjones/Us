@@ -604,7 +604,7 @@ LIVE, published 29 Dec on Moody's go (17:34 in Puerto Vallarta: "Yes publish", t
 
 ## Build 344: four faults from the 29 Dec review, and Tasks opens on what is due (Moody, 29 Dec 17:34: "Yes publish", to "publish Build 343 ... then start the fixes on a branch?")
 
-NOT LIVE. Branch `build-344`, built from live 343. Waiting on his go. Review: project doc claude/wedo-ux-review-29dec.md.
+LIVE, published 30 Dec on Moody's go (29 Dec 22:22 in Puerto Vallarta: "Yes", to "finish this redraw and publish it with Build 344 to the live app for you and Rae tomorrow?"). The only build that day. Built from live 343. Not yet confirmed on his phone. All older checks passed on the branch; after the last edit (message height) check332, 333, 342, 329 uniform and both check344 were run again, all passing. Review: project doc claude/wedo-ux-review-29dec.md.
 
 - **Shopping**: a list with both menus gives them their own row (`<style id="b344-css">`). Since 329 the sort was pinned to one row beside List / Day, and with the who filter above it, it sat on "left today".
 - **The December invitation** (`#w252DD.offer`, not joined) was dark ink on the dark stage at night. The 298 stage rules carried fixed light-mode colours; they now use the `--wg-*` tokens, so every card on the stage follows day and night.
@@ -613,9 +613,9 @@ NOT LIVE. Branch `build-344`, built from live 343. Waiting on his go. Review: pr
 - The year's pop-up has a warm shadow by day instead of a black one.
 - What's new `du344`. Check: `python3 tools/check344/fixes.py` (day and night).
 
-### 344, second part (branch `build-345`, NOT LIVE; Moody, 29 Dec 21:15, on his cover: "What do the green lights even mean? And why are the buttons taking up so space and using basic ai slop row spacing"; 21:16: "Why is it squished into on Colomn")
+### 344, second part (built on branch `build-345`, LIVE with 344; Moody, 29 Dec 21:15, on his cover: "What do the green lights even mean? And why are the buttons taking up so space and using basic ai slop row spacing"; 21:16: "Why is it squished into on Colomn")
 
-Proposed, waiting on his yes. Built on 344; ships with it as one build.
+Check: `python3 tools/check344/today.py`. Event `today_list_slid {n}` once a day. What's new `td344`.
 
 - **The dashes on Today's card are hidden** (one per step, no label). The same count is words beside "Your list": "2 done, 10 to go". This changes 325 ("the bar on the card is the only progress").
 - **Your list is two strands of glass drops** that scroll sideways (`.b344-s`): each as wide as its words, late ones first and lit, up to 12. "Today" is no longer repeated on each. Two equal columns, and drops wrapped into rows, were both tried and rejected.
