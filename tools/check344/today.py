@@ -33,7 +33,17 @@ try:
         f = g.evaluate(FRONT); g.locator(".b325-tile[data-id='t:h0']").tap(); g.wait_for_timeout(1300); ok(g.evaluate(FRONT) == "t:h0", T + "a tap brings it to the card", f)
         g.evaluate("document.querySelector('.b325-tiles').scrollLeft=220"); g.wait_for_timeout(300); g.locator(".b325-card[data-p='0'] .b325-ring").tap(); g.wait_for_timeout(4500)
         k = g.evaluate("[document.querySelector('.b344-n').textContent,document.querySelector('.b325-tiles').scrollLeft,JSON.parse(localStorage['us-tasks-rewards-v1']).tasks.find(t=>t.id==='h0').status]"); ok(k[2] == "done" and f"{int(d)+1} done" in k[0] and k[1] > 60, T + "a tick counts and the list stays where it was slid", k)
+      # 345 (Moody, 30 Dec 09:37: "Did u add new fonts again?"): one look on the list's line, one size in the list
+      r = g.evaluate("(()=>{const f=(e)=>{const s=getComputedStyle(e);return s.fontFamily.split(',')[0]+s.fontSize+s.fontWeight+s.color},A=q=>[...new Set([...document.querySelectorAll(q)].map(f))];return [A('.b344-n,.b344-n b,.b325-pill,.b325-pill b').map(x=>x.replace(/rgb.*/,'')),A('.b325-tile b').map(x=>x.replace(/rgb.*/,''))]})()"); ok(len(set(r[0])) == 1 and len(set(r[1])) == 1, T + "one text style on the line and one in the list", r)
+      # baselines from the text's own box: a probe dropped into a flex button is centred by it and lies (it did, by 4px)
+      r = g.evaluate("""['.b325-bar h2','.b344-n','.b325-pill'].map(q=>{const el=document.querySelector(q),w=document.createTreeWalker(el,4);let n;while((n=w.nextNode())&&!n.data.trim());const R=document.createRange();R.selectNodeContents(n);const b=R.getBoundingClientRect(),c=document.createElement('canvas').getContext('2d'),s=getComputedStyle(n.parentNode);c.font=s.fontWeight+' '+s.fontSize+' '+s.fontFamily;const m=c.measureText('x'),A=m.fontBoundingBoxAscent,D=m.fontBoundingBoxDescent;return Math.round((b.top+(b.height-A-D)/2+A)*10)/10})"""); ok(max(r) - min(r) <= 1.5, T + "they stand on one baseline", r)
       ok(not er, T + "no page errors", er); c.close()
+    # his phone, just opened: both rows of the list are above the bar, and the sun's glow stays inside it
+    for sc in ("light", "dark"):
+      T = f"[{sc} his phone] "; c = b.new_context(viewport={"width": 402, "height": 874}, color_scheme=sc, has_touch=True, is_mobile=True); g = c.new_page()
+      g.goto(U + "preview.html?trip=1&photos=1"); g.wait_for_timeout(8000); g.evaluate(FILL); g.goto(U + "index.html"); g.add_style_tag(content="html{--sat:72px!important;--sab:34px!important}"); g.wait_for_timeout(10000)
+      r = g.evaluate("[...document.querySelectorAll('.b344-s')].map(e=>Math.round(e.getBoundingClientRect().bottom)).concat(Math.round(document.querySelector('#w2Dock .w2-bar').getBoundingClientRect().top))"); ok(len(r) == 3 and r[1] + 8 <= r[2], T + "both rows of the list clear the bar on opening", r)
+      r = g.evaluate("(()=>{const s=getComputedStyle(document.querySelector('.b302-lens')).boxShadow;return s.split(/,(?![^(]*\\))/).filter(x=>!/inset/.test(x)).map(x=>{const n=x.replace(/rgba?\\([^)]*\\)/,'').match(/-?[\\d.]+px/g).map(parseFloat);return Math.max(Math.abs(n[0]),Math.abs(n[1]))+n[2]+n[3]})})()"); ok(all(x <= 5 for x in r), T + "the sun's glow stays inside the bar", r); c.close()
     b.close()
 finally: srv.terminate()
 print("ALL PASS" if not bad else f"{len(bad)} FAILED"); sys.exit(bool(bad))
