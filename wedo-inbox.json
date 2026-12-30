@@ -906,6 +906,25 @@
       "dueDate": "2026-12-30",
       "link": "https://wedo-preview-git-build-344-moodyknows.vercel.app/preview.html",
       "doneWhen": "You said go or named a change in the WEDO chat."
+    },
+    "chat-20261230-wedo-345-go": {
+      "difficulty": "easy",
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "source": "chat",
+      "id": "chat-20261230-wedo-345-go",
+      "title": "WeDO 345: go or changes on the list repair",
+      "assignedTo": "p1",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "createdAt": 1798657855477,
+      "mtime": 1798657855477,
+      "dueDate": "2026-12-30",
+      "link": "https://wedo-preview-git-build-345-repair-moodyknows.vercel.app/preview.html?trip=1&photos=1",
+      "doneWhen": "You said go or named a change in the WEDO chat."
     }
   },
   "tombstones": {
