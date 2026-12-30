@@ -28,6 +28,10 @@ def look(pg,t,name,mode):
     v=pg.evaluate(VIS); faces.update(v["fonts"]); sizes.update(v["sizes"])
     ok(v["side"]<=0,t+f"{v['id']}: no sideways scroll ({v['side']})"); ok(not v["small"],t+f"{v['id']}: buttons and boxes are 44px or more {v['small']}"); ok(not v["empty"],t+f"{v['id']}: no undefined or NaN {v['empty']}")
     if SHOTS: pg.wait_for_timeout(3600); pg.screenshot(path=OUT+f"/{mode}-{name}.png")
+    # nothing dark leaks in along the foot of the screen (a closed pop-up's shadow did, by day, live in 340 to 342)
+    import io; from PIL import Image
+    im=Image.open(io.BytesIO(pg.screenshot())).convert("L"); w,h=im.size; f=[im.getpixel((int(w*.62),y)) for y in (int(h*.9),h-6)]
+    ok(abs(f[0]-f[1])<=24,f"[31st {mode}] {name}: no dark band at the foot {f}")
     return v["id"]
 try:
   with sync_playwright() as p:
@@ -48,6 +52,8 @@ try:
         ok("Your 2026 is ready" in c and "Open 2026" in c,t+f"the card opens the year: {c[:50]}")
         if SHOTS: step(pg,500); pg.wait_for_timeout(500); pg.screenshot(path=OUT+f"/{mode}-card.png")
         pg.evaluate("window.__dd325=function(){return {items:[{label:'No phones at dinner'},{label:'Move for 30 minutes'},{label:'In bed by 11'},{label:'Read ten pages'}]}}")
+        g=pg.evaluate("(()=>{const r=q=>{const b=document.querySelector(q).getBoundingClientRect();return [Math.round(b.left),Math.round(b.right)]};const e=document.querySelector('#y340Card .y340-b2'),p=document.createElement('i');p.style.background='var(--wg-btn)';e.parentElement.appendChild(p);const m=getComputedStyle(p).backgroundImage===getComputedStyle(e).backgroundImage;p.remove();return {card:r('#y340Card'),deck:r('#b325 .b325-deck'),main:m}})()")
+        ok(max(abs(a-b) for a,b in zip(g["card"],g["deck"]))<=1 and g["main"],t+f"the card is as wide as the day's card, with a main button {g}")
         pg.click("#y340Card button[data-y='open']"); step(pg,2500)
         names=[]
         for k in range(3):
