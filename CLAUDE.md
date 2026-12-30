@@ -601,3 +601,23 @@ LIVE, published 29 Dec on Moody's go (17:34 in Puerto Vallarta: "Yes publish", t
 - What's new `op343`. Events (with `who`): `trophy_toasted {n}`, `year_next_saved {places, things}`, `january_locked {kept}`, `trophy_room_tap {mine}`, plus 340's `year_open {m: open | room}` and `year_moment`.
 - Check: `python3 tools/check343/open.py` (the 29th: sealed stays sealed and theirs is not in the page; the 31st, day and night: every screen, the three in order with their toasts, a typed place, the cap of three habits, reload, two phones merged both ways, both-picked; 3 Jan; the 31st with nothing sealed). `SHOTS=1` saves pictures.
 - Not done: what January's three DO from the 1st; turning a both-picked place into a trip; the 2026 book; coupons and wishes, "just us now", Discipline December and the year's questions as their own moments; Trip Spanish on these screens; an entry in the "..." menu.
+
+## Build 344: four faults from the 29 Dec review, and Tasks opens on what is due (Moody, 29 Dec 17:34: "Yes publish", to "publish Build 343 ... then start the fixes on a branch?")
+
+LIVE, published 30 Dec on Moody's go (29 Dec 22:22 in Puerto Vallarta: "Yes", to "finish this redraw and publish it with Build 344 to the live app for you and Rae tomorrow?"). The only build that day. Built from live 343. Not yet confirmed on his phone. All older checks passed on the branch; after the last edit (message height) check332, 333, 342, 329 uniform and both check344 were run again, all passing. Review: project doc claude/wedo-ux-review-29dec.md.
+
+- **Shopping**: a list with both menus gives them their own row (`<style id="b344-css">`). Since 329 the sort was pinned to one row beside List / Day, and with the who filter above it, it sat on "left today".
+- **The December invitation** (`#w252DD.offer`, not joined) was dark ink on the dark stage at night. The 298 stage rules carried fixed light-mode colours; they now use the `--wg-*` tokens, so every card on the stage follows day and night.
+- **The number on Us** (`rewardsWaitingCount`) no longer counts spins, retired in 322. It counts the other person's waiting wishes. Sunday Reset's reward step no longer mentions the draw or spins.
+- **Tasks opens "Due first"** (late, today, later, then no date). A phone still on the old default, "Newest first", moves over once (`us-b344-sort`); a sort picked after that stays. Each phone keeps its own.
+- The year's pop-up has a warm shadow by day instead of a black one.
+- What's new `du344`. Check: `python3 tools/check344/fixes.py` (day and night).
+
+### 344, second part (built on branch `build-345`, LIVE with 344; Moody, 29 Dec 21:15, on his cover: "What do the green lights even mean? And why are the buttons taking up so space and using basic ai slop row spacing"; 21:16: "Why is it squished into on Colomn")
+
+Check: `python3 tools/check344/today.py`. Event `today_list_slid {n}` once a day. What's new `td344`.
+
+- **The dashes on Today's card are hidden** (one per step, no label). The same count is words beside "Your list": "2 done, 10 to go". This changes 325 ("the bar on the card is the only progress").
+- **Your list is two strands of glass drops** that scroll sideways (`.b344-s`): each as wide as its words, late ones first and lit, up to 12. "Today" is no longer repeated on each. Two equal columns, and drops wrapped into rows, were both tried and rejected.
+- Whose list it is: tappable words, no box. Dock 54 tall (68), + 54 (68), and 18px nearer the foot on a phone with a home bar; messages come down with it (12px above the dock). Tabs are 44.
+- **The trip's phrase runs across both photos** (`#b344-js`): one line at up to 46px, else broken at the comma. The speaker is 34 (the whole line is the target).

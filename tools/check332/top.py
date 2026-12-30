@@ -55,6 +55,7 @@ def moved(a, b):
         dy, dx, dw, dh = rb[2] - (ra[2] + DOWN), rb[1] - ra[1], rb[3] - ra[3], rb[4] - ra[4]
         if max(abs(dy), abs(dx), abs(dw), abs(dh)) <= 1: continue
         if ("hb>" in k or "hb-in>" in k) and dy == TOP - DOWN and max(abs(dx), abs(dw), abs(dh)) <= 1: continue   # the scrolled top bar has its own 24px below the clock already
+        if any(x in k for x in ("w2Dock", "w2-bar>", "w2-add")) and dy == min(16, BOT) and max(abs(dx), abs(dw), abs(dh)) <= 1: continue   # 344: the dock sits 16px into the home bar's strip, clear of the bar itself
         grows = dh >= 0 and abs(dx) <= 1 and abs(dw) <= 2
         if "n9pop" in k or "w2-di>" in k: continue                                          # the dock icon's pop, mid-animation
         if ra[5] == "fixed" and dh >= 0 and abs(dx) <= 24 and abs(dw) <= 40 and (rb[2] <= 0 or abs(dy) <= 1): continue   # grounds, the drifting glow, scrims, the top bar's box
