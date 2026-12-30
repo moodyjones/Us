@@ -601,3 +601,14 @@ LIVE, published 29 Dec on Moody's go (17:34 in Puerto Vallarta: "Yes publish", t
 - What's new `op343`. Events (with `who`): `trophy_toasted {n}`, `year_next_saved {places, things}`, `january_locked {kept}`, `trophy_room_tap {mine}`, plus 340's `year_open {m: open | room}` and `year_moment`.
 - Check: `python3 tools/check343/open.py` (the 29th: sealed stays sealed and theirs is not in the page; the 31st, day and night: every screen, the three in order with their toasts, a typed place, the cap of three habits, reload, two phones merged both ways, both-picked; 3 Jan; the 31st with nothing sealed). `SHOTS=1` saves pictures.
 - Not done: what January's three DO from the 1st; turning a both-picked place into a trip; the 2026 book; coupons and wishes, "just us now", Discipline December and the year's questions as their own moments; Trip Spanish on these screens; an entry in the "..." menu.
+
+## Build 344: four faults from the 29 Dec review, and Tasks opens on what is due (Moody, 29 Dec 17:34: "Yes publish", to "publish Build 343 ... then start the fixes on a branch?")
+
+NOT LIVE. Branch `build-344`, built from live 343. Waiting on his go. Review: project doc claude/wedo-ux-review-29dec.md.
+
+- **Shopping**: a list with both menus gives them their own row (`<style id="b344-css">`). Since 329 the sort was pinned to one row beside List / Day, and with the who filter above it, it sat on "left today".
+- **The December invitation** (`#w252DD.offer`, not joined) was dark ink on the dark stage at night. The 298 stage rules carried fixed light-mode colours; they now use the `--wg-*` tokens, so every card on the stage follows day and night.
+- **The number on Us** (`rewardsWaitingCount`) no longer counts spins, retired in 322. It counts the other person's waiting wishes. Sunday Reset's reward step no longer mentions the draw or spins.
+- **Tasks opens "Due first"** (late, today, later, then no date). A phone still on the old default, "Newest first", moves over once (`us-b344-sort`); a sort picked after that stays. Each phone keeps its own.
+- The year's pop-up has a warm shadow by day instead of a black one.
+- What's new `du344`. Check: `python3 tools/check344/fixes.py` (day and night).
