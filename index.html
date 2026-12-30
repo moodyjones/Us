@@ -50104,16 +50104,21 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
   }
   function paintList(){
     var v = C.view(), tog = C.together(), front = M.cards[0] && M.cards[0].k, due = M.q.filter(function(c){ return c.t && c.k !== front; }).map(function(c){ return c.t; }), nx = M.L.next.filter(function(t){ return "t:" + t.id !== front; }), show = due, over = 0;
-    var ex = M.q.filter(function(c){ return (c.k === "hab" || c.k === "q" || c.td) && c.k !== front; }).sort(function(a, b){ return (b.td ? 1 : 0) - (a.td ? 1 : 0); }), room = 4;
+    var ex = M.q.filter(function(c){ return (c.k === "hab" || c.k === "q" || c.td) && c.k !== front; }).sort(function(a, b){ return (b.td ? 1 : 0) - (a.td ? 1 : 0); }), room = 12;   /* 344: two strands that flow sideways hold the whole day */
     if(due.length > room){ over = due.length - room + 1; show = due.slice(0, room - 1); } else show = due.concat(nx.slice(0, Math.max(0, 4 - ex.length - due.length)));
-    show = show.map(function(t){ return {id: "t:" + t.id, t: t.title, m: t.when || "Today", l: t.late ? (t.late > 2 ? 3 : 1) : 0}; });
+    show = show.map(function(t){ return {id: "t:" + t.id, t: t.title, m: t.late || due.indexOf(t) < 0 ? t.when || "" : "", l: t.late ? (t.late > 2 ? 3 : 1) : 0, c: t.c || "", nx: due.indexOf(t) < 0}; });
     if(over) show.push({id: "more", t: cap(w(over)) + " more", m: "In Tasks", l: 0});
     ex.forEach(function(c){ show.push(c.td ? {id: c.k, t: c.k === "photo" ? "Day and night photos" : c.td.have[0] ? "Night photo" : "Day photo", m: "Till midnight", l: 0} : c.k === "hab" ? {id: "hab", t: "Habits", m: c.h.done + " of " + c.h.items.length + " done", l: 0} : {id: "q", t: "Today\u2019s question", m: C.theyAnswered() ? B().name(B().other()) + " answered" : "+5", l: 0}); });
+    /* 344: two strands. Late ones lead, the next drop goes on whichever strand is shorter. */
+    var wd = function(x){ return (x.c ? 60 : 38) + x.t.length * (x.l ? 8.9 : 7.9) + (x.m ? 9 + x.m.length * 6.9 : 0); }, S2 = [[], []], W2 = [0, 26];
+    show.filter(function(x){ return x.l; }).concat(show.filter(function(x){ return !x.l; })).forEach(function(x){ var k = show.length > 2 && W2[1] < W2[0] ? 1 : 0; S2[k].push(x); W2[k] += wd(x) + 8; });
+    var sx = (lst.querySelector(".b325-tiles") || {}).scrollLeft || 0;
     var was = {}; [].forEach.call(lst.querySelectorAll(".b325-tile[data-id]:not(.out)"), function(e){ was[e.getAttribute("data-id")] = {x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight, e: e}; });
-    var h = '<div class="b325-bar"><h2>' + (window.__b336 ? window.__b336.line("Tu lista", "Your list") : "Your list") + '</h2><button type="button" class="b325-pill" data-a="menu" aria-haspopup="menu" aria-label="Showing ' + C.names[v] + (tog ? ", together today" : "") + '. Change it">' + (tog ? '<span class="hh" aria-hidden="true"><i></i><i></i></span>' : "") + (window.__b336 ? window.__b336.view(C.names[v]) : C.names[v]) + CH("d") + '</button></div><div class="b325-tiles">' +
-      show.map(function(x, i){ return '<button type="button" class="b325-tile b325-g' + (i === show.length - 1 && show.length % 2 ? " wide" : "") + '" data-a="' + (x.id === "more" ? "tasks" : "front") + '" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t + ". " + x.m + (x.id === "more" ? "" : ". Bring it up")) + '"><b>' + esc(x.t) + '</b><span class="' + (x.l ? "b325-l" + x.l : "") + '">' + esc(x.m) + '</span></button>'; }).join("") +
+    var h = '<div class="b325-bar"><h2>' + (window.__b336 ? window.__b336.line("Tu lista", "Your list") : "Your list") + '</h2><p class="b344-n">' + (M.done ? '<b>' + M.done + ' done</b>, ' : "") + (M.total - M.done) + ' to go</p><button type="button" class="b325-pill" data-a="menu" aria-haspopup="menu" aria-label="Showing ' + C.names[v] + (tog ? ", together today" : "") + '. Change it">' + (tog ? '<span class="hh" aria-hidden="true"><i></i><i></i></span>' : "") + (window.__b336 ? window.__b336.view(C.names[v]) : C.names[v]) + CH("d") + '</button></div><div class="b325-tiles">' +
+      S2.map(function(A){ return A.length ? '<div class="b344-s">' + A.map(function(x, i){ return '<button type="button" class="b325-tile b325-g' + (x.l ? " late" : x.nx || x.id === "more" || x.id === "q" || x.id === "hab" ? " soft" : "") + '" data-a="' + (x.id === "more" ? "tasks" : "front") + '" data-id="' + esc(x.id) + '" aria-label="' + esc(x.t + (x.m ? ". " + x.m : "") + (x.id === "more" ? "" : ". Bring it up")) + '">' + (x.c ? '<i class="b344-dot ' + x.c + '" aria-hidden="true"></i>' : "") + '<b>' + esc(x.t) + '</b>' + (x.m ? '<span class="' + (x.l ? "b325-l" + x.l : "") + '">' + esc(x.m) + '</span>' : "") + '</button>'; }).join("") + '</div>' : ""; }).join("") +
       (show.length ? "" : '<div class="b325-none">' + (front && M.cards[0].t ? "Nothing else for today." : "Nothing for today.") + '</div>') + '</div>';
-    if(!put(lst, h) || calm() || !on()) return;
+    var ch = put(lst, h); if(ch && sx) lst.querySelector(".b325-tiles").scrollLeft = sx;
+    if(!ch || calm() || !on()) return;
     var now = {}; [].forEach.call(lst.querySelectorAll(".b325-tile[data-id]"), function(e){ var id = e.getAttribute("data-id"), o = was[id]; now[id] = 1; if(o && e.animate){ var dx = o.x - e.offsetLeft, dy = o.y - e.offsetTop; if(dx || dy) e.animate([{transform: "translate(" + dx + "px," + dy + "px)"}, {transform: "none"}], {duration: 520, easing: "cubic-bezier(.3,1.3,.5,1)"}); } else if(!o && Object.keys(was).length && e.animate) e.animate([{opacity: 0, transform: "scale(.9)"}, {opacity: 1, transform: "none"}], {duration: 360, easing: "ease-out"}); });
     var box = $(".b325-tiles", lst); Object.keys(was).forEach(function(id){ if(now[id]) return; var o = was[id], g = o.e.cloneNode(true); g.removeAttribute("data-id"); g.setAttribute("aria-hidden", "true"); g.tabIndex = -1; g.style.cssText = "left:" + o.x + "px;top:" + o.y + "px;width:" + o.w + "px;height:" + o.h + "px"; lst.style.position = "relative"; lst.appendChild(g); void g.offsetWidth; g.classList.add("out"); setTimeout(function(){ g.remove(); }, 320); });
   }
@@ -51651,7 +51656,43 @@ html.b329:not([data-w2-line]) #view-tasks:has(> #dpSwitch:first-child) > #taskFi
 html.wg:not([data-w2-line]) #view-tasks #taskFilterBar #filterAssignee:not(#wgz):not(#wgy), html.wg:not([data-w2-line]) #view-tasks #taskFilterBar #sortTasks:not(#wgz):not(#wgy){ flex:1 1 0 !important; min-width:0 !important; width:auto !important; }
 html.wg:not([data-w2-line]) #view-tasks #filterAssignee:not(#wgz):not(#wgy){ appearance:none; -webkit-appearance:none; min-height:44px !important; padding:0 34px 0 14px !important; border-radius:999px !important; font:650 15px/1 var(--wg-ui) !important; color:var(--wg-ink) !important; text-overflow:ellipsis;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9A489' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat, var(--wg-btn2) !important; border:1px solid var(--wg-btn2-bd) !important; box-shadow:var(--wg-btn2-sh) !important; }
+/* 344, from his screen (29 Dec 21:15). The card's row of dashes said nothing: the count is words beside "Your list". */
+#b325 .b325-segs{ display:none; } #b325 .b325-in.b327-t{ padding-bottom:20px; }
+#b325 .b344-n{ margin:3px auto 0 2px; font:500 15px/1 var(--wg-ui); color:var(--wg-ink2); white-space:nowrap; } #b325 .b344-n b{ font-weight:650; color:var(--wg-ink); }
+/* whose list: words you can tap, not a box */
+#b325 .b325-pill{ height:44px; padding:0 2px 0 8px; background:none; border:0; box-shadow:none; }
+/* the list is drops of glass: each as wide as its words, late ones full and lit, the rest lighter */
+.b325-tiles{ display:flex; flex-direction:column; gap:8px; margin:0 -12px; padding:4px 16px 22px; margin-bottom:-18px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; } .b325-tiles::-webkit-scrollbar{ display:none; }
+.b344-s{ display:flex; align-items:center; gap:8px; width:max-content; padding-right:16px; } .b344-s + .b344-s{ margin-left:26px; }
+#b325 .b325-tile{ flex:none; justify-content:flex-start; flex-direction:row; align-items:center; gap:9px; min-height:46px; padding:10px 18px 11px 14px; border-radius:26px; }
+#b325 .b325-tile b{ display:block; max-width:205px; font-size:15px; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; } #b325 .b325-tile span{ flex:none; white-space:nowrap; }
+#b325 .b325-tile.late{ border-color:color-mix(in srgb, #FFB84D 55%, transparent); } #b325 .b325-tile.late b{ font-size:17px; }
+#b325 .b325-tile.soft{ background:var(--wg-btn2); box-shadow:var(--wg-btn2-sh); border-color:var(--wg-btn2-bd); padding-left:17px; } #b325 .b325-tile.soft b{ font-weight:500; }
+.b344-dot{ flex:none; width:15px; height:15px; border-radius:50%; border:2.5px solid var(--wg-lilac); } .b344-dot.b{ border-color:var(--wg-coral); }
+.b344-dot.ab{ border:0; background:linear-gradient(180deg, var(--wg-coral), var(--wg-lilac)); -webkit-mask:radial-gradient(circle, transparent 4.8px, #000 5.3px); mask:radial-gradient(circle, transparent 4.8px, #000 5.3px); }
+/* the dock: the same glass, a fifth less of it, and lower */
+html.wg #w2Dock:not(#v4a):not(#v4b){ --n9:44px !important; bottom:calc(10px + max(0px, var(--sab) - 16px)) !important; }
+html.wg #w2Dock:not(#v4a):not(#v4b) .w2-bar button[data-place][data-place]{ min-height:44px !important; } html.wg #w2Dock:not(#v4a):not(#v4b) .w2-ind{ height:44px !important; }
+html.wg #w2Dock:not(#v4a):not(#v4b) .w2-bar{ padding:4px !important; }
+html.wg #w2Dock:not(#v4a):not(#v4b) .w2-add{ width:54px !important; height:54px !important; }
+/* the trip's phrase runs across both photos on one line; it was boxed to the left to clear a big speaker button */
+#duoRow .b300-lines.b337-say:not(#v4a){ padding-right:42px !important; }
+#duoRow .b300-lines.b337-say:not(#v4a)::after{ width:34px; height:34px; bottom:12px; background-size:18px 18px !important; }
 </style>
+<script id="b344-js">
+(function(){ var q = 0;
+  function fit(){ q = 0; var L = document.querySelector("#duoRow .b300-lines.b337-say"), h = L && L.querySelector(".b300-head"); if(!h || !h.offsetWidth) return;
+    var key = h.textContent + "|" + L.clientWidth; if(h._f === key) return; h._f = key;
+    h.style.removeProperty("font-size"); h.style.setProperty("white-space", "nowrap", "important"); var r = document.createRange(); r.selectNodeContents(h); var w = r.getBoundingClientRect().width, fs = parseFloat(getComputedStyle(h).fontSize), room = L.clientWidth - 42, to = Math.floor(fs * room / Math.max(1, w));
+    h.style.setProperty("font-size", Math.min(46, to) + "px", "important"); if(to >= 40) return;
+    /* too long for one line: break where you would breathe, at the comma, and fill the width again */
+    var t = h.textContent, c = t.indexOf(", ") + 2; if(c < 2){ h.style.setProperty("font-size", "46px", "important"); h.style.removeProperty("white-space"); return; }
+    h.style.setProperty("font-size", fs + "px", "important"); h.innerHTML = ""; h.appendChild(document.createTextNode(t.slice(0, c))); h.appendChild(document.createElement("br")); h.appendChild(document.createTextNode(t.slice(c)));
+    r.selectNodeContents(h); w = r.getBoundingClientRect().width; h.style.setProperty("font-size", Math.max(34, Math.min(46, Math.floor(fs * room / w))) + "px", "important"); }
+  function ask(){ if(!q) q = requestAnimationFrame(fit); }
+  function start(){ var d = document.getElementById("duoRow"); if(!d) return setTimeout(start, 400); new MutationObserver(ask).observe(d.parentNode, {childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["class"]}); ask(); try{ document.fonts.ready.then(function(){ var h = document.querySelector("#duoRow .b300-head"); if(h) h._f = ""; ask(); }); }catch(e){} }
+  addEventListener("resize", ask); start(); })();
+</script>
 <!-- /BUILD 344 -->
 </body>
 </html>
