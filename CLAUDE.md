@@ -621,3 +621,13 @@ Check: `python3 tools/check344/today.py`. Event `today_list_slid {n}` once a day
 - **Your list is two strands of glass drops** that scroll sideways (`.b344-s`): each as wide as its words, late ones first and lit, up to 12. "Today" is no longer repeated on each. Two equal columns, and drops wrapped into rows, were both tried and rejected.
 - Whose list it is: tappable words, no box. Dock 54 tall (68), + 54 (68), and 18px nearer the foot on a phone with a home bar; messages come down with it (12px above the dock). Tabs are 44.
 - **The trip's phrase runs across both photos** (`#b344-js`): one line at up to 46px, else broken at the comma. The speaker is 34 (the whole line is the target).
+
+## Build 345: repair of 344's list (Moody, 30 Dec 09:37, on his phone: "Did u add new fonts again?"; 10:04: "Yes", to a repair on a branch with a before and after)
+
+LIVE, published 30 Dec on Moody's go (14:32: "Ok", to "publish Build 345 to the live app for you and Rae?"). Second build that day, a repair of what 344 broke. Built on branch `build-345-repair` from live 344 (the older branch `build-345` is what shipped as 344). Not yet confirmed on his phone. Passing before publishing: check344 (both), 327, 329 uniform, 331 trip, 332, 333, 336, 337, 338, 341, 342.
+
+- **The list's line is one text style** (15/650): "1 done, 10 to go" and the view's name; the heading stays the serif. The three stand on one baseline (they were up to 9px apart). **Every task in the list is one size**; late ones are amber, not bigger.
+- **Both rows of the list are above the bar when Today opens on his phone** (402 x 874). On a trip day the cover is 68% of the height (76%), about 62px shorter; the card is as tall as its words (92, it was 104); the gaps under it are tighter. The fade above the bar came down with the bar.
+- **The sun's glow stays within the 5px to the bar's edge.** It was wider, and iPhone trimmed what spilled past the rounded end with a straight edge (a faint square, day and night). Only his phone can confirm it.
+- **A probe element inside a flex button lies about its baseline**: `today.py` first passed a word that was 4px low. Baselines are now worked out from the text's own box.
+- Check: `python3 tools/check344/today.py` holds all of it, on his screen size, day and night.

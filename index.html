@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="344">
+<meta name="wedo-build" content="345">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -17044,7 +17044,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 344;
+  var BUILD_NUM = 345;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35473,6 +35473,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
         {b: 342, k: "gl342", ico: "sparkle", t: "Glass on your photos, by day too", s: "The chips, the trip pill and the buttons on the cover are see-through glass in day mode, as they are at night, and a little slimmer. Messages at the bottom are one slim line."},
         {b: 341, k: "ca341", ico: "camera", t: "The cover asks for the photo", s: "On a trip, the half that is waiting for today\u2019s photo says Day photo or Night photo. Tap that side to post it. The earlier photo sits blurred behind it until yours is in."},
+        {b: 345, k: "fx345", ico: "sparkle", t: "Your list, in view", s: "Both rows of your list now show above the bar as soon as you open Today, and everything in it is one size."},
         {b: 344, k: "td344", ico: "sparkle", t: "Today, lighter", s: "Your list slides sideways now, late ones first. How much is done is in words next to it, and the bar at the bottom is slimmer."},
         {b: 344, k: "du344", ico: "check", t: "Tasks open on what is due", s: "Late first, then today, then the rest. Change it any time from the menu at the top of Tasks."},
         {b: 343, k: "op343", ico: "heart", t: "The 31st: open your year", s: "Once you have both sealed three trophies, the card on Today opens them on the 31st, one at a time, each with its toast. Then your title for the year, what you both want next year, and the habits you keep for January."},
@@ -46850,7 +46851,7 @@ html.b302 #w2Dock .w2-bar > .b302-lens{
     radial-gradient(120% 90% at 30% 18%, rgba(255,255,255,.55), rgba(255,255,255,.08) 42%, transparent 62%),
     linear-gradient(180deg, rgba(190,160,255,.55), rgba(120,86,214,.42));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.65), inset 0 -2px 6px rgba(40,10,90,.35), inset 0 0 0 1px rgba(255,255,255,.22),
-             0 8px 18px -8px rgba(120,86,214,.8), 0 0 22px -6px rgba(169,139,242,.55);
+             0 1px 4px rgba(120,86,214,.62), 0 0 5px rgba(169,139,242,.6);   /* 345: never wider than the 5px between it and the bar's edge */
 }
 html.b302 #w2Dock .w2-bar > .b302-lens.go{ animation:b302-squash .6s var(--b302-out); }
 @keyframes b302-squash{ 0%{ scale:1 1; } 35%{ scale:1.28 .84; } 70%{ scale:.96 1.04; } 100%{ scale:1 1; } }
@@ -49716,7 +49717,7 @@ html.b325[data-view="today"] #view-today{ min-height:0 !important; padding:0 !im
 
 /* ---------- the cover: shorter, and it melts into the page ---------- */
 html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y){ min-height:0 !important; --b325-h0:clamp(430px, calc(63 * var(--vh1)), 560px); --b325-h:calc(var(--b325-h0) + max(0px, var(--sat) - 8px)); --b325-lap:calc(var(--b325-h0) * .245); background:none !important; box-shadow:none !important; border-radius:0 !important; padding-bottom:0 !important; margin-bottom:0 !important; overflow:visible !important; }
-html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y):has(#duoRow.together){ --b325-h0:clamp(560px, calc(76 * var(--vh1)), 680px); --b325-lap:96px; }
+html.b325[data-view="today"] #w2Over:not(#b325z):not(#b325y):has(#duoRow.together){ --b325-h0:clamp(500px, calc(68 * var(--vh1)), 680px); --b325-lap:96px; }
 html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y){ height:var(--b325-h) !important; margin-bottom:calc(-1 * var(--b325-lap)) !important; background:#0D0806 !important; border-bottom:0 !important; -webkit-mask:linear-gradient(#000 calc(100% - var(--b325-lap) - 6px), rgba(0,0,0,.5) calc(100% - var(--b325-lap) * .5), transparent); mask:linear-gradient(#000 calc(100% - var(--b325-lap) - 6px), rgba(0,0,0,.5) calc(100% - var(--b325-lap) * .5), transparent); }
 html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y)::after{ height:calc(var(--b322-lh, 120px) + var(--b325-lap) + 110px) !important; background:linear-gradient(transparent, rgba(14,9,6,.42) 34%, rgba(14,9,6,.84) 62%, rgba(14,9,6,.9)) !important; }
 html.b325[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y) > .duo-slot::after{ display:none !important; }
@@ -49764,7 +49765,7 @@ html[data-mode="light"] .b325-glow{ opacity:.7; background:radial-gradient(70% 4
 .b325-g{ -webkit-backdrop-filter:var(--wg-blur); backdrop-filter:var(--wg-blur); animation:wg-glare 7s cubic-bezier(.4,0,.2,1) infinite; }
 
 /* ---------- the deck ---------- */
-.b325-deck{ position:relative; height:188px; margin:0 0 50px; transition:height .5s cubic-bezier(.3,1.1,.4,1); }
+.b325-deck{ position:relative; height:188px; margin:0 0 35px; transition:height .5s cubic-bezier(.3,1.1,.4,1); }
 #b325 .b325-card{ position:absolute; inset:0; border-radius:30px; transform-origin:50% 100%; will-change:transform; transition:transform .62s cubic-bezier(.3,1.36,.46,1), opacity .4s; --y:46px; --s:.8; --x:0px; --r:0deg; transform:translate3d(var(--x), var(--y), 0) scale(var(--s)) rotate(var(--r)); opacity:0; }
 html:not([data-mode="light"]) .b325-card{ background:linear-gradient(105deg, transparent 42%, var(--wg-glare) 50%, transparent 58%) no-repeat 190% 0/240% 100%, linear-gradient(126deg, rgba(130,86,46,.88), rgba(78,46,24,.9) 34%, rgba(40,23,13,.95) 74%, rgba(92,60,34,.9)); }
 html[data-mode="light"] .b325-card{ background:linear-gradient(105deg, transparent 42%, var(--wg-glare) 50%, transparent 58%) no-repeat 190% 0/240% 100%, linear-gradient(126deg, rgba(255,255,255,.97), rgba(255,245,224,.92) 40%, rgba(255,236,206,.9)); }
@@ -50081,7 +50082,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     var over = document.getElementById("w2Over"), host = over && over.parentNode; if(!host) return false;
     if(!root) make(); if(root.parentNode !== host || !(over.compareDocumentPosition(root) & 4)) host.insertBefore(root, over.nextSibling); return true;
   }
-  function fitDeck(){ var f = M && M.cards[0] && live[M.cards[0].k], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(inn.classList.contains("b327-t") || inn.classList.contains("b331-p") ? 104 : 188, Math.min(620, inn.offsetHeight + 2)) + "px"; }
+  function fitDeck(){ var f = M && M.cards[0] && live[M.cards[0].k], inn = f && $(".b325-in", f); if(inn) deck.style.height = Math.max(inn.classList.contains("b327-t") || inn.classList.contains("b331-p") ? 92 : 188, Math.min(620, inn.offsetHeight + 2)) + "px"; }
   function paintDeck(){
     if(snz && (!M.cards[0] || M.cards[0].k !== snz)) snz = "";
     var top = M.cards.slice(0, 3), keys = top.map(function(c){ return c.k; });
@@ -51660,16 +51661,19 @@ html.wg:not([data-w2-line]) #view-tasks #filterAssignee:not(#wgz):not(#wgy){ app
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9A489' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 12px center/16px no-repeat, var(--wg-btn2) !important; border:1px solid var(--wg-btn2-bd) !important; box-shadow:var(--wg-btn2-sh) !important; }
 /* 344, from his screen (29 Dec 21:15). The card's row of dashes said nothing: the count is words beside "Your list". */
 #b325 .b325-segs{ display:none; } #b325 .b325-in.b327-t{ padding-bottom:20px; }
-#b325 .b344-n{ margin:3px auto 0 2px; font:500 15px/1 var(--wg-ui); color:var(--wg-ink2); white-space:nowrap; } #b325 .b344-n b{ font-weight:650; color:var(--wg-ink); }
+#b325 .b344-n{ margin:0 auto 0 2px; font:650 15px/1 var(--wg-ui); color:var(--wg-ink); white-space:nowrap; } #b325 .b344-n b{ font:inherit; }
+#b325 .b325-bar{ margin-bottom:0; }
+/* heading, count and view stand on one baseline  */
+#b325 .b325-bar h2{ position:relative; top:-4px; } #b325 .b344-n{ position:relative; top:.5px; } #b325 .b325-pill{ position:relative; top:1px; }
 /* whose list: words you can tap, not a box */
 #b325 .b325-pill{ height:44px; padding:0 2px 0 8px; background:none; border:0; box-shadow:none; }
 /* the list is drops of glass: each as wide as its words, late ones full and lit, the rest lighter */
-.b325-tiles{ display:flex; flex-direction:column; gap:8px; margin:0 -12px; padding:4px 16px 22px; margin-bottom:-18px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; } .b325-tiles::-webkit-scrollbar{ display:none; }
+.b325-tiles{ display:flex; flex-direction:column; gap:7px; margin:0 -12px; padding:4px 16px 22px; margin-bottom:-18px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; -webkit-overflow-scrolling:touch; } .b325-tiles::-webkit-scrollbar{ display:none; }
 .b344-s{ display:flex; align-items:center; gap:8px; width:max-content; padding-right:16px; } .b344-s + .b344-s{ margin-left:26px; }
-#b325 .b325-tile{ flex:none; justify-content:flex-start; flex-direction:row; align-items:center; gap:9px; min-height:46px; padding:10px 18px 11px 14px; border-radius:26px; }
+#b325 .b325-tile{ flex:none; justify-content:flex-start; flex-direction:row; align-items:center; gap:9px; min-height:44px; padding:9px 18px 10px 14px; border-radius:26px; }
 #b325 .b325-tile b{ display:block; max-width:205px; font-size:15px; line-height:1.2; white-space:nowrap; text-overflow:ellipsis; } #b325 .b325-tile span{ flex:none; white-space:nowrap; }
-#b325 .b325-tile.late{ border-color:color-mix(in srgb, #FFB84D 55%, transparent); } #b325 .b325-tile.late b{ font-size:17px; }
-#b325 .b325-tile.soft{ background:var(--wg-btn2); box-shadow:var(--wg-btn2-sh); border-color:var(--wg-btn2-bd); padding-left:17px; } #b325 .b325-tile.soft b{ font-weight:500; }
+#b325 .b325-tile.late{ border-color:color-mix(in srgb, #FFB84D 55%, transparent); }
+#b325 .b325-tile.soft{ background:var(--wg-btn2); box-shadow:var(--wg-btn2-sh); border-color:var(--wg-btn2-bd); padding-left:17px; } #b325 .b325-tile b{ font-weight:650; }
 .b344-dot{ flex:none; width:15px; height:15px; border-radius:50%; border:2.5px solid var(--wg-lilac); } .b344-dot.b{ border-color:var(--wg-coral); }
 .b344-dot.ab{ border:0; background:linear-gradient(180deg, var(--wg-coral), var(--wg-lilac)); -webkit-mask:radial-gradient(circle, transparent 4.8px, #000 5.3px); mask:radial-gradient(circle, transparent 4.8px, #000 5.3px); }
 /* the dock: the same glass, a fifth less of it, and lower */
@@ -51678,6 +51682,7 @@ html.wg #w2Dock:not(#v4a):not(#v4b) .w2-bar button[data-place][data-place]{ min-
 html.wg #w2Dock:not(#v4a):not(#v4b) .w2-bar{ padding:4px !important; }
 html.wg .toast:not(#v4a):not(#v4b){ bottom:calc(76px + max(0px, var(--sab) - 16px)) !important; }   /* 12px above the dock, as it sits now */
 html.wg #w2Dock:not(#v4a):not(#v4b) .w2-add{ width:54px !important; height:54px !important; }
+html.b329 #b318Scrim:not(#u9a):not(#v4a){ height:calc(var(--sab) + 86px); }   /* the fade starts as far above the bar as it did before the bar came down */
 /* the trip's phrase runs across both photos on one line; it was boxed to the left to clear a big speaker button */
 #duoRow .b300-lines.b337-say:not(#v4a){ padding-right:42px !important; }
 #duoRow .b300-lines.b337-say:not(#v4a)::after{ width:34px; height:34px; bottom:12px; background-size:18px 18px !important; }
