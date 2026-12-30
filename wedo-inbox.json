@@ -887,6 +887,25 @@
       "dueDate": "2026-12-31",
       "link": "https://moodyjones.github.io/Us/",
       "doneWhen": "You both sealed three before the 31st, opened 2026, and the card on Today reads \"2026, kept.\""
+    },
+    "chat-20261230-wedo-344-go": {
+      "difficulty": "easy",
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "source": "chat",
+      "id": "chat-20261230-wedo-344-go",
+      "title": "WeDO 344: go or changes on the fixes",
+      "assignedTo": "p1",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "createdAt": 1798590572400,
+      "mtime": 1798590572400,
+      "dueDate": "2026-12-30",
+      "link": "https://wedo-preview-git-build-344-moodyknows.vercel.app/preview.html",
+      "doneWhen": "You said go or named a change in the WEDO chat."
     }
   },
   "tombstones": {
