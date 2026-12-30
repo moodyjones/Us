@@ -624,7 +624,7 @@ Check: `python3 tools/check344/today.py`. Event `today_list_slid {n}` once a day
 
 ## Build 345: repair of 344's list (Moody, 30 Dec 09:37, on his phone: "Did u add new fonts again?"; 10:04: "Yes", to a repair on a branch with a before and after)
 
-NOT LIVE. Branch `build-345-repair` (the older branch `build-345` is what shipped as 344). Waiting on his go. Repairs only.
+LIVE, published 30 Dec on Moody's go (14:32: "Ok", to "publish Build 345 to the live app for you and Rae?"). Second build that day, a repair of what 344 broke. Built on branch `build-345-repair` from live 344 (the older branch `build-345` is what shipped as 344). Not yet confirmed on his phone. Passing before publishing: check344 (both), 327, 329 uniform, 331 trip, 332, 333, 336, 337, 338, 341, 342.
 
 - **The list's line is one text style** (15/650): "1 done, 10 to go" and the view's name; the heading stays the serif. The three stand on one baseline (they were up to 9px apart). **Every task in the list is one size**; late ones are amber, not bigger.
 - **Both rows of the list are above the bar when Today opens on his phone** (402 x 874). On a trip day the cover is 68% of the height (76%), about 62px shorter; the card is as tall as its words (92, it was 104); the gaps under it are tighter. The fade above the bar came down with the bar.
