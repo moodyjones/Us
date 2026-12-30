@@ -619,5 +619,5 @@ Proposed, waiting on his yes. Built on 344; ships with it as one build.
 
 - **The dashes on Today's card are hidden** (one per step, no label). The same count is words beside "Your list": "2 done, 10 to go". This changes 325 ("the bar on the card is the only progress").
 - **Your list is two strands of glass drops** that scroll sideways (`.b344-s`): each as wide as its words, late ones first and lit, up to 12. "Today" is no longer repeated on each. Two equal columns, and drops wrapped into rows, were both tried and rejected.
-- Whose list it is: tappable words, no box. Dock 54 tall (68), + 54 (68), and 8px nearer the foot on a phone with a home bar. Tabs are 44.
+- Whose list it is: tappable words, no box. Dock 54 tall (68), + 54 (68), and 18px nearer the foot on a phone with a home bar; messages come down with it (12px above the dock). Tabs are 44.
 - **The trip's phrase runs across both photos** (`#b344-js`): one line at up to 46px, else broken at the comma. The speaker is 34 (the whole line is the target).
