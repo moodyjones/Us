@@ -642,3 +642,15 @@ LIVE, published 30 Dec on Moody's go (17:20 in San Francisco: "Yes great", to "p
 - What's new `wd346`. Check: `python3 tools/check346/width.py` (very long names and links in every list, every tab, day and night, at 402 and 360; fails on live 345). Run it on every build.
 - check332's "dark us / dark keep" lines fail by 4px on some runs, on live 345 too: the measuring catches the page still settling.
 - Seen, not changed: a very long trip name is cut at the top of its card in Trips (part of the redraw to come).
+
+## Build 347: glass you can see through, moving, with depth on scroll (Moody, 30 Dec 18:05: "Did you remove all the glass and parallex and modern liquid design")
+
+On branch `build-347`, built from live 346. NOT published: a moving mock for his eyes first. Off on one phone: `localStorage["us-b347-off"] = "1"`.
+
+- **What it was.** Nothing had been removed, but by day the cards were up to 88% white over plain cream (nothing behind the glass to see), every loop froze after 6 quiet seconds (295), and only Today's cover moved on scroll. Us cards had no moving shine at all.
+- **Lights behind the glass** (`#b347L`; on Today the same lights live inside `.b325-glow`, whose soft edges keep them off the photos). Five, each following the scroll at its own speed. The day card fill is about half as white; blur 16 (day) and 18 (night), from 26.
+- **The shine follows the scroll**: `wg-glare` animations are pushed forward by the distance scrolled. Cards rise from the foot of the screen (`translate`/`scale`), never the Tasks boards you drag in.
+- **The idle rest no longer holds the glass** (`KEEP`: wg-glare, wg-drift, b325-drift, b347-float). Everything else still rests. Battery cost not measured.
+- Small text is a step stronger in both modes; "days late" is deeper by day, lighter at night.
+- Still to do before publishing: a check of its own, and every older check. check332 compares positions, so it needs the scroll depth off.
+- Seen, not changed: with a three-line note on the cover, "Rub to reveal" touches the date line (live too).

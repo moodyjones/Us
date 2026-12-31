@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="346">
+<meta name="wedo-build" content="347">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -17044,7 +17044,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 346;
+  var BUILD_NUM = 347;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -35473,6 +35473,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
         {b: 342, k: "gl342", ico: "sparkle", t: "Glass on your photos, by day too", s: "The chips, the trip pill and the buttons on the cover are see-through glass in day mode, as they are at night, and a little slimmer. Messages at the bottom are one slim line."},
         {b: 341, k: "ca341", ico: "camera", t: "The cover asks for the photo", s: "On a trip, the half that is waiting for today\u2019s photo says Day photo or Night photo. Tap that side to post it. The earlier photo sits blurred behind it until yours is in."},
+        {b: 347, k: "gl347", ico: "sparkle", t: "Glass that moves with you", s: "Lights drift behind every tab. Scroll and they slide at their own speed, and the shine follows your thumb."},
         {b: 346, k: "wd346", ico: "bookmark", t: "Saved fits your screen", s: "Long names in Saved and in your Day no longer run off the side."},
         {b: 345, k: "fx345", ico: "sparkle", t: "Your list, in view", s: "Both rows of your list now show above the bar as soon as you open Today, and everything in it is one size."},
         {b: 344, k: "td344", ico: "sparkle", t: "Today, lighter", s: "Your list slides sideways now, late ones first. How much is done is in words next to it, and the bar at the bottom is slimmer."},
@@ -45919,12 +45920,13 @@ html:root:not([data-view="today"]):not([data-view="rewards"]):not([data-view="bo
      frame - usually invisible - until the next touch. -->
 <script>
 (function(){
-  var R = document.documentElement, t = 0, QUIET = 6000, held = [], mq = 0;
+  var R = document.documentElement, t = 0, QUIET = 6000, held = [], mq = 0, KEEP = /^(wg-glare|wg-drift|b325-drift|b347-float)$/;
   function loops(){
     if(!document.getAnimations) return;
     var a = document.getAnimations();
     for(var i = 0; i < a.length; i++){
-      try{ if(a[i].playState === "running" && a[i].effect && a[i].effect.getTiming().iterations === Infinity){ a[i].pause(); held.push(a[i]); } }catch(e){}
+      try{ if(document.visibilityState === "visible" && KEEP.test(a[i].animationName || "") && R.classList.contains("b347")) continue;   /* 347: the glass never freezes while you look at it */
+        if(a[i].playState === "running" && a[i].effect && a[i].effect.getTiming().iterations === Infinity){ a[i].pause(); held.push(a[i]); } }catch(e){}
     }
   }
   function wake(){
@@ -51705,5 +51707,71 @@ html.b329 #b318Scrim:not(#u9a):not(#v4a){ height:calc(var(--sab) + 86px); }   /*
   addEventListener("resize", ask); start(); })();
 </script>
 <!-- /BUILD 344 -->
+<!-- BUILD 347: glass you can see through, by day too; it keeps moving; depth on scroll on every tab (Moody, 30 Dec 2026). Off on one phone: localStorage us-b347-off = 1. -->
+<style id="b347-css">
+/* the lights behind the glass: glass only looks like glass when something with an edge passes behind it */
+#b347L{ display:none; position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+html.b347.wg:is([data-view="tasks"],[data-view="notes"],[data-view="memories"],[data-view="saved"],[data-view="rewards"],[data-view="board"]) #b347L{ display:block; }
+:is(#b347L, .b325-glow) > i{ position:absolute; left:0; top:0; display:block; width:var(--s); height:var(--s); will-change:transform; }
+:is(#b347L, .b325-glow) > i::before{ content:""; position:absolute; inset:0; border-radius:50%; filter:blur(5px); opacity:var(--lo,.9); background:radial-gradient(circle at 34% 26%,var(--a),var(--b) 46%,var(--c) 78%); box-shadow:inset 0 2px 10px rgba(255,255,255,var(--r)), inset 0 -18px 30px var(--c); animation:b347-float var(--d) ease-in-out infinite alternate; animation-delay:var(--w); }
+@keyframes b347-float{ from{ transform:translate3d(-12px,-9px,0) scale(.96); } to{ transform:translate3d(16px,13px,0) scale(1.06); } }
+html.b347{ --r:.16; }
+html.b347[data-mode="light"]{ --r:.75; --lo:.78;
+  --wg-fill:linear-gradient(126deg,rgba(255,255,255,.62),rgba(255,250,240,.26) 34%,rgba(255,240,216,.2) 72%,rgba(255,255,255,.42));
+  --wg-blur:blur(16px) saturate(1.8);
+  --wg-in:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,250,238,.42)); --wg-glow-o:.85; --wg-ink2:rgba(43,29,20,.88); --wg-ink3:rgba(43,29,20,.76); }
+html.b347:not([data-mode="light"]){ --wg-blur:blur(18px) saturate(1.7); --wg-ink2:rgba(255,243,220,.9); --wg-ink3:rgba(255,243,220,.74); }
+/* Tasks: the lanes already colour the glass at night, so the lights sit lower; late reads on both */
+html.b347:not([data-mode="light"])[data-view="tasks"]{ --lo:.5; }
+html.b347:not([data-mode="light"]) #view-tasks{ --wg-lanes:linear-gradient(90deg,color-mix(in srgb,var(--wg-lilac) 24%,transparent) 0 50%,color-mix(in srgb,var(--wg-coral) 24%,transparent) 50% 100%); }
+html.b347:not([data-mode="light"]) #view-tasks:not(#b324z):not(#b324y):not(#b324x):not(#b324w):not(#b347z) .b324-l3:not(#wgz){ color:#FFD3CE !important; }
+html.b347[data-mode="light"] #view-tasks:not(#b324z):not(#b324y):not(#b324x):not(#b324w):not(#b347z) .b324-l3:not(#wgz){ color:#A8101F !important; }
+/* Us had its own near-white cards by day, and no moving shine */
+html.b347[data-mode="light"] .u329:not(#u9z) .u9-kcard:not(#u9y){ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 38% 0 / 240% 100%, radial-gradient(110% 90% at 0% 0%,rgba(255,206,122,.34),transparent 56%), var(--wg-fill); }
+html.b347[data-mode="light"] .u329:not(#u9z) .u9-kcard.u9-lead:not(#u9y){ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 30% 0 / 240% 100%, radial-gradient(110% 100% at 0% 0%,rgba(255,190,84,.5),transparent 58%), radial-gradient(90% 100% at 106% 60%,rgba(214,166,246,.4),transparent 60%), var(--wg-fill); }
+html.b347 .u329:not(#u9z) .u9-kcard{ animation:wg-glare 7s cubic-bezier(.4,0,.2,1) infinite; }
+html.b347 .u329:not(#u9z) .u9-kcard:nth-of-type(even){ animation-delay:1.6s; }
+@media (prefers-reduced-motion:reduce){ #b347L i::before, .b325-glow > i::before, html.b347 .u329:not(#u9z) .u9-kcard{ animation:none !important; } }
+@media (prefers-reduced-transparency:reduce){ #b347L, .b325-glow > i{ display:none !important; } }
+</style>
+<script id="b347-js">
+(function(){
+  var H = document.documentElement; try{ if(localStorage.getItem("us-b347-off") === "1") return; }catch(e){}
+  H.classList.add("b347");
+  var calm = matchMedia("(prefers-reduced-motion: reduce)");
+  /* s size, x and y as a part of the screen, k how much of the scroll it follows (nearer = more) */
+  var LIGHTS = [ {s:230, x:-.2, y:.3, k:.12, c:"a"}, {s:150, x:.74, y:.16, k:.3, c:"l"}, {s:190, x:.6, y:.62, k:.2, c:"c"}, {s:96, x:.16, y:.74, k:.44, c:"l"}, {s:120, x:.38, y:1.0, k:.36, c:"a"} ];
+  var DAY = {a:["#ffe9b8","#ffbe55","#f39a2e"], l:["#e9dcff","#b597f5","#8a62e0"], c:["#ffe6d6","#ffbd9c","#f79a76"]}, NIGHT = {a:["#d98a3a","#8a4a14","#3a1c08"], l:["#7b5acb","#40277e","#190c36"], c:["#b9553a","#66251a","#280c07"]};
+  var box = document.createElement("div"); box.id = "b347L"; box.setAttribute("aria-hidden", "true");
+  function orb(o, n){ var e = document.createElement("i"); e.style.cssText = "--s:" + o.s + "px;--d:" + (11 + n * 2.3) + "s;--w:-" + n * 3 + "s"; return e; }
+  LIGHTS.forEach(function(o, n){ o.el = orb(o, n); box.appendChild(o.el); });
+  /* Today has its own glow, under the cover: the same lights live in it, and its soft edges keep them off the photos */
+  function todays(){ var g = document.querySelector("#b325 .b325-glow"); if(!g) return null; if(!g.querySelector("i")){ LIGHTS.forEach(function(o, n){ o.t = orb(o, n); g.appendChild(o.t); }); paint(); } return g; }
+  function paint(){ var P = H.getAttribute("data-mode") === "light" ? DAY : NIGHT; LIGHTS.forEach(function(o){ var c = P[o.c]; [o.el, o.t].forEach(function(e){ if(e){ e.style.setProperty("--a", c[0]); e.style.setProperty("--b", c[1]); e.style.setProperty("--c", c[2]); } }); }); }
+  function put(){ var g = document.getElementById("wgGlow") || document.getElementById("appGround"); if(!g) return setTimeout(put, 200); g.parentNode.insertBefore(box, g.nextSibling); paint(); place(0); go(); }
+  /* a light that leaves the top comes back at the foot, so a long page never runs out of them */
+  function place(y){ var W = innerWidth, V = innerHeight, g = H.getAttribute("data-view") === "today" ? todays() : null, gt = g ? g.parentNode.getBoundingClientRect().top - 40 : 0; LIGHTS.forEach(function(o){ var span = V + o.s * 2, p = ((o.y * V - y * o.k + o.s) % span + span) % span - o.s; (g ? o.t : o.el).style.transform = "translate3d(" + Math.round(o.x * W + (g ? 12 : 0)) + "px," + (p - gt).toFixed(1) + "px,0)"; }); }
+  /* cards come up through the glass from the foot of the screen; the long boards you drag in stay put */
+  var CARDS = ":is(#view-notes,#view-memories,#view-saved) .card, .u329 > .u9-kcard, .u329 .u9-two, #wgSum, #doneTasks .task, #b325 .b325-two";
+  var cards = [], shines = [], seen = 0, y0 = 0, cur = 0, raf = 0, prev = 0;
+  function gather(){ seen = Date.now(); var V = innerHeight;
+    cards.forEach(function(c){ if(!c.isConnected) c._z = 0; }); cards = [].filter.call(document.querySelectorAll(CARDS), function(c){ return c.offsetParent && c.offsetHeight < V * .8; });
+    shines = document.getAnimations ? document.getAnimations().filter(function(a){ return a.animationName === "wg-glare"; }) : []; }
+  function rise(y){ var V = innerHeight, on = Math.min(1, y / 90);
+    var R = cards.map(function(c){ return c.getBoundingClientRect().top - (c._z || 0); });
+    cards.forEach(function(c, n){ var t = Math.max(0, Math.min(1, (R[n] - V * .7) / (V * .3))) * on, z = Math.round(t * 34 * 10) / 10; if(z === (c._z || 0)) return; c._z = z; c.style.translate = z ? "0 " + z + "px" : ""; c.style.scale = z ? (1 - t * .045).toFixed(4) : ""; }); }
+  function step(){ raf = 0; var y = Math.max(0, scrollY); cur += (y - cur) * .2; if(Math.abs(y - cur) < .4) cur = y;
+    if(Date.now() - seen > 700) gather();
+    var d = Math.abs(cur - prev); prev = cur; place(cur); rise(y);
+    /* the shine slides across as you scroll, on top of its own sweep */
+    if(d > .5) shines.forEach(function(a){ try{ a.currentTime = (a.currentTime || 0) + d * 7; }catch(e){} });
+    if(cur !== y) go(); }
+  function go(){ if(!raf && !calm.matches) raf = requestAnimationFrame(step); }
+  addEventListener("scroll", go, {passive: true}); addEventListener("resize", go);
+  new MutationObserver(function(m){ paint(); if(m.some(function(x){ return x.attributeName === "data-view"; })){ seen = 0; cur = prev = Math.max(0, scrollY); setTimeout(function(){ seen = 0; go(); }, 60); go(); } }).observe(H, {attributes: true, attributeFilter: ["data-view", "data-mode"]});
+  put();
+})();
+</script>
+<!-- /BUILD 347 -->
 </body>
 </html>
