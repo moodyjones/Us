@@ -45920,7 +45920,7 @@ html:root:not([data-view="today"]):not([data-view="rewards"]):not([data-view="bo
      frame - usually invisible - until the next touch. -->
 <script>
 (function(){
-  var R = document.documentElement, t = 0, QUIET = 6000, held = [], mq = 0, KEEP = /^(wg-glare|wg-drift|b325-drift|b347-float)$/;
+  var R = document.documentElement, t = 0, QUIET = 6000, held = [], mq = 0, KEEP = /^(wg-glare|wg-drift|b325-drift|b347-a)$/;
   function loops(){
     if(!document.getAnimations) return;
     var a = document.getAnimations();
@@ -51707,69 +51707,108 @@ html.b329 #b318Scrim:not(#u9a):not(#v4a){ height:calc(var(--sab) + 86px); }   /*
   addEventListener("resize", ask); start(); })();
 </script>
 <!-- /BUILD 344 -->
-<!-- BUILD 347: glass you can see through, by day too; it keeps moving; depth on scroll on every tab (Moody, 30 Dec 2026). Off on one phone: localStorage us-b347-off = 1. -->
+<!-- BUILD 347 (mock, second pass): the glass is lit by your own photo. Tasks and Us only. Off on one phone: localStorage us-b347-off = 1. -->
 <style id="b347-css">
-/* the lights behind the glass: glass only looks like glass when something with an edge passes behind it */
-#b347L{ display:none; position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
-html.b347.wg:is([data-view="tasks"],[data-view="notes"],[data-view="memories"],[data-view="saved"],[data-view="rewards"],[data-view="board"]) #b347L{ display:block; }
-:is(#b347L, .b325-glow) > i{ position:absolute; left:0; top:0; display:block; width:var(--s); height:var(--s); will-change:transform; }
-:is(#b347L, .b325-glow) > i::before{ content:""; position:absolute; inset:0; border-radius:50%; filter:blur(5px); opacity:var(--lo,.9); background:radial-gradient(circle at 34% 26%,var(--a),var(--b) 46%,var(--c) 78%); box-shadow:inset 0 2px 10px rgba(255,255,255,var(--r)), inset 0 -18px 30px var(--c); animation:b347-float var(--d) ease-in-out infinite alternate; animation-delay:var(--w); }
-@keyframes b347-float{ from{ transform:translate3d(-12px,-9px,0) scale(.96); } to{ transform:translate3d(16px,13px,0) scale(1.06); } }
-html.b347{ --r:.16; }
-html.b347[data-mode="light"]{ --r:.75; --lo:.78;
-  --wg-fill:linear-gradient(126deg,rgba(255,255,255,.62),rgba(255,250,240,.26) 34%,rgba(255,240,216,.2) 72%,rgba(255,255,255,.42));
-  --wg-blur:blur(16px) saturate(1.8);
-  --wg-in:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,250,238,.42)); --wg-glow-o:.85; --wg-ink2:rgba(43,29,20,.88); --wg-ink3:rgba(43,29,20,.76); }
-html.b347:not([data-mode="light"]){ --wg-blur:blur(18px) saturate(1.7); --wg-ink2:rgba(255,243,220,.9); --wg-ink3:rgba(255,243,220,.74); }
-/* Tasks: the lanes already colour the glass at night, so the lights sit lower; late reads on both */
-html.b347:not([data-mode="light"])[data-view="tasks"]{ --lo:.5; }
-html.b347:not([data-mode="light"]) #view-tasks{ --wg-lanes:linear-gradient(90deg,color-mix(in srgb,var(--wg-lilac) 24%,transparent) 0 50%,color-mix(in srgb,var(--wg-coral) 24%,transparent) 50% 100%); }
-html.b347:not([data-mode="light"]) #view-tasks:not(#b324z):not(#b324y):not(#b324x):not(#b324w):not(#b347z) .b324-l3:not(#wgz){ color:#FFD3CE !important; }
+#b347L{ display:none; position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; background:#F4EEE4; }
+html.b347:not([data-mode="light"]) #b347L{ background:#0F0A07; }
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) #b347L{ display:block; }
+html.b347.b347-ph.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) #wgGlow:not(#b347z){ display:none !important; }
+#b347L i{ position:absolute; left:-12%; right:-12%; top:-8%; height:128%; will-change:transform; }
+#b347L i::before{ content:""; position:absolute; inset:0; background:var(--ph) center/100% 100% no-repeat; }
+#b347L .far{ opacity:.42; } #b347L .far::before{ filter:blur(12px) saturate(1.35) brightness(1.28); animation:b347-a 26s ease-in-out infinite alternate; }
+#b347L .near{ opacity:.5; -webkit-mask:radial-gradient(46% 24% at 84% 30%,#000 30%,transparent),radial-gradient(52% 22% at 10% 66%,#000 25%,transparent); mask:radial-gradient(46% 24% at 84% 30%,#000 30%,transparent),radial-gradient(52% 22% at 10% 66%,#000 25%,transparent); }
+#b347L .near::before{ transform:scale(-1.35,1.2); filter:blur(8px) saturate(1.5) brightness(1.3); }
+html.b347:not([data-mode="light"]) #b347L .far{ opacity:.8; } html.b347:not([data-mode="light"]) #b347L .far::before{ filter:blur(12px) saturate(1.35) brightness(.52); }
+html.b347:not([data-mode="light"]) #b347L .near{ opacity:.6; } html.b347:not([data-mode="light"]) #b347L .near::before{ filter:blur(8px) saturate(1.55) brightness(.78); }
+@keyframes b347-a{ from{ transform:translate3d(-2%,-1%,0) scale(1.02); } to{ transform:translate3d(2.5%,1.5%,0) scale(1.1); } }
+
+/* one light, from the top left: the edge is bright where it lands and gone where it doesn't */
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]){
+  --wg-ink:#F8F1E6; --wg-ink2:rgba(248,241,230,.82); --wg-ink3:rgba(248,241,230,.72);
+  --wg-fill:linear-gradient(150deg,rgba(255,246,232,.15),rgba(255,246,232,.055) 46%,rgba(255,246,232,.09)),rgba(22,15,10,.34);
+  --wg-glare:rgba(255,255,255,.1); --wg-bd:transparent; --wg-blur:blur(24px) saturate(1.5);
+  --wg-sh:inset 1px 1px 0 rgba(255,250,240,.42), inset -1px -1px 0 rgba(255,250,240,.07), inset 14px 14px 30px -18px rgba(255,250,240,.2), 0 30px 60px -34px rgba(0,0,0,.95);
+  --wg-btn:linear-gradient(180deg,#FBF4E8,#F3E9D8); --wg-btn-ink:#1E140D; --wg-btn-sh:0 14px 28px -16px rgba(0,0,0,.8);
+  --wg-btn2:rgba(255,246,232,.1); --wg-btn2-bd:transparent; --wg-btn2-sh:inset 1px 1px 0 rgba(255,250,240,.28);
+  --wg-in:transparent; --wg-in-bd:transparent; --wg-in-sh:none; --wg-rule:rgba(248,241,230,.13); --wg-well:none; --b347-track:rgba(248,241,230,.2);
+}
+html.b347.wg[data-mode="light"]:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]){
+  --wg-ink:#211711; --wg-ink2:rgba(33,23,17,.8); --wg-ink3:rgba(33,23,17,.72);
+  --wg-fill:linear-gradient(150deg,rgba(255,254,251,.72),rgba(255,253,249,.5) 46%,rgba(255,253,249,.6));
+  --wg-glare:rgba(255,255,255,.5); --wg-blur:blur(24px) saturate(1.6);
+  --wg-sh:inset 1.5px 1.5px 0 rgba(255,255,255,.98), inset -1px -1px 0 rgba(255,255,255,.22), inset 16px 16px 30px -18px rgba(255,255,255,.75), 0 34px 60px -38px rgba(46,30,18,.5), 0 3px 10px -6px rgba(46,30,18,.16);
+  --wg-btn:linear-gradient(180deg,#33261d,#241912); --wg-btn-ink:#FBF4E8; --wg-btn-sh:0 14px 26px -16px rgba(36,25,18,.75);
+  --wg-btn2:rgba(255,253,249,.6); --wg-btn2-sh:inset 1px 1px 0 #fff; --wg-rule:rgba(33,23,17,.12); --b347-track:rgba(33,23,17,.14);
+}
+html.b347 .u329:not(#u9z):not(#b347z) .u9-kcard.u9-kcard.u9-kcard{ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, var(--wg-fill); animation:wg-glare 11s cubic-bezier(.4,0,.2,1) infinite; border:0; padding:24px; border-radius:34px; }
+
+/* the bar, the menu button and the fade under them are the same glass, not a cream slab */
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) :is(#w2Dock .w2-bar, header .h9-more):not(#b347z):not(#b347y):not(#b347x){ background:var(--wg-fill) !important; border-color:transparent !important; box-shadow:var(--wg-sh) !important; -webkit-backdrop-filter:blur(22px) saturate(1.6) !important; backdrop-filter:blur(22px) saturate(1.6) !important; }
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) #b318Scrim:not(#b347z):not(#b347y):not(#b347x){ background:linear-gradient(transparent,color-mix(in srgb,var(--b347-base) 78%,transparent) 48%,var(--b347-base)); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); -webkit-mask:linear-gradient(transparent,#000 40%); mask:linear-gradient(transparent,#000 40%); }
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) #b318ScrimTop:not(#b347z):not(#b347y):not(#b347x){ background:linear-gradient(var(--b347-base) 30%,color-mix(in srgb,var(--b347-base) 55%,transparent) 66%,transparent); }
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) #teCap:not(#b347z):not(#b347y):not(#b347x){ background:linear-gradient(var(--b347-base) 62%,transparent) !important; }
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) #syncPanel summary:not(#b347z){ color:var(--wg-ink) !important; }
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) header.hb:not(#b347z):not(#b347y):not(#b347x), html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"]) .hb:not(#b347z):not(#b347y):not(#b347x) .hb-in{ --wg-bd:transparent; }
+html.b347{ --b347-base:#0F0A07; } html.b347[data-mode="light"]{ --b347-base:#F4EEE4; }
+html.b347 .u9-kseg:not(#u9z):not(#b347z):not(#b347y){ background:var(--wg-btn2) !important; box-shadow:var(--wg-btn2-sh) !important; border-color:transparent !important; }
+/* ---------- Tasks: the sentence leads, the controls step back, the board is one sheet ---------- */
+html.b347.wg #view-tasks:not(#b347z) #wgSum:not(#wgz):not(#wgy):not(#wgx){ background:none !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; border:0 !important; animation:none; padding:14px 4px 6px !important; margin-bottom:10px !important; }
+html.b347.wg #view-tasks:not(#b347z) #wgSum:not(#wgz):not(#wgy) .wg-s1{ font:400 46px/1 var(--wg-serif) !important; letter-spacing:-.012em; color:var(--wg-ink) !important; }
+html.b347.wg #view-tasks:not(#b347z) #wgSum:not(#wgz):not(#wgy) .wg-s2{ margin-top:18px !important; } html.b347.wg #view-tasks:not(#b347z) #wgSum:not(#wgz):not(#wgy) .wg-n{ color:var(--wg-ink) !important; } html.b347.wg #view-tasks:not(#b347z) #wgSum:not(#wgz):not(#wgy) .wg-bar{ height:3px !important; background:var(--b347-track) !important; box-shadow:none !important; border:0 !important; }
+html.b347.wg #view-tasks:not(#b347z) #listSwitcher:not(#wgz):not(#wgy) button:not(#wgx):not(.active){ background:none !important; box-shadow:none !important; border-color:transparent !important; color:var(--wg-ink2) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html.b347.wg #view-tasks:not(#b347z) :is(#taskFilterBar select, .w2-sbtn):not(#wgz):not(#wgy):not(#wgx){ background-color:transparent !important; box-shadow:none !important; border-color:transparent !important; color:var(--wg-ink) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html.b347.wg #view-tasks:not(#b347z) #taskFilterBar select:not(#wgz):not(#wgy):not(#wgx){ padding:0 24px 0 4px !important; width:auto !important; min-width:0 !important; max-width:none !important; right:auto !important; field-sizing:content; background-position:right 2px center !important; background-size:14px !important; }
+html.b347.wg #view-tasks:not(#b347z) .dp-seg:not(#wgz):not(#wgy){ background:var(--wg-btn2) !important; box-shadow:var(--wg-btn2-sh) !important; border-color:transparent !important; }
+html.b347.wg{ --b347-n:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E"); }
+html.b347.wg #view-tasks:not(#b347z) .w2-line:not(#wgz):not(#wgy):not(#wgx):not(#wgw){ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 190% 0 / 240% 100%, var(--b347-n), var(--wg-fill) !important; border-radius:34px !important; border:0 !important; padding-top:20px !important; }
+html.b347.wg #view-tasks:not(#b347z) .w2-line:not(#wgz):not(#wgy):not(#wgx)::before, html.b347.wg #view-tasks:not(#b347z) .w2-line:not(#wgz):not(#wgy):not(#wgx)::after{ background:var(--wg-rule) !important; box-shadow:none !important; width:1px !important; }
+html.b347.wg #view-tasks:not(#b347z) .w2-heads .nm:not(#wgz):not(#wgy):not(#wgx){ background:none !important; box-shadow:none !important; border:0 !important; color:var(--wg-ink) !important; padding:0 !important; justify-content:flex-start !important; }
+html.b347.wg #view-tasks:not(#b347z) .w2-heads > div:not(#wgz){ justify-content:flex-start !important; padding-left:14px; }
+html.b347.wg #view-tasks:not(#b347z) .w2-heads .nm > span:not(.w2-av):not(#wgz):not(#wgy):not(#wgx):not(#wgw):not(#wgv){ font:400 26px/1 var(--wg-serif) !important; color:var(--wg-ink) !important; text-shadow:none !important; }
+html.b347.wg #view-tasks:not(#b347z) .w2-heads .nm .ct:not(#wgz):not(#wgy){ background:none !important; box-shadow:none !important; border:0 !important; color:var(--wg-ink2) !important; text-shadow:none !important; min-width:0 !important; padding:4px 0 0 2px !important; }
+html.b347.wg #view-tasks:not(#b347z) .w2-chip:not(#wgz):not(#wgy):not(#wgx){ background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; margin-bottom:0 !important; padding-top:12px !important; padding-bottom:12px !important; }
+html.b347.wg #view-tasks:not(#b347z) .w2-chip + .w2-chip:not(#wgz):not(#wgy):not(#wgx){ box-shadow:0 -1px 0 var(--wg-rule) !important; }
+
 html.b347[data-mode="light"] #view-tasks:not(#b324z):not(#b324y):not(#b324x):not(#b324w):not(#b347z) .b324-l3:not(#wgz){ color:#A8101F !important; }
-/* Us had its own near-white cards by day, and no moving shine */
-html.b347[data-mode="light"] .u329:not(#u9z) .u9-kcard:not(#u9y){ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 38% 0 / 240% 100%, radial-gradient(110% 90% at 0% 0%,rgba(255,206,122,.34),transparent 56%), var(--wg-fill); }
-html.b347[data-mode="light"] .u329:not(#u9z) .u9-kcard.u9-lead:not(#u9y){ background:linear-gradient(105deg,transparent 42%,var(--wg-glare) 50%,transparent 58%) no-repeat 30% 0 / 240% 100%, radial-gradient(110% 100% at 0% 0%,rgba(255,190,84,.5),transparent 58%), radial-gradient(90% 100% at 106% 60%,rgba(214,166,246,.4),transparent 60%), var(--wg-fill); }
-html.b347 .u329:not(#u9z) .u9-kcard{ animation:wg-glare 7s cubic-bezier(.4,0,.2,1) infinite; }
-html.b347 .u329:not(#u9z) .u9-kcard:nth-of-type(even){ animation-delay:1.6s; }
-@media (prefers-reduced-motion:reduce){ #b347L i::before, .b325-glow > i::before, html.b347 .u329:not(#u9z) .u9-kcard{ animation:none !important; } }
-@media (prefers-reduced-transparency:reduce){ #b347L, .b325-glow > i{ display:none !important; } }
+/* ---------- Us: the level leads ---------- */
+html.b347 .u329:not(#u9z):not(#b347z) .u9-lead .u9-nw{ flex-direction:row-reverse; align-items:flex-start; justify-content:space-between; gap:14px; }
+html.b347 .u329:not(#u9z):not(#b347z) .u9-lead h2{ font-size:46px; line-height:.98; letter-spacing:-.012em; } html.b347 .u329:not(#u9z):not(#b347z) .u9-lead h2 + p{ margin-top:12px; }
+html.b347 .u329:not(#u9z):not(#b347z) .u9-lv{ width:84px; height:84px; margin:2px -2px 0 0; } html.b347 .u329:not(#u9z):not(#b347z) .u9-lv svg{ width:84px; height:84px; }
+html.b347 .u329:not(#u9z):not(#b347z) .u9-lv b{ inset:0; width:auto; height:auto; background:none !important; box-shadow:none !important; color:var(--wg-ink) !important; text-shadow:none !important; } html.b347 .u329:not(#u9z):not(#b347z) .u9-lv b::before, html.b347 .u329:not(#u9z):not(#b347z) .u9-lv b::after{ display:none !important; }
+html.b347 .u329:not(#u9z):not(#b347z) .u9-lv g:not(.g){ stroke:var(--b347-track) !important; stroke-width:3px !important; } html.b347 .u329:not(#u9z):not(#b347z) .u9-lv .g{ stroke-width:3px !important; filter:none; }
+html.b347 .u329:not(#u9z):not(#b347z) .u9-knext{ margin-top:22px; }
+html.b347 .u329:not(#u9z):not(#b347z) .u9-pick:not(#u9y){ background:none !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; overflow:visible; margin:10px 0 18px; }
+html.b347 .u329:not(#u9z):not(#b347z) .u9-pick:not(#u9y) :is(button.u9-r, form):not(#u9x){ padding-left:0; padding-right:0; background:none !important; } 
+html.b347 .u329:not(#u9z):not(#b347z) .u9-pick:not(#u9y) .u9-r.on u:not(#u9x){ border:2px solid var(--wg-ink) !important; background:radial-gradient(circle,var(--wg-ink) 0 5px,transparent 5.8px) !important; box-shadow:none !important; }
+@media (prefers-reduced-motion:reduce){ #b347L i::before, html.b347 .u329 .u9-kcard{ animation:none !important; } }
+@media (prefers-reduced-transparency:reduce){ #b347L i{ display:none !important; } }
 </style>
 <script id="b347-js">
 (function(){
-  var H = document.documentElement; try{ if(localStorage.getItem("us-b347-off") === "1") return; }catch(e){}
-  H.classList.add("b347");
-  var calm = matchMedia("(prefers-reduced-motion: reduce)");
-  /* s size, x and y as a part of the screen, k how much of the scroll it follows (nearer = more) */
-  var LIGHTS = [ {s:230, x:-.2, y:.3, k:.12, c:"a"}, {s:150, x:.74, y:.16, k:.3, c:"l"}, {s:190, x:.6, y:.62, k:.2, c:"c"}, {s:96, x:.16, y:.74, k:.44, c:"l"}, {s:120, x:.38, y:1.0, k:.36, c:"a"} ];
-  var DAY = {a:["#ffe9b8","#ffbe55","#f39a2e"], l:["#e9dcff","#b597f5","#8a62e0"], c:["#ffe6d6","#ffbd9c","#f79a76"]}, NIGHT = {a:["#d98a3a","#8a4a14","#3a1c08"], l:["#7b5acb","#40277e","#190c36"], c:["#b9553a","#66251a","#280c07"]};
-  var box = document.createElement("div"); box.id = "b347L"; box.setAttribute("aria-hidden", "true");
-  function orb(o, n){ var e = document.createElement("i"); e.style.cssText = "--s:" + o.s + "px;--d:" + (11 + n * 2.3) + "s;--w:-" + n * 3 + "s"; return e; }
-  LIGHTS.forEach(function(o, n){ o.el = orb(o, n); box.appendChild(o.el); });
-  /* Today has its own glow, under the cover: the same lights live in it, and its soft edges keep them off the photos */
-  function todays(){ var g = document.querySelector("#b325 .b325-glow"); if(!g) return null; if(!g.querySelector("i")){ LIGHTS.forEach(function(o, n){ o.t = orb(o, n); g.appendChild(o.t); }); paint(); } return g; }
-  function paint(){ var P = H.getAttribute("data-mode") === "light" ? DAY : NIGHT; LIGHTS.forEach(function(o){ var c = P[o.c]; [o.el, o.t].forEach(function(e){ if(e){ e.style.setProperty("--a", c[0]); e.style.setProperty("--b", c[1]); e.style.setProperty("--c", c[2]); } }); }); }
-  function put(){ var g = document.getElementById("wgGlow") || document.getElementById("appGround"); if(!g) return setTimeout(put, 200); g.parentNode.insertBefore(box, g.nextSibling); paint(); place(0); go(); }
-  /* a light that leaves the top comes back at the foot, so a long page never runs out of them */
-  function place(y){ var W = innerWidth, V = innerHeight, g = H.getAttribute("data-view") === "today" ? todays() : null, gt = g ? g.parentNode.getBoundingClientRect().top - 40 : 0; LIGHTS.forEach(function(o){ var span = V + o.s * 2, p = ((o.y * V - y * o.k + o.s) % span + span) % span - o.s; (g ? o.t : o.el).style.transform = "translate3d(" + Math.round(o.x * W + (g ? 12 : 0)) + "px," + (p - gt).toFixed(1) + "px,0)"; }); }
-  /* cards come up through the glass from the foot of the screen; the long boards you drag in stay put */
-  var CARDS = ":is(#view-notes,#view-memories,#view-saved) .card, .u329 > .u9-kcard, .u329 .u9-two, #wgSum, #doneTasks .task, #b325 .b325-two";
-  var cards = [], shines = [], seen = 0, y0 = 0, cur = 0, raf = 0, prev = 0;
-  function gather(){ seen = Date.now(); var V = innerHeight;
-    cards.forEach(function(c){ if(!c.isConnected) c._z = 0; }); cards = [].filter.call(document.querySelectorAll(CARDS), function(c){ return c.offsetParent && c.offsetHeight < V * .8; });
-    shines = document.getAnimations ? document.getAnimations().filter(function(a){ return a.animationName === "wg-glare"; }) : []; }
-  function rise(y){ var V = innerHeight, on = Math.min(1, y / 90);
-    var R = cards.map(function(c){ return c.getBoundingClientRect().top - (c._z || 0); });
-    cards.forEach(function(c, n){ var t = Math.max(0, Math.min(1, (R[n] - V * .7) / (V * .3))) * on, z = Math.round(t * 34 * 10) / 10; if(z === (c._z || 0)) return; c._z = z; c.style.translate = z ? "0 " + z + "px" : ""; c.style.scale = z ? (1 - t * .045).toFixed(4) : ""; }); }
-  function step(){ raf = 0; var y = Math.max(0, scrollY); cur += (y - cur) * .2; if(Math.abs(y - cur) < .4) cur = y;
-    if(Date.now() - seen > 700) gather();
-    var d = Math.abs(cur - prev); prev = cur; place(cur); rise(y);
-    /* the shine slides across as you scroll, on top of its own sweep */
-    if(d > .5) shines.forEach(function(a){ try{ a.currentTime = (a.currentTime || 0) + d * 7; }catch(e){} });
-    if(cur !== y) go(); }
+  var H = document.documentElement, KEY = "us-b347-light"; try{ if(localStorage.getItem("us-b347-off") === "1") return; }catch(e){}
+  H.classList.add("b347"); var calm = matchMedia("(prefers-reduced-motion: reduce)"), had = "";
+  var box = document.createElement("div"); box.id = "b347L"; box.setAttribute("aria-hidden", "true"); box.innerHTML = '<i class="far"></i><i class="near"></i>'; var far = box.firstChild, near = box.lastChild;
+  function put(){ var g = document.getElementById("wgGlow") || document.getElementById("appGround"); if(!g) return setTimeout(put, 200); g.parentNode.insertBefore(box, g.nextSibling); var s = ""; try{ s = localStorage.getItem(KEY) || ""; }catch(e){} if(s) show(s); read(); go(); }
+  function show(s){ box.style.setProperty("--ph", "url(" + s + ")"); H.classList.add("b347-ph"); }
+  /* today's cover photos, made tiny and drawn back up: soft on every iPhone, no blur to pay for. Kept on this phone only, so a morning with no photo keeps the last light. */
+  function read(){ var im = [].filter.call(document.querySelectorAll("#duoRow img"), function(i){ return i.complete && i.naturalWidth > 60; }).slice(0, 2); if(!im.length) return; var k = im.map(function(i){ return i.src.length + i.src.slice(-60); }).join(); if(k === had) return; had = k;
+    try{ var a = document.createElement("canvas"), x = a.getContext("2d"); a.width = 22; a.height = 46; x.imageSmoothingQuality = "high";
+      im.forEach(function(i, n){ var w = i.naturalWidth, h = i.naturalHeight, sw = Math.min(w, h * .8), t = document.createElement("canvas"), c = t.getContext("2d"); t.width = 88; t.height = 110; c.imageSmoothingQuality = "high"; c.drawImage(i, (w - sw) / 2, 0, sw, Math.min(h, sw / .8), 0, 0, 88, 110);
+        x.globalAlpha = 1; if(im.length === 1){ x.drawImage(t, 0, 0, 22, 46); return; }
+        if(!n){ x.drawImage(t, 0, 0, 22, 26); } else { for(var r = 0; r < 26; r++){ x.globalAlpha = Math.min(1, r / 7); x.drawImage(t, 0, r * 110 / 26, 88, 110 / 26, 0, 20 + r, 22, 1); } } });
+      var o = document.createElement("canvas"), z = o.getContext("2d"); o.width = 176; o.height = 368; z.imageSmoothingQuality = "high"; var m = document.createElement("canvas"); m.width = 66; m.height = 138; var q = m.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(a, 0, 0, 66, 138); z.drawImage(m, 0, 0, 176, 368);
+      var s = o.toDataURL("image/jpeg", .82); show(s); try{ localStorage.setItem(KEY, s); }catch(e){} }catch(e){} }
+  var CARDS = ".u329 > .u9-kcard, .u329 .u9-two, #doneTasks .task", cards = [], shines = [], seen = 0, cur = 0, prev = 0, raf = 0;
+  function place(y){ function f(k, m){ return -(m * (1 - Math.exp(-y * k / m))).toFixed(1); } far.style.transform = "translate3d(0," + f(.16, 120) + "px,0)"; near.style.transform = "translate3d(0," + f(.42, 210) + "px,0)"; }
+  function gather(){ seen = Date.now(); var V = innerHeight; cards = [].filter.call(document.querySelectorAll(CARDS), function(c){ return c.offsetParent && c.offsetHeight < V * .8; }); shines = document.getAnimations ? document.getAnimations().filter(function(a){ return a.animationName === "wg-glare"; }) : []; }
+  function rise(y){ var V = innerHeight, on = Math.min(1, y / 90), R = cards.map(function(c){ return c.getBoundingClientRect().top - (c._z || 0); });
+    cards.forEach(function(c, n){ var t = Math.max(0, Math.min(1, (R[n] - V * .7) / (V * .3))) * on, z = Math.round(t * 340) / 10; if(z === (c._z || 0)) return; c._z = z; c.style.translate = z ? "0 " + z + "px" : ""; c.style.scale = z ? (1 - t * .04).toFixed(4) : ""; }); }
+  function step(){ raf = 0; var y = Math.max(0, scrollY); cur += (y - cur) * .2; if(Math.abs(y - cur) < .4) cur = y; if(Date.now() - seen > 700) gather(); var d = Math.abs(cur - prev); prev = cur; place(cur); rise(y);
+    if(d > .5) shines.forEach(function(a){ try{ a.currentTime = (a.currentTime || 0) + d * 7; }catch(e){} }); if(cur !== y) go(); }
   function go(){ if(!raf && !calm.matches) raf = requestAnimationFrame(step); }
   addEventListener("scroll", go, {passive: true}); addEventListener("resize", go);
-  new MutationObserver(function(m){ paint(); if(m.some(function(x){ return x.attributeName === "data-view"; })){ seen = 0; cur = prev = Math.max(0, scrollY); setTimeout(function(){ seen = 0; go(); }, 60); go(); } }).observe(H, {attributes: true, attributeFilter: ["data-view", "data-mode"]});
-  put();
+  new MutationObserver(function(){ read(); seen = 0; cur = prev = Math.max(0, scrollY); setTimeout(function(){ seen = 0; go(); }, 60); go(); }).observe(H, {attributes: true, attributeFilter: ["data-view", "data-mode"]});
+  put(); setTimeout(read, 1500); setTimeout(read, 5000);
 })();
 </script>
 <!-- /BUILD 347 -->

@@ -643,14 +643,15 @@ LIVE, published 30 Dec on Moody's go (17:20 in San Francisco: "Yes great", to "p
 - check332's "dark us / dark keep" lines fail by 4px on some runs, on live 345 too: the measuring catches the page still settling.
 - Seen, not changed: a very long trip name is cut at the top of its card in Trips (part of the redraw to come).
 
-## Build 347: glass you can see through, moving, with depth on scroll (Moody, 30 Dec 18:05: "Did you remove all the glass and parallex and modern liquid design")
+## Build 347: glass lit by your own photo (Moody, 30 Dec 18:05: "Did you remove all the glass..."; 21:14: "Is this the most polished you think it can be"; "Yes mock it up")
 
-On branch `build-347`, built from live 346. NOT published: a moving mock for his eyes first. Off on one phone: `localStorage["us-b347-off"] = "1"`.
+MOCK on branch `build-347`, built from live 346. NOT published. Tasks and Us only; Today and Keep look as they do on live. Off on one phone: `localStorage["us-b347-off"] = "1"`. The first pass (five round lights) is dropped: it was a stock glass effect.
 
-- **What it was.** Nothing had been removed, but by day the cards were up to 88% white over plain cream (nothing behind the glass to see), every loop froze after 6 quiet seconds (295), and only Today's cover moved on scroll. Us cards had no moving shine at all.
-- **Lights behind the glass** (`#b347L`; on Today the same lights live inside `.b325-glow`, whose soft edges keep them off the photos). Five, each following the scroll at its own speed. The day card fill is about half as white; blur 16 (day) and 18 (night), from 26.
-- **The shine follows the scroll**: `wg-glare` animations are pushed forward by the distance scrolled. Cards rise from the foot of the screen (`translate`/`scale`), never the Tasks boards you drag in.
-- **The idle rest no longer holds the glass** (`KEEP`: wg-glare, wg-drift, b325-drift, b347-float). Everything else still rests. Battery cost not measured.
-- Small text is a step stronger in both modes; "days late" is deeper by day, lighter at night.
-- Still to do before publishing: a check of its own, and every older check. check332 compares positions, so it needs the scroll depth off.
-- Seen, not changed: with a three-line note on the cover, "Rub to reveal" touches the date line (live too).
+- **The light is today's cover photos** (`#b347L`, two layers at different scroll speeds). Drawn tiny and back up on the phone, so nothing sharp is kept; the last one stays on this phone (`us-b347-light`), never synced. With no photo ever, the old glow shows.
+- **Edge**: bright at the top left where the light lands, almost gone at the foot. No outline all round. (Real bending of what is behind needs an effect Safari does not have.)
+- Day is ivory, ink and the photo's colour. Lilac and coral are only the two people's rings. Buttons are satin.
+- Tasks: the sentence leads at 46, the controls lose their boxes, the board is one sheet with fine rules. Us: the level's name leads at 46.
+- **Changes past decisions, needs his yes before publishing**: the lilac and coral lanes and name pills on Tasks (22 Dec), the glossy buttons (22 and 23 Dec), the level's glossy ball (329), white outlines (323).
+- The shine follows the scroll; glow and shine are not held by the idle rest (`KEEP`).
+- To do before publishing: the sort arrow sits far from its words; Scores, Day, Trips, Experiences, Shopping and pop-ups; a check of its own; every older check; DESIGN.md.
+- His own photos were used only to judge the look, off the repository. Never commit them.
