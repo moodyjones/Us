@@ -38,7 +38,7 @@ try:
       go("today"); look("Today"); go("tasks"); look("Tasks"); g.evaluate("document.querySelector('#view-tasks .w2-chip .t').click()"); g.wait_for_timeout(1500); look("Task sheet"); g.keyboard.press("Escape"); g.reload(); g.wait_for_timeout(9000); g.evaluate("document.querySelectorAll('.wn,.b303-tour').forEach(e=>e.remove())"); go("tasks"); tap("Day"); look("Day"); tap("Us"); look("Day Us"); tap("List")
       for t in ("Experiences", "Trips", "Shopping", "Stuff"): tap(t); look(t)
       go("us"); look("Us"); tap("Scores"); look("Scores"); go("keep"); look("Notes"); tap("Memories"); look("Memories"); tap("Saved"); look("Saved")
-      r = g.evaluate("[...document.querySelectorAll('.w2-sv-row')].map(e=>{const l=e.parentElement.getBoundingClientRect(),q=e.getBoundingClientRect();return q.right<=l.right+1&&q.right<innerWidth-20})"); ok(len(r) > 4 and all(r), T + "every saved link stays inside its card", r)
+      r = g.evaluate("[...document.querySelectorAll('.w2-sv-row')].map(e=>{const l=e.parentElement.getBoundingClientRect(),q=e.getBoundingClientRect();return q.right<=l.right+1&&q.right<innerWidth-10})"); ok(len(r) > 4 and all(r), T + "every saved link stays inside its card", r)
       for q in g.evaluate("[...document.querySelectorAll('.w2-sv-chips button')].map((e,i)=>i)"): g.evaluate("i=>document.querySelectorAll('.w2-sv-chips button')[i].click()", q); g.wait_for_timeout(300); look(f"Saved filter {q}")
       go("today"); tap("Add a task"); look("Add"); g.keyboard.press("Escape"); g.reload(); g.wait_for_timeout(9000); g.evaluate("document.querySelectorAll('.wn,.b303-tour').forEach(e=>e.remove())"); tap("More"); look("Menu")
       ok(not er, T + "no page errors", er); c.close()

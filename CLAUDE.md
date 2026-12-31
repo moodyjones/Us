@@ -645,7 +645,7 @@ LIVE, published 30 Dec on Moody's go (17:20 in San Francisco: "Yes great", to "p
 
 ## Build 347: glass lit by your own photo (Moody, 30 Dec 18:05: "Did you remove all the glass..."; 21:14: "Is this the most polished you think it can be"; "Yes mock it up")
 
-MOCK on branch `build-347`, built from live 346. NOT published. Tasks and Us only; Today and Keep look as they do on live. Off on one phone: `localStorage["us-b347-off"] = "1"`. The first pass (five round lights) is dropped: it was a stock glass effect.
+MOCK on branch `build-347`, built from live 346. NOT published. Every tab since 31 Dec. Off on one phone: `localStorage["us-b347-off"] = "1"`. The first pass (five round lights) is dropped: it was a stock glass effect.
 
 - **The light is today's cover photos** (`#b347L`, two layers at different scroll speeds). Drawn tiny and back up on the phone, so nothing sharp is kept; the last one stays on this phone (`us-b347-light`), never synced. With no photo ever, the old glow shows.
 - **Edge**: bright at the top left where the light lands, almost gone at the foot. No outline all round. (Real bending of what is behind needs an effect Safari does not have.)
@@ -658,3 +658,8 @@ MOCK on branch `build-347`, built from live 346. NOT published. Tasks and Us onl
 - His own photos were used only to judge the look, off the repository. Never commit them.
 - **Adding and changing a task is the path up close** (`#b347P`, `#b347p-js`; core `window.__b347` before the 325 bridge; Moody, 31 Dec 08:43: "those look like stuff ai square slop cards and we don't like that"). Across is who (p1, Us, p2), down is when, the bead grows with effort. Tap a face, a day or an effort, or drag the bead. Typing "tomorrow for <name>" moves it (the old `parse`). Changes are written once, on Save or Close, with Undo. It covers what the task sheet, Edit, Snooze, Give to, "What got in the way?", Add and More options did for plain lists. **Shopping, Experiences and Trips still open the old sheets**, and so do coupons that are booked.
 - Gaps: giving a task to the other person from here does not notify them yet (`handOver` did); a new task always goes to Stuff; the keyboard on a real iPhone is unseen.
+- **Every other tab** (`#b347s-css`, `#b347s-js`; Moody, 31 Dec 10:47: "now trips and the other tabs don't match at all"). The app still draws its own parts; the script only says where each one stands (`.b347-t` the list, `.b347-i` each item) and draws the thread, so the buttons are the app's own. Trips: round photos. Experiences: loose beads with no thread; a tap opens the path. Shopping: round pictures, the sum leads. Notes: the other person's words on their thread. Memories: all the month's days on one winding string (blank days are dots; "Show all days" is hidden because they all show). Saved: beads. Day, Us, Scores and Today: boxes removed, layout not redrawn yet; Today keeps one glass card, the next step.
+- **Pop-ups** (`.sheet-bg`, `.album-bg`, `.modal-bg`): no card, the page turns to the photo's light. Full-screen moments and the flip book keep their own look.
+- **Live fault found**: with something finished today and nothing due, "Clear for today" replaced the whole list, so buying one thing hid the rest of Shopping. Now only when the list is empty.
+- Giving a task from the path now runs the same `announce` as the old hand-over; a real push is unseen.
+- check346 passes (its Saved margin is 10px now, there is no card).
