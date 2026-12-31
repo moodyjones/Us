@@ -650,7 +650,8 @@ MOCK on branch `build-347`, built from live 346. NOT published. Tasks and Us onl
 - **The light is today's cover photos** (`#b347L`, two layers at different scroll speeds). Drawn tiny and back up on the phone, so nothing sharp is kept; the last one stays on this phone (`us-b347-light`), never synced. With no photo ever, the old glow shows.
 - **Edge**: bright at the top left where the light lands, almost gone at the foot. No outline all round. (Real bending of what is behind needs an effect Safari does not have.)
 - Day is ivory, ink and the photo's colour. Lilac and coral are only the two people's rings. Buttons are satin.
-- Tasks: the sentence leads at 46, the controls lose their boxes, the board is one sheet with fine rules. Us: the level's name leads at 46.
+- **Tasks list = the path** (`weave()` in `#b347-js`; Moody, 31 Dec 08:14, on the one-sheet version: "It literally just looks like two columns with very ai spacing and rows"). One thread in day order (Late, Today, Tomorrow, Soon, Whenever) weaves left to p1, right to p2, and a shared task sits between them, in its own day (it was a separate pile at the foot). The app's own chips are only positioned, so tick and open work. **Not worked out yet: sliding or holding a task to hand it over or reorder, "My order" and the other sorts.** Never go back to columns, rows or rules here.
+- Tasks: the sentence leads at 46, the controls lose their boxes. Us: the level's name leads at 46.
 - **Changes past decisions, needs his yes before publishing**: the lilac and coral lanes and name pills on Tasks (22 Dec), the glossy buttons (22 and 23 Dec), the level's glossy ball (329), white outlines (323).
 - The shine follows the scroll; glow and shine are not held by the idle rest (`KEEP`).
 - To do before publishing: the sort arrow sits far from its words; Scores, Day, Trips, Experiences, Shopping and pop-ups; a check of its own; every older check; DESIGN.md.
