@@ -944,6 +944,25 @@
       "dueDate": "2026-12-31",
       "link": "https://wedo-preview-git-build-346-repair-moodyknows.vercel.app/preview.html?photos=1",
       "doneWhen": "You said go or named a change in the WEDO chat."
+    },
+    "chat-20261230-wedo-347-look": {
+      "difficulty": "easy",
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "source": "chat",
+      "id": "chat-20261230-wedo-347-look",
+      "title": "WeDO 347: scroll the moving glass, say go or what to change",
+      "assignedTo": "p1",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "createdAt": 1798681142807,
+      "mtime": 1798681142807,
+      "dueDate": "2026-12-31",
+      "link": "https://wedo-preview-git-build-347-moodyknows.vercel.app/preview.html?photos=1",
+      "doneWhen": "You said go or named a change in the WEDO chat."
     }
   },
   "tombstones": {
