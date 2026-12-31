@@ -106,3 +106,11 @@ Tasks (323), Keep (324), then Us, Today. One tab per build. Each tab's old look 
 - Photos are never washed with the page's colour. A shade is dark, soft, and only as tall as the words it is there for.
 - Both halves have a photo: light words in day and night. A half is empty: day is light with dark words.
 - The cover melts into the page at the bottom (its mask); it does not stop at a line.
+
+## The thread, and what matters first (Build 347; Moody, 31 Dec: "Looks fine")
+
+- One pen (`window.__pen`): thick on the way down, thin across, tapered ends. Threads, underlines, the day's line, the logo's heart and tick, and every tick use it. No columns, rows or rules in lists: things hang on the thread.
+- It asks something of you: on glass, bold sans. It is only to read: bare, serif. A quote comes last, with its drawn mark.
+- Late is red, today is bold, later is lighter, whenever is quiet. Green is only ever earned.
+- Page names are the buttons. Each thing shows once on a screen.
+- The light behind everything is today's photos, veiled so words stand clear. Style inside the app's own paint, never after it.

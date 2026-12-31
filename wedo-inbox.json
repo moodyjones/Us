@@ -969,6 +969,25 @@
       "title": "Say yes or no to the new WeDO look going live",
       "assignedTo": "p1",
       "difficulty": "easy",
+      "status": "done",
+      "createdMonth": "2026-12",
+      "completedBy": "p1",
+      "completedAt": "2026-12-31T23:28:05.000Z",
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798758917967,
+      "mtime": 1798759685876,
+      "dueDate": "2027-01-01",
+      "source": "chat",
+      "link": "https://wedo-preview-git-build-347-moodyknows.vercel.app/preview.html?photos=1",
+      "doneWhen": "You have said publish, or what to change, in the WeDO chat."
+    },
+    "chat-20261231-wedo-347-try": {
+      "id": "chat-20261231-wedo-347-try",
+      "title": "Check the new WeDO on your phone",
+      "assignedTo": "p1",
+      "difficulty": "easy",
       "status": "open",
       "createdMonth": "2026-12",
       "completedBy": null,
@@ -976,12 +995,12 @@
       "repeat": "none",
       "listId": "list-todo",
       "addedBy": "p1",
-      "createdAt": 1798758917967,
-      "mtime": 1798758917967,
+      "createdAt": 1798759685876,
+      "mtime": 1798759685876,
       "dueDate": "2027-01-01",
       "source": "chat",
-      "link": "https://wedo-preview-git-build-347-moodyknows.vercel.app/preview.html?photos=1",
-      "doneWhen": "You have said publish, or what to change, in the WeDO chat."
+      "link": "https://moodyjones.github.io/Us/",
+      "doneWhen": "You opened Today, Tasks, Day, Us and Memories and nothing looks wrong, or you sent a screenshot of what does."
     }
   },
   "tombstones": {
