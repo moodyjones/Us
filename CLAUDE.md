@@ -631,3 +631,14 @@ LIVE, published 30 Dec on Moody's go (14:32: "Ok", to "publish Build 345 to the 
 - **The sun's glow stays within the 5px to the bar's edge.** It was wider, and iPhone trimmed what spilled past the rounded end with a straight edge (a faint square, day and night). Only his phone can confirm it.
 - **A probe element inside a flex button lies about its baseline**: `today.py` first passed a word that was 4px low. Baselines are now worked out from the text's own box.
 - Check: `python3 tools/check344/today.py` holds all of it, on his screen size, day and night.
+
+## Build 346: nothing is wider than the phone (Moody, 30 Dec 14:35, his screenshot of Keep > Saved)
+
+LIVE, published 30 Dec on Moody's go (17:20 in San Francisco: "Yes great", to "publish Build 346 to the live app for you and Rae now, then make the moving glass mock"). Built from live 345. Not yet confirmed on his phone.
+
+- **Cause.** `.w2-sv-list` was a grid with no column set (324), so it grew to its longest title: the cards ran off the right side, and iPhone enlarged the words in them. Tasks > Day's "Not on the day yet" (`.ag-un`, `1fr 1fr`) did the same with a long unbroken word. **A grid that holds people's own words uses `minmax(0,1fr)`, never `1fr` or no columns.**
+- `html{ text-size-adjust:100% }` in `#top-edge`: iPhone never enlarges words by itself, on any screen.
+- A saved link's name can take two lines.
+- What's new `wd346`. Check: `python3 tools/check346/width.py` (very long names and links in every list, every tab, day and night, at 402 and 360; fails on live 345). Run it on every build.
+- check332's "dark us / dark keep" lines fail by 4px on some runs, on live 345 too: the measuring catches the page still settling.
+- Seen, not changed: a very long trip name is cut at the top of its card in Trips (part of the redraw to come).
