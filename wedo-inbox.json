@@ -954,15 +954,34 @@
       "id": "chat-20261230-wedo-347-look",
       "title": "WeDO 347: scroll the moving glass, say go or what to change",
       "assignedTo": "p1",
+      "status": "done",
+      "createdMonth": "2026-12",
+      "completedBy": "p1",
+      "completedAt": "2026-12-31T23:15:17.000Z",
+      "createdAt": 1798681142807,
+      "mtime": 1798758917967,
+      "dueDate": "2026-12-31",
+      "link": "https://wedo-preview-git-build-347-moodyknows.vercel.app/preview.html?photos=1",
+      "doneWhen": "You said go or named a change in the WEDO chat."
+    },
+    "chat-20261231-wedo-347-go": {
+      "id": "chat-20261231-wedo-347-go",
+      "title": "Say yes or no to the new WeDO look going live",
+      "assignedTo": "p1",
+      "difficulty": "easy",
       "status": "open",
       "createdMonth": "2026-12",
       "completedBy": null,
       "completedAt": null,
-      "createdAt": 1798681142807,
-      "mtime": 1798681142807,
-      "dueDate": "2026-12-31",
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798758917967,
+      "mtime": 1798758917967,
+      "dueDate": "2027-01-01",
+      "source": "chat",
       "link": "https://wedo-preview-git-build-347-moodyknows.vercel.app/preview.html?photos=1",
-      "doneWhen": "You said go or named a change in the WEDO chat."
+      "doneWhen": "You have said publish, or what to change, in the WeDO chat."
     }
   },
   "tombstones": {
