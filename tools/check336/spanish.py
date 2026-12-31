@@ -4,7 +4,7 @@ import os
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),"..","check327","check327.py"); __file__=R; exec(open(R).read().split("\ntry:\n")[0])
 OUT="/tmp/check336"; os.makedirs(OUT,exist_ok=True)
 VIS="const vis=e=>{if(!e)return false;const b=e.getBoundingClientRect(),c=getComputedStyle(e);return b.width>1&&b.height>1&&c.display!=='none'&&c.visibility!=='hidden'&&+c.opacity>.05};const tx=s=>{const e=[...document.querySelectorAll(s)].filter(vis)[0];return e?e.textContent.trim():''};"
-READ="()=>{"+VIS+"return {head:tx('.b300-head'),lang:(document.querySelector('.b300-head')||{}).lang,by:tx('.b300-by'),iss:tx('.b325-iss'),kick:tx('.b300-kick'),trip:tx('.trip-banner span'),list:tx('.b325-bar h2'),pill:tx('.b325-pill'),run:tx('.b325-sc .d'),more:tx('.b325-more'),sw:document.documentElement.scrollWidth}}"
+READ="()=>{"+VIS+"return {head:tx('.b300-head'),lang:(document.querySelector('.b300-head')||{}).lang,by:tx('.b300-by'),iss:tx('.b325-iss'),kick:tx('.b300-kick'),trip:tx('.trip-banner span'),list:(document.querySelector('.b325-bar h2')||{textContent:''}).textContent.trim(),pill:tx('.b325-pill'),run:tx('.b325-sc .d'),more:tx('.b325-more'),sw:document.documentElement.scrollWidth}}"
 def boot(b,mode,now,edit="",state="day3"):
     """the app opened again with its data changed first, so the opening and the app both read it"""
     cx,pg=open_(b,state,mode,now)
