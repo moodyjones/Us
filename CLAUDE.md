@@ -685,3 +685,13 @@ LIVE, published 31 Dec on Moody's go (16:13 in San Francisco: "Yes publish", to 
 - **Trips** showed a blur of today's photos over the trip's own picture. Fixed; a trip that is over goes last and is not counted as ahead.
 - **Trophies**: on 31 Dec their card is the first thing under the photos (it was behind "9 more"). Us has a third page, Trophies (`#b348Wins`, `html[data-wins]`): the year's trophies and every milestone on a green thread. Read-only bridge `window.__b348`. Event `trophies_open`.
 - What's new `cp348`, `tr348`. Check: `python3 tools/check348/day.py`.
+
+## Build 349: the photos lead, the first task is a stop on the line (Moody, 31 Dec 16:29, on live 348: "why is the first task so big and ai slop? And taking away from the photos")
+
+On branch `build-349`, NOT live until his go. `<style id="b349-css">` after the 348 layer, plus small edits in `#b347t-js`.
+
+- **No card for a task on Today.** The first task is the first bead on the thread: 30px ring, 17/800, no box. Swipe, tick and tap are unchanged (it is still the 325 deck). A question, the photo ask and the snooze choices still open on glass, because they hold controls. This replaces "the step in hand is glass" (347) for tasks.
+- **Photos are 64% of the height** (54%). Whose list ("Mine") sits beside the count at the end of the line, not on a row of its own.
+- **No pills for lateness in the list**: the words sit under the name in their colour, so the name gets the full line.
+- **An earlier day's photo was half see-through over cream** (`.duo-frame.stale img`, `opacity: var(--w2-fo)`, about .53). It is whole now. 348 only took off its filter.
+- What's new `ft349`. Check: two lines added to `tools/check348/day.py`.
