@@ -51599,7 +51599,10 @@ html.y340-open, html.y340-open body{ overflow:hidden !important; }
       if(!el){ el = document.createElement("div"); el.id = "y340Card"; el.className = "y340-card";
         el.addEventListener("click", function(e){ var b = e.target.closest("button[data-y]"); if(b) open(b.getAttribute("data-y")); }); }
       var q = document.getElementById("b339Q"), after = q && q.parentNode === hostEl.parentNode ? q : hostEl;
-      if(el.previousElementSibling !== after) after.parentNode.insertBefore(el, after.nextSibling);
+      /* BUILD 349: on the 31st, until it has been opened, the card really stands before the day's list. By CSS order alone it fell under the list on a Today arranged by hand (Moody's). */
+      var lead = false; try{ lead = Y.day31() && !(Y.canOpen() && localStorage.getItem(OPENED()) === "1"); }catch(e){}
+      if(lead){ if(el.nextElementSibling !== hostEl) hostEl.parentNode.insertBefore(el, hostEl); }
+      else if(el.previousElementSibling !== after) after.parentNode.insertBefore(el, after.nextSibling);
       var s = Y.sealed(), onm = Y.name(Y.other()), yr = Y.year();
       var d31 = Y.day31(), opened = false; try{ opened = localStorage.getItem(OPENED()) === "1"; }catch(e){}
       var LB = "<button class=\"y340-tx\" data-y=\"look\">Look back at " + yr + "</button>";
@@ -52344,7 +52347,7 @@ html.b347[data-view="today"] #w2Over #duoRow.b300-cover:not(#b325z):not(#b325y):
 #b348W{ all:unset; box-sizing:border-box; display:block; width:100%; padding:2px 8px 20px; cursor:pointer; -webkit-tap-highlight-color:transparent; } #b348W[hidden]{ display:none; } #b348W b{ display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font:400 26px/1.14 var(--wg-serif); color:var(--wg-ink); text-wrap:pretty; } #b348W span{ display:block; margin-top:6px; font:500 13px/1.3 var(--wg-ui); color:var(--wg-ink2); } #b348W:focus-visible{ outline:2px solid var(--wg-ink); border-radius:14px; }
 html.b347.wg #b325#b325:not(#z1):not(#z2){ padding-top:20px !important; margin-top:0 !important; }
 /* the year's trophies lead the day they open */
-html.b325.b347[data-view="today"] main > #y340Card#y340Card.b348-now:not(#z1){ order:10 !important; margin:20px 0 0 !important; }
+html.b325.b347[data-view="today"] main > #y340Card#y340Card.b348-now:not(#z1){ order:10 !important; margin:20px -4px 0 !important; }
 html.b347 #y340Card.b348-now{ position:relative; } html.b347 #y340Card .b348-t{ position:absolute; right:12px; top:14px; display:flex; align-items:flex-end; height:74px; } html.b347 #y340Card .b348-t .tro + .tro{ margin-left:-4px; } html.b347 #y340Card.b348-now h2:not(#z1){ min-height:60px; padding-right:136px; text-wrap:balance; }
 html.b347 #y340Card .y340-row{ margin-top:14px; }
 /* Trophies */

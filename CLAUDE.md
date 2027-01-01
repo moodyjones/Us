@@ -695,3 +695,4 @@ On branch `build-349`, NOT live until his go. `<style id="b349-css">` after the 
 - **No pills for lateness in the list**: the words sit under the name in their colour, so the name gets the full line.
 - **An earlier day's photo was half see-through over cream** (`.duo-frame.stale img`, `opacity: var(--w2-fo)`, about .53). It is whole now. 348 only took off its filter.
 - What's new `ft349`. Check: two lines added to `tools/check348/day.py`.
+- **The trophies card was far down the page on his phone** (he had not opened it, 16:53). 348 lifted it with CSS `order`, which only works while WeDO arranges Today (`html.b304o`). On a Today arranged by hand it stayed under the list. It now really stands before `#b325` in the page until it has been opened. **Anything placed on Today is checked with `b304o` on and off.** Likely cause, from the test copy; his phone is the confirmation.
