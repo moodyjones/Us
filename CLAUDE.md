@@ -720,3 +720,15 @@ LIVE, published 31 Dec on Moody's go (18:43 in San Francisco: "Yes", to "publish
 - **On every other opening the rings fade out above the words** (`.sp-rings`, `--my`); they ran through "Plan. Do. Grow." since Build 230.
 - The days and photos under the logo use the same count as the numbers on the strands (they said 113 and 114).
 - Check: `tools/check334/opening.py` mirrors eight frames and fails over 3% off, or if a line touches a heart. Its glass line is intermittent in the test browser. **Send the filmed frames to yourself and look at every one before publishing**: 350's faults were all visible in them.
+
+## Build 352: a finished trip is a trophy and a memory (Moody, 31 Dec 18:53: "Once a trip is complete shouldn't we get a trophy and memory added?")
+
+On branch `build-352`, NOT live until his go. `<style id="b352-css">` + `<script id="b352-js">` after the 350 layer; core `window.__b352` (read only) beside `__b348`.
+
+- **What it was.** The "Welcome home" album opened once, on whichever phone opened WeDO first (`tripRecapSeen` is shared), then nothing. A trip counted as a milestone the day it STARTED, and Memories only had its loose days.
+- **Nothing is stored.** A trophy exists when a trip said yes to has an end date before today, so both phones agree and a changed date corrects itself. Not for a trip still on, never said yes to, or marked "not there".
+- **The moment** (`#b352T`): once on each phone (`us-b352-seen`), within 14 days of the end, on Today at the top with nothing else open. Days, photos, things done, a milestone line, See the photos. It replaces the album that opened by itself.
+- **The trophy is a map pin with the trip's photo in it**, lilac and coral sides (`trophy("pin", "both", …)`). A paper plane was tried: it read as a mouse cursor.
+- **Trophies**: the trip's own milestone becomes the pin, dated the day it ended; it is never listed twice. A tap plays the moment again. **Memories**: the trip leads the month it ended in; a tap opens its album.
+- **Photos in Memories no longer cover each other** on days in a row (78px on a 69px step since 347).
+- Events (with `who`): `trip_trophy_shown`, `trip_trophy_open {days, photos}`, `trip_memory_open`. What's new `tt352`. Check: `python3 tools/check352/trip.py`.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="351">
+<meta name="wedo-build" content="352">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -17153,7 +17153,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 351;
+  var BUILD_NUM = 352;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -18805,6 +18805,7 @@ function buildLiquidLensLogo(root, config) {
     return {days: days, done: done.length, span: span};
   }
   function maybeShowTripRecap(){
+    try{ if(localStorage.getItem("us-b347-off") !== "1" && localStorage.getItem("us-b340-off") !== "1") return; }catch(e){ return; }   /* BUILD 352: each phone gets the trophy moment instead */
     var t = tripAwaitingRecap();
     if(!t) return;
     state.tripRecapSeen[t.id] = true;
@@ -35584,6 +35585,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
         {b: 342, k: "gl342", ico: "sparkle", t: "Glass on your photos, by day too", s: "The chips, the trip pill and the buttons on the cover are see-through glass in day mode, as they are at night, and a little slimmer. Messages at the bottom are one slim line."},
         {b: 341, k: "ca341", ico: "camera", t: "The cover asks for the photo", s: "On a trip, the half that is waiting for today\u2019s photo says Day photo or Night photo. Tap that side to post it. The earlier photo sits blurred behind it until yours is in."},
+        {b: 352, k: "tt352", ico: "trophy", t: "Finish a trip, win a trophy", s: "When a trip is over you both get one. It stays on Trophies under Us, and the trip gets its own place in Memories."},
         {b: 350, k: "op350", ico: "sparkle", t: "Two new openings", s: "One carries three of your own numbers, a different three each time. The other says what today is. Close WeDO fully and open it again to see them."},
         {b: 350, k: "nd350", ico: "phone", t: "A nudge you can\u2019t predict", s: "Once a day, at a different time each day, WeDO sends you one thing: a task, a photo, a note or something for the two of you. Turn it off in Settings."},
         {b: 349, k: "ft349", ico: "camera", t: "Your photos come first", s: "They are taller, and an earlier day\u2019s photo is no longer faded. The next task is the first stop on the line instead of a big card."},
@@ -42529,6 +42531,24 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       list: function(){ return milestonesList().map(function(m){ var d = todayISO(new Date(/^\d{4}-\d\d-\d\d$/.test(String(m.at || "")) ? m.at + "T12:00:00" : m.at || Date.now())), s = ""; if(m.photo){ try{ s = memSrc(m.photo) || ""; if(!s) loadAlbumMonth(d.slice(0, 7)); }catch(e){} } return {key: m.key, t: milestoneName(m), kind: m.kind || "", d: d, has: !!m.photo, src: s}; }).reverse(); },
       next: function(){ var p = lifetimeCombined(), n = (Math.floor(p / MILESTONE_STEP) + 1) * MILESTONE_STEP; return {n: n, left: n - p, u: (p % MILESTONE_STEP) / MILESTONE_STEP}; },
       photo: function(k){ pickMilestonePhoto(k); }
+    };
+    /* BUILD 352: a trip that is over and was said yes to. Worked out from the trip itself, never stored, so both phones always agree. */
+    window.__b352 = {
+      trips: function(){
+        var t0 = todayISO(), need = {};
+        return (state.tasks || []).filter(function(t){ return t && !t.deleted && t.status !== "deleted" && isTrip(t) && !t.tripFor && t.tripStart && t.tripEnd && t.tripEnd >= t.tripStart && t.tripEnd < t0 && tripConfirmed(t) && !(t.tripLive && t.tripLive.v === false); }).map(function(t){
+          var k = tripAlbumDays(t), m = milestoneByKey("trip-" + t.id), src = "", done = 0, both = 0;
+          (state.tasks || []).forEach(function(x){ if(!x || x.status !== "done" || !x.completedAt || isTrip(x)) return; var d = todayISO(new Date(x.completedAt)); if(d >= t.tripStart && d <= t.tripEnd){ done++; if(x.assignedTo === "both") both++; } });
+          if(m && m.photo){ src = memSrc(m.photo) || ""; if(!src) need[t.tripStart.slice(0, 7)] = 1; }
+          for(var i = 0; i < k.length && !src; i++){ src = memSrc(state.tripPhotos[k[i]].photo) || ""; }
+          if(!src && k.length) need[tripDateOf(k[0]).slice(0, 7)] = 1;
+          if(!src && t.image) src = t.image;
+          return {id: t.id, key: "trip-" + t.id, t: String(t.title || "").replace(/^[^\w\u00C0-\uFFFF]+/, "").trim() || "Your trip", from: t.tripStart, to: t.tripEnd, days: tripDayNumber(t, t.tripEnd), photos: k.length, done: done, both: both, src: src};
+        }).sort(function(a, b){ return a.to < b.to ? 1 : -1; }).map(function(x){ Object.keys(need).forEach(function(mk){ try{ loadAlbumMonth(mk); }catch(e){} }); need = {}; return x; });
+      },
+      album: function(id){ var t = (state.tasks || []).filter(function(x){ return x.id === id; })[0]; if(t) openTripAlbum(t); },
+      month: function(){ return memMonth; },
+      today: function(){ return todayISO(); }
     };
     window.__b300 = {
       me: who,
@@ -51379,13 +51399,13 @@ html.y340-open, html.y340-open body{ overflow:hidden !important; }
   function bg(src, i){ return src ? "url(&quot;" + src + "&quot;) center/cover" : GR[i % GR.length]; }
   function roll(el, to, ms){ if(!el) return; if(RM){ el.textContent = num(to); return; } var t0 = performance.now(); (function f(t){ var p = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - p, 4); el.textContent = num(Math.round(to * e)); if(p < 1) requestAnimationFrame(f); })(t0); }
 
-  var FORMS = {arch:"M26 104V52a24 24 0 0 1 48 0v52H60V54a10 10 0 0 0-20 0v50z", disc:"M50 18a34 34 0 1 1 0 68a34 34 0 1 1 0-68zM50 36a16 16 0 1 0 0 32a16 16 0 1 0 0-32zM44 84h12v20H44z", steps:"M22 104V78h18V54h18V30h20v74z", gem:"M50 14l30 20v36l-30 34l-30-34V34z", twin:"M24 104l10-76h14l8 76zM50 104l8-58h14l10 58z", flame:"M50 12c6 18 26 28 26 52a26 26 0 0 1-52 0c0-12 7-18 12-26c2 9 6 12 10 12c-2-14 0-26 4-38z"};
+  var FORMS = {arch:"M26 104V52a24 24 0 0 1 48 0v52H60V54a10 10 0 0 0-20 0v50z", disc:"M50 18a34 34 0 1 1 0 68a34 34 0 1 1 0-68zM50 36a16 16 0 1 0 0 32a16 16 0 1 0 0-32zM44 84h12v20H44z", steps:"M22 104V78h18V54h18V30h20v74z", gem:"M50 14l30 20v36l-30 34l-30-34V34z", twin:"M24 104l10-76h14l8 76zM50 104l8-58h14l10 58z", pin:"M50 105C43 92 13 72 13 45a37 37 0 0 1 74 0c0 27-30 47-37 60zM50 20a25 25 0 1 0 0 50a25 25 0 1 0 0-50z", flame:"M50 12c6 18 26 28 26 52a26 26 0 0 1-52 0c0-12 7-18 12-26c2 9 6 12 10 12c-2-14 0-26 4-38z"};
   var uid = 0;
   function trophy(form, who, size, win){   /* won: the face is green, the sides stay the colour of whose it is */
     var id = "yt" + (++uid), c = win ? "#7ED321" : col(who), dp = col(who), w = size || 120, h = Math.round(w * 1.22), F = FORMS[form] || FORMS.gem;
     return '<svg class="tro" width="' + w + '" height="' + h + '" viewBox="0 0 100 122" aria-hidden="true"><defs><linearGradient id="' + id + 'g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".28" stop-color="' + c + '"/><stop offset=".78" stop-color="' + c + '" stop-opacity=".62"/><stop offset="1" stop-color="#2a1608" stop-opacity=".85"/></linearGradient><linearGradient id="' + id + 's" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="' + id + 'c"><path fill-rule="evenodd" d="' + F + '"/></clipPath></defs>'
       + '<ellipse cx="54" cy="113" rx="44" ry="8" fill="' + c + '" opacity=".4" style="filter:blur(7px)"/><path d="M14 104l7-6h72l-7 6z" fill="#4a3628"/><path d="M86 104l7-6v13l-7 6z" fill="#0d0704"/>'
-      + '<g style="filter:brightness(.5) saturate(1.2)">' + [7,6,5,4,3,2,1].map(function(k){ return '<path fill-rule="evenodd" d="' + F + '" fill="' + dp + '" transform="translate(' + k + ',' + (-k * .86) + ')"/>'; }).join("") + '</g>'
+      + '<g style="filter:brightness(.5) saturate(1.2)">' + [7,6,5,4,3,2,1].map(function(k){ return '<path fill-rule="evenodd" d="' + F + '" fill="' + (who === "both" ? (k > 3 ? "var(--lilac)" : "var(--coral)") : dp) + '" transform="translate(' + k + ',' + (-k * .86) + ')"/>'; }).join("") + '</g>'
       + '<path fill-rule="evenodd" d="' + F + '" fill="url(#' + id + 'g)" stroke="rgba(255,255,255,.8)" stroke-width="1.1" stroke-linejoin="round"/>'
       + '<g clip-path="url(#' + id + 'c)"><rect x="0" y="0" width="100" height="46" fill="#fff" opacity=".16"/><rect x="0" y="0" width="9" height="122" fill="#fff" opacity=".22"/><rect class="gl" x="0" y="0" width="34" height="122" fill="url(#' + id + 's)" transform="skewX(-18)"/></g>'
       + '<rect x="14" y="104" width="72" height="13" rx="2" fill="#1c110a"/><path d="M14 104.5h72" stroke="rgba(255,236,200,.6)" stroke-width="1"/></svg>';
@@ -51748,7 +51768,7 @@ html.y340-open, html.y340-open body{ overflow:hidden !important; }
       var dk = t.toDateString(); if(sent !== dk){ sent = dk; Y.track("year_card_shown", {sealed: s.mine >= 3 ? 1 : 0}); }
     }catch(e){}
   }
-  window.__y340ui = {open: open, close: close, trophy: trophy};
+  window.__y340ui = {open: open, close: close, trophy: trophy};   /* trophy(form, "both", size, 1): lilac and coral sides */
   card(); setTimeout(card, 1500); setInterval(card, 4000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(card, 300); });
 })();
@@ -52249,7 +52269,7 @@ html.b347.wg #b325 .b325-glow{ display:none !important; }
   function shop(b, a){ var w = b.clientWidth, y = 8, P = [], n = 0, sum = 0, cur = "$"; [].slice.call(b.children).forEach(function(e){ if(e.classList.contains("buy-cat-header")){ if(n) y += 8; var r0 = n % 2; at(e, 6, y + 10, !r0); e._y = y; } else if(e.classList.contains("task-wrap")){ var r = n % 2, ins = 4 + (n % 3) * 8, hd = e.previousElementSibling, hh = hd && hd.classList.contains("buy-cat-header"); if(hh && w < 440){ y += 26; } at(e, ins, y, r); P.push({x: r ? w - ins - 56 : ins + 56, y: y + 56}); y += Math.max(e.offsetHeight, 112) + 40; n++; var wt = (e.querySelector(".buy-sub") || {textContent: ""}).textContent, pp = window.__b347.people(); e.style.setProperty("--who", /both|us|together/i.test(wt) ? "var(--wg-ink)" : wt.indexOf(pp.name("p2")) >= 0 ? "var(--wg-coral)" : "var(--wg-lilac)"); var m = (e.querySelector(".buy-price") || {textContent: ""}).textContent.replace(/,/g, "").match(/([^\d\s.]*)(\d+(?:\.\d+)?)/); if(m){ cur = m[1] || cur; sum += +m[2]; } } });
     head(n ? cur + Math.round(sum).toLocaleString() + " to spend." : "Nothing to buy.", n ? num(n) + (n === 1 ? " thing" : " things") + " on the list." : ""); thread(b, P, y + 8, {}); }
   function notes(){ var b = document.getElementById("notesList"); if(!shown(b)) return; var a = q(":scope > .note", b).filter(function(e){ return getComputedStyle(e).display !== "none"; }); if(!a.length) return; var w = b.clientWidth, y = 8, P = [], B = []; a.forEach(function(e, i){ var r = i % 2 === 0, ins = r ? 54 : 44 + (i % 3) * 8, t = q("*", e).filter(function(x){ return !x.children.length && x.textContent.trim().length > 1; }).sort(function(m, n){ return n.textContent.length - m.textContent.length; })[0]; if(t && !/^From /.test(t.textContent)) t.classList.add("b347-q"); q(".date", e).forEach(function(d){ d.classList.add("b347-d"); }); at(e, ins, y, r); var x = r ? w - 26 : 16 + (i % 3) * 8; P.push({x: x, y: y + 14, b: y + e.offsetHeight}); B.push({x: x, y: y + 14}); y += e.offsetHeight + 36; }); var me = window.__b347.people().me; thread(b, P, y, {col: me === "p1" ? "var(--wg-coral)" : "var(--wg-lilac)", beads: B.map(function(z){ z.c = me === "p1" ? "var(--wg-coral)" : "var(--wg-lilac)"; return z; })}); }
-  function month(){ var b = document.getElementById("memGrid"); if(!shown(b)) return; var a = q(":scope > .mem-cell", b); if(!a.length) return; var w = b.clientWidth, per = 5, y = 44, P = [], k = 0, row = 0; while(k < a.length){ var c = a.slice(k, k + per), big = c.some(function(e){ return !e.classList.contains("empty"); }), rh = big ? 96 : 64; if(row) y += (big ? 62 : 46); c.forEach(function(e, j){ var im = !e.classList.contains("empty"), o = im ? 78 : 30, u = (j + .5) / per, x = row % 2 ? w * (1 - u) : w * u; x = 14 + x * (w - 28) / w; var yy = y + Math.sin((k + j) * 1.3) * 7; e.style.setProperty("--o", o + "px"); at(e, x - o / 2, yy - o / 2); P.push({x: x, y: yy, t: j === 0 && row ? (row % 2 ? 58 : -58) : 0}); }); y += rh - 46 + (big ? 6 : 0); k += per; row++; } thread(b, P, y + 40, {flat: 1, beads: P.filter(function(z, i){ return a[i].classList.contains("empty"); }).map(function(z){ return {x: z.x, y: z.y, r: 4.5, c: "var(--b347-track)"}; })}); }
+  function month(){ var b = document.getElementById("memGrid"); if(!shown(b)) return; var a = q(":scope > .mem-cell", b); if(!a.length) return; var w = b.clientWidth, per = 5, y = 44, P = [], k = 0, row = 0; while(k < a.length){ var c = a.slice(k, k + per), big = c.some(function(e){ return !e.classList.contains("empty"); }), rh = big ? 96 : 64; if(row) y += (big ? 62 : 46); c.forEach(function(e, j){ var im = !e.classList.contains("empty"), o = im ? Math.min(78, Math.floor((w - 28) / per - 6)) : 30, u = (j + .5) / per, x = row % 2 ? w * (1 - u) : w * u; x = 14 + x * (w - 28) / w; var yy = y + Math.sin((k + j) * 1.3) * 7; e.style.setProperty("--o", o + "px"); at(e, x - o / 2, yy - o / 2); P.push({x: x, y: yy, t: j === 0 && row ? (row % 2 ? 58 : -58) : 0}); }); y += rh - 46 + (big ? 6 : 0); k += per; row++; } thread(b, P, y + 40, {flat: 1, beads: P.filter(function(z, i){ return a[i].classList.contains("empty"); }).map(function(z){ return {x: z.x, y: z.y, r: 4.5, c: "var(--b347-track)"}; })}); }
   function saved(){ var b = document.querySelector("#view-saved .w2-sv-list"); if(!shown(b)) return; var a = q(":scope > .w2-sv-row", b); if(!a.length) return; var y = 4, P = []; a.forEach(function(e, i){ var ins = 2 + Math.round((Math.sin(i * 1.15) + 1) * 26); e.style.setProperty("--in", ins + "px"); at(e, ins, y); var th = e.firstElementChild, tw = th ? th.offsetWidth : 40; P.push({x: ins + tw / 2, y: y + e.offsetHeight / 2}); y += e.offsetHeight + 12; }); thread(b, P, y, {}); }
   var busy = 0; function all(){ busy = 0; var b = document.getElementById("openTasks"), v = H.getAttribute("data-view"), on = false; if(mo) mo.disconnect(); try{
       if(v === "tasks" && shown(b)){ var t = q(":scope > .trip-card", b), x = q(":scope > .exp-card", b), s = b.querySelector(":scope > .buy-cat-header, :scope > .task-wrap .buy-card"); on = !!(t.length || x.length || s); H.classList.toggle("b347-l", on); if(on){ if(t.length) trips(b, t); else if(x.length) exps(b, x); else shop(b); } else if(b.classList.contains("b347-t")){ wipe(b); b.classList.remove("b347-t", "b347-loose"); b.style.height = ""; } } else H.classList.remove("b347-l");
@@ -52508,12 +52528,12 @@ html.b347 #y340Card .y340-row{ margin-top:14px; }
   var key = "";
   function fmt(d){ return new Date(d + "T12:00:00").toLocaleDateString(undefined, {month: "short", day: "numeric", year: d.slice(0, 4) === String(new Date().getFullYear()) ? undefined : "numeric"}); }
   function wins(){ var v = $("#view-rewards"); if(!v || !C || !H.hasAttribute("data-wins")) return; var E = document.getElementById("b348Wins"); if(!E){ E = document.createElement("section"); E.id = "b348Wins"; E.setAttribute("aria-label", "Trophies"); v.parentNode.insertBefore(E, v); }
-    var M = C.list(), N = C.next(), G = Y.gifts(), o = Y.other(), me = Y.me(), on = Y.name(o), can = Y.canOpen(), d31 = Y.day31(), s = Y.sealed(), k = JSON.stringify([M, N, G, can, d31, s.mine, innerWidth, H.getAttribute("data-mode")]); if(k === key && E.firstChild) return; key = k; var T = window.__y340ui.trophy, SZ = [84, 100, 84];
+    var M = C.list(), TR = window.__b352 ? window.__b352.trips() : [], N = C.next(), G = Y.gifts(), o = Y.other(), me = Y.me(), on = Y.name(o), can = Y.canOpen(), d31 = Y.day31(), s = Y.sealed(); TR.forEach(function(t){ var m = M.filter(function(x){ return x.key === t.key; })[0]; if(m){ m.trip = t; m.d = t.to; if(!m.src) m.src = t.src; } else M.push({key: t.key, t: t.t, kind: "trip", d: t.to, has: true, src: t.src, trip: t}); }); M.sort(function(a, b){ return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; }); var k = JSON.stringify([M, N, G, can, d31, s.mine, innerWidth, H.getAttribute("data-mode")]); if(k === key && E.firstChild) return; key = k; var T = window.__y340ui.trophy, SZ = [84, 100, 84];
     var shelf = function(L, who, empty){ return '<div class="sh">' + [0, 1, 2].map(function(i){ var x = L[i]; return x ? "<div>" + T(x.f, who, SZ[i], 1) + esc(x.n) + "</div>" : '<div class="e">' + T(["flame", "gem", "disc"][i], who, SZ[i]) + (i === 1 ? empty : "&nbsp;") + "</div>"; }).join("") + "</div>"; };
     var year = Y.year(), h = "<h2>" + (M.length ? M.length + (M.length === 1 ? " milestone" : " milestones") + " so far." : "Your first milestone is close.") + "</h2><p>" + N.left.toLocaleString() + " points to go until " + N.n.toLocaleString() + ".</p>";
     var tr = "<h3>Trophies, " + year + "</h3>" + (can ? "<p>From " + esc(on) + " to you.</p>" + shelf(G.forMe, me, "") + "<p>From you to " + esc(on) + ".</p>" + shelf(G.fromMe, o, "") : G.fromMe.length ? "<p>Yours for " + esc(on) + " are sealed. " + esc(on) + (s.theirs >= 3 ? "’s are in too." : " still has three to pick for you.") + "</p>" + shelf(G.fromMe, o, "") : "<p>Three for " + esc(on) + ", three for you. " + (d31 ? "They open tonight, once you have both picked." : "They open on December 31.") + "</p>" + shelf([], o, "Not picked yet") + '<button class="go" data-y="give">Pick three for ' + esc(on) + "</button>") + (can ? '<button class="go" data-y="open">Open ' + year + "</button>" : "");
-    var way = '<div class="way">' + M.map(function(m, i){ var r = i % 2, tag = m.has ? "div" : "button"; return "<" + tag + ' class="m' + (r ? " r" : "") + '"' + (m.has ? "" : ' type="button" data-ms="' + esc(m.key) + '"') + ' style="--d:' + (i ? 84 : 116) + 'px"><span class="o"' + (m.src ? ' style="--d:' + (i ? 84 : 116) + "px;background-image:url('" + m.src.replace(/'/g, "%27") + "')\"" : "") + ">" + (m.src ? "" : TICK) + "</span><span><b>" + esc(m.t) + "</b><small>" + esc(fmt(m.d)) + "</small>" + (m.has ? "" : "<u>Add your photo</u>") + "</span></" + tag + ">"; }).join("") + "</div>";
-    E.innerHTML = d31 ? tr.replace("<h3", '<h2').replace("</h3>", ".</h2>") + h.replace(/h2>/g, "h3>").replace("<h2", "<h3") + way : h + way + tr; [].forEach.call(E.querySelectorAll("[data-y]"), function(b){ b.onclick = function(){ window.__y340ui.open(b.getAttribute("data-y")); }; }); [].forEach.call(E.querySelectorAll("[data-ms]"), function(b){ b.onclick = function(){ C.photo(b.getAttribute("data-ms")); }; });
+    var way = '<div class="way">' + M.map(function(m, i){ var r = i % 2, tag = m.has ? "div" : "button"; if(m.trip) return window.__b352ui.stop(m, r, i ? 84 : 116); return "<" + tag + ' class="m' + (r ? " r" : "") + '"' + (m.has ? "" : ' type="button" data-ms="' + esc(m.key) + '"') + ' style="--d:' + (i ? 84 : 116) + 'px"><span class="o"' + (m.src ? ' style="--d:' + (i ? 84 : 116) + "px;background-image:url('" + m.src.replace(/'/g, "%27") + "')\"" : "") + ">" + (m.src ? "" : TICK) + "</span><span><b>" + esc(m.t) + "</b><small>" + esc(fmt(m.d)) + "</small>" + (m.has ? "" : "<u>Add your photo</u>") + "</span></" + tag + ">"; }).join("") + "</div>";
+    E.innerHTML = d31 ? tr.replace("<h3", '<h2').replace("</h3>", ".</h2>") + h.replace(/h2>/g, "h3>").replace("<h2", "<h3") + way : h + way + tr; [].forEach.call(E.querySelectorAll("[data-y]"), function(b){ b.onclick = function(){ window.__y340ui.open(b.getAttribute("data-y")); }; }); [].forEach.call(E.querySelectorAll("[data-trip]"), function(b){ b.onclick = function(){ window.__b352ui.open(b.getAttribute("data-trip")); }; }); [].forEach.call(E.querySelectorAll("[data-ms]"), function(b){ b.onclick = function(){ C.photo(b.getAttribute("data-ms")); }; });
     var w = E.querySelector(".way"), W = w.clientWidth, y = 8, P = []; [].forEach.call(w.querySelectorAll(".m"), function(e, i){ var r = i % 2, x = 4 + (i % 3) * 12, d = i ? 84 : 116; e.style.top = y + "px"; e.style[r ? "right" : "left"] = x + "px"; e.style.maxWidth = W - x - 8 + "px"; P.push({x: r ? W - x - d / 2 : x + d / 2, y: y + d / 2, d: d}); y += d + 30; }); w.style.height = y + "px";
     if(P.length > 1){ var d = "M" + P[0].x + " " + P[0].y; for(var i = 1; i < P.length; i++){ var a = P[i - 1], z = P[i], g = (z.y - a.y) * .55; d += "C" + a.x + " " + (a.y + g) + " " + z.x + " " + (z.y - g) + " " + z.x + " " + z.y; } w.insertAdjacentHTML("afterbegin", '<svg class="ln" width="' + W + '" height="' + y + '" aria-hidden="true">' + K.write('<g class="won">' + K.ink(d, "#7ED321", {w: 8}) + "</g>", d, W, y) + "</svg>"); }
   }
@@ -52556,5 +52576,60 @@ html.b347 #view-tasks .w2-line:not(.b347-w){ animation:b350-late .01s linear 1.5
 })();
 </script>
 <!-- /BUILD 350 -->
+<!-- BUILD 352 (Moody, 31 Dec 18:53: "Once a trip is complete shouldn't we get a trophy and memory added?"). A trip that is over gives you both a trophy: a moment on each phone, a place on Trophies, and the trip itself in Memories. -->
+<style id="b352-css">
+.pin{ position:relative; display:block; } .pin > svg{ display:block; width:100% !important; height:auto !important; } .pin > i{ position:absolute; left:26%; top:17.2%; width:48%; aspect-ratio:1; border-radius:50%; background:center/cover; box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), inset 0 5px 9px rgba(20,10,4,.42); }
+#b348Wins .m .o.tp{ overflow:visible; background:none; box-shadow:none; } #b348Wins .m .o.tp .pin{ width:calc(var(--d) * 1.04); flex:none; } #b348Wins .m .o.tp svg{ color:inherit; }
+.b352-l{ display:grid; } .b352-l[hidden]{ display:none; }
+.b352-m{ all:unset; box-sizing:border-box; position:relative; display:flex; align-items:center; gap:22px; width:100%; padding:8px 4px 20px; cursor:pointer; -webkit-tap-highlight-color:transparent; } .b352-m:focus-visible{ outline:2px solid var(--wg-ink); border-radius:28px; } .b352-m:disabled{ cursor:default; }
+.b352-m .p{ position:relative; flex:none; width:128px; height:128px; border-radius:50%; background:center/cover; box-shadow:0 0 0 3px #7ED321, 0 0 22px -2px rgba(126,211,33,.5), 0 20px 30px -16px rgba(40,24,12,.6); } .b352-m .p.bare{ box-shadow:none; display:grid; place-items:center; } .b352-m .p.bare .pin{ width:104px; }
+.b352-m b{ display:block; font:400 34px/1.02 var(--wg-serif); color:var(--wg-ink); overflow-wrap:anywhere; } .b352-m small{ display:block; margin-top:8px; font:500 15px/1.4 var(--wg-ui); color:var(--wg-ink2); } .b352-m u{ display:block; margin-top:6px; text-decoration:none; font:650 15px/1.4 var(--wg-ui); color:var(--wg-ink); }
+/* the moment */
+#b352T{ position:fixed; inset:0; z-index:99980; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:calc(24px + env(safe-area-inset-top)) 28px calc(28px + env(safe-area-inset-bottom)); box-sizing:border-box; text-align:center; overflow:hidden; color:#FFF3DC; background:radial-gradient(80% 40% at 50% 30%,rgba(214,134,38,.34),transparent 72%),radial-gradient(62% 44% at 0% 70%,rgba(123,79,214,.42),transparent 72%),radial-gradient(62% 44% at 100% 70%,rgba(242,104,74,.24),transparent 72%),#1B110A; animation:t5in .3s ease both; }
+html[data-mode="light"] #b352T{ color:#2B1D14; background:radial-gradient(80% 40% at 50% 30%,rgba(255,178,74,.42),transparent 72%),radial-gradient(62% 44% at 0% 70%,rgba(169,139,242,.44),transparent 72%),radial-gradient(62% 44% at 100% 70%,rgba(255,132,102,.3),transparent 72%),#FFF3D1; }
+#b352T.out{ opacity:0; transition:opacity .26s ease; } @keyframes t5in{ from{ opacity:0; } }
+#b352T .st{ position:relative; width:100vw; height:270px; flex:none; --lilac:#A98BF2; --coral:#FF8466; } #b352T .ln{ position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; } #b352T .ln mask path{ fill:none; stroke:#fff; stroke-width:30; stroke-dasharray:1 2; stroke-dashoffset:1; animation:t5d 1s cubic-bezier(.5,.1,.3,1) .25s forwards; } @keyframes t5d{ to{ stroke-dashoffset:0; } }
+#b352T .tr{ position:absolute; left:50%; bottom:38px; width:180px; margin-left:-90px; transform-origin:50% 100%; animation:t5l .9s cubic-bezier(.3,.9,.3,1) .8s both; } @keyframes t5l{ 0%{ opacity:0; transform:translate(-46vw,-60px) rotate(-16deg) scale(.5); } 25%{ opacity:1; } 72%{ transform:translate(0,0) rotate(0) scale(1.06,.95); } 86%{ transform:scale(.98,1.03); } 100%{ opacity:1; transform:none; } }
+#b352T h2{ margin:10px 0 0; font:400 46px/1.02 "Instrument Serif",Georgia,serif; letter-spacing:-.012em; color:inherit; text-wrap:balance; overflow-wrap:anywhere; } #b352T p{ margin:14px 0 0; max-width:320px; font:500 17px/1.4 var(--wg-ui,system-ui); color:inherit; text-wrap:balance; } #b352T q{ display:block; margin:22px 0 0; max-width:320px; font:400 26px/1.15 "Instrument Serif",Georgia,serif; quotes:none; opacity:.78; text-wrap:balance; }
+#b352T :is(h2,p,q,.bt){ animation:t5u .5s cubic-bezier(.2,.9,.3,1) 1.5s both; } #b352T p{ animation-delay:1.62s; } #b352T q{ animation-name:t5q; animation-delay:1.8s; } #b352T .bt{ animation-delay:1.95s; } @keyframes t5u{ from{ opacity:0; transform:translateY(14px); } } @keyframes t5q{ from{ opacity:0; transform:translateY(14px); } }
+#b352T .bt{ display:flex; flex-direction:column; align-items:center; gap:6px; margin-top:34px; } #b352T .bt button{ all:unset; box-sizing:border-box; min-height:48px; padding:0 26px; border-radius:24px; font:650 17px/48px var(--wg-ui,system-ui); cursor:pointer; -webkit-tap-highlight-color:transparent; } #b352T .bt .go{ background:var(--wg-btn); color:var(--wg-btn-ink); box-shadow:var(--wg-btn-sh); } #b352T .bt button:focus-visible{ outline:2px solid currentColor; outline-offset:3px; }
+@media (max-height:700px){ #b352T .st{ height:210px; } #b352T .tr{ width:138px; margin-left:-69px; bottom:30px; } #b352T q{ display:none; } #b352T .bt{ margin-top:24px; } }
+@media (prefers-reduced-motion:reduce){ #b352T, #b352T *{ animation-duration:.01s !important; animation-delay:0s !important; } }
+</style>
+<script id="b352-js">
+(function(){
+  var H = document.documentElement, C = window.__b352, U = window.__y340ui, B = window.__b300, K = window.__pen; if(!H.classList.contains("b347") || !C || !U || !B || !K) return;
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function n(x, a){ return x + " " + a + (x === 1 ? "" : "s"); }
+  function d(s, o){ return new Date(s + "T12:00:00").toLocaleDateString(undefined, o || {month: "short", day: "numeric"}); }
+  function when(t){ var y = t.to.slice(0, 4) !== C.today().slice(0, 4) ? ", " + t.to.slice(0, 4) : ""; return (t.from === t.to ? d(t.from) : t.from.slice(0, 7) === t.to.slice(0, 7) ? d(t.from) + " to " + +t.to.slice(8) : d(t.from) + " to " + d(t.to)) + y; }
+  function url(s){ return "background-image:url('" + s.replace(/'/g, "%27").replace(/"/g, "%22") + "')"; }
+  /* a map pin, lilac on one side and coral on the other, with the trip's own photo in it */
+  function tro(t){ return '<span class="pin">' + U.trophy("pin", "both", 120, 1) + (t.src ? '<i style="' + url(t.src) + '"></i>' : "") + "</span>"; }
+  function has(o, k){ try{ return JSON.parse(localStorage.getItem(o) || "{}")[k]; }catch(e){ return 0; } } function put(o, k){ try{ var v = JSON.parse(localStorage.getItem(o) || "{}"); v[k] = 1; localStorage.setItem(o, JSON.stringify(v)); }catch(e){} }
+  /* a stop on the Trophies line */
+  function stop(m, r, w){ var t = m.trip; return '<button type="button" class="m' + (r ? " r" : "") + '" data-trip="' + esc(t.id) + '" style="--d:' + w + 'px"><span class="o tp" style="--d:' + w + 'px">' + tro({src: m.src}) + "</span><span><b>" + esc(t.t) + "</b><small>" + esc(when(t)) + "</small><u>" + n(t.days, "day") + (t.photos ? ", " + n(t.photos, "photo") : "") + "</u></span></button>"; }
+  /* the trip, in the month it ended */
+  function mem(){ var g = document.getElementById("memGrid"), v = document.getElementById("view-memories"); if(!g || !v || !v.classList.contains("active")) return; var L = document.getElementById("b352L"); if(!L){ L = document.createElement("div"); L.id = "b352L"; L.className = "b352-l"; g.parentNode.insertBefore(L, g); }
+    var M = C.trips().filter(function(t){ return t.to.slice(0, 7) === C.month(); }), k = JSON.stringify(M); if(L._k === k) return; L._k = k; L.hidden = !M.length;
+    L.innerHTML = M.map(function(t){ return '<button type="button" class="b352-m" data-trip="' + esc(t.id) + '"' + (t.photos ? "" : " disabled") + '><span class="p' + (t.src ? "" : " bare") + '"' + (t.src ? ' style="' + url(t.src) + '"' : "") + ">" + (t.src ? "" : tro(t)) + "</span><span><b>" + esc(t.t) + "</b><small>" + esc(when(t)) + "</small>" + (t.photos ? "<u>" + n(t.photos, "photo") + "</u>" : "") + "</span></button>"; }).join("");
+    [].forEach.call(L.children, function(b){ b.onclick = function(){ B.track("trip_memory_open", {who: B.me()}); C.album(b.getAttribute("data-trip")); }; }); }
+  /* the moment: once on each phone, within two weeks of coming home */
+  function open(id, first){ var t = C.trips().filter(function(x){ return x.id === id; })[0]; if(!t || document.getElementById("b352T")) return; var W = innerWidth, sh = innerHeight <= 700 ? 210 : 270, y = sh - 40, p = "M-20 " + (y - 30) + "C" + W * .18 + " " + (y + 26) + " " + W * .32 + " " + y + " " + W * .5 + " " + y + "C" + W * .68 + " " + y + " " + W * .82 + " " + (y + 26) + " " + (W + 20) + " " + (y - 30), q = ""; try{ q = window.__q339.held("trip-" + id, "milestone", 70).q; }catch(e){}
+    var say = [n(t.days, "day") + " away"]; if(t.photos) say.push(n(t.photos, "photo")); if(t.done > 1) say.push(t.done + " things done"); var line = say.length > 1 ? say.slice(0, -1).join(", ") + " and " + say[say.length - 1] : say[0];
+    var half = K.ink(p, "#7ED321", {w: 9}).replace(/<path class="hi"[^>]*>/g, ""); var e = document.createElement("div"); e.id = "b352T"; e.setAttribute("role", "dialog"); e.setAttribute("aria-modal", "true"); e.setAttribute("aria-label", "Trophy: " + t.t);
+    e.innerHTML = '<div class="st" aria-hidden="true"><svg class="ln"><mask id="t5m" maskUnits="userSpaceOnUse" x="-40" y="-40" width="' + (W + 80) + '" height="' + (sh + 80) + '"><path pathLength="1" d="' + p + '"/></mask><g mask="url(#t5m)"><clipPath id="t5c"><rect x="-40" y="-40" width="' + (W / 2 + 40.3) + '" height="' + (sh + 80) + '"/></clipPath><g clip-path="url(#t5c)">' + half + '</g><g transform="matrix(-1 0 0 1 ' + W + ' 0)"><g clip-path="url(#t5c)">' + half + '</g></g></g></svg><div class="tr">' + tro(t) + "</div></div><h2>" + esc(t.t) + ", done.</h2><p>" + esc(line) + ".</p>" + (q ? "<q>" + esc(q) + "</q>" : "") + '<div class="bt">' + (t.photos ? '<button type="button" class="go">See the photos</button>' : "") + '<button type="button" class="' + (t.photos ? "x" : "go x") + '">' + "Close" + "</button></div>";
+    var back = document.activeElement; function shut(after){ e.classList.add("out"); removeEventListener("keydown", key, true); setTimeout(function(){ e.remove(); if(after) after(); else if(back && back.focus) try{ back.focus({preventScroll: true}); }catch(z){} }, 270); } function key(v){ if(v.key === "Escape"){ v.stopPropagation(); shut(); } }
+    addEventListener("keydown", key, true); e.querySelector(".x").onclick = function(){ shut(); }; var g = e.querySelector(".go:not(.x)"); if(g) g.onclick = function(){ shut(function(){ C.album(id); }); }; document.body.appendChild(e); setTimeout(function(){ var b = e.querySelector("button"); if(b) b.focus({preventScroll: true}); }, 2100);
+    B.track(first ? "trip_trophy_shown" : "trip_trophy_open", {days: t.days, photos: t.photos, who: B.me()}); }
+  function quiet(){ if(document.hidden || document.getElementById("splash")) return false; if(H.getAttribute("data-view") !== "today" || scrollY > 40) return false; return ![].some.call(document.querySelectorAll('.wn, .b303-tour, .ms269, .modal-bg.show, .sheet-bg.show, .album-bg.show, .fr, #tourBg.show, [aria-modal="true"]'), function(x){ var r = x.getBoundingClientRect(), c = getComputedStyle(x); return r.width > 0 && r.height > 0 && c.visibility !== "hidden" && +c.opacity > .05; }); }
+  var calm = 0; function look(){ var L = C.trips().filter(function(t){ return !has("us-b352-seen", t.id) && (Date.parse(C.today()) - Date.parse(t.to)) / 864e5 <= 14; }); if(!L.length){ calm = 0; return; } if(!quiet()){ calm = 0; return; } if(++calm < 2) return; calm = 0; put("us-b352-seen", L[0].id); open(L[0].id, 1); }
+  window.__b352ui = {stop: stop, open: open};
+  var t = 0; function soon(){ if(!t) t = setTimeout(function(){ t = 0; try{ mem(); }catch(e){} }, 30); }
+  var g = document.getElementById("memGrid"); if(g) new MutationObserver(soon).observe(g, {childList: true}); new MutationObserver(soon).observe(H, {attributes: true, attributeFilter: ["data-view"]}); mem();
+  setInterval(function(){ try{ look(); mem(); }catch(e){} }, 1500);
+})();
+</script>
+<!-- /BUILD 352 -->
 </body>
 </html>
