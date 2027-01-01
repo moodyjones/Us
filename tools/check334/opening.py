@@ -8,7 +8,7 @@ AT="""(ms)=>{const el=document.getElementById('splash');if(!el)return null;el.ge
  const box=l=>{const r=l.map(e=>e.getBoundingClientRect());return [Math.min(...r.map(x=>x.left)),Math.min(...r.map(x=>x.top)),Math.max(...r.map(x=>x.right)),Math.max(...r.map(x=>x.bottom))]};
  const q=s=>[...el.querySelectorAll(s)],dash=s=>{const e=el.querySelector(s);return e?+parseFloat(getComputedStyle(e).strokeDashoffset):1};
  return {heart:Math.min(...q('.splash-lockup .wm-a,.splash-lockup .wm-b').map(op)),drawn:1-Math.max(dash('.dr-a'),dash('.dr-b')),anyheart:1-Math.min(dash('.dr-a'),dash('.dr-b')),tick:op(q('.splash-lockup .wm-c')[0]),tdrawn:1-dash('.dr-c'),word:op(q('.splash-lockup .wm-i')[0]),
-  fly:q('.z9h').map(op)[0]||0,flyt:q('.z9t').map(op)[0]||0,sheet:q('#sp279.zf').map(op)[0]||0,hb:box(q('.splash-lockup .wm-a,.splash-lockup .wm-b')),fb:q('.z9h path').length?box(q('.z9h > i.z9x path, .z9h > i.z9y path')):0,tb:box(q('.splash-lockup .wm-c')),ftb:q('.z9t path').length?box(q('.z9t path')):0,rings:q('.sp-ring').map(op),old:!!el.querySelector('#sp279.zg,#sp279 .orb,#sp279 .tk')}}"""
+  fly:q('.z9h').map(op)[0]||0,flyt:q('.z9t').map(op)[0]||0,sheet:q('#sp279.zf').map(op)[0]||0,hb:box(q('.splash-lockup .wm-a,.splash-lockup .wm-b')),fb:q('.z9h path').length?box(q('.z9h > i.z9x path, .z9h > i.z9y path')):0,tb:box(q('.splash-lockup .wm-c')),ftb:q('.z9t path:not(.pn)').length?box(q('.z9t path:not(.pn)')):0,rings:q('.sp-ring').map(op),old:!!el.querySelector('#sp279.zg,#sp279 .orb,#sp279 .tk')}}"""
 def near(a,b,t=2.5): return bool(a and b) and all(abs(x-y)<=t for x,y in zip(a,b))
 def start(b,st,mode,turn,now="2026-12-24T03:05:00+00:00",extra=None,live=False):
     cx=b.new_context(viewport={"width":393,"height":852},device_scale_factor=2,is_mobile=True,has_touch=True,timezone_id="America/Mexico_City",color_scheme=mode); cx.route("**/*", lambda r: r.continue_() if "127.0.0.1" in r.request.url else r.abort()); pg=cx.new_page(); pg.errs=[]; pg.on("pageerror",lambda e:pg.errs.append(str(e)[:160]))
@@ -30,6 +30,16 @@ try:
         ok(not two,t+f"never two logos at once {two[:6]}")
         if k in "gi": h=[f for m,f in F if f["fly"]>.05][-1]; ok(near(h["hb"],h["fb"]),t+f"the two hearts end exactly on the logo's heart {[round(x) for x in h['hb']]}"); gap=[m for m,f in F if m>1000 and f["fly"]<.5 and min(f["heart"],f["drawn"])<.5]; ok(not gap,t+f"the heart never blinks out {gap}")
         if k in "eh": h=[f for m,f in F if f["flyt"]>.05][-1]; ok(near(h["tb"],h["ftb"]),t+"the tick ends exactly on the logo's tick"); gap=[m for m,f in F if m>1700 and f["flyt"]<.5 and min(f["tick"],f["tdrawn"])<.5]; ok(not gap,t+f"the tick never blinks out {gap}")
+        if k in "hi":   # 351: one side is the mirror of the other, and nothing touches (Moody, 31 Dec: "a lot of problems with symmetry and overlaps")
+            import io; from PIL import Image,ImageFilter,ImageChops,ImageStat
+            pg.add_style_tag(content="#sp279 .st,#sp279 .hc{visibility:hidden!important}")
+            for ms in ((500,1000,1900,2700) if k=="h" else (700,1400,1950,2300)):
+                pg.evaluate(AT,ms); im=Image.open(io.BytesIO(pg.screenshot())).convert("RGB"); r,g,bb=ImageChops.difference(im,im.filter(ImageFilter.GaussianBlur(40))).split(); m=ImageChops.lighter(ImageChops.lighter(r,g),bb).point(lambda v:255 if v>45 else 0); W,H2=m.size
+                mm=m.transpose(Image.FLIP_LEFT_RIGHT); near2=m.filter(ImageFilter.MaxFilter(9)); off=ImageStat.Stat(ImageChops.subtract(mm,near2)).sum[0]/max(1,ImageStat.Stat(m).sum[0]); ok(off<.03 and ImageStat.Stat(m).sum[0]>255*800,t+f"{ms}: left mirrors right ({off:.1%} off)")
+                if k=="i" and ms in (1400,1950):
+                    c=[m.crop((x,0,x+1,H2)).getbbox() is not None for x in range(W//2)]; runs=sum(1 for x in range(W//2) if c[x] and not (x and c[x-1])); ok(runs==2 and not c[-1],t+f"{ms}: line, gap, heart, gap ({runs})")
+            pg.evaluate(AT,6450)
+        ok(all(max([0]+f["rings"])<.02 for m,f in F) or k not in "hi",t+"no ring crosses the words")
         l=F[-1][1]; ok(min(l["heart"],l["drawn"],l["tick"],l["tdrawn"],l["word"])>.98,t+"ends on the whole logo"); ok(max(F[1][1]["rings"] or [0])<.02,t+"no stray ring at the start"); cx.close()
     # the glass one, in real time
     cx,pg=start(b,st,"dark",2,live=True); pg.wait_for_timeout(700); g=pg.evaluate("(()=>{const e=document.getElementById('splash');return e&&[!!document.querySelector('#spLens canvas'),e.classList.contains('sp-hold'),getComputedStyle(e.querySelector('.splash-lockup')).visibility]})()"); ok(g==[True,True,"hidden"],f"[D] the glass opening runs, the logo waits {g}")
