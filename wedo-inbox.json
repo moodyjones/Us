@@ -1001,6 +1001,25 @@
       "source": "chat",
       "link": "https://moodyjones.github.io/Us/",
       "doneWhen": "You opened Today, Tasks, Day, Us and Memories and nothing looks wrong, or you sent a screenshot of what does."
+    },
+    "chat-20261231-wedo-trip-dates": {
+      "id": "chat-20261231-wedo-trip-dates",
+      "title": "Add dates to our past trips for their trophies",
+      "assignedTo": "p1",
+      "difficulty": "easy",
+      "status": "open",
+      "createdMonth": "2026-12",
+      "completedBy": null,
+      "completedAt": null,
+      "repeat": "none",
+      "listId": "list-todo",
+      "addedBy": "p1",
+      "createdAt": 1798778439975,
+      "mtime": 1798778439975,
+      "dueDate": "2027-01-02",
+      "source": "chat",
+      "link": "https://moodyjones.github.io/Us/",
+      "doneWhen": "Each past trip is in Trips with its dates and shows on Us, Trophies"
     }
   },
   "tombstones": {
