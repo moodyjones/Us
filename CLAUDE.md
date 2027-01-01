@@ -710,3 +710,13 @@ LIVE, published 31 Dec on Moody's go (17:57 in San Francisco: "Build and make tw
   - What today is, first true one wins: a birthday, 31 Dec, 1 Jan, a year, a round hundred, 14 Feb, a month, a trip day, home from a trip, the other one already posted, both posted, a trip within 14 days, else good morning. The big days open on it once that day (`us-w2-big`) without using a turn.
   - Order is `SEQ` with a new key, `us-w2-open-v3`; the glass one is still every third. Instrument Serif moved to the head so it is there for the first frame.
   - What's new `op350`. Check: `python3 tools/check334/opening.py`. check336 fails two lines on live too: it still expects the cover headline 348 removed.
+
+## Build 351: the two new openings, redrawn on a centre line (Moody, 31 Dec 18:26, on the picture of 350's: "a lot of issues", "a lot problems with symmetry and overlaps")
+
+On branch `build-351`, NOT live until his go. Repair of 350's openings only.
+
+- **One side is drawn, the other is its mirror image** (strands, lines, flying hearts, glows). Before, the two sides were drawn separately, so one was thick where the other was thin. Three equal loops, centred; the tick is written in the middle after they have left.
+- **Nothing touches until it is meant to become something.** The line ends outside its heart; the hearts stop apart, let go of their inner halves, then close. No rings on these two.
+- **On every other opening the rings fade out above the words** (`.sp-rings`, `--my`); they ran through "Plan. Do. Grow." since Build 230.
+- The days and photos under the logo use the same count as the numbers on the strands (they said 113 and 114).
+- Check: `tools/check334/opening.py` mirrors eight frames and fails over 3% off, or if a line touches a heart. Its glass line is intermittent in the test browser. **Send the filmed frames to yourself and look at every one before publishing**: 350's faults were all visible in them.
