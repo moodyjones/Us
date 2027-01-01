@@ -119,9 +119,9 @@ async def main():
             ck(not ph.errs and not flat.errs, f"{mode} tabs: no page errors", ph.errs + flat.errs)
             await flat.ctx.close(); await ph.ctx.close()
             # ---- the opening screen
-            for turn, name in ((1, "hearts"), (4, "line"), (7, "tiles"), (0, "glass")):   # turns of Build 334's SEQ
+            for turn, name in ((3, "hearts"), (7, "line"), (12, "tiles"), (1, "today"), (2, "glass")):   # turns of Build 350's SEQ
                 sp = await boot(b, "day2half", mode, True, settle=0)
-                await sp.evaluate("t=>{sessionStorage.removeItem('us-splash-v1');['us-w2-throw-next','us-w2-ach-next'].forEach(k=>localStorage.removeItem(k));localStorage['us-w2-open-v2']=String(t)}", turn)
+                await sp.evaluate("t=>{sessionStorage.removeItem('us-splash-v1');['us-w2-throw-next','us-w2-ach-next'].forEach(k=>localStorage.removeItem(k));localStorage['us-w2-open-v3']=String(t);localStorage['us-w2-big']=new Date().toLocaleDateString('en-CA')}", turn)
                 await sp.add_init_script("new MutationObserver((m,o)=>{const e=document.getElementById('splash');if(e&&e.hasAttribute('data-y')){o.disconnect();const f=()=>{e.getAnimations({subtree:true}).forEach(a=>{try{a.pause();a.currentTime=1200}catch(x){}})};f();[60,200,500].forEach(t=>window.__si?__si(f,t):setTimeout(f,t));window.__held=f}}).observe(document,{childList:true,subtree:true,attributes:true})")
                 await sp.reload(); await sp.evaluate("window.__held&&__held()"); await sp.wait_for_timeout(500)
                 im = Image.open(io.BytesIO(await sp.screenshot())).convert("RGB"); im.save(OUT / f"open-{name}-{mode}.png")
