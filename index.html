@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="349">
+<meta name="wedo-build" content="350">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -17048,7 +17048,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 349;
+  var BUILD_NUM = 350;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -31641,7 +31641,7 @@ function buildLiquidLensLogo(root, config) {
          to do on a plain list - and a hidden filter must never keep filtering */
       try{ if(plainList(state.currentList) && viewFilter().assignee !== "all") viewFilter().assignee = "all"; }catch(e){}
       var r = _rt213.apply(this, arguments);
-      try{ lineRender(); }catch(e){ warn("line", e); R.removeAttribute("data-w2-line"); try{ _rt213.apply(this, arguments); }catch(_){} }
+      try{ lineRender(); if(window.__weave347) window.__weave347(); }catch(e){ warn("line", e); R.removeAttribute("data-w2-line"); try{ _rt213.apply(this, arguments); }catch(_){} }
       return r;
     };
 
@@ -31815,6 +31815,7 @@ function buildLiquidLensLogo(root, config) {
       if(changed) bookSave(b);
     }
     var bookTimer = null;
+    setTimeout(function(){ try{ window.__w245.rebook = bookSoon; }catch(e){} }, 0);
     function bookSoon(){ clearTimeout(bookTimer); bookTimer = setTimeout(function(){ try{ bookSync(); }catch(e){ warn("book", e); } }, 2500); }
 
     /* ------------------------------ FLIP BOOK ------------------------------ */
@@ -35478,6 +35479,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         {b: 335, k: "te332", ico: "spark", t: "Photos to the very top", s: "On Today your photos now run right up under the clock, day and night. No strip of another colour above them."},
         {b: 342, k: "gl342", ico: "sparkle", t: "Glass on your photos, by day too", s: "The chips, the trip pill and the buttons on the cover are see-through glass in day mode, as they are at night, and a little slimmer. Messages at the bottom are one slim line."},
         {b: 341, k: "ca341", ico: "camera", t: "The cover asks for the photo", s: "On a trip, the half that is waiting for today\u2019s photo says Day photo or Night photo. Tap that side to post it. The earlier photo sits blurred behind it until yours is in."},
+        {b: 350, k: "nd350", ico: "phone", t: "A nudge you can\u2019t predict", s: "Once a day, at a different time each day, WeDO sends you one thing: a task, a photo, a note or something for the two of you. Turn it off in Settings."},
         {b: 349, k: "ft349", ico: "camera", t: "Your photos come first", s: "They are taller, and an earlier day\u2019s photo is no longer faded. The next task is the first stop on the line instead of a big card."},
         {b: 348, k: "cp348", ico: "camera", t: "Your photos, with nothing over them", s: "The two photos on Today are clear from top to bottom. The headline and the date are off them, and the next step sits underneath."},
         {b: 348, k: "tr348", ico: "star", t: "Trophies has its own page", s: "Us, then Trophies: every milestone you two reached, what is next, and the trophies you gave each other.", go: function(){ if(window.__wins) window.__wins(true); }},
@@ -36344,6 +36346,28 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
 
     /* ---------- pushes booked ahead for this phone's owner ---------- */
     W245.ddToday = function(pid){ try{ var p = ddP(pid); if(!p || !p.join || !ddStarted()) return null; return ddCount(p, todayISO()); }catch(e){ return null; } };
+    /* BUILD 350 (Moody, 31 Dec 17:16: "why is there no random notification that go out to users to use the app or get something done"). Everything else is booked only on a day WeDO is opened. This books today and the six days after, one a day, between 10:30 and 20:00 at a time that is different every day, so a phone that stays closed still hears something. What it says is real: an open task, today's photo, a note, an idea from Experiences. */
+    function nudges350(out, m, now){
+      if(lsG("us-b350-nudge-" + m) === "off") return; var K = "us-b350-nudges-" + m, keep = {}, nx = {}, on = nm(otherPerson(m)) || "your person"; try{ keep = JSON.parse(lsG(K) || "{}") || {}; }catch(e){}
+      function h(t){ var x = 2166136261; for(var i = 0; i < t.length; i++){ x ^= t.charCodeAt(i); x = Math.imul(x, 16777619); } x ^= x >>> 15; x = Math.imul(x, 2246822519); x ^= x >>> 13; return x >>> 0; }
+      var mine = (state.tasks || []).filter(function(t){ return t && t.status === "open" && !t.trip && t.listId === "list-todo" && (t.assignedTo === m || t.assignedTo === "both") && !t.rewardWin; }), exps = (state.tasks || []).filter(function(t){ return t && t.status === "open" && t.listId === "list-exp" && t.difficulty !== "hard"; });
+      function cut(x){ x = String(x || "").trim(); return "\u201C" + (x.length > 60 ? x.slice(0, 57).trim() + "\u2026" : x) + "\u201D"; }
+      var T = [["Got five minutes?", "# has your name on it."], ["Pick one thing", "Start with #. The rest can wait."], ["Future you says thanks", "# could be off your list tonight."], ["One thing lighter", "Do #, then forget about it."], ["Your move", "Cross off # and take the points."]];
+      for(var i = 0; i < 7; i++){
+        var day = shiftISO(todayISO(), i), x = h(day + "|" + m), mins = 630 + x % 570; if(mins > 1050 && mins < 1110) mins -= 75;   /* not on top of the 6 pm one */
+        var d = new Date(day + "T00:00:00"); d.setHours(Math.floor(mins / 60), mins % 60, 0, 0); if(d.getTime() - now < 5 * 60000) continue;
+        var was = keep[day] || {}, kind = ["task", "us", "task", "photo", "note"][Math.floor(Date.parse(day + "T12:00:00Z") / 864e5) % 5], n = null;
+        if(kind === "photo"){ var p = (state.dailyPhotos || {})[m]; if(!i && p && p.date === day) kind = "task"; }
+        function pick(L){ var a = L.filter(function(t){ return t.id === was.id; })[0]; if(a) return a; L = L.filter(function(t){ return !t.dueDate || t.dueDate <= day; }).sort(function(a, b){ return String(a.dueDate || "9") < String(b.dueDate || "9") ? -1 : 1; }).slice(0, 12); return L.length ? L[(x >>> 7) % L.length] : null; }
+        if(kind === "us"){ var e1 = pick(exps); if(e1) n = {id: e1.id, t: "Something for the two of you", b: cut(e1.title) + " is still on your list. Which day?"}; else kind = "task"; }
+        if(kind === "note") n = {id: "note", t: "Ten seconds for " + on, b: "Leave a note. It waits on Today for " + on + "."};
+        if(kind === "task"){ var t1 = pick(mine); if(t1){ var l = T[(x >>> 11) % T.length]; n = {id: t1.id, t: l[0], b: l[1].replace("#", function(){ return cut(t1.title); })}; } else if(!i && !photoMissing()) n = {id: "note", t: "Ten seconds for " + on, b: "Leave a note. It waits on Today for " + on + "."}; else kind = "photo"; }
+        if(kind === "photo" && !n) n = {id: "photo", t: "What\u2019s in front of you?", b: "Take today\u2019s photo for " + on + "."};
+        if(!n) continue; nx[day] = {id: n.id}; out["nudge-" + day] = {at: d, sig: n.id, title: n.t, body: n.b};
+      }
+      lsS(K, JSON.stringify(nx)); if(lsG("us-b350-sent") !== todayISO() + m){ lsS("us-b350-sent", todayISO() + m); track("nudges_booked", {n: Object.keys(nx).length, who: m}); }
+    }
+    W245.nudge = function(on){ var m = me(); if(on == null) return lsG("us-b350-nudge-" + m) !== "off"; lsS("us-b350-nudge-" + m, on ? "on" : "off"); track("nudges_set", {on: !!on, who: m}); try{ W245.rebook(); }catch(e){} return on; };
     W245.pushWant = function(out, at, ok){
       try{
         var m = me(), today = todayISO(), now = Date.now(), dow = new Date().getDay();
@@ -36367,6 +36391,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
           var jc = at(21, 0), jlines = ["Two minutes for you. What you write stays on this phone.", "How was today, really? Put it down in DO ME.", "Before the day closes: one breath, one line. Just for you.", "A minute for yourself tonight?"];
           if(now - jl > 2 * 864e5 && ok(jc)) out["dome-" + today] = {at: jc, sig: "", title: "DO ME", body: jlines[new Date().getDate() % jlines.length]};
         }
+        try{ nudges350(out, m, now); }catch(e){}
         /* a task that has sat for 30 days: one a week */
         var wk = shiftISO(today, -((dow + 6) % 7)), st = (lsG("us-w2-stale") || "").split("|"), keep = st[0] === wk && +st[1] > now;
         if(st[0] !== wk || keep){
@@ -51927,7 +51952,9 @@ window.__pen = (function(){ var NS = "http://www.w3.org/2000/svg", H = document.
     L._p = P; var K = window.__pen, y0 = P[0].y, y1 = P[P.length - 1].y + .1; defs += '<linearGradient id="b347gm" gradientUnits="userSpaceOnUse" x1="0" y1="' + y0 + '" x2="0" y2="' + y1 + '">' + P.map(function(p){ return '<stop offset="' + ((p.y - y0) / (y1 - y0)).toFixed(4) + '" style="stop-color:' + C[p.w] + '"/>'; }).join("") + "</linearGradient>";
     s.innerHTML = "<defs>" + defs + "</defs>" + K.write('<g class="pen">' + K.ink(two, "url(#b347gb)") + K.ink(one, "url(#b347ga)") + K.ink(main, "url(#b347gm)") + "</g>", all, W, H2) + '<path class="run" fill="none" d="' + main + '"/>'; L.insertBefore(s, L.firstChild); }
   function again(){ if(busy) return; var L = document.querySelector("#view-tasks .b347-w"), k = L && L._win ? 1100 - (performance.now() - L._win) : 0; busy = setTimeout(weave, Math.max(30, k)); }
-  function watch(){ var o = document.getElementById("openTasks"); if(!o) return setTimeout(watch, 400); new MutationObserver(function(m){ if(m.some(function(x){ return [].some.call(x.addedNodes, function(e){ return e.nodeType === 1 && !/b347-/.test(e.getAttribute("class") || ""); }) || [].some.call(x.removedNodes, function(e){ return e.nodeType === 1 && /w2-/.test(e.getAttribute("class") || ""); }); })) again(); }).observe(o, {childList: true, subtree: true}); addEventListener("resize", again); again(); }
+  /* BUILD 350: a sync while another tab was open redrew the list unseen, the 80 ms try found it still hidden, and nothing tried again: the old two columns stayed (Moody, 31 Dec 17:16). Now it is drawn in the app's own paint, and before the first frame in which the page is in view. */
+  window.__weave347 = function(){ try{ weave(); }catch(e){ try{ console.warn("weave", e); }catch(_){} } };
+  function watch(){ var o = document.getElementById("openTasks"); if(!o) return setTimeout(watch, 400); if(window.ResizeObserver){ var w0 = 0; new ResizeObserver(function(){ var w = o.offsetParent ? o.clientWidth : 0, L = w && o.querySelector(".w2-line"); if(L && (w !== w0 || !L.classList.contains("b347-w"))) window.__weave347(); w0 = w; }).observe(o); } new MutationObserver(function(m){ if(m.some(function(x){ return [].some.call(x.addedNodes, function(e){ return e.nodeType === 1 && !/b347-/.test(e.getAttribute("class") || ""); }) || [].some.call(x.removedNodes, function(e){ return e.nodeType === 1 && /w2-/.test(e.getAttribute("class") || ""); }); })) again(); }).observe(o, {childList: true, subtree: true}); addEventListener("resize", again); again(); }
   watch(); new MutationObserver(function(){ setTimeout(weave, 80); }).observe(H, {attributes: true, attributeFilter: ["data-view", "data-mode"]});
   put(); setTimeout(read, 1500); setTimeout(read, 5000);
 })();
@@ -52121,6 +52148,7 @@ html.b347.wg #b325 .b325-glow{ display:none !important; }
   var busy = 0; function all(){ busy = 0; var b = document.getElementById("openTasks"), v = H.getAttribute("data-view"), on = false; if(mo) mo.disconnect(); try{
       if(v === "tasks" && shown(b)){ var t = q(":scope > .trip-card", b), x = q(":scope > .exp-card", b), s = b.querySelector(":scope > .buy-cat-header, :scope > .task-wrap .buy-card"); on = !!(t.length || x.length || s); H.classList.toggle("b347-l", on); if(on){ if(t.length) trips(b, t); else if(x.length) exps(b, x); else shop(b); } else if(b.classList.contains("b347-t")){ wipe(b); b.classList.remove("b347-t", "b347-loose"); b.style.height = ""; } } else H.classList.remove("b347-l");
       if(v === "notes" || v === "memories" || v === "saved"){ notes(); month(); saved(); } }catch(e){ try{ console.warn("b347s", e); }catch(_){} } eye(); }
+  if(window.ResizeObserver) ["openTasks", "notesList", "memGrid", "savedCard"].forEach(function(i){ var e = document.getElementById(i), w0 = 0; if(e) new ResizeObserver(function(){ var w = e.offsetParent ? e.clientWidth : 0; if(w && w !== w0){ w0 = w; all(); } w0 = w; }).observe(e); });   /* BUILD 350: same rule on every page with a thread */
   function again(){ if(!busy) busy = setTimeout(all, 40); }
   var mo = new MutationObserver(function(m){ if(m.some(function(x){ return [].some.call(x.addedNodes, function(e){ return e.nodeType === 1 && !/b347-/.test(e.getAttribute("class") || ""); }) || (x.type === "childList" && x.removedNodes.length); })) again(); });
   function eye(){ ["openTasks", "notesList", "memGrid", "savedCard"].forEach(function(i){ var e = document.getElementById(i); if(e) mo.observe(e, {childList: true, subtree: true}); }); }
@@ -52410,5 +52438,17 @@ html.b347.wg #b325#b325 .b325-in.b327-t > .b325-ring:not(#z1):not(#z2){ backgrou
 html.b347.wg #b325#b325#b325 .b325-list:not(#z1){ position:relative; } html.b347.wg #b325#b325#b325 .b325-bar:not(#z1):not(#z2):not(#z3){ position:absolute !important; top:var(--mt,0px); right:0; margin:0 !important; padding:0 !important; min-height:44px !important; height:44px; display:flex; align-items:center; z-index:3; }
 </style>
 <!-- /BUILD 349 -->
+<style id="b350-css">
+/* the old two columns are never shown: if the thread ever fails to draw, they come back after a second and a half so the list is not lost */
+html.b347 #view-tasks .w2-line:not(.b347-w){ animation:b350-late .01s linear 1.5s both !important; } @keyframes b350-late{ from{ opacity:0; } to{ opacity:1; } }
+#b350N{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:10px 0 4px; } #b350N b{ display:block; font:650 15px/1.3 var(--wg-ui); color:var(--wg-ink); } #b350N span{ display:block; margin-top:3px; font:500 13px/1.35 var(--wg-ui); color:var(--wg-ink2); } #b350N button{ flex:none; min-height:44px; }
+</style>
+<script id="b350-js">
+(function(){
+  function row(){ var a = document.getElementById("jPrefRow"), W = window.__w245, b = document.getElementById("b350N"); if(!a || !W || !W.nudge) return; if(!b){ b = document.createElement("div"); b.id = "b350N"; b.innerHTML = '<div><b>A nudge a day</b><span>One thing, at a different time each day.</span></div><button type="button" class="ghost"></button>'; b.querySelector("button").addEventListener("click", function(){ W.nudge(!W.nudge()); row(); }); } var t = W.nudge() ? "Turn off" : "Turn on", k = b.querySelector("button"); if(k.textContent !== t) k.textContent = t; if(a.previousElementSibling !== b) a.parentNode.insertBefore(b, a); }
+  row(); setInterval(row, 3000); document.addEventListener("click", function(){ setTimeout(row, 300); }, true);
+})();
+</script>
+<!-- /BUILD 350 -->
 </body>
 </html>
