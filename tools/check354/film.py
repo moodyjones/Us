@@ -30,10 +30,11 @@ with sync_playwright() as p:
     for _ in range(40):
       g.wait_for_timeout(2300); k=g.evaluate(f"{Q}.querySelector('.scr.on').id"); seen.append(k)
       z=g.evaluate(f"(()=>{{const r={Q}.querySelector('.root'),s={Q}.querySelector('.scr.on');const B=[...s.querySelectorAll('button,a')].filter(e=>e.offsetHeight).every(e=>e.offsetHeight>=36);return [r.scrollWidth<=innerWidth,!/undefined|NaN|null/.test(s.innerText),B,[...new Set([...s.querySelectorAll('*')].filter(e=>e.textContent.trim()).map(e=>getComputedStyle(e).fontFamily.split(',')[0].replace(/\"/g,'')))]]}})()"); z[0] and z[1] and z[2] or ov.append((k,z[:3])); faces|=set(z[3])
+      if k in("s-count","s-tasks","s-race","s-trips","s-adv","s-photos","s-songs","s-each","s-who","s-then","s-quote") or (k[:3] in("s-p","s-w") and k!="s-plan"): nw=len(g.evaluate(f"{Q}.querySelector('.scr.on').innerText").split()); nw<=(40 if k[:3]=="s-w" and k!="s-who" else 18) or ov.append((k,"too many words",nw))   # one thing on a page
       if k=="s-tasks": t=[x for x in g.evaluate(f"[...{Q}.querySelectorAll('.venn .vn')].map(e=>e.textContent)")]; ok(t==[str(C['p1']),str(C['both']),str(C['p2'])],f"yours, together, theirs: {t}"); ok(T("#tkN")==str(C['p1']+C['both']+C['p2']),"and they add up to the total")
-      if k=="s-race": print('   counted',C['f']); ok(str(C['f']['p1']) in T("#rcH") and str(C['f']['p2']) in T("#rcH"),"who posted first: "+T("#rcH"))
+      if k=="s-race": print('   counted',C['f']); ok(str(C['f']['p1']) in T("#s-race .duel") and str(C['f']['p2']) in T("#s-race .duel"),"who posted first: "+T("#s-race .duel"))
       if k.startswith("s-p") and k[3:].isdigit(): ok(g.evaluate(f"[...{Q}.querySelectorAll('.scr.on .pfr i')].filter(e=>/url/.test(e.style.background)).length")>=2 and "night" in T(".scr.on .pm"),"a place with its own photos: "+T(".scr.on h1")+", "+T(".scr.on .pm"))
-      if k=="s-songs": ok("picked" in T("#fives"),"whose picks")
+      if k=="s-songs": ok("pick" in T(".scr.on .one"),"whose pick")
       if k=="s-room": break
       if k=="s-goals": L=g.locator("#y340 #gls input"); L.nth(0).fill("Buy a place together"); L.nth(1).fill("Play ten shows"); click("#glGo"); continue
       if k=="s-jan": ok(g.evaluate(f"{Q}.querySelectorAll('#habs .st').length")==3,"December's habits are offered in January"); click("#habs .st"); g.locator("#y340 #hbIn").fill("Call mom"); click("#lock"); continue
@@ -41,7 +42,7 @@ with sync_playwright() as p:
       if k=="s-hand": click("#raise"); continue
       if k=="s-next": click("#nxGo"); continue
       click(".scr.on .foot .btn")
-    seq=[k for i,k in enumerate(seen) if not i or seen[i-1]!=k]; ok(seq[:3]==["s-count","s-tasks","s-race"] and seq[-8:]==["s-hand","s-title","s-goals","s-jan","s-next","s-letter","s-plan","s-room"] and {"s-p0","s-p1","s-p2","s-songs","s-words","s-each","s-who","s-adv","s-photos"}<=set(seq),"the year first, trophies and the new year last: "+" ".join(x[2:] for x in seq))
+    seq=[k for i,k in enumerate(seen) if not i or seen[i-1]!=k]; ok(seq[:3]==["s-count","s-tasks","s-race"] and seq[-8:]==["s-hand","s-title","s-goals","s-jan","s-next","s-letter","s-plan","s-room"] and {"s-p0","s-p1","s-p2","s-songs","s-w0","s-w1","s-quote","s-each","s-who","s-adv","s-photos"}<=set(seq),"the year first, trophies and the new year last: "+" ".join(x[2:] for x in seq))
     ok(not ov,"every screen fits, nothing undefined, buttons big enough "+str(ov)); ok(faces<={"Instrument Serif","WeUI"},"two typefaces "+str(faces))
     R=g.evaluate("()=>{const s=JSON.parse(localStorage.getItem('us-tasks-rewards-v1'));return [s.tasks.filter(t=>/^goal2027/.test(t.id)).map(t=>[t.title,t.assignedTo,t.dueDate]),s.tasks.filter(t=>/^habit2027/.test(t.id)).map(t=>[t.title,t.repeat]),s.year['2026'].letter.p1.t]}"); ok(R==[[["Buy a place together","both","2027-12-31"],["Play ten shows","p1","2027-12-31"]],[["Move for 30 min","daily"],["Call mom","daily"]],"Sunday mornings."],"goals and habits are on the list, the line is sealed "+str(R))
     g.evaluate("window.__y340.setGoals([{t:'Buy a place together',us:1}])"); ok(g.evaluate("JSON.parse(localStorage.getItem('us-tasks-rewards-v1')).tasks.filter(t=>/^goal2027/.test(t.id)).length")==1,"changing goals replaces them, never doubles")
