@@ -768,3 +768,5 @@ NOT LIVE. Branch `build-354`, waits on his go. Replaces the year of 340/343, whi
 - **Milestone moment** is its trophy on solid ground. **The tour** never covers what it points at, five steps at most.
 - Check: `python3 tools/check354/all.py` and `film.py`.
 - Known: check329 uniform reads the light tickets at night as a pale band. check344 today, check342 middle line, check338 thin line and check331 (white photo) fail on live 353 too.
+- **A trip's dates can come from a chat** (21:56: "Last week of July was Egypt", "August 20th to sept 5th was Japan"): `"trips": [{title, start, end, at}]` in `wedo-inbox.json`. They go on the trip of that name when it has no dates, or the trip is added. One with dates, or removed, is left alone.
+- **The film fetches only the photos it shows**, once (`loadAlbumMonth("film", values)`); month by month it downloaded the whole shared file each time. A trip from before trip photos existed uses the daily photos of its days. Test it with a year that starts in July and photos kept as `ref:`.

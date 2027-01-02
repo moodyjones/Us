@@ -988,15 +988,15 @@
       "title": "Check the new WeDO on your phone",
       "assignedTo": "p1",
       "difficulty": "easy",
-      "status": "open",
+      "status": "done",
       "createdMonth": "2026-12",
-      "completedBy": null,
-      "completedAt": null,
+      "completedBy": "p1",
+      "completedAt": "2027-01-02T06:00:39.000Z",
       "repeat": "none",
       "listId": "list-todo",
       "addedBy": "p1",
       "createdAt": 1798759685876,
-      "mtime": 1798759685876,
+      "mtime": 1798869639947,
       "dueDate": "2027-01-01",
       "source": "chat",
       "link": "https://moodyjones.github.io/Us/",
@@ -1007,15 +1007,15 @@
       "title": "Add dates to our past trips for their trophies",
       "assignedTo": "p1",
       "difficulty": "easy",
-      "status": "open",
+      "status": "done",
       "createdMonth": "2026-12",
-      "completedBy": null,
-      "completedAt": null,
+      "completedBy": "p1",
+      "completedAt": "2027-01-02T06:00:39.000Z",
       "repeat": "none",
       "listId": "list-todo",
       "addedBy": "p1",
       "createdAt": 1798778439975,
-      "mtime": 1798778439975,
+      "mtime": 1798869639947,
       "dueDate": "2027-01-02",
       "source": "chat",
       "link": "https://moodyjones.github.io/Us/",
@@ -1024,5 +1024,19 @@
   },
   "tombstones": {
     "chat-20261216-astro-trial-key": 1797460064893
-  }
+  },
+  "trips": [
+    {
+      "title": "Egypt",
+      "start": "2026-07-25",
+      "end": "2026-07-31",
+      "at": 1798869475569
+    },
+    {
+      "title": "Japan",
+      "start": "2026-08-20",
+      "end": "2026-09-05",
+      "at": 1798869475569
+    }
+  ]
 }
