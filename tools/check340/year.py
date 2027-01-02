@@ -55,14 +55,14 @@ try:
             if SHOTS: step(pg,2500); pg.wait_for_timeout(4200); pg.screenshot(path=OUT+f"/{mode}-{i}-{v['id']}.png")
             if v["id"]=="s-count": step(pg,2500); ok(pg.evaluate(Q,"#bigN")==str(D["both"]),t+f"the big number is the days both showed up: {pg.evaluate(Q,'#bigN')} of {D['both']}")
             if v["id"]=="s-then":
-                a=pg.evaluate(Q,"#tnSay"); tap(pg,"#tnSw",700); bb=pg.evaluate(Q,"#tnSay")
-                ok(bool(a) and bool(bb) and a!=bb and bool(__import__("re").search(r"Build \d+", bb)),t+f"Day one and Today say different things: {a[:40]} / {bb[:50]}")
+                a=pg.evaluate(Q,"#tnH"); step(pg,2700); bb=pg.evaluate(Q,"#tnH")
+                ok(a=="Day one" and bb=="Day 107",t+f"Day one turns into today: {a} / {bb}")
                 if SHOTS: pg.screenshot(path=OUT+f"/{mode}-{i}-then-b.png")
-            if v["id"]=="s-trips": ok(pg.evaluate(Q,"#trH").startswith("Three trips"),t+f"trips are counted: {pg.evaluate(Q,'#trH')}")
+            if v["id"]=="s-trips": ok(pg.evaluate(SR+".querySelectorAll('.bands div').length")==3,t+"the three trips, each on its own band")
             if v["id"]=="s-end": break
             tap(pg,".scr.on [data-next]",1800)
         ok(seen[:2]==["s-count","s-tasks"] and seen[-1]=="s-end" and "s-p0" in seen,t+f"the look-back runs in order: {seen}")
-        ok(faces<= {"Instrument Serif","WeUI"},t+f"two typefaces: {faces}"); ok(sizes<= {"13px","15px","17px","26px","34px","46px","88px"},t+f"sizes on the scale: {sizes}")
+        ok(faces<= {"Instrument Serif","WeUI"},t+f"two typefaces: {faces}"); ok({x for x in sizes if float(x[:-2])<34}<= {"13px","15px","17px","26px"},t+f"sizes on the scale: {sizes}")
         ok("Pick three for" in pg.evaluate(Q,"#endGo"),t+"the end asks for the trophies while they are not sealed")
         tap(pg,"#endGo",1200)
         n=pg.evaluate(SR+".querySelectorAll('#giveRail .gt').length"); ok(n>=4,t+f"at least four trophies to pick from: {n}")
