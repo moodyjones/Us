@@ -736,3 +736,19 @@ LIVE, published 31 Dec on Moody's go (20:14 in San Francisco: "Yes", to "publish
 - **DO ME says it is done** (Moody, 19:49: "When you complete do me it doesn't tell you anything or even congratulate you or say the info was saved"). A note, a worked-through moment, a breath and Ask to talk all end on one screen (`done()` in the DO ME code, `.j-fin`): the heart's halves close, the tick is written, a headline for how they felt (a hard day is never cheered), "Saved at 7:49 PM", and the week on a line. The words still never leave the phone; the event is `dowe_done_shown {kind}` with no feeling in it. Work it through used to say "Saved" on a full phone: it now says it couldn't and keeps the words.
 - **No text box under 16px when it gets the cursor** (`#field16-js`, every screen). WeDO's type follows the iPhone's text size (`-apple-system-body`); on a smaller setting a 17px box is under 16 and iPhone zooms the page, which cut off the X on his screen. **Check new screens with the root at 14px too.**
 - `.dw` clips: its glow is wider than the screen and let the page slide. Check: `python3 tools/check352/dome.py`.
+
+## Build 353: four screens from his phone, and ticking keeps your place (Moody, 1 Jan 2027 16:56: "Issues here with 4 different screens + when something gets marked done on the list the page scrolls up")
+
+On branch `build-353`, NOT LIVE. Waits on his yes. `<style id="b353-css">` + `<script id="b353-js">` after the 352 layer, plus edits at the source.
+
+- **The jump.** A redraw empties the list before it fills it again; for that moment the page is too short to be scrolled, so the phone goes to the top (700 to 0 on live 352). `window.__hold353` keeps `<main>` as tall as it was until the new list stands, for every `renderAll` / `renderTasks` on the same page and list. Chrome's scroll anchoring hides this fault: checks set `overflow-anchor:none`, as Safari has none.
+- **The month's card** (`#w244Card`, "December is ready") stood before the cover in the page, so 298's stage pulled it up over the photos on a Today arranged by hand, cream words on cream glass. It stands under the photos now, on the same glass as the year's card; while the year's card leads it waits under the list, until the other person taps "I'm here". It can be swiped away (`month` in 324's PARTS).
+- **"-25 until midnight"** is off the photo and on the card that posts it ("-25 if it's not in by midnight").
+- **The miss screen**: the message with Undo floated over it. Undo is a button on the screen; messages wait. No brown card. The countdown line on an Undo message is lime only when something was done.
+- **Boxes you write in** (pop-ups): a soft well with a round focus ring, never the hard frame. Lines you write on get a darker line.
+- **The trophy case** (Experiences): each memory is a stop on a green thread, like Us > Trophies. Count said once. Gone: the emoji, the yellow cards, the "Photo missing" warning (Add photo says it). A photo is round; a tap opens it whole.
+- **Pop-ups were see-through on a phone that had no photo light kept** (`--ph` unset made the whole background rule invalid). `html.b347{ --ph:none }`.
+- The light is blurred on its own small picture (`soft353`): iPhone enlarged it in visible steps.
+- The stub of thread between two cards on Today, and words showing between the clock and the top bar, are gone. Lilac and coral on a photo use the lighter pair by day too.
+- "Something broke: ResizeObserver loop" is a browser notice, not a fault; it is no longer shown.
+- Check: `python3 tools/check353/four.py`. Run the checks at most two at a time: seven at once slows the pages enough to fail 346 and 348.

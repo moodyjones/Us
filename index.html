@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#FFF3D1">
 <!-- Build 295: the update check reads ONLY this line (a 4 KB ranged fetch), not the whole page. Bump it with BUILD_NUM. -->
-<meta name="wedo-build" content="352">
+<meta name="wedo-build" content="353">
 <!-- iOS keeps its own copy of a Home Screen app's HTML and force-quitting does NOT clear it,
      which strands the app on an old build. These help; checkForUpdate() below is the real fix. -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -11055,7 +11055,7 @@ function buildLiquidLensLogo(root, config) {
     <div class="album-head">
       <div>
         <div class="album-title">Photo posted <span data-ico="camera" data-ico-size="15"></span></div>
-        <div class="album-sub" id="photoQSub">One question before you go — your answer lands in their notes.</div>
+        <div class="album-sub" id="photoQSub">One question before you go. Your answer lands in their notes.</div>
       </div>
       <button type="button" class="album-close" id="photoQClose" aria-label="Close" data-ico="x" data-ico-size="16"></button>
     </div>
@@ -12928,6 +12928,7 @@ function buildLiquidLensLogo(root, config) {
 
   // any silent crash becomes a visible message instead of "nothing happened"
   window.addEventListener("error", function(ev){
+    if(/ResizeObserver loop/.test(ev.message || "")) return;   /* BUILD 353: a browser notice about timing, nothing broke */
     try{ toast("⚠️ Something broke: " + (ev.message || "unknown error")); }catch(_e){}
   });
   function saveOrThrow(){
@@ -17153,7 +17154,7 @@ function buildLiquidLensLogo(root, config) {
   });
 
   // ---------- diagnostics: run on both phones, compare lines ----------
-  var BUILD_NUM = 352;
+  var BUILD_NUM = 353;
   function runDiagnostics(){
     var out = document.getElementById("diagOut");
     out.style.display = "block";
@@ -20642,10 +20643,6 @@ function buildLiquidLensLogo(root, config) {
       done.innerHTML = '<div class="empty">No trophies yet — go live something 🥂</div>';
       return;
     }
-    var count = document.createElement("div");
-    count.className = "trophy-count";
-    count.textContent = doneExp.length + " " + (doneExp.length===1?"memory":"memories") + " made together";
-    done.appendChild(count);
     doneExp.slice().reverse().forEach(function(t){ done.appendChild(experienceCard(t, true)); });
   }
 
@@ -20655,7 +20652,14 @@ function buildLiquidLensLogo(root, config) {
 
     var em = document.createElement("div");
     em.className = "exp-emoji";
-    em.textContent = isDone ? (t.emoji || "🏆") : (t.emoji || "•");
+    em.textContent = t.emoji || "•";
+    /* BUILD 353: a finished one is a stop on the green thread, like on Us > Trophies: its photo, or the tick until it has one */
+    if(isDone){
+      var has353 = photoSrc(t.photo) && t.photoType !== "video";
+      em = document.createElement(has353 ? "button" : "span"); em.className = "tc353" + (has353 ? " ph" : "");
+      if(has353){ em.type = "button"; em.setAttribute("aria-label", "See the photo of " + t.title); em.style.backgroundImage = "url('" + String(photoSrc(t.photo)).replace(/'/g, "%27") + "')"; em.addEventListener("click", function(){ openPhotoView(t.photo, t.title); }); }
+      else { em.setAttribute("aria-hidden", "true"); em.innerHTML = '<svg viewBox="7 6 91 86"><path fill="#7ED321" d="' + ((document.querySelector(".wg-tick path") || {getAttribute: function(){ return ""; }}).getAttribute("d")) + '"/></svg>'; }
+    }
     card.appendChild(em);
 
     var body = document.createElement("div");
@@ -20672,10 +20676,10 @@ function buildLiquidLensLogo(root, config) {
       var bits = [];
       if(t.completedAt){
         var d = new Date(t.completedAt);
-        bits.push("✓ " + d.toLocaleDateString(undefined, {month:"long", day:"numeric", year:"numeric"}));
+        bits.push(d.toLocaleDateString(undefined, {month:"long", day:"numeric", year:"numeric"}));
       }
-      if(t.venue) bits.push("🥃 " + escapeHtml(t.venue));
-      if(t.speakerId) bits.push(icon("mic", 13, "bit-i") + " Speech by " + escapeHtml(personName(t.speakerId)));
+      if(t.venue) bits.push(escapeHtml(t.venue));
+      if(t.speakerId) bits.push("Speech by " + escapeHtml(personName(t.speakerId)));
       meta.innerHTML = bits.join("<br>");
       body.appendChild(meta);
 
@@ -20690,29 +20694,20 @@ function buildLiquidLensLogo(root, config) {
           vid.src = photoSrc(t.photo); vid.controls = true; vid.className = "trophy-photo";
           vid.preload = "none";   // an album video should not fetch until tapped
           body.appendChild(vid);
-        } else {
-          var img = document.createElement("img");
-          img.src = photoSrc(t.photo); img.className = "trophy-photo"; img.alt = t.title;
-          img.loading = "lazy"; img.decoding = "async";
-          body.appendChild(img);
         }
       } else if(t.photo && photoIsLost(t.photo)){
         card.classList.add("no-photo");
         var lost = document.createElement("div");
         lost.className = "photo-missing lost";
-        lost.textContent = "\u26A0\uFE0F This photo didn\u2019t make it across \u2014 add it again from your camera roll";
+        lost.textContent = "This photo didn\u2019t make it across. Add it again from your camera roll.";
         body.appendChild(lost);
       } else if(t.photo){
         var pend = document.createElement("div");
         pend.className = "photo-loading";
-        pend.textContent = "\u23F3 Photo is still coming down from the other phone\u2026";
+        pend.textContent = "Photo is still coming from the other phone\u2026";
         body.appendChild(pend);
       } else {
-        card.classList.add("no-photo");
-        var miss = document.createElement("div");
-        miss.className = "photo-missing";
-        miss.textContent = "\u26A0\uFE0F Photo missing \u2014 this memory never got its picture";
-        body.appendChild(miss);
+        card.classList.add("no-photo");   /* the Add photo button says it */
       }
 
       var actions = document.createElement("div");
@@ -20725,7 +20720,7 @@ function buildLiquidLensLogo(root, config) {
       editBtn.addEventListener("click", function(){ openExpModal(t.id, true); });
       actions.appendChild(editBtn);
       var addPhotoBtn = document.createElement("button");
-      addPhotoBtn.textContent = (t.photo && !photoIsLost(t.photo)) ? "Change photo" : "＋ Add photo";
+      addPhotoBtn.textContent = (t.photo && !photoIsLost(t.photo)) ? "Change photo" : "Add photo";
       if(!t.photo || photoIsLost(t.photo)) addPhotoBtn.className = "needs-photo";
       addPhotoBtn.addEventListener("click", function(){ attachPhotoTo(t.id); });
       actions.appendChild(addPhotoBtn);
@@ -24542,8 +24537,8 @@ function buildLiquidLensLogo(root, config) {
     photoQAsked = photoQuestionFor(todayISO(), pid);
     document.getElementById("photoQText").textContent = photoQAsked;
     document.getElementById("photoQSub").textContent =
-      "One question before you go — your answer goes straight to " +
-      personName(otherPerson(pid)) + "'s notes.";
+      "One question before you go. Your answer goes straight to " +
+      personName(otherPerson(pid)) + "’s notes.";
     var ta = document.getElementById("photoQAnswer");
     ta.value = "";
     ta.placeholder = "However short you like…";
@@ -31748,8 +31743,22 @@ function buildLiquidLensLogo(root, config) {
         document.addEventListener("mousemove", mm); document.addEventListener("mouseup", mu);
       });
     }
+    /* BUILD 353 (Moody, 1 Jan: "when something gets marked done on the list the page scrolls up"). A redraw empties the list before it
+       fills it again; for that moment the page is too short to be scrolled, so the phone went to the top. The page now keeps its height
+       until the new list stands. Same page and same list only: opening another list still starts at its top. */
+    var hold353 = 0, hk353 = "";
+    window.__hold353 = function(){
+      try{
+        var m = document.querySelector("main"), k = R.getAttribute("data-view") + "|" + state.currentList; if(!m) return;
+        if(k === hk353 && scrollY > 0){ if(!hold353) m.style.minHeight = m.offsetHeight + "px"; clearTimeout(hold353); hold353 = setTimeout(function(){ hold353 = 0; m.style.minHeight = ""; }, 1300); }
+        else if(hold353 && k !== hk353){ clearTimeout(hold353); hold353 = 0; m.style.minHeight = ""; }
+        hk353 = k;
+      }catch(e){}
+    };
+    try{ var _ra353 = renderAll; renderAll = function(){ window.__hold353(); return _ra353.apply(this, arguments); }; }catch(e){}
     var _rt213 = renderTasks;
     renderTasks = function(){
+      window.__hold353();
       /* the line shows all three owners at once, so the owner filter has nothing left
          to do on a plain list - and a hidden filter must never keep filtering */
       try{ if(plainList(state.currentList) && viewFilter().assignee !== "all") viewFilter().assignee = "all"; }catch(e){}
@@ -34926,7 +34935,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
     function unHide(){ clearTimeout(unTimer); if(unPill){ var p = unPill; unPill = null; p.classList.add("bye"); setTimeout(function(){ p.remove(); }, 220); } }
     function undoPill(t, before, tj, label, how, custom){
       unHide();
-      var p = mk("div", "un246", '<span class="un-t">' + (label ? "" : tick("")) + '<b></b></span><button type="button">Undo</button><i></i>');
+      var p = mk("div", "un246" + (label ? " b353-n" : ""), '<span class="un-t">' + (label ? "" : tick("")) + '<b></b></span><button type="button">Undo</button><i></i>');
       p.setAttribute("role", "status"); p.querySelector("b").textContent = label || t.title;
       p.querySelector("button").addEventListener("click", function(){
         unHide();
@@ -35009,19 +35018,22 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
         var label = ""; WHY269.forEach(function(w){ if(w[0] === key) label = w[1]; });
         var tip = key && why269n(t, key) >= 2 ? TIP269[key] : "";
         var o = ""; try{ o = personName(otherPerson(deviceOwner() || state.currentUser)); }catch(e){}
-        var el = mk("div", "ms269", '<div class="ms269-c" role="alertdialog" aria-modal="true" aria-label="Missed"><b class="ms269-n"></b><strong></strong><p></p><button type="button" class="primary ms269-ok">Back to it</button>' + (tip ? '<button type="button" class="ghost ms269-ed">Change this task</button>' : "") + '</div>');
+        var el = mk("div", "ms269", '<div class="ms269-c" role="alertdialog" aria-modal="true" aria-label="Missed"><b class="ms269-n"></b><strong></strong><p></p><div class="ms269-b"><button type="button" class="ghost ms269-un">Undo</button><button type="button" class="primary ms269-ok">Back to it</button></div>' + (tip ? '<button type="button" class="ghost ms269-ed">Change this task</button>' : "") + '</div>');
         el.querySelector(".ms269-n").textContent = "−" + pts;
         el.querySelector("strong").textContent = "“" + t.title + "” slipped today";
         el.querySelector("p").textContent = tip || ((label ? label + ". " : "") + "It’s back on your list. Today’s miss stays on today." + (o && o !== "?" ? " " + o + " can see it." : ""));
         var timer = null, gone = false;
-        var close = function(then){ if(gone) return; gone = true; clearTimeout(timer); el.classList.add("bye"); setTimeout(function(){ el.remove(); if(typeof then === "function") then(); }, 200); };
+        var close = function(then){ if(gone) return; gone = true; clearTimeout(timer); if(pill) pill.classList.remove("b353-in"); el.classList.add("bye"); setTimeout(function(){ el.remove(); if(typeof then === "function") then(); }, 200); };
         el.querySelector(".ms269-ok").addEventListener("click", function(){ close(); });
+        /* BUILD 353: the undo message floated over this screen. Its Undo is a button here; the message only shows if this closes first. */
+        var pill = [].filter.call(document.querySelectorAll(".un246"), function(x){ return !x.classList.contains("bye"); }).pop(), un = el.querySelector(".ms269-un");
+        if(pill){ pill.classList.add("b353-in"); un.addEventListener("click", function(){ var b = pill.querySelector("button"); close(); if(b && document.contains(pill)) b.click(); }); } else un.remove();
         var ed = el.querySelector(".ms269-ed");
         if(ed) ed.addEventListener("click", function(){ close(function(){ try{ var row = (row269 && document.contains(row269)) ? row269 : (document.querySelector(".view.active") || document.body); tmOpen(t, row); var a = document.querySelector('[data-tm="actions"] .mo269'); if(a) a.click(); }catch(e){} }); });
         el.addEventListener("click", function(ev){ if(ev.target === el) close(); });
         document.body.appendChild(el);
         try{ el.querySelector(".ms269-ok").focus({preventScroll: true}); }catch(e){}
-        if(!tip) timer = setTimeout(close, 3600);
+        if(!tip) timer = setTimeout(close, 5600);
       };
       var fail269 = function(tt, key){
         var pts = 0; try{ pts = failPoints(tt); }catch(e){}
@@ -36768,15 +36780,19 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       var show = dayN <= 14 && has && !s.seen[m] && (state.people || []).length >= 2;
       if(!show){ if(el) el.remove(); lvFast(false); return; }
       if(!el){ el = mk2("div", "card rc-card"); el.id = "w244Card"; }
-      if(el.parentNode !== over.parentNode || el.nextSibling !== over) over.parentNode.insertBefore(el, over);
       var mine = rcFresh(s.ready[m]), theirs = rcFresh(s.ready[o]), key = mk + "|" + mine + "|" + theirs;
+      /* BUILD 353: never on the photos (348). It stood before the cover in the page, so 298's stage pulled it up over them. Under the photos; while the year's card leads, after the day's list, until the other one is here. */
+      var L353 = document.getElementById("b325"), Y353 = document.getElementById("y340Card"), low = !!(L353 && Y353 && Y353.nextElementSibling === L353 && !theirs), at353 = low ? L353 : over;
+      if(el.previousElementSibling !== at353) at353.parentNode.insertBefore(el, at353.nextSibling);
+      el.classList.toggle("b353-low", low);
       if(mine) lvFast(true);
       try{ lvJoin(); }catch(e){}
       if(el.getAttribute("data-k") === key) return; el.setAttribute("data-k", key);
-      el.className = "card rc-card" + (mine && theirs ? " both" : "");
-      el.innerHTML = '<p class="rc-eye">' + rcName(mk) + ' is ready</p><h2>' + (mine && theirs ? "You’re both here." : mine ? "Waiting for " + esc(nm(o)) + "…" : theirs ? esc(nm(o)) + " is here." : "Watch it together.") + '</h2>' +
-        '<p class="rc-sub">' + (mine && theirs ? "Tap Start together and it opens on both phones at the same moment. Whoever taps moves you both." : mine ? "It lights up here the moment " + esc(nm(o)) + " taps “I’m here”. Keep this open." : "Side by side or on a call: both tap “I’m here”, then watch it page by page, together.") + '</p>' +
-        '<div class="rc-who"><span class="' + (mine ? "on" : "") + '"><i></i>' + esc(nm(m)) + '</span><span class="' + (theirs ? "on" : "") + '"><i></i>' + esc(nm(o)) + '</span></div>' +
+      el.className = "card rc-card" + (mine && theirs ? " both" : "") + (low ? " b353-low" : "");
+      var on353 = esc(nm(o));
+      el.innerHTML = '<h2>' + (mine && theirs ? "You’re both here." : theirs ? on353 + " is here." : rcName(mk) + " is ready.") + '</h2>' +
+        '<p class="rc-sub">' + (mine && theirs ? "Start it and " + rcName(mk) + " opens on both phones at once." : mine ? "Waiting for " + on353 + ". It lights up here once " + on353 + " taps “I’m here”." : theirs ? "Tap “I’m here” and watch " + rcName(mk) + " together." : "Watch it together, side by side or on a call. You both tap “I’m here”.") + '</p>' +
+        '<div class="rc-who"><span class="a' + (m === "p2" ? " c" : "") + (mine ? " on" : "") + '"><i></i>' + esc(nm(m)) + (mine ? " is here" : "") + '</span><span class="a' + (o === "p2" ? " c" : "") + (theirs ? " on" : "") + '"><i></i>' + on353 + (theirs ? " is here" : "") + '</span></div>' +
         '<div class="rc-acts"><button type="button" class="primary rc-go">' + (mine && theirs ? "Start together" : mine ? "Still here" : "I’m here") + '</button><button type="button" class="rc-solo">Watch on my own</button></div>';
       el.querySelector(".rc-go").addEventListener("click", function(){
         if(mine && theirs){ W245.liveStart(mk); return; }
@@ -36785,6 +36801,8 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       });
       el.querySelector(".rc-solo").addEventListener("click", function(){ rcPlay(mk, false); });
     };
+
+    window.__rc353 = function(){ rcCard(); };
 
     /* ---------- Discipline December setup, redesigned ---------- */
     var DD_COL = {body: "#FF8466", life: "#A98BF2", future: "#E58BB8"}, DD_ICO = {body: "pulse", life: "book", future: "spark"};
@@ -42577,6 +42595,7 @@ return createScatteredStack; })(); }catch(e){ try{ console.warn("sst", e); }catc
       today: function(){ return todayISO(); }
     };
     window.__b300 = {
+      cost353: function(){ try{ return photoMissIsLiveToday(deviceOwner() || state.currentUser) ? PHOTO_MISS_POINTS : 0; }catch(e){ return 0; } },
       me: who,
       /* usage counts for the layers outside this script (the What's new tour) */
       track: function(n, p){ try{ (window.__wedoTrack || track)(n, p || {}); }catch(e){} },
@@ -49800,7 +49819,7 @@ html.wg #view-notes .empty:not(#wgz){ padding:4px 0 !important; text-align:left 
   function iso(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function plus(n){ var d = new Date(); d.setDate(d.getDate() + n); return iso(d); }
   var K = "us-b324-away-v1", PARTS = [
-    {k: "year", s: "#y340Card", n: "Your year"},
+    {k: "year", s: "#y340Card", n: "Your year"}, {k: "month", s: "#w244Card", n: "Your month"},
     {k: "coupons", s: "#w2Over .b305-today", n: "Coupons"}, {k: "ours", s: "#w2Over .b307-tl", n: "Just us now?"},
     {k: "idea", s: "#w2Over .wy-idea:not(.done)", n: "Do one together"}, {k: "tip", s: ".w2-tip", n: "Tip"},
     {k: "later", s: "#o5Later", n: "Quick question"}, {k: "dd", s: "#w252DD", n: "Discipline December"}, {k: "dome", s: "#w250Intro, #w250Nudge", n: "DO ME"},
@@ -50278,7 +50297,7 @@ html.b300 #w2Over .b300-kick:empty{ display:none !important; }
     if(c.td){ var D = c.td, q9 = c.k === "photo" ? (c.last ? "One left: today\u2019s two photos." : D.now ? "Two photos today, day and night." : "Day photo first, night after noon.") : c.last ? (D.have[0] ? "One left: the night photo." : "One left: the day photo.") : D.have[0] ? "Now the night photo." : "The day photo can still go in.";
       return '<div class="b325-in b331-p"><p class="q">' + q9 + '</p><div class="b331-two">' + [0, 1].map(function(h){ var in_ = D.have[h], wait = h && D.now === 0, nm = h ? "Night photo" : "Day photo";
         return in_ ? '<span class="b331-b in" role="img" aria-label="' + nm + ' is in"><i class="b325-orb">' + TICK + '</i>' + nm + '</span>' : '<button type="button" class="b325-btn b331-b' + (wait || (h !== D.now && !D.have[D.now]) ? " two" : "") + (wait ? " wait" : "") + '" data-a="half" data-h="' + h + '">' + (h ? MOON : SUN) + nm + '</button>'; }).join("") + '</div></div>'; }
-    if(c.k === "photo"){ var po = b.photo(b.other()), in_ = po && po.date === b.today(); if(C.trip()) return '<div class="b325-in b327-t b328-p"><p class="q">A photo of you two first.</p><button type="button" class="b325-btn" data-a="photo">Post it</button></div>'; return '<div class="b325-in b327-t b328-p"><p class="q">Today\u2019s photo first.</p><button type="button" class="b325-btn" data-a="photo">Post it</button></div>'; }
+    if(c.k === "photo"){ var po = b.photo(b.other()), in_ = po && po.date === b.today(); if(C.trip()) return '<div class="b325-in b327-t b328-p"><p class="q">A photo of you two first.</p><button type="button" class="b325-btn" data-a="photo">Post it</button></div>'; return '<div class="b325-in b327-t b328-p"><p class="q">Today\u2019s photo first.' + (b.cost353 && b.cost353() ? '<span class="b353-c">\u2212' + b.cost353() + " if it\u2019s not in by midnight</span>" : "") + '</p><button type="button" class="b325-btn" data-a="photo">Post it</button></div>'; }
     if(c.k === "hab"){ var n = c.h.items.length; return '<div class="b325-in"><div class="b325-hh"><h4>Habits</h4><button type="button" data-a="dd">' + (c.h.week || "All of it") + CH("r", 13) + '</button></div><div class="b325-hs' + (n > 3 ? " many" : "") + '" style="--n:' + (n > 4 ? Math.ceil(n / 2) : n) + '">' + c.h.items.map(function(i){ return '<button type="button" data-a="hab" data-i="' + i.i + '" aria-pressed="' + i.on + '"><i class="' + (i.on ? "b325-orb" : "") + '">' + (i.on ? TICK : i.icon) + '</i><span>' + esc(i.label) + '</span></button>'; }).join("") + '</div></div>'; }
     if(c.k === "q") return '<div class="b325-in"><p class="q">' + esc(C.question()) + '</p><div class="b325-w" hidden><textarea rows="3" aria-label="Your answer" placeholder="' + esc(on_) + ' reads it once you\u2019ve both answered"></textarea></div><div class="b325-f"><button type="button" class="b325-btn" data-a="answer">Answer</button><small>' + (C.theyAnswered() ? esc(on_) + " answered. " : "") + '+5</small></div></div>';
     if(c.k === "song") return '<div class="b325-in"><p class="q">' + (c.s.job === "pick" ? "Today\u2019s song is yours to pick." : esc(c.s.on) + "\u2019s song is waiting for your rating.") + '</p><div class="b325-f"><button type="button" class="b325-btn" data-a="song">' + (c.s.job === "pick" ? "Pick it" : "Rate it") + '</button></div></div>';
@@ -51791,6 +51810,7 @@ html.y340-open, html.y340-open body{ overflow:hidden !important; }
         ? "<h2>Three trophies for " + esc(onm) + ".</h2><p>Pick what " + esc(onm) + " earned in " + yr + " and say why. They stay sealed until the 31st.</p><div class=\"y340-row\"><button class=\"y340-b2\" data-y=\"give\">Pick three</button><button class=\"y340-tx\" data-y=\"look\">Look back at " + yr + "</button></div>"
         : "<h2>Sealed until the 31st.</h2><p>Your three for " + esc(onm) + " are in. " + (s.theirs >= 3 ? esc(onm) + "\u2019s are in too." : esc(onm) + " hasn\u2019t sealed yours yet.") + "</p><div class=\"y340-row\"><button class=\"y340-b2\" data-y=\"look\">Look back at " + yr + "</button></div>";
       if(el.getAttribute("data-h") !== h){ el.setAttribute("data-h", h); el.innerHTML = h; }
+      try{ if(window.__rc353) window.__rc353(); }catch(e){}   /* BUILD 353: the month's card stands by this one */
       var dk = t.toDateString(); if(sent !== dk){ sent = dk; Y.track("year_card_shown", {sealed: s.mine >= 3 ? 1 : 0}); }
     }catch(e){}
   }
@@ -52057,6 +52077,8 @@ window.__pen = (function(){ var NS = "http://www.w3.org/2000/svg", H = document.
   H.classList.add("b347"); var calm = matchMedia("(prefers-reduced-motion: reduce)"), had = "";
   var box = document.createElement("div"); box.id = "b347L"; box.setAttribute("aria-hidden", "true"); box.innerHTML = '<i class="far"></i><i class="near"></i>'; var far = box.firstChild, near = box.lastChild;
   function put(){ var g = document.getElementById("wgGlow") || document.getElementById("appGround"); if(!g) return setTimeout(put, 200); g.parentNode.insertBefore(box, g.nextSibling); var s = ""; try{ s = localStorage.getItem(KEY) || ""; }catch(e){} if(s) show(s); read(); go(); }
+  /* BUILD 353: iPhone enlarges a tiny picture in visible steps (the pop-ups showed blocks). Three box blurs on the small picture itself leave nothing to step. */
+  function soft353(z, w, h){ var I = z.getImageData(0, 0, w, h), a = I.data, b = new Uint8ClampedArray(a.length), r = 9, n = 2 * r + 1; for(var k = 0; k < 3; k++){ [[w, h, 4, w * 4], [h, w, w * 4, 4]].forEach(function(D){ var L = D[0], M = D[1], p = D[2], q = D[3]; for(var c = 0; c < 3; c++) for(var j = 0; j < M; j++){ var o = j * q + c, t = 0, i; for(i = -r; i <= r; i++) t += a[o + Math.max(0, Math.min(L - 1, i)) * p]; for(i = 0; i < L; i++){ b[o + i * p] = t / n; t += a[o + Math.min(L - 1, i + r + 1) * p] - a[o + Math.max(0, i - r) * p]; } } for(var e = 3; e < a.length; e += 4) b[e] = 255; var x = a; a = b; b = x; }); } I.data.set(a); z.putImageData(I, 0, 0); }
   function show(s){ box.style.setProperty("--ph", "url(" + s + ")"); H.style.setProperty("--ph", "url(" + s + ")"); H.classList.add("b347-ph"); }
   /* today's cover photos, made tiny and drawn back up: soft on every iPhone, no blur to pay for. Kept on this phone only, so a morning with no photo keeps the last light. */
   function read(){ var im = [].filter.call(document.querySelectorAll("#duoRow img"), function(i){ return i.complete && i.naturalWidth > 60; }).slice(0, 2); if(!im.length) return; var k = im.map(function(i){ return i.src.length + i.src.slice(-60); }).join(); if(k === had) return; had = k;
@@ -52064,7 +52086,7 @@ window.__pen = (function(){ var NS = "http://www.w3.org/2000/svg", H = document.
       im.forEach(function(i, n){ var w = i.naturalWidth, h = i.naturalHeight, sw = Math.min(w, h * .8), t = document.createElement("canvas"), c = t.getContext("2d"); t.width = 88; t.height = 110; c.imageSmoothingQuality = "high"; c.drawImage(i, (w - sw) / 2, 0, sw, Math.min(h, sw / .8), 0, 0, 88, 110);
         x.globalAlpha = 1; if(im.length === 1){ x.drawImage(t, 0, 0, 22, 46); return; }
         if(!n){ x.drawImage(t, 0, 0, 22, 26); } else { for(var r = 0; r < 26; r++){ x.globalAlpha = Math.min(1, r / 7); x.drawImage(t, 0, r * 110 / 26, 88, 110 / 26, 0, 20 + r, 22, 1); } } });
-      var o = document.createElement("canvas"), z = o.getContext("2d"); o.width = 176; o.height = 368; z.imageSmoothingQuality = "high"; var m = document.createElement("canvas"); m.width = 66; m.height = 138; var q = m.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(a, 0, 0, 66, 138); z.drawImage(m, 0, 0, 176, 368);
+      var o = document.createElement("canvas"), z = o.getContext("2d"); o.width = 176; o.height = 368; z.imageSmoothingQuality = "high"; var m = document.createElement("canvas"); m.width = 66; m.height = 138; var q = m.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(a, 0, 0, 66, 138); z.drawImage(m, 0, 0, 176, 368); soft353(z, 176, 368);
       var s = o.toDataURL("image/jpeg", .82); show(s); try{ localStorage.setItem(KEY, s); }catch(e){} }catch(e){} }
   var CARDS = ".u329 > .u9-kcard, .u329 .u9-two, #doneTasks .task", cards = [], shines = [], seen = 0, cur = 0, prev = 0, raf = 0;
   function place(y){ function f(k, m){ return -(m * (1 - Math.exp(-y * k / m))).toFixed(1); } far.style.transform = "translate3d(0," + f(.16, 120) + "px,0)"; near.style.transform = "translate3d(0," + f(.42, 210) + "px,0)"; }
@@ -52418,9 +52440,9 @@ html.b347.wg #dpRoot#dpRoot .ag-r:not(#z1)::before, html.b347.wg #dpRoot#dpRoot 
     var cap = 5, cut = !all && L.length > cap + 1 ? cap : L.length, y = 0, P = []; L.forEach(function(e, i){ e.classList.toggle("b347-hid", i >= cut); if(i >= cut) return; var x = 34 + Math.round((Math.sin(i * 1.7 + .6) - .56) * 24) + (i % 2 ? 26 : 0); e.style.setProperty("--x", x + "px"); e.style.setProperty("--y", y + "px"); var d = e.querySelector(".b344-dot"), c = d ? d.classList.contains("ab") ? "" : d.classList.contains("b") ? "var(--wg-coral)" : "var(--wg-lilac)" : mine; e.classList.toggle("b347-two", d && !c); e.style.setProperty("--c", c || mine); P.push({x: x + 12, y: y + 22, c: c || (i % 2 ? "var(--wg-coral)" : "var(--wg-lilac)")}); y += 56; });
     var m = mk("b347M", "button"); if(cut < L.length){ var mt = L.length - cut + " more"; if(m.textContent !== mt) m.textContent = mt; m.style.top = y + "px"; m.onclick = function(){ all = true; draw(); }; if(m.parentNode !== ti) ti.appendChild(m); y += 44; } else m.remove();
     var tx = n.textContent.trim(), dn = +((tx.match(/(\d+) done/) || [])[1] || 0), go = +((tx.match(/(\d+) to go/) || [])[1] || 0) + (yo ? 1 : 0), E = mk("b347E", "span"), et = go ? (dn ? dn + " done, " : "") + go + " to go" : dn ? "All " + dn + " done" : "Nothing for today"; if(E.textContent !== et) E.textContent = et; E.style.top = y + 2 + "px"; R.style.setProperty("--mt", ti.offsetTop + y + 2 + "px"); if(E.parentNode !== ti) ti.appendChild(E); ti.style.setProperty("--th", y + 58 + "px");
-    var W = R.offsetWidth, tp = pos(ti, R), dp = pos(deck, R), ring = f && f.querySelector(".b325-ring, .b347-qc"), ox = 57 - 12, oy = dp.y + (f ? (f.querySelector(".b325-ring") ? (parseFloat(deck.style.height) || deck.offsetHeight) / 2 : f.querySelector(".b347-qc") ? (parseFloat(deck.style.height) || deck.offsetHeight) / 2 : (parseFloat(deck.style.height) || deck.offsetHeight) / 2) : 0), ex = 45, ey = tp.y + y + 24, k = [W, oy, ey, tp.y, dn, go, P.map(function(p){ return p.x + p.c; }), H.getAttribute("data-mode"), R.className].join(); var s = document.getElementById("b347T"); if(s && k === key) return; key = k;
+    var W = R.offsetWidth, tp = pos(ti, R), dp = pos(deck, R), ring = f && f.querySelector(".b325-ring, .b347-qc"), ox = 57 - 12, oy = dp.y + (f ? (f.querySelector(".b325-ring") ? (parseFloat(deck.style.height) || deck.offsetHeight) / 2 : f.querySelector(".b347-qc") ? (parseFloat(deck.style.height) || deck.offsetHeight) / 2 : (parseFloat(deck.style.height) || deck.offsetHeight) / 2) : 0), ex = 45, ey = tp.y + y + 24, k = [W, oy, ey, tp.y, dn, go, P.map(function(p){ return p.x + p.c; }), H.getAttribute("data-mode"), R.className, (R.previousElementSibling || {}).id].join(); var s = document.getElementById("b347T"); if(s && k === key) return; key = k;
     if(!s){ s = document.createElementNS(NS, "svg"); s.id = "b347T"; s.setAttribute("aria-hidden", "true"); R.insertBefore(s, R.firstChild); } s.setAttribute("width", W); s.setAttribute("height", ey + 30);
-    var mid = W / 2, top = R.classList.contains("b348-w") ? dp.y : 0, d1 = R.classList.contains("b348-w") ? "M" + ox + " " + (oy - 16) + "L" + ox + " " + oy : "M" + (ox + 5) + " " + top + "C" + (ox + 5) + " " + (oy * .5) + " " + (ox - 3) + " " + (oy * .6) + " " + ox + " " + oy, Q = P.map(function(p){ return {x: p.x + tp.x, y: p.y + tp.y, c: p.c}; }); Q.push({x: ex, y: ey - 11, c: "var(--wg-coral)"}); var d2 = "M" + ox + " " + oy, a = {x: ox, y: oy}; Q.forEach(function(q){ var g = (q.y - a.y) * .5; d2 += "C" + a.x + " " + (a.y + g) + " " + q.x + " " + (q.y - g) + " " + q.x + " " + q.y; a = q; });
+    var mid = W / 2, top = R.classList.contains("b348-w") ? dp.y : 0, apart = (function(){ var e = R.previousElementSibling; while(e && !e.offsetHeight) e = e.previousElementSibling; return !!e && e.id !== "w2Over"; })(), d1 = R.classList.contains("b348-w") || apart ? "M" + ox + " " + (oy - 16) + "L" + ox + " " + oy : "M" + (ox + 5) + " " + top + "C" + (ox + 5) + " " + (oy * .5) + " " + (ox - 3) + " " + (oy * .6) + " " + ox + " " + oy, Q = P.map(function(p){ return {x: p.x + tp.x, y: p.y + tp.y, c: p.c}; }); Q.push({x: ex, y: ey - 11, c: "var(--wg-coral)"}); var d2 = "M" + ox + " " + oy, a = {x: ox, y: oy}; Q.forEach(function(q){ var g = (q.y - a.y) * .5; d2 += "C" + a.x + " " + (a.y + g) + " " + q.x + " " + (q.y - g) + " " + q.x + " " + q.y; a = q; });
     var st = '<stop offset="0" style="stop-color:' + mine + '"/>' + Q.map(function(q){ return '<stop offset="' + ((q.y - oy) / (ey - 11 - oy)).toFixed(3) + '" style="stop-color:' + q.c + '"/>'; }).join(""), won = !go && dn, gr = 'gradientUnits="userSpaceOnUse"';
     s.innerHTML = '<defs><linearGradient id="b347t1" ' + gr + ' x1="0" y1="' + oy + '" x2="0" y2="' + (ey - 11) + '">' + st + '</linearGradient><linearGradient id="b347t2" ' + gr + ' x1="' + mid + '" y1="0" x2="' + ox + '" y2="0"><stop offset="0" style="stop-color:var(--wg-coral)"/><stop offset="1" style="stop-color:' + mine + '"/></linearGradient></defs>' + K.write('<g class="' + (dn ? "won" : "pen") + '">' + K.ink(d1, dn ? G : "url(#b347t2)", {w: 9}) + '</g><g class="' + (won ? "won" : "pen") + '">' + K.ink(d2, won ? G : "url(#b347t1)", {w: 8.5}) + "</g>", d1 + d2, W, ey) + (won ? '<path fill="' + G + '" transform="translate(' + (ex - 15) + " " + (ey - 24) + ') scale(.37) translate(-7 -6)" d="' + T + '"/>' : '<circle cx="' + ex + '" cy="' + ey + '" r="10" fill="none" stroke="' + G + '" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>'); }
   window.__list347 = draw;
@@ -52686,5 +52708,64 @@ html[data-mode="light"] #b352T{ color:#2B1D14; background:radial-gradient(80% 40
 })();
 </script>
 <!-- /BUILD 352 -->
+<!-- BUILD 353 (Moody, 1 Jan 2027, four screens from his phone): the month's card off the photos, one thing on the miss screen, the question's box, the trophy case on the thread. -->
+<style id="b353-css">
+/* a phone that has never kept a photo's light had no --ph, which made the whole background rule invalid: every pop-up was see-through */
+html.b347{ --ph:none; }
+body:has(.ms269) .toast{ visibility:hidden !important; }
+/* the month is ready: a card under the photos, on the same glass as the year's */
+html.b347.wg[data-view="today"] main > #w244Card#w244Card:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){ position:relative !important; order:10 !important; margin:20px -4px 0 !important; padding:20px !important; border:0 !important; border-radius:32px !important; background:var(--ask) !important; box-shadow:var(--ask-sh) !important; -webkit-backdrop-filter:blur(18px) saturate(1.4) !important; backdrop-filter:blur(18px) saturate(1.4) !important; color:var(--wg-ink) !important; }
+html.b347.wg[data-view="today"] main > #w244Card.b353-low:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6){ order:11 !important; margin-top:28px !important; }
+html.b325[data-b325-open] #w244Card:not(#z1):not(#z2), html[data-b324-away~="month"] #w244Card:not(#z1):not(#z2){ display:none !important; }
+html.b347 #w244Card::before{ display:none !important; }
+html.b347.wg #w244Card#w244Card h2:not(#z1):not(#z2):not(#z3){ margin:0 !important; font:800 26px/1.14 var(--wg-ui) !important; letter-spacing:-.01em !important; color:var(--wg-ink) !important; }
+html.b347.wg #w244Card#w244Card .rc-sub:not(#z1):not(#z2){ margin:8px 0 0 !important; font:500 13px/1.45 var(--wg-ui) !important; color:var(--wg-ink2) !important; text-wrap:pretty; }
+html.b347.wg #w244Card#w244Card .rc-who:not(#z1){ display:flex; gap:20px; margin:14px 0 0 !important; } html.b347.wg #w244Card#w244Card .rc-who span:not(#z1):not(#z2){ display:flex; align-items:center; gap:8px; padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; min-height:0; font:500 13px/1.3 var(--wg-ui) !important; color:var(--wg-ink2) !important; --c:var(--wg-lilac); opacity:1 !important; } html.b347.wg #w244Card#w244Card .rc-who span.c{ --c:var(--wg-coral); } html.b347.wg #w244Card#w244Card .rc-who span.on:not(#z1):not(#z2):not(#z3){ font-weight:650 !important; color:var(--wg-ink) !important; }
+html.b347.wg #w244Card#w244Card .rc-who i:not(#z1){ width:12px; height:12px; box-sizing:border-box; border-radius:50%; border:2.5px solid var(--c); background:none !important; box-shadow:none !important; animation:none !important; } html.b347.wg #w244Card#w244Card .rc-who .on i:not(#z1):not(#z2){ background:var(--c) !important; }
+html.b347.wg #w244Card#w244Card .rc-acts{ margin-top:16px; gap:8px; } html.b347.wg #w244Card#w244Card .rc-go:not(#z1):not(#z2):not(#z3){ flex:none !important; width:auto !important; height:44px !important; min-height:44px !important; padding:0 18px !important; } html.b347.wg #w244Card#w244Card .rc-solo:not(#z1):not(#z2){ min-height:44px; padding:0 10px !important; background:none !important; text-decoration:none !important; font:650 15px/1 var(--wg-ui) !important; color:var(--wg-ink2) !important; }
+/* what a missed photo costs is said on the card that posts it, not on the photo */
+html.b347.wg[data-view="today"] #w2Over #duoRow .duo-cost:not(#z1):not(#z2):not(#z3){ display:none !important; }
+html.b347.wg #b325#b325 .b353-c:not(#z1):not(#z2){ display:block; margin-top:3px; font:500 13px/1.35 var(--wg-ui) !important; color:var(--amb) !important; }
+/* lilac and coral on a photo are the night pair, in both modes: the day pair sank into it */
+html.b347.b331-full[data-view="today"] #w2Over .j-door, html.b347.b331-full[data-view="today"] #w2Over #duoRow .duo-heart{ --moody:#C4B0FF; --rose:#FFA38F; --rae:#FFA38F; --wg-lilac:#C4B0FF; --wg-coral:#FFA38F; } html.b347.b331-full[data-view="today"] #w2Over .j-door .wm-a:not(#z1):not(#z2){ fill:#C4B0FF !important; } html.b347.b331-full[data-view="today"] #w2Over .j-door .wm-b:not(#z1):not(#z2){ fill:#FFA38F !important; } html.b347.b331-full[data-view="today"] #w2Over #duoRow .duo-heart .dh-a:not(#z1):not(#z2){ color:#C4B0FF !important; } html.b347.b331-full[data-view="today"] #w2Over #duoRow .duo-heart .dh-b:not(#z1):not(#z2){ color:#FFA38F !important; }
+/* a box you write in is a soft well; a line you write on gets a darker line. Never a hard frame around it. */
+html.b347.wg.wg :is(.sheet, .album-sheet, .modal, .lt-sheet):not(#z1):not(#z2):not(#z3):not(#z4) textarea:not(#z5):not(#z6):not(#z7):not(#z8){ padding:14px 16px !important; border:0 !important; border-radius:22px !important; background:var(--ask) !important; box-shadow:var(--ask-sh) !important; resize:none !important; box-sizing:border-box !important; }
+html.b347.wg.wg :is(.sheet, .album-sheet, .modal, .lt-sheet):not(#z1):not(#z2):not(#z3):not(#z4) textarea:focus:not(#z5):not(#z6):not(#z7):not(#z8){ outline:none !important; box-shadow:var(--ask-sh), 0 0 0 2px color-mix(in srgb,var(--wg-ink) 55%,transparent) !important; }
+html.b347.wg.wg :is(.sheet, .album-sheet, .modal, .lt-sheet, .task-wrap, .composer-card, .daily-q-card, .w2-sv-add, #newListCard):not(#z1):not(#z2):not(#z3):not(#z4) input:is(:not([type]), [type="text"], [type="url"], [type="number"], [type="search"], [type="date"], [type="time"], [type="email"], [type="tel"]):focus:not(#z5):not(#z6):not(#z7):not(#z8), html.b347.wg #view-notes :is(#qaInput, #noteText):focus:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){ outline:none !important; border-bottom-color:var(--wg-ink) !important; box-shadow:0 1px 0 var(--wg-ink) !important; }
+html.b347.wg #photoQBg .album-title [data-ico]{ display:inline-block; position:relative; top:-8px; margin-left:4px; line-height:0; } html.b347.wg #photoQBg .album-sub:not(#z1){ margin-top:10px !important; }
+/* a miss: the page turns to the light like every other pop-up, one thing on it */
+html.b347.wg .ms269:not(#z1):not(#z2){ background:linear-gradient(color-mix(in srgb,var(--b347-base) 60%,transparent),color-mix(in srgb,var(--b347-base) 72%,transparent)), var(--ph) center/100% 100% no-repeat, var(--b347-base) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html.b347.wg .ms269 .ms269-c:not(#z1):not(#z2){ max-width:360px; padding:0 !important; gap:0 !important; background:none !important; border:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; }
+html.b347.wg .ms269 .ms269-n:not(#z1){ color:var(--red) !important; font-family:var(--wg-ui) !important; } html.b347.wg .ms269 .ms269-c strong:not(#z1){ margin:26px 0 0 !important; font:400 34px/1.08 var(--wg-serif) !important; letter-spacing:0 !important; color:var(--wg-ink) !important; text-wrap:balance; } html.b347.wg .ms269 .ms269-c p:not(#z1){ margin:14px 0 26px !important; font:500 15px/1.45 var(--wg-ui) !important; color:var(--wg-ink2) !important; text-wrap:balance; }
+.ms269-b{ display:flex; gap:10px; justify-content:center; width:100%; } .ms269-b .ms269-un{ order:0; } html .ms269-c .ms269-b button:not(#z1){ width:auto !important; flex:0 1 auto; min-height:48px !important; padding:0 24px !important; } html.b347.wg .ms269 .ms269-c .ms269-un.ghost:not(#z1):not(#z2):not(#z3){ color:var(--wg-ink) !important; background:var(--wg-btn2) !important; border:1px solid var(--wg-btn2-bd) !important; box-shadow:var(--wg-btn2-sh) !important; } html.b347.wg .ms269 .ms269-c .ms269-ok.primary:not(#z1):not(#z2):not(#z3){ color:var(--wg-btn-ink) !important; background:var(--wg-btn) !important; box-shadow:var(--wg-btn-sh) !important; }
+html.b347.wg .ms269 .ms269-ed:not(#z1){ width:auto !important; margin-top:10px; padding:0 20px !important; }
+.un246.b353-in{ display:none !important; } .un246.b353-n > i{ background:currentColor !important; opacity:.45; }   /* lime is for done */
+/* the trophy case: one green thread, each memory a stop on it */
+html.b347.wg #view-tasks #doneCard#doneCard .card-collapse:not(#z1):not(#z2){ display:flex !important; align-items:baseline !important; gap:10px !important; border-top:0 !important; padding:0 4px !important; } html.b347.wg #view-tasks #doneCard#doneCard .card-collapse .cc-chev{ align-self:center; }
+html.b353-x.b347.wg #view-tasks #doneCard#doneCard #doneTasksHeader#doneTasksHeader:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){ font:400 34px/1.04 var(--wg-serif) !important; color:var(--wg-ink) !important; } html.b353-x #doneTasksHeader svg{ display:none !important; } html.b353-x.b347.wg #view-tasks #doneCard#doneCard .cc-count:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){ font:500 13px/1.3 var(--wg-ui) !important; color:var(--wg-ink2) !important; }
+html.b347.wg #doneTasks{ position:relative; } #doneTasks > .b353-l{ position:absolute; left:0; top:0; overflow:visible; pointer-events:none; } .b353-l .hi{ fill:none; stroke:#fff; stroke-width:1; opacity:.5; }
+html.b347.wg #doneTasks .trophy-card.trophy-card:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){ position:relative; z-index:1; display:flex !important; align-items:center !important; gap:16px !important; margin:0 0 44px !important; padding:0 4px !important; background:none !important; border:0 !important; border-radius:0 !important; box-shadow:none !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; } html.b347.wg #doneTasks .trophy-card::before, html.b347.wg #doneTasks .trophy-card::after{ display:none !important; }
+html.b347.wg #doneTasks .trophy-card:nth-of-type(even):not(#z1):not(#z2):not(#z3):not(#z4):not(#z5):not(#z6){ flex-direction:row-reverse; text-align:right; } html.b347.wg #doneTasks .trophy-card:nth-of-type(even) .exp-actions{ justify-content:flex-end; } html.b347.wg #doneTasks .trophy-card:nth-of-type(3n+2) .tc353{ margin-inline:10px 0; } html.b347.wg #doneTasks .trophy-card:nth-of-type(3n) .tc353{ margin-inline:18px 0; }
+.tc353{ all:unset; box-sizing:border-box; flex:none; width:64px; height:64px; border-radius:50%; display:grid; place-items:center; background:var(--b347-bead2,#fff) center/cover; box-shadow:0 0 0 3px #7ED321, 0 0 20px -2px rgba(126,211,33,.5), 0 16px 26px -16px rgba(40,24,12,.6); } .tc353 svg{ width:30px; height:30px; display:block; } .tc353.ph{ width:112px; height:112px; cursor:pointer; -webkit-tap-highlight-color:transparent; } .tc353.ph:focus-visible{ outline:2px solid var(--wg-ink); outline-offset:6px; }
+html.b347.wg #doneTasks .trophy-card .exp-body{ flex:1 1 0; min-width:0; } html.b347.wg #doneTasks .trophy-card .exp-title:not(#z1):not(#z2):not(#z3){ font:400 26px/1.1 var(--wg-serif) !important; color:var(--wg-ink) !important; letter-spacing:0 !important; text-wrap:balance; overflow-wrap:anywhere; } html.b347.wg #doneTasks .trophy-meta:not(#z1):not(#z2){ margin:5px 0 0 !important; padding:0 !important; background:none !important; border:0 !important; font:500 13px/1.45 var(--wg-ui) !important; color:var(--wg-ink2) !important; }
+html.b347.wg #doneTasks :is(.photo-missing, .photo-loading):not(#z1):not(#z2){ margin:5px 0 0 !important; padding:0 !important; background:none !important; border:0 !important; font:500 13px/1.4 var(--wg-ui) !important; color:var(--wg-ink2) !important; } html.b347.wg #doneTasks .photo-missing.lost:not(#z1):not(#z2):not(#z3){ color:var(--amb) !important; }
+html.b347.wg #doneTasks .trophy-card .exp-actions:not(#z1):not(#z2){ display:flex; flex-wrap:wrap; gap:0 18px !important; margin:0 !important; padding:0 !important; } html.b347.wg #doneTasks .trophy-card .exp-actions button:not(#z1):not(#z2):not(#z3):not(#z4){ min-height:44px !important; padding:0 !important; background:none !important; border:0 !important; box-shadow:none !important; font:650 13px/1.2 var(--wg-ui) !important; color:var(--wg-ink2) !important; } html.b347.wg #doneTasks .trophy-card .exp-actions .needs-photo:not(#z1):not(#z2):not(#z3):not(#z4):not(#z5){ order:-1; color:var(--wg-ink) !important; }
+html.b347.wg #doneTasks video.trophy-photo{ width:100%; border-radius:22px !important; margin-top:8px; }
+/* words no longer show between the clock and the top bar */
+html.b347.wg:is([data-view="tasks"],[data-view="rewards"],[data-view="board"],[data-view="notes"],[data-view="memories"],[data-view="saved"]) #b318ScrimTop:not(#b347z):not(#b347y):not(#b347x):not(#z1){ background:linear-gradient(var(--b347-base) 62%,transparent 94%) !important; }
+</style>
+<script id="b353-js">
+/* the trophy case's thread, drawn in the frame the list is drawn in */
+(function(){
+  var H = document.documentElement, K = window.__pen; if(!H.classList.contains("b347") || !K) return;
+  function draw(){ var D = document.getElementById("doneTasks"); if(!D) return; var C = [].slice.call(D.querySelectorAll(".trophy-card")), x = C.length > 0; if(H.classList.contains("b353-x") !== x) H.classList.toggle("b353-x", x); var s = D.querySelector(":scope > .b353-l"); if(!x || !D.offsetWidth || C.length < 2){ if(s) s.remove(); return; }
+    var b = D.getBoundingClientRect(), P = C.map(function(c){ var r = c.querySelector(".tc353").getBoundingClientRect(); return [Math.round(r.left + r.width / 2 - b.left), Math.round(r.top + r.height / 2 - b.top)]; }), T0 = C.map(function(c){ return Math.round(c.getBoundingClientRect().top - b.top); }), B = C.map(function(c){ return Math.round(c.getBoundingClientRect().bottom - b.top); }), k = P.join() + B.join(); if(s && s._k === k) return; if(s) s.remove();
+    var d = "M" + P[0], h = P[P.length - 1][1]; for(var i = 1; i < P.length; i++){ var a = P[i - 1], z = P[i]; /* straight down past the words, then across in the space between two memories */ var e0 = B[i - 1] - 6, e1 = T0[i] + 6, q = (e1 - e0) * .6; d += "L" + a[0] + " " + e0 + "C" + a[0] + " " + (e0 + q) + " " + z[0] + " " + (e1 - q) + " " + z[0] + " " + e1 + "L" + z[0] + " " + z[1]; }
+    s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("class", "b353-l"); s.setAttribute("aria-hidden", "true"); s.setAttribute("width", b.width); s.setAttribute("height", h); s._k = k; s.innerHTML = K.ink(d, "#7ED321", {w: 7}); D.insertBefore(s, D.firstChild); }
+  function watch(){ var D = document.getElementById("doneTasks"); if(!D) return setTimeout(watch, 300); var f = 0; new ResizeObserver(function(){ if(!f) f = requestAnimationFrame(function(){ f = 0; draw(); }); }).observe(D); new MutationObserver(function(m){ if(m.some(function(x){ return [].concat([].slice.call(x.addedNodes), [].slice.call(x.removedNodes)).some(function(e){ return e.nodeType === 1 && !/b353-l/.test(e.getAttribute("class") || ""); }); })) draw(); }).observe(D, {childList: true}); draw(); }
+  watch();
+})();
+</script>
+<!-- /BUILD 353 -->
 </body>
 </html>
