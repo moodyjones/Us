@@ -49,7 +49,7 @@ try:
         ok(D["start"]=="2026-09-14" and D["n"]==107,t+f"the year starts on day one and counts every day since: {D['start']}, {D['n']}")
         ok(D["trips"]==3 and D["adv"]==7 and D["miles"]>=3 and D["fives"]>5 and D["firsts"]>=5,t+f"trips, adventures, milestones, fives and firsts are read: {D}")
         seen=[]; faces=set(); sizes=set()
-        for i in range(12):
+        for i in range(24):
             v=pg.evaluate(VIS); seen.append(v["id"]); faces|=set(v["fonts"]); sizes|=set(v["sizes"])
             ok(v["side"]<=0,t+f"{v['id']}: no sideways scroll ({v['side']})"); ok(not v["small"],t+f"{v['id']}: every button is 44px or more {v['small']}"); ok(not v["empty"],t+f"{v['id']}: no undefined or NaN in the words {v['empty']}")
             if SHOTS: step(pg,2500); pg.wait_for_timeout(4200); pg.screenshot(path=OUT+f"/{mode}-{i}-{v['id']}.png")
@@ -61,7 +61,7 @@ try:
             if v["id"]=="s-trips": ok(pg.evaluate(Q,"#trH").startswith("Three trips"),t+f"trips are counted: {pg.evaluate(Q,'#trH')}")
             if v["id"]=="s-end": break
             tap(pg,".scr.on [data-next]",1800)
-        ok(seen==["s-count","s-then","s-trips","s-adv","s-miles","s-photos","s-songs","s-firsts","s-end"],t+f"the look-back runs in order: {seen}")
+        ok(seen[:2]==["s-count","s-tasks"] and seen[-1]=="s-end" and "s-p0" in seen,t+f"the look-back runs in order: {seen}")
         ok(faces<= {"Instrument Serif","WeUI"},t+f"two typefaces: {faces}"); ok(sizes<= {"13px","15px","17px","26px","34px","46px","88px"},t+f"sizes on the scale: {sizes}")
         ok("Pick three for" in pg.evaluate(Q,"#endGo"),t+"the end asks for the trophies while they are not sealed")
         tap(pg,"#endGo",1200)

@@ -752,3 +752,19 @@ LIVE, published 1 Jan on Moody's go (19:46 in San Francisco: "Publish", to "publ
 - The stub of thread between two cards on Today, and words showing between the clock and the top bar, are gone. Lilac and coral on a photo use the lighter pair by day too.
 - "Something broke: ResizeObserver loop" is a browser notice, not a fault; it is no longer shown.
 - Check: `python3 tools/check353/four.py`. Run the checks at most two at a time: seven at once slows the pages enough to fail 346 and 348.
+
+## Build 354: the year as one film; trophies, icons, tickets, what you can do now first (Moody, 1 Jan 2027, 19:53 to 21:28)
+
+NOT LIVE. Branch `build-354`, waits on his go. Replaces the year of 340/343, which he called "so so so weak" after sitting down with Rae to watch it.
+
+- **"Ready" means it has been watched, not that it opens.** I told him the 343 recap was ready because its checks passed. It held only trophies; the look-back was a separate button. Before saying a moment is ready, go through it start to end as the two of them would and say what is NOT in it.
+- **One film** (`open("open")`, `open("look")`, in `#b340-js`; core after the 343 core): the year counted; done together / on your own (`Y.split`); who posted first, every photo at its hour (`Y.race`); each trip its own screen with its photos, words, song and what was done (`Y.place`); experiences; photos; music with covers and whose picks landed (`Y.music`); your words; for each other (`Y.each`); about each other (`Y.versus`); milestones; firsts; then the trophies, the title with a poster to save, goals, habits, places, one sealed line, the two of you side by side, the trophy room. A screen with nothing in it is skipped. Numbers come from finished tasks, as in the monthly recaps, so the parts add up.
+- **Goals** become tasks due 31 December (`goal<year>-…`), **habits** daily tasks (`habit<year>-…`), fixed ids. `state.year[y]` has two more slots: `goals`, `letter`. The sealed line opens in the next year's film (`s-old`).
+- **Fixed with it**: the habits screen never showed in January (`ddP` only answers in December); `window.__ddLast` reads last December.
+- **What you can do now comes first** (`nowFirst`): today, quick ones first; then late, newest first; then coming; then no day. Tasks, Today and the thread all use it. Today's list is one strand.
+- **Rewards are tickets with the prize on them** (`wdPrize`). No thread, no circles: those mean "to do". Ids in a drawing must be stable: a counter made Us redraw for ever and Scores stopped opening.
+- **Icons**: one set, `tools/icons/icons.py` (centre lines through one nib). **Trophies**: `wdTrophy(form, who, size, won)`, kind from the title (`wdKind`). Never a generic tick or an emoji in the app's own parts.
+- **Logo** takes its ink from the photo behind each half, also with both halves posted, day and night.
+- **Milestone moment** is its trophy on solid ground. **The tour** never covers what it points at, five steps at most.
+- Check: `python3 tools/check354/all.py` and `film.py`.
+- Known: check329 uniform reads the light tickets at night as a pale band. check344 today, check342 middle line, check338 thin line and check331 (white photo) fail on live 353 too.
